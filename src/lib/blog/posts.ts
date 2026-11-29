@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { BlogPost } from "@/db/schema";
 
 /**
@@ -26,7 +26,7 @@ export async function getPublishedPosts(limit?: number): Promise<BlogPost[]> {
       .select()
       .from(blogPosts)
       .where(eq(blogPosts.published, true))
-      .orderBy(desc(blogPosts.createdAt));
+      .orderBy(desc(sql`coalesce(${blogPosts.publishedAt}, ${blogPosts.createdAt})`));
     return await withTimeout(limit ? query.limit(limit) : query);
   } catch (error) {
     console.error("Failed to load published posts:", error instanceof Error ? error.message : error);
@@ -51,7 +51,7 @@ export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
   }
 }
 
-/** First-publish date when known, else created date. */
+/** First-publish date when known (published_at), else created date. */
 export function postPublishedDate(post: BlogPost): Date | null {
-  return post.createdAt ?? null;
+  return post.publishedAt ?? post.createdAt ?? null;
 }

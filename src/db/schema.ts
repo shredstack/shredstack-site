@@ -11,6 +11,13 @@ export const blogPosts = pgTable('blog_posts', {
   color: varchar('color', { length: 50 }).default('rainbow-cyan'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+  // SEO fields (all optional; additive migration 0020)
+  description: varchar('description', { length: 320 }), // meta description (≤160 chars recommended); falls back to excerpt
+  seoTitle: varchar('seo_title', { length: 200 }),
+  ogImage: text('og_image'), // path or URL of a 1200×630 image; default is generated
+  publishedAt: timestamp('published_at', { withTimezone: true }), // set on first publish
+  faq: jsonb('faq').$type<{ q: string; a: string }[]>(),
+  videoUrl: text('video_url'), // YouTube URL; embedded via youtube-nocookie on click
 });
 
 export const contactMessages = pgTable('contact_messages', {

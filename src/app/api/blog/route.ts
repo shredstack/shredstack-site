@@ -3,6 +3,7 @@ import { db, blogPosts } from '@/db';
 import { desc, eq } from 'drizzle-orm';
 import { isAdminRequest, requireAdmin } from '@/lib/admin-auth';
 import { countSarahMarkers } from '@/lib/blog/markdown';
+import { parseSeoFields } from '@/lib/blog/fields';
 
 const listColumns = {
   id: blogPosts.id,
@@ -14,6 +15,7 @@ const listColumns = {
   color: blogPosts.color,
   createdAt: blogPosts.createdAt,
   updatedAt: blogPosts.updatedAt,
+  publishedAt: blogPosts.publishedAt,
 };
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -69,7 +71,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (published && countSarahMarkers(title, excerpt, content) > 0) {
+    const seo = parseSeoFields(body);
+    if ('error' in seo) {
+      return NextResponse.json({ error: seo.error }, { status: 400 });
+    }
+
+    if (published && countSarahMarkers(title, excerpt, content, seo.fields.description, seo.fields.seoTitle, JSON.stringify(seo.fields.faq ?? [])) > 0) {
       return NextResponse.json(
         { error: "Can't publish: the post still has [SARAH: ...] placeholders to fill." },
         { status: 422 }
@@ -86,6 +93,8 @@ export async function POST(request: NextRequest) {
         published: published || false,
         tags: tags || [],
         color: color || 'rainbow-cyan',
+        ...seo.fields,
+        ...(published ? { publishedAt: new Date() } : {}),
       })
       .returning();
 

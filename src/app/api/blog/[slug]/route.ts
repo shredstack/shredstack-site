@@ -3,6 +3,7 @@ import { db, blogPosts } from '@/db';
 import { eq } from 'drizzle-orm';
 import { isAdminRequest, requireAdmin } from '@/lib/admin-auth';
 import { countSarahMarkers } from '@/lib/blog/markdown';
+import { parseSeoFields } from '@/lib/blog/fields';
 
 // GET /api/blog/[slug] - A published post, or any post for the admin.
 // Drafts answer 404 (not 401) to everyone else, so their slugs don't leak.
@@ -57,6 +58,11 @@ export async function PUT(
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
 
+    const seo = parseSeoFields(body);
+    if ('error' in seo) {
+      return NextResponse.json({ error: seo.error }, { status: 400 });
+    }
+
     // A post that still has [SARAH: ...] placeholders can never go public.
     const willBePublished = published ?? existing.published;
     if (willBePublished) {
@@ -64,6 +70,9 @@ export async function PUT(
         title ?? existing.title,
         excerpt ?? existing.excerpt,
         content ?? existing.content,
+        seo.fields.description !== undefined ? seo.fields.description : existing.description,
+        seo.fields.seoTitle !== undefined ? seo.fields.seoTitle : existing.seoTitle,
+        JSON.stringify((seo.fields.faq !== undefined ? seo.fields.faq : existing.faq) ?? []),
       );
       if (markers > 0) {
         return NextResponse.json(
@@ -82,6 +91,9 @@ export async function PUT(
         ...(published !== undefined && { published }),
         ...(tags !== undefined && { tags }),
         ...(color !== undefined && { color }),
+        ...seo.fields,
+        // First publish stamps published_at; it never moves after that.
+        ...(willBePublished && !existing.publishedAt ? { publishedAt: new Date() } : {}),
         updatedAt: new Date(),
       })
       .where(eq(blogPosts.slug, slug))
