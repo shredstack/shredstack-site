@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Only our own pages may frame ShredStack (clickjacking protection)...
+      {
+        source: "/((?!tools/wakesurf-setup/embed).*)",
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }],
+      },
+      // ...except the embeddable wakesurf calculator, which any site may iframe.
+      {
+        source: "/tools/wakesurf-setup/embed",
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+      },
       // User-data and admin pages (also noindexed via page metadata; the header covers
       // responses that can't carry metadata, like the static dashboard HTML).
       { source: "/admin/:path*", headers: NOINDEX },

@@ -1,19 +1,17 @@
 // HYROX Training Tracker — constants, scenarios, and finish time calculator
 
-export const HYROX_STATIONS = [
-  { id: 'skierg', name: 'SkiErg', raceDistance: '1,000m', unit: 'meters', allowedUnits: ['meters'] },
-  { id: 'sled_push', name: 'Sled Push', raceDistance: '50m', unit: 'meters', allowedUnits: ['meters'] },
-  { id: 'sled_pull', name: 'Sled Pull', raceDistance: '50m', unit: 'meters', allowedUnits: ['meters'] },
-  { id: 'burpee_broad_jump', name: 'Burpee Broad Jumps', raceDistance: '80m', unit: 'meters', allowedUnits: ['meters', 'reps'] },
-  { id: 'rowing', name: 'Rowing', raceDistance: '1,000m', unit: 'meters', allowedUnits: ['meters'] },
-  { id: 'farmers_carry', name: 'Farmers Carry', raceDistance: '200m', unit: 'meters', allowedUnits: ['meters'] },
-  { id: 'sandbag_lunges', name: 'Sandbag Lunges', raceDistance: '100m', unit: 'meters', allowedUnits: ['meters', 'reps'] },
-  { id: 'wall_balls', name: 'Wall Balls', raceDistance: '100 reps', unit: 'reps', allowedUnits: ['reps'] },
-] as const;
+import {
+  HYROX_STATIONS,
+  TRANSITION_SECONDS,
+  formatTime,
+  raceTotalSeconds,
+  type SegmentId,
+  type StationId,
+} from './hyrox/model';
 
-export type StationId = typeof HYROX_STATIONS[number]['id'];
-
-export type SegmentId = StationId | 'run_1km';
+// Shared with the CrossFit → HYROX Readiness tool so both estimate finishes the same way.
+export { HYROX_STATIONS, TRANSITION_SECONDS, formatTime };
+export type { SegmentId, StationId };
 
 // Scenario A: Aspirational station times (result of 24 weeks of training)
 // Estimated finish: ~58:30
@@ -43,8 +41,6 @@ export const SCENARIO_B: Record<SegmentId, number> = {
   wall_balls: 225,          // 3:45
 };
 
-export const TRANSITION_SECONDS = 300; // ~5 min total for 8 station transitions
-
 export const RACE_DATE = new Date('2026-09-18');
 export const PLAN_START_DATE = new Date('2026-04-06');
 
@@ -70,12 +66,6 @@ export type SessionType =
   | 'activation'
   | 'race_day';
 
-export function formatTime(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-}
-
 export function formatDelta(deltaSeconds: number): string {
   const sign = deltaSeconds <= 0 ? '-' : '+';
   const abs = Math.abs(deltaSeconds);
@@ -85,9 +75,7 @@ export function formatDelta(deltaSeconds: number): string {
 }
 
 function sumScenario(scenario: Record<SegmentId, number>): number {
-  const runTotal = scenario.run_1km * 8;
-  const stationTotal = HYROX_STATIONS.reduce((sum, s) => sum + scenario[s.id], 0);
-  return runTotal + stationTotal + TRANSITION_SECONDS;
+  return raceTotalSeconds(scenario.run_1km, scenario);
 }
 
 export interface EstimateSegment {
@@ -153,7 +141,7 @@ export function calculateEstimate(benchmarks: Partial<Record<SegmentId, number>>
 
   const runTotal = benchmarks.run_1km! * 8;
   const stationTotal = stationIds.reduce((sum, s) => sum + benchmarks[s]!, 0);
-  const total = runTotal + stationTotal + TRANSITION_SECONDS;
+  const total = raceTotalSeconds(benchmarks.run_1km!, benchmarks as Record<StationId, number>);
 
   return {
     estimatedFinishSeconds: total,

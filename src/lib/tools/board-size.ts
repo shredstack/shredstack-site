@@ -597,3 +597,90 @@ export function formatRange(r: Range, unit: "in" | "cm"): string {
   if (r.min === r.max) return fmt(r.min);
   return unit === "in" ? `${fmtBare(r.min)}–${fmt(r.max)}` : `${r.min}–${r.max} cm`;
 }
+
+// ─── Share-link params ───────────────────────────────────────────────────────
+
+export type BoardTab = "skate" | "snow" | "wake";
+export type WakeStyle = "surf" | "skim" | "hybrid";
+
+export interface BoardParams {
+  tab: BoardTab;
+  gift: boolean;
+  age?: number;
+  shoe?: number;
+  unit: ShoeUnit;
+  heightIn?: number;
+  weightLb?: number;
+  ability: Ability;
+  style: SnowStyle;
+  boot?: number;
+  bootUnit: "mens" | "womens";
+  wakeStyle: WakeStyle;
+}
+
+export const DEFAULT_BOARD_PARAMS: BoardParams = {
+  tab: "skate",
+  gift: false,
+  age: 8,
+  unit: "youth",
+  ability: "beginner",
+  style: "all-mountain",
+  bootUnit: "mens",
+  wakeStyle: "surf",
+};
+
+type ParamSource = { get(key: string): string | null; has?(key: string): boolean };
+
+function clampNum(raw: string | null, min: number, max: number, step = 0.5): number | undefined {
+  if (raw === null || raw === "") return undefined;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return undefined;
+  return Math.round(Math.min(max, Math.max(min, n)) / step) * step;
+}
+
+function oneOf<T extends string>(raw: string | null, options: readonly T[], fallback: T): T {
+  return (options as readonly string[]).includes(raw ?? "") ? (raw as T) : fallback;
+}
+
+/** Validates and clamps share-link params. No names are ever part of the URL. */
+export function parseBoardParams(p: ParamSource): BoardParams {
+  return {
+    tab: oneOf(p.get("tab"), ["skate", "snow", "wake"] as const, DEFAULT_BOARD_PARAMS.tab),
+    gift: p.get("gift") === "1",
+    age: clampNum(p.get("age"), 2, 99, 1) ?? (p.has?.("age") ? undefined : DEFAULT_BOARD_PARAMS.age),
+    shoe: clampNum(p.get("shoe"), 1, 16),
+    unit: oneOf(p.get("unit"), ["youth", "mens", "womens"] as const, DEFAULT_BOARD_PARAMS.unit),
+    heightIn: clampNum(p.get("h"), 30, 84, 1),
+    weightLb: clampNum(p.get("w"), 20, 350, 1),
+    ability: oneOf(p.get("ab"), ["beginner", "intermediate", "advanced"] as const, DEFAULT_BOARD_PARAMS.ability),
+    style: oneOf(p.get("st"), ["all-mountain", "park", "powder"] as const, DEFAULT_BOARD_PARAMS.style),
+    boot: clampNum(p.get("boot"), 1, 16),
+    bootUnit: oneOf(p.get("bunit"), ["mens", "womens"] as const, DEFAULT_BOARD_PARAMS.bootUnit),
+    wakeStyle: oneOf(p.get("wst"), ["surf", "skim", "hybrid"] as const, DEFAULT_BOARD_PARAMS.wakeStyle),
+  };
+}
+
+export function boardParams(b: BoardParams): URLSearchParams {
+  const out = new URLSearchParams({ tab: b.tab });
+  const set = (k: string, v: string | number | undefined) => {
+    if (v !== undefined) out.set(k, String(v));
+  };
+  if (b.gift) out.set("gift", "1");
+  set("age", b.age);
+  if (b.shoe !== undefined) {
+    set("shoe", b.shoe);
+    set("unit", b.unit);
+  }
+  set("h", b.heightIn);
+  set("w", b.weightLb);
+  if (b.tab === "snow") {
+    set("ab", b.ability);
+    set("st", b.style);
+    if (b.boot !== undefined) {
+      set("boot", b.boot);
+      set("bunit", b.bootUnit);
+    }
+  }
+  if (b.tab === "wake") set("wst", b.wakeStyle);
+  return out;
+}

@@ -1,3 +1,7 @@
+import { BOARD_SOURCES } from "@/lib/tools/board-size";
+import { WAKESURF_SOURCES } from "@/lib/tools/wakesurf";
+import { HYROX_SOURCES } from "@/lib/hyrox/standards";
+
 /**
  * Free tools registry: the single source for /tools, the /tools/<slug> landing pages, the
  * homepage, the sitemap, llms.txt and tool-page JSON-LD.
@@ -397,6 +401,235 @@ export const tools: Tool[] = [
     sarahsBox: null,
   },
 ];
+
+// ── NEW CALCULATORS (custom pages) ───────────────────────────────────────────
+
+const sourcesFrom = (record: Record<string, { label: string; url: string; note?: string }>): ToolSource[] =>
+  Object.values(record).map(({ label, url, note }) => ({ label, url, ...(note ? { note } : {}) }));
+
+tools.push(
+  {
+    slug: "hyrox-readiness",
+    name: "CrossFit → HYROX Readiness",
+    shortName: "CrossFit → HYROX Readiness",
+    pillar: "train",
+    emoji: "🔥",
+    tagline: "Enter a few CrossFit benchmarks: get an estimated HYROX finish band, the stations likely to cost you most, your one thing to train, and a doubles split.",
+    metaTitle: "CrossFit to HYROX Calculator: Your Weakest Station & Estimated Finish",
+    metaDescription:
+      "Coming to HYROX from CrossFit? Enter a few benchmarks to see your estimated finish range, which stations will cost you most, and the one thing to train first. Free, no signup.",
+    quickAnswer:
+      "Coming from CrossFit, you already know most HYROX stations; running is usually the gap. Enter a 5K or mile time and a few benchmarks to get an estimated finish band (run pace plus 15–30 s/km, station estimates and 4–7 minutes of Roxzone), the stations likely to cost you most, and the one thing to train first.",
+    access: "open",
+    appHref: "/tools/hyrox-readiness",
+    customPage: true,
+    lastModified: "2026-11-29",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "I came to HYROX from CrossFit. Most HYROX calculators start from your running; I wanted one that starts from what a CrossFitter actually knows about themselves: a few benchmarks, whether they've ever pushed a heavy sled, and how they feel about burpee broad jumps.",
+    ],
+    howTo: [
+      "Pick Open or Pro and your division, and enter a 5K or 1-mile time (the only required input).",
+      "Add whatever benchmarks you have: SkiErg, row, deadlift, max unbroken wall balls, sled and burpee broad jump comfort.",
+      "Read your finish band, the stations likely to cost you most, and your one thing.",
+      "Racing doubles? Tick Doubles, add your partner, and send them the link: their numbers come prefilled.",
+    ],
+    howItWorks: [
+      "It uses the same race model as my HYROX Tracker: eight 1 km runs, plus the eight stations, plus Roxzone transitions. Runs are your 5K pace plus 15–30 seconds per kilometer (FitnessVolt's rule), times 8. A mile time is converted to a 5K with Riegel's formula.",
+      "Erg stations use your fresh SkiErg or row time plus 3–8% race fatigue (FitnessVolt's later-run fatigue range, applied to the ergs). Other stations use Roxlyfe's medians for ~90-minute Pro-level athletes; saying you're comfortable on sleds or burpee broad jumps widens the estimate toward the elite medians, and \"never tried\" leaves the top of the band open. Roxzone is 4–7 minutes.",
+      "What it doesn't know: plenty. It's not a validated model, the reference times are from a 2022 sample of Pro-level athletes (Open loads are lighter, Men Pro heavier), and age isn't factored in because no source we found gives an age adjustment. Some sites list 75 wall balls for Women Open; the 26/27 rulebook says 100 for every division, so that's what this uses.",
+    ],
+    faq: [
+      {
+        q: "Is CrossFit good preparation for HYROX?",
+        a: "Mostly, yes. CrossFit.com says \"CrossFit prepares people for Hyrox incredibly well\" because CrossFitters already know the SkiErg, rower, sleds, lunges, carries and wall balls. The gap is running: their advice is to up your running volume for four to six weeks before the event, and coach Chris Hinshaw says the biggest mistake he sees from CrossFitters is not being \"prepared to go that long\".",
+      },
+      {
+        q: "How long does a HYROX race take for beginners?",
+        a: "HYROX says the average finisher time in 2024/25 was 1.5 hours. An unofficial analysis of about 700,000 results puts median finishes at 1:27:56 for Men's Open and 1:36:20 for Women's Open. We didn't find a data-backed average for first-timers specifically.",
+      },
+      {
+        q: "What's the hardest HYROX station for CrossFitters?",
+        a: "There's no data on CrossFitters specifically. Across 460,000+ results, burpee broad jumps and wall balls create the biggest time gaps between top athletes and the middle of the pack. Coaches add the transitions: Chris Hinshaw says CrossFitters \"tend to lose way too much time\" in the Roxzone.",
+      },
+      {
+        q: "How should we split stations in HYROX Doubles?",
+        a: "You run every kilometer together, and at each station one partner works while the other rests, split however you like. Strategy guides say don't default to 50/50: the stronger partner takes more of the sleds (Find Your Edge suggests 3 of the 4 sled push lengths) and the best wall-baller takes 60–70 of the 100 reps.",
+      },
+      {
+        q: "How accurate is this estimate?",
+        a: "Treat it as a band, not a prediction. It's built from published rules of thumb and a 2022 sample of race splits, not a validated model, and it can't see your pacing, transitions or race-day nerves. A + on the band means you flagged a station you haven't tried, and no source says how long that costs.",
+      },
+    ],
+    howIBuiltIt: [
+      "The finish formula lives in one shared module that the HYROX Tracker uses too, so the two tools can't drift apart.",
+      "Every constant (rulebook weights, reference splits, fatigue ranges, Roxzone) sits in a single standards file with its source, and a known-answer script checks them, including that the reference splits add up to the published totals.",
+      "Inputs live in the URL, so a doubles link arrives with both partners prefilled and no database involved.",
+    ],
+    sources: sourcesFrom(HYROX_SOURCES),
+    related: { tools: ["hyrox-tracker", "pushpress-analyzer", "daily-movers"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: your SLC 2026 division + result, your benchmarks going in, what the tool says vs what actually happened; pull from HyResult, don't estimate.]",
+  },
+  {
+    slug: "wakesurf-setup",
+    name: "Wakesurf Boat Setup Calculator",
+    shortName: "Wakesurf Setup",
+    pillar: "ride",
+    emoji: "🏄‍♀️",
+    tagline: "A safety check on your boat's drive, then starting ballast, speed, rope and board for your rider, plus a fix-it guide for a washy wave.",
+    metaTitle: "Wakesurf Boat Setup Calculator: Ballast, Speed, Rope Length & Board Size",
+    metaDescription:
+      "Set up your boat for wakesurfing in a minute: starting ballast split, speed, rope length, and board size for your rider's weight and level, plus a fix-it guide for a washy wave.",
+    quickAnswer:
+      "Only wakesurf behind an inboard (V-drive or direct-drive), never a sterndrive or outboard with the prop behind the transom. Put most ballast in the back corner on the surf side, start around 10–11 mph (sources range 9–12) on a 20–25 ft wakesurf rope, and give beginners a smaller, clean wave rather than a big washy one.",
+    access: "open",
+    appHref: "/tools/wakesurf-setup",
+    customPage: true,
+    lastModified: "2026-11-29",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "We have a wake boat, and every setup guide I found was a long article that ended in \"it depends\". I wanted the starting numbers in one place, with the safety stuff first, in a form the boat crew can text each other. I couldn't find a calculator that did that, so I built one.",
+    ],
+    howTo: [
+      "Pick your boat's drive type. If it isn't safe to surf behind, the calculator stops there.",
+      "Enter the rider's weight, level and age group, and pick a surf side (or tap regular or goofy).",
+      "Tell it whether your boat has a surf system, plus ballast capacity and crew size if you know them.",
+      "Set up, ride, and use Fix my wave one change at a time.",
+      "Share the setup with your crew.",
+    ],
+    howItWorks: [
+      "The setup comes from published guides: evo, Discover Boating, Axis, Malibu, MasterCraft, and Boating and Wakeboarding Magazine. Where they disagree, like speed (9 to 14 mph depending on who you ask), you get the range.",
+      "Ballast is shown as relative amounts per corner, not percentages, because none of the sources gives a percentage split. If your boat has a surf system, your boat's surf presets come first: manufacturers disagree about which side to load on gate boats.",
+      "What it doesn't know: your hull, your tanks or your lake. It's a starting point, not an official standard, and your surfer is the best gauge.",
+    ],
+    faq: [
+      {
+        q: "Can you wakesurf behind any boat?",
+        a: "No. Surf only behind a boat whose propeller sits under the hull: an inboard V-drive or direct-drive. Traditional sterndrives and outboards put the prop right where a fallen surfer ends up. Discover Boating also lists jet boats and sterndrives with forward-facing props; evo doesn't, so check that your manufacturer sells it as a surf boat.",
+      },
+      {
+        q: "How much ballast do I need to wakesurf?",
+        a: "There's no single number. The guides agree on where: most of it in the back corner on the surf side, with smaller amounts forward. How much depends on your boat's capacity, which counts ballast, gear and every person aboard. Heavier riders and fuller boats generally need more, and you should only use factory ballast bags.",
+      },
+      {
+        q: "What speed should I wakesurf at?",
+        a: "Most sources land between 9 and 12 mph: Malibu says 9–12, Axis 10.8–11.2, Boating Magazine 10–12; Discover Boating says speeds range from 10 to 14. Start around 10 and adjust in small steps: less than 1 mph changes the wave.",
+      },
+      {
+        q: "How long should a wakesurf rope be?",
+        a: "Typically 20 to 25 feet, per Wakeboarding Magazine. A wakesurf rope is shorter and thicker than a wakeboard rope, with a small handle that's less likely to tangle in a fall.",
+      },
+      {
+        q: "Why is my wakesurf wave washing out?",
+        a: "Usually the ballast is too even, the surf gates or tabs aren't deployed, or the speed is off. Make the ballast lopsided toward the surf side, check the gates, hold 10–12 mph (Axis), move passengers to the surf side (evo), and drive a straight line (Boating Magazine).",
+      },
+      {
+        q: "Can kids wakesurf?",
+        a: "Yes, with the right setup. Federal rules require children under 13 to wear a life jacket while underway; Utah requires everyone 12 and under to wear one at all times aboard, and the towed rider must wear one too (inflatables don't count in Utah). Give them a smaller, clean wave and a slow pull-up. No source we found gives kid-specific speed or ballast numbers.",
+      },
+    ],
+    howIBuiltIt: [
+      "A pure TypeScript module where every rule carries the source it came from, plus a known-answer check script.",
+      "The whole setup lives in the URL, so a shared link recreates it exactly with no database and no personal data.",
+      "Share images (link preview and a phone-sized story image) are rendered on demand with next/og.",
+    ],
+    sources: sourcesFrom(WAKESURF_SOURCES),
+    related: { tools: ["board-size"], posts: ["kids-skateboard-snowboard-size-guide"] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: What we run on our Axis: boat model + year, your usual surf preset/ballast setup, speed you run for adults vs the kids, where you usually ride (e.g. Utah lakes), one thing you learned the hard way.]",
+  },
+  {
+    slug: "board-size",
+    name: "Board Size Finder: Skateboard, Snowboard & Wakesurf",
+    shortName: "Board Size Finder",
+    pillar: "ride",
+    emoji: "🛹",
+    tagline: "Shoe size, height and weight in; skateboard deck width, snowboard length and wakesurf board size out, with every chart's answer side by side.",
+    metaTitle: "Skateboard, Snowboard & Wakesurf Board Size Calculator for Kids and Adults",
+    metaDescription:
+      "What size board does my kid need? Enter shoe size, height and weight to get a skateboard deck width, snowboard length and wakesurf board size, with growing room and the charts behind it.",
+    quickAnswer:
+      "Skateboard deck width follows shoe size: most kids 8 and under ride decks around 7 inches, while teens and adults move to 7.5–8 inches and up. Kids' snowboards should stand between the chest and chin, but weight matters most, and don't size up much for growth. Wakesurf boards follow rider weight and how big your wave is.",
+    access: "open",
+    appHref: "/tools/board-size",
+    customPage: true,
+    lastModified: "2026-11-29",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "When I went looking for board sizes for my own kids, every retailer chart disagreed with the next one by half a shoe size or a quarter inch. So I put the charts side by side and built a calculator that shows the honest range instead of pretending there's one right answer.",
+    ],
+    howTo: [
+      "Pick a tab: Skateboard, Snowboard or Wakesurf.",
+      "Enter what you know: age, shoe size and height for a skateboard; height, weight, ability and boot size for a snowboard; weight for a wakesurf board.",
+      "Only know their age? Tick \"Buying as a gift\" for a safe range.",
+      "Check where the charts agree, and share the result with whoever is buying.",
+    ],
+    howItWorks: [
+      "For skateboards it checks four published charts (evo, Element, Warehouse Skateboards and Blue Tomato), shows each one's answer, and highlights the width where the most charts agree. Shoe size comes first because evo recommends sizing by it; youth sizes count as the same number in men's, and women's are men's minus 1.5 (Nike's chart).",
+      "For snowboards it combines evo's and Jones's charts, then applies Jones's centimeter adjustments for park, powder and beginners, plus a wide-board check from your boot size. For wakesurf boards it uses evo's chart by weight and style.",
+      "What it doesn't know: the specific board. Brands size their own models differently, so treat the range as a shortlist and check the brand's own chart.",
+    ],
+    faq: [
+      {
+        q: "What size skateboard for a 7-year-old?",
+        a: "About 7 inches wide is where the charts overlap: evo says 7\" or less for 8 and under, Warehouse Skateboards says a 7.0\" mini deck for ages 6–8, and Blue Tomato says 7–7.5\" for under-10s. Element runs wider (7.375–8\" for ages 6–12). Their shoe size narrows it down.",
+      },
+      {
+        q: "Does skateboard size go by shoe size or height?",
+        a: "Shoe size first: evo recommends choosing the deck by shoe size as a baseline, and the charts also list age and height as a fallback. Between widths, wider is more stable for cruising and ramps, and narrower is more nimble for flip tricks.",
+      },
+      {
+        q: "How do I size a kids' snowboard?",
+        a: "Stood on its tail, a kids' board should come up between the chest and chin (evo) or the chin and nose (Burton). Weight matters more than height (Burton, Jones), so use the weight chart and lean shorter for beginners and cautious riders.",
+      },
+      {
+        q: "Should I buy a bigger board so they can grow into it?",
+        a: "Not much bigger. Jones says don't size up too much, because a board that's too big makes first turns harder, and slightly small is still better than too big. Burton doesn't recommend oversizing for new and novice riders. None of the charts gives a safe number of extra centimeters.",
+      },
+      {
+        q: "What size wakesurf board do I need for my weight?",
+        a: "On evo's chart, a surf-style board is up to 4' for riders up to 110 lb, 4'–4'8\" for 100–170 lb, 4'8\"–5' for 150–200 lb, and 5'+ above 190 lb. Bigger boards are easier to learn on and suit smaller waves.",
+      },
+      {
+        q: "When can kids start snowboarding?",
+        a: "Resort minimums vary, so check the current ages. Snowbird's Chickadee lessons take ages 3–4 for skiing and snowboarding (fully potty trained), Brighton's group lessons are ages 4+, and Burton says most mountains have a minimum age of four.",
+      },
+    ],
+    howIBuiltIt: [
+      "Each chart is transcribed row by row into a typed table, including the overlaps and typos as printed, and a check script asserts known answers from each chart.",
+      "The \"where charts agree\" number counts how many charts cover each eighth of an inch.",
+      "The skateboard tab is also embedded on the homepage as a three-input sizer.",
+    ],
+    sources: [
+      ...sourcesFrom(BOARD_SOURCES),
+      { label: WAKESURF_SOURCES.evoBoard.label, url: WAKESURF_SOURCES.evoBoard.url, note: WAKESURF_SOURCES.evoBoard.note },
+      {
+        label: "Snowbird: Youth lessons (2026/27)",
+        url: "https://www.snowbird.com/guiding-lessons/programs/youth-lessons/",
+        note: "Chickadee lessons for ages 3–4 (skiing and snowboarding), fully potty trained.",
+      },
+      {
+        label: "Brighton Resort: Group lessons (2026/27)",
+        url: "https://www.brightonresort.com/lessons/group-lessons-old",
+        note: "Group lessons, including first-time snowboarders, ages 4+.",
+      },
+    ],
+    related: { tools: ["wakesurf-setup"], posts: ["kids-skateboard-snowboard-size-guide"] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: Our crew: what your kids ride, what size, and what you'd tell another parent; only what you're comfortable sharing, no names needed.]",
+  }
+);
+
+/** Display order (homepage, /tools, llms.txt, sitemap): the new calculators lead their pillar. */
+const TOOL_ORDER = [
+  "hyrox-readiness", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
+  "wakesurf-setup", "board-size",
+];
+tools.sort((a, b) => TOOL_ORDER.indexOf(a.slug) - TOOL_ORDER.indexOf(b.slug));
 
 /** Family links shown on /tools (these live on their own sites or pages). */
 export const familyLinks = [

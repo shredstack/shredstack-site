@@ -215,11 +215,14 @@ export function ToolPage({
   tool,
   app,
   afterQuickAnswer,
+  extra,
   publishedSlugs,
 }: {
   tool: Tool;
   app: ReactNode;
   afterQuickAnswer?: ReactNode;
+  /** Page-specific sections after "How it works" (e.g. the wakesurf safety section). */
+  extra?: ReactNode;
   publishedSlugs: Set<string>;
 }) {
   return (
@@ -266,6 +269,8 @@ export function ToolPage({
               <p key={p}>{p}</p>
             ))}
           </div>
+
+          {extra}
 
           {tool.notes?.map((note) => (
             <aside key={note.heading} className="mt-8 rounded-xl border border-surface-700 bg-surface-800/60 p-5">

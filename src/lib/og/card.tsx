@@ -99,3 +99,89 @@ export async function titleCard({ kicker, title, subtitle, accent = PALETTE.cyan
 }
 
 export { Brand };
+
+export interface ResultCardOptions {
+  format: "og" | "story";
+  kicker: string;
+  headline: string;
+  sub?: string;
+  rows: { label: string; value: string }[];
+  bars?: { label: string; fraction: number; text: string }[];
+  /** e.g. "What's yours? shredstack.net/tools/hyrox-readiness" */
+  footer: string;
+  accent?: string;
+}
+
+/** Share card for a tool result. Story format is portrait (1080×1920) for phone screenshots. */
+export async function resultCard({ format, kicker, headline, sub, rows, bars, footer, accent = PALETTE.cyan }: ResultCardOptions) {
+  const logo = await logoDataUrl();
+  const story = format === "story";
+  const size = story ? STORY_SIZE : OG_SIZE;
+  const scale = story ? 1.5 : 1;
+  // A landscape card with ballast bars has more to fit: tighten everything.
+  const compact = !story && Boolean(bars?.length);
+  const headSize = compact ? 52 : (headline.length > 22 ? 64 : 80) * scale;
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          background: `linear-gradient(160deg, ${PALETTE.bgDeep}, ${PALETTE.bg} 55%, #1e1b4b)`,
+          color: PALETTE.text,
+          padding: story ? "110px 84px" : compact ? "36px 56px" : "52px 64px",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <Brand logo={logo} size={story ? 72 : compact ? 40 : 48} />
+        <div style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 18 * scale }}>
+          <div style={{ display: "flex", fontSize: 26 * scale, color: accent, textTransform: "uppercase", letterSpacing: 2 }}>{kicker}</div>
+          <div style={{ display: "flex", fontSize: headSize, lineHeight: 1.05 }}>{headline}</div>
+          {sub && <div style={{ display: "flex", fontSize: (compact ? 24 : 30) * scale, color: PALETTE.muted, lineHeight: 1.3 }}>{sub}</div>}
+          <div style={{ display: "flex", flexDirection: story ? "column" : "row", flexWrap: "wrap", gap: 14 * scale, marginTop: compact ? 4 : 10 * scale }}>
+            {rows.map((r) => (
+              <div
+                key={r.label}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  background: PALETTE.card,
+                  border: `2px solid ${PALETTE.border}`,
+                  borderRadius: 18,
+                  padding: compact ? "8px 18px" : `${14 * scale}px ${20 * scale}px`,
+                  // Satori can't take undefined style values, so omit the key in story format.
+                  ...(story ? {} : { minWidth: 230 }),
+                }}
+              >
+                <div style={{ display: "flex", fontSize: 20 * scale, color: PALETTE.muted }}>{r.label}</div>
+                <div style={{ display: "flex", fontSize: (compact ? 28 : 34) * scale }}>{r.value}</div>
+              </div>
+            ))}
+          </div>
+          {bars && bars.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: compact ? 6 : 10 * scale, marginTop: compact ? 6 : 8 * scale }}>
+              {bars.map((b) => (
+                <div key={b.label} style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                  <div style={{ display: "flex", width: story ? 330 : 220, fontSize: 22 * scale, color: PALETTE.muted }}>{b.label}</div>
+                  <div style={{ display: "flex", flex: 1, height: (compact ? 12 : 18) * scale, borderRadius: 9 * scale, background: PALETTE.border }}>
+                    <div style={{ display: "flex", width: `${Math.round(Math.max(0.05, Math.min(1, b.fraction)) * 100)}%`, height: "100%", borderRadius: 9 * scale, background: accent }} />
+                  </div>
+                  <div style={{ display: "flex", width: story ? 260 : 170, fontSize: 20 * scale }}>{b.text}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ display: "flex", fontSize: story ? 32 : compact ? 22 : 26, color: PALETTE.text }}>{footer}</div>
+          <div style={{ display: "flex", height: 10 * scale, borderRadius: 5 * scale, background: RAINBOW }} />
+        </div>
+      </div>
+    ),
+    { ...size, headers: { "Cache-Control": "public, max-age=86400, s-maxage=86400" } }
+  );
+}
