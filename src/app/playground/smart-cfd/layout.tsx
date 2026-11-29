@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { buildMetadata } from '@/lib/seo';
+import { AppBreadcrumb } from '@/components/tools/AppBreadcrumb';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Smart CFD Insights (App)',
@@ -9,5 +10,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function SmartCfdLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <AppBreadcrumb toolSlug="pushpress-insights" toolName="Smart CFD Insights" />
+      {children}
+    </>
+  );
 }

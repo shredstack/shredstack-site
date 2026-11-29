@@ -8,13 +8,20 @@ export default function CfdDashboardPage() {
       {/* Breadcrumb bar */}
       <div className="bg-surface-900 border-b border-surface-700 px-4 py-3 flex items-center gap-2 text-sm shrink-0">
         <Link
-          href="/playground"
+          href="/tools"
           className="text-surface-400 hover:text-accent-400 transition-colors"
         >
-          Playground
+          Tools
         </Link>
         <span className="text-surface-600">/</span>
-        <span className="text-white font-medium">CFD Progress Dashboard</span>
+        <Link
+          href="/tools/pushpress-analyzer"
+          className="text-surface-400 hover:text-accent-400 transition-colors"
+        >
+          PushPress Analyzer
+        </Link>
+        <span className="text-surface-600">/</span>
+        <span className="text-white font-medium">App</span>
       </div>
 
       {/* Full-screen iframe */}

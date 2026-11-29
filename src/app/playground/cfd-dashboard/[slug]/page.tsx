@@ -12,17 +12,17 @@ export default function SavedCfdDashboardPage() {
       {/* Breadcrumb bar */}
       <div className="bg-surface-900 border-b border-surface-700 px-4 py-3 flex items-center gap-2 text-sm shrink-0">
         <Link
-          href="/playground"
+          href="/tools"
           className="text-surface-400 hover:text-accent-400 transition-colors"
         >
-          Playground
+          Tools
         </Link>
         <span className="text-surface-600">/</span>
         <Link
-          href="/playground/cfd-dashboard"
+          href="/tools/pushpress-analyzer"
           className="text-surface-400 hover:text-accent-400 transition-colors"
         >
-          CFD Dashboard
+          PushPress Analyzer
         </Link>
         <span className="text-surface-600">/</span>
         <span className="text-white font-medium">{slug}</span>

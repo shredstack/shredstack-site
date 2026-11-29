@@ -1,10 +1,10 @@
-import { TOOL_PILLARS, getTool, tools } from "@/data/tools";
+import { TOOL_PILLARS, getLandingTools, getTool } from "@/data/tools";
 import { titleCard } from "@/lib/og/card";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return tools.map((t) => ({ slug: t.slug }));
+  return getLandingTools().map((t) => ({ slug: t.slug }));
 }
 
 /** 1200×630 share image for an existing tool's landing page, from the registry. */

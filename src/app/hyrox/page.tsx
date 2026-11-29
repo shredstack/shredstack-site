@@ -3,6 +3,16 @@ import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { HYROX_RACE_LIST } from "@/lib/hyroxCheer/races";
 import { formatDateLong } from "@/lib/hyroxCheer/time";
+import { getTool, toolPath, type Tool } from "@/data/tools";
+import { POST_SLUGS } from "@/data/posts";
+import { getPublishedPosts } from "@/lib/blog/posts";
+import { SarahTodo } from "@/components/SarahTodo";
+import { AccessBadge, POST_TITLES } from "@/components/tools/ToolPage";
+
+// Re-render hourly so related posts appear once published.
+export const revalidate = 3600;
+
+const HYROX_TOOL_SLUGS = ["hyrox-readiness", "hyrox-tracker", "pushpress-analyzer"];
 
 export const metadata: Metadata = buildMetadata({
   title: "HYROX: Races, Tools & Training",
@@ -11,22 +21,78 @@ export const metadata: Metadata = buildMetadata({
   path: "/hyrox",
 });
 
-export default function HyroxPage() {
+export default async function HyroxPage() {
+  const hyroxTools = HYROX_TOOL_SLUGS.map(getTool).filter((t): t is Tool => Boolean(t));
+  const published = new Set((await getPublishedPosts()).map((p) => p.slug));
+  const relatedPosts = [POST_SLUGS.pushpress].filter((slug) => published.has(slug));
+
   return (
     <div className="py-16">
       <div className="section-container">
         <div className="max-w-3xl mb-12">
           <h1 className="text-4xl font-bold text-white mb-4">
-            <span className="text-gradient-rainbow">Hyrox</span>
+            <span className="text-gradient-rainbow">HYROX</span>: races, tools &amp; training
           </h1>
           <p className="text-xl text-surface-300">
-            Live cheer cards for Sarah&rsquo;s races &mdash; mark her time at every run and
-            station, see how she&rsquo;s pacing, and cheer her on from anywhere.
+            I came to HYROX from CrossFit. This is where my races live, plus the free tools I built to train
+            for them.
           </p>
         </div>
 
+        <section aria-labelledby="story-heading" className="mb-12 max-w-3xl">
+          <h2 id="story-heading" className="text-2xl font-bold text-white mb-3">My HYROX story so far</h2>
+          <p className="text-surface-300">
+            My official results live on{" "}
+            <a
+              href="https://www.hyresult.com/athlete/sarah-dorich"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-400 underline hover:text-accent-300"
+            >
+              HyResult
+            </a>
+            , and every race I&apos;ve tracked live is in the cheer cards below.
+          </p>
+          <SarahTodo className="mt-4">
+            [SARAH: my HYROX story so far: races done, division, result link.]
+          </SarahTodo>
+        </section>
+
+        <section aria-labelledby="tools-heading" className="mb-12">
+          <h2 id="tools-heading" className="text-2xl font-bold text-white mb-6">HYROX &amp; CrossFit tools</h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {hyroxTools.map((tool) => (
+              <Link key={tool.slug} href={toolPath(tool)} className="card group block p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-3xl" aria-hidden="true">{tool.emoji}</span>
+                  <AccessBadge tool={tool} />
+                </div>
+                <h3 className="mt-3 text-lg font-semibold text-white group-hover:text-accent-400 transition-colors">
+                  {tool.shortName}
+                </h3>
+                <p className="mt-1 text-sm text-surface-400">{tool.tagline}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {relatedPosts.length > 0 && (
+          <section aria-labelledby="posts-heading" className="mb-12">
+            <h2 id="posts-heading" className="text-2xl font-bold text-white mb-6">Related posts</h2>
+            <ul className="space-y-3">
+              {relatedPosts.map((slug) => (
+                <li key={slug}>
+                  <Link href={`/blog/${slug}`} className="text-accent-400 hover:text-accent-300 font-medium">
+                    {POST_TITLES[slug]} &rarr;
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section>
-          <h2 className="text-2xl font-bold text-white mb-6">Races</h2>
+          <h2 className="text-2xl font-bold text-white mb-6">Race cheer cards</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {HYROX_RACE_LIST.map((race) => (
               <Link

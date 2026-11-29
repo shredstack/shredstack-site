@@ -55,6 +55,9 @@ export interface Tool {
   appHref: string;
   /** True when the app is embedded on the landing page itself (no separate CTA page). */
   embedded?: boolean;
+  /** True for tools with their own route folder (the new calculators); false = the shared
+   * /tools/[slug] landing-page template. */
+  customPage?: boolean;
   /** YYYY-MM-DD; drives the sitemap and the visible "Last updated". */
   lastModified: string;
   /** schema.org SoftwareApplication applicationCategory. */
@@ -118,7 +121,7 @@ export const tools: Tool[] = [
       "I log my CrossFit workouts in PushPress, and for a long time that history was just a scroll of scores I never looked back at. As a data engineer, making training decisions on vibes when I had the data sitting right there started to bug me, so I built the dashboard I wanted.",
     ],
     howTo: [
-      "Get your score export from PushPress as a CSV file (the PushPress post walks through it).",
+      "Get your score export from PushPress as a CSV file. If you can't find an export option, ask a coach: what members can see depends on how your gym has PushPress set up.",
       "Drop the CSV onto the analyzer below. Nothing needs editing first.",
       "Start on Overview for your Rx trend, then check Movement Analysis and Lift Progression.",
       "Open Next Rx Move for the movements most worth working on.",
@@ -419,6 +422,11 @@ export const familyLinks = [
     external: false,
   },
 ] as const;
+
+/** Tools rendered by the shared /tools/[slug] landing-page template. */
+export function getLandingTools(): Tool[] {
+  return tools.filter((t) => !t.customPage);
+}
 
 export function getTool(slug: string): Tool | undefined {
   return tools.find((t) => t.slug === slug);
