@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db, blogPosts, type BlogPost } from "@/db";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -16,6 +16,7 @@ async function getBlogPosts(): Promise<BlogPost[]> {
     const posts = await db
       .select()
       .from(blogPosts)
+      .where(eq(blogPosts.published, true))
       .orderBy(desc(blogPosts.createdAt));
     return posts;
   } catch (error) {
@@ -34,9 +35,8 @@ function formatDate(date: Date | null): string {
 }
 
 export default async function BlogPage() {
-  const allPosts = await getBlogPosts();
-  const publishedPosts = allPosts.filter(post => post.published);
-  const upcomingPosts = allPosts.filter(post => !post.published);
+  // Only published posts are ever queried: drafts (and their titles) never reach this page.
+  const publishedPosts = await getBlogPosts();
 
   return (
     <div className="py-16">
@@ -123,42 +123,6 @@ export default async function BlogPage() {
               </div>
             </div>
           </div>
-        )}
-
-        {/* Upcoming Posts Preview */}
-        {upcomingPosts.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-bold text-white mb-6">Upcoming Posts</h2>
-            <div className="space-y-6">
-              {upcomingPosts.map((post) => (
-                <article
-                  key={post.slug}
-                  className="card p-6 relative overflow-hidden opacity-75"
-                >
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-${post.color}`} />
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-400 rounded-full border border-surface-600">
-                      Coming Soon
-                    </span>
-                    <div className="flex gap-2">
-                      {(post.tags ?? []).map((tag, i) => (
-                        <span
-                          key={tag}
-                          className={`tag ${i % 2 === 0 ? 'tag-primary' : 'tag-accent'}`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-semibold text-surface-300 mb-2">
-                    {post.title}
-                  </h3>
-                  <p className="text-surface-500">{post.excerpt}</p>
-                </article>
-              ))}
-            </div>
-          </section>
         )}
 
         {/* Newsletter CTA */}

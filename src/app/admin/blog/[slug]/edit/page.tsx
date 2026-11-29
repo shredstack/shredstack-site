@@ -1,26 +1,43 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import BlogPostEditor from "@/components/BlogPostEditor";
-import { db } from "@/db";
-import { blogPosts } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import type { BlogPost } from "@/db/schema";
+import { adminHeaders, signOutAndReload } from "@/lib/admin-client";
 
-interface EditBlogPostPageProps {
-  params: Promise<{ slug: string }>;
-}
+/**
+ * Loads the post through the admin-authenticated API instead of reading the database during
+ * server render, so a draft's content never ships to a browser that hasn't signed in.
+ */
+export default function EditBlogPostPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const [post, setPost] = useState<BlogPost | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "not-found" | "unauthorized" | "error">("loading");
 
-export default async function EditBlogPostPage({ params }: EditBlogPostPageProps) {
-  const { slug } = await params;
-
-  const [post] = await db
-    .select()
-    .from(blogPosts)
-    .where(eq(blogPosts.slug, slug))
-    .limit(1);
-
-  if (!post) {
-    notFound();
-  }
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch(`/api/blog/${encodeURIComponent(slug)}`, {
+          headers: adminHeaders(),
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (response.status === 401) return setState("unauthorized");
+        if (response.status === 404) return setState("not-found");
+        if (!response.ok) return setState("error");
+        setPost(await response.json());
+        setState("ready");
+      } catch {
+        if (!cancelled) setState("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   return (
     <div className="py-8">
@@ -35,7 +52,7 @@ export default async function EditBlogPostPage({ params }: EditBlogPostPageProps
                 </Link>
               </li>
               <li>/</li>
-              <li className="text-white truncate max-w-[200px]">{post.title}</li>
+              <li className="text-white truncate max-w-[200px]">{post?.title ?? slug}</li>
             </ol>
           </nav>
 
@@ -47,11 +64,28 @@ export default async function EditBlogPostPage({ params }: EditBlogPostPageProps
             </p>
           </div>
 
-          {/* Editor Card */}
-          <div className="card p-6 md:p-8 relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rainbow-indigo via-rainbow-cyan to-rainbow-teal" />
-            <BlogPostEditor mode="edit" post={post} />
-          </div>
+          {state === "loading" && (
+            <div className="flex justify-center py-16">
+              <div className="animate-spin h-8 w-8 border-2 border-primary-500 border-t-transparent rounded-full" />
+            </div>
+          )}
+          {state === "not-found" && <p className="text-surface-400">No post with that slug.</p>}
+          {state === "error" && <p className="text-red-400">Couldn&apos;t load the post. Check the server logs.</p>}
+          {state === "unauthorized" && (
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+              The server rejected this session.{" "}
+              <button type="button" onClick={signOutAndReload} className="underline hover:text-red-200">
+                Sign in again
+              </button>
+            </div>
+          )}
+
+          {state === "ready" && post && (
+            <div className="card p-6 md:p-8 relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rainbow-indigo via-rainbow-cyan to-rainbow-teal" />
+              <BlogPostEditor mode="edit" post={post} />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -3,6 +3,9 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { BlogPost } from "@/db/schema";
+import { BlogMarkdown } from "@/components/BlogMarkdown";
+import { adminHeaders } from "@/lib/admin-client";
+import { countSarahMarkers } from "@/lib/blog/markdown";
 
 interface BlogPostEditorProps {
   post?: BlogPost;
@@ -23,6 +26,7 @@ export default function BlogPostEditor({ post, mode }: BlogPostEditorProps) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "saving" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [tab, setTab] = useState<"write" | "preview">("write");
 
   const [formData, setFormData] = useState({
     slug: post?.slug || "",
@@ -33,6 +37,8 @@ export default function BlogPostEditor({ post, mode }: BlogPostEditorProps) {
     tags: post?.tags?.join(", ") || "",
     color: post?.color || "rainbow-cyan",
   });
+
+  const sarahMarkers = countSarahMarkers(formData.title, formData.excerpt, formData.content);
 
   const generateSlug = (title: string) => {
     return title
@@ -75,7 +81,7 @@ export default function BlogPostEditor({ post, mode }: BlogPostEditorProps) {
 
       const response = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload),
       });
 
@@ -157,11 +163,40 @@ export default function BlogPostEditor({ post, mode }: BlogPostEditorProps) {
 
       {/* Content */}
       <div>
-        <label htmlFor="content" className="block text-sm font-medium text-surface-300 mb-2">
-          Content <span className="text-red-400">*</span>
-          <span className="text-surface-500 font-normal ml-2">— Supports basic markdown-like formatting</span>
-        </label>
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-2">
+          <label htmlFor="content" className="block text-sm font-medium text-surface-300">
+            Content <span className="text-red-400">*</span>
+            <span className="text-surface-500 font-normal ml-2">— Markdown (GFM: lists, tables, images; no raw HTML)</span>
+          </label>
+          <div role="tablist" aria-label="Editor mode" className="flex rounded-lg border border-surface-600 p-1">
+            {(["write", "preview"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`rounded-md px-3 py-1 text-sm font-medium capitalize transition-colors ${
+                  tab === t ? "bg-primary-500/20 text-primary-300" : "text-surface-400 hover:text-white"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        {tab === "preview" && (
+          <div className="rounded-lg border border-surface-600 bg-surface-900/60 p-6 min-h-[20rem]">
+            <p className="mb-4 text-xs uppercase tracking-wider text-surface-500">
+              Preview (only you can see this; drafts are not public)
+            </p>
+            <h1 className="text-3xl font-bold text-white mb-3">{formData.title || "Untitled"}</h1>
+            <p className="text-lg text-surface-400 mb-8">{formData.excerpt}</p>
+            <BlogMarkdown content={formData.content} postSlug={formData.slug || "preview"} />
+          </div>
+        )}
         <textarea
+          hidden={tab !== "write"}
           id="content"
           rows={15}
           required
@@ -225,6 +260,14 @@ const example = 'Hello World';
           </div>
         </div>
       </div>
+
+      {sarahMarkers > 0 && (
+        <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg text-sm text-yellow-300">
+          This post still has <strong>{sarahMarkers}</strong> <code>[SARAH: ...]</code> placeholder
+          {sarahMarkers === 1 ? "" : "s"}. Fill them in before publishing; the server won&apos;t publish a post
+          that still has one.
+        </div>
+      )}
 
       {/* Published Toggle */}
       <div className="flex items-center gap-3">
@@ -295,7 +338,7 @@ const example = 'Hello World';
           Cancel
         </button>
 
-        {mode === "edit" && post && (
+        {mode === "edit" && post?.published && (
           <a
             href={`/blog/${post.slug}`}
             target="_blank"
@@ -305,7 +348,7 @@ const example = 'Hello World';
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
-            Preview
+            View live post
           </a>
         )}
       </div>

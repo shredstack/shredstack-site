@@ -1,28 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, blogPosts } from '@/db';
 import { eq } from 'drizzle-orm';
+import { isAdminRequest, requireAdmin } from '@/lib/admin-auth';
+import { countSarahMarkers } from '@/lib/blog/markdown';
 
-// GET /api/blog/[slug] - Get a single blog post
+// GET /api/blog/[slug] - A published post, or any post for the admin.
+// Drafts answer 404 (not 401) to everyone else, so their slugs don't leak.
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
     const { slug } = await params;
+    const isAdmin = isAdminRequest(request);
 
     const posts = await db
       .select()
       .from(blogPosts)
       .where(eq(blogPosts.slug, slug));
 
-    if (posts.length === 0) {
+    const post = posts[0];
+    if (!post || (!post.published && !isAdmin)) {
       return NextResponse.json(
         { error: 'Blog post not found' },
         { status: 404 }
       );
     }
 
-    return NextResponse.json(posts[0]);
+    return NextResponse.json(post, {
+      headers: { 'Cache-Control': isAdmin ? 'no-store' : 'public, max-age=60' },
+    });
   } catch (error) {
     console.error('Error fetching blog post:', error);
     return NextResponse.json(
@@ -32,15 +39,39 @@ export async function GET(
   }
 }
 
-// PUT /api/blog/[slug] - Update a blog post
+// PUT /api/blog/[slug] - Update a blog post (admin only)
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const { slug } = await params;
     const body = await request.json();
     const { title, excerpt, content, published, tags, color } = body;
+
+    const [existing] = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug));
+    if (!existing) {
+      return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
+    }
+
+    // A post that still has [SARAH: ...] placeholders can never go public.
+    const willBePublished = published ?? existing.published;
+    if (willBePublished) {
+      const markers = countSarahMarkers(
+        title ?? existing.title,
+        excerpt ?? existing.excerpt,
+        content ?? existing.content,
+      );
+      if (markers > 0) {
+        return NextResponse.json(
+          { error: `Can't publish: the post still has ${markers} [SARAH: ...] placeholder(s) to fill.` },
+          { status: 422 }
+        );
+      }
+    }
 
     const result = await db
       .update(blogPosts)
@@ -73,11 +104,14 @@ export async function PUT(
   }
 }
 
-// DELETE /api/blog/[slug] - Delete a blog post
+// DELETE /api/blog/[slug] - Delete a blog post (admin only)
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const { slug } = await params;
 

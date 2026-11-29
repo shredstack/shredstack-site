@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { db } from '@/db';
 import {
   mobilityExercises,
@@ -9,6 +10,11 @@ import { hydrateExercises } from '@/lib/mobility/program';
 import AdminClient from './components/AdminClient';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Mobility Admin',
+  robots: { index: false, follow: false },
+};
 
 export default async function MobilityAdminPage() {
   const [exerciseRows, dayRows, videoRows] = await Promise.all([

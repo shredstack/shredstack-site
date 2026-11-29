@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { partners } from "@/data/partners";
+import { adminHeaders, signOutAndReload } from "@/lib/admin-client";
 
 type Range = "7" | "30" | "90" | "all";
 
@@ -133,7 +134,7 @@ export default function AdminAffiliatesPage() {
     setError(null);
     try {
       const response = await fetch(`/api/admin/affiliates/stats?days=${r}`, {
-        headers: { "x-admin-password": sessionStorage.getItem("admin_password") ?? "" },
+        headers: adminHeaders(),
         cache: "no-store",
       });
       if (response.status === 401) {
@@ -167,11 +168,7 @@ export default function AdminAffiliatesPage() {
   const chartData = useMemo(() => (stats ? buildChartData(stats, seriesSlugs) : []), [stats, seriesSlugs]);
   const dashboards = partners.filter((p) => p.status !== "ended");
 
-  const signInAgain = () => {
-    sessionStorage.removeItem("admin_authenticated");
-    sessionStorage.removeItem("admin_password");
-    window.location.reload();
-  };
+  const signInAgain = signOutAndReload;
 
   return (
     <div className="py-12">
