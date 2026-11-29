@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { getFeaturedPartners } from "@/data/partners";
@@ -7,10 +8,11 @@ import { AffiliateLink } from "@/components/affiliate/AffiliateLink";
 import { DiscountCode } from "@/components/affiliate/DiscountCode";
 import { SOCIAL_LINKS, SocialIcon } from "@/components/SocialLinks";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Links",
-  description: "Sarah Dorich · ShredStack: brands I support, blog, Hyrox, projects and more.",
-};
+  description: "Sarah Dorich · ShredStack: free tools, brands I support, blog, HYROX, projects and more.",
+  path: "/links",
+});
 
 const SITE_LINKS = [
   { href: "/partners", label: "Brands I Support" },

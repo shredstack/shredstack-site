@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "Learn more about Sarah Dorich - AI & Data Engineer.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "About Sarah Dorich",
+  description:
+    "Sarah Dorich is an AI & data engineer at Locumsmart who builds free tools for CrossFit, HYROX, board sports and family life, and shares them on ShredStack.",
+  path: "/about",
+});
 
 const skills = {
   "Languages & Frameworks": [

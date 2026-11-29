@@ -1,25 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db, blogPosts, type BlogPost } from "@/db";
-import { and, eq } from "drizzle-orm";
+import { getPublishedPost } from "@/lib/blog/posts";
+import { buildMetadata } from "@/lib/seo";
 import { AffiliateDisclosure } from "@/components/affiliate/AffiliateDisclosure";
 import { BlogMarkdown } from "@/components/BlogMarkdown";
 import { getLinkedPartners } from "@/lib/blog/markdown";
-
-/** Published posts only: drafts are never rendered publicly (admins preview them in the editor). */
-async function getBlogPost(slug: string): Promise<BlogPost | null> {
-  try {
-    const posts = await db
-      .select()
-      .from(blogPosts)
-      .where(and(eq(blogPosts.slug, slug), eq(blogPosts.published, true)));
-    return posts.length > 0 ? posts[0] : null;
-  } catch (error) {
-    console.error('Error fetching blog post:', error);
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -27,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     return {
@@ -36,10 +22,14 @@ export async function generateMetadata({
     };
   }
 
-  return {
+  return buildMetadata({
     title: post.title,
     description: post.excerpt,
-  };
+    path: `/blog/${post.slug}`,
+    type: "article",
+    publishedTime: post.createdAt?.toISOString(),
+    modifiedTime: post.updatedAt?.toISOString(),
+  });
 }
 
 function formatDate(date: Date | null): string {
@@ -57,7 +47,7 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     notFound();

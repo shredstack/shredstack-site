@@ -1,29 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { db, blogPosts, type BlogPost } from "@/db";
-import { desc, eq } from "drizzle-orm";
+import { getPublishedPosts } from "@/lib/blog/posts";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Blog",
-  description: "Technical articles, tutorials, and thoughts from Sarah Dorich.",
-};
+  description:
+    "Posts from Sarah Dorich: the stories and real numbers behind ShredStack's free tools, from CrossFit and HYROX training data to board sizing and parenting.",
+  path: "/blog",
+});
 
 // Force dynamic rendering to always fetch fresh data
 export const dynamic = 'force-dynamic';
-
-async function getBlogPosts(): Promise<BlogPost[]> {
-  try {
-    const posts = await db
-      .select()
-      .from(blogPosts)
-      .where(eq(blogPosts.published, true))
-      .orderBy(desc(blogPosts.createdAt));
-    return posts;
-  } catch (error) {
-    console.error('Error fetching blog posts:', error);
-    return [];
-  }
-}
 
 function formatDate(date: Date | null): string {
   if (!date) return '';
@@ -36,7 +24,7 @@ function formatDate(date: Date | null): string {
 
 export default async function BlogPage() {
   // Only published posts are ever queried: drafts (and their titles) never reach this page.
-  const publishedPosts = await getBlogPosts();
+  const publishedPosts = await getPublishedPosts();
 
   return (
     <div className="py-16">

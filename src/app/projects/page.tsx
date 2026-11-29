@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { ProjectCard } from "@/components/ProjectCard";
 import {
   getPersonalProjects,
   getProfessionalProjects,
 } from "@/data/projects";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Projects",
-  description: "Explore Sarah's projects - from nutrition apps to data engineering.",
-};
+  description:
+    "Sarah Dorich's personal and professional projects: StoryBloom, FuelRx, DragonHub, ShredTrack, data platforms, MCP servers and more.",
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   const personalProjects = getPersonalProjects();

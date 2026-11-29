@@ -26,7 +26,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm text-surface-400">
-              AI & Data Engineer building cool things.
+              Free tools from an active Utah family, built by the mom who codes.
             </p>
           </div>
 
@@ -36,6 +36,9 @@ export function Footer() {
               Navigation
             </h3>
             <div className="flex flex-col gap-2">
+              <Link href="/tools" className="text-sm hover:text-accent-400 transition-colors">
+                Free Tools
+              </Link>
               <Link href="/about" className="text-sm hover:text-accent-400 transition-colors">
                 About
               </Link>
@@ -44,6 +47,12 @@ export function Footer() {
               </Link>
               <Link href="/blog" className="text-sm hover:text-accent-400 transition-colors">
                 Blog
+              </Link>
+              <Link href="/hyrox" className="text-sm hover:text-accent-400 transition-colors">
+                HYROX
+              </Link>
+              <Link href="/pta" className="text-sm hover:text-accent-400 transition-colors">
+                PTA
               </Link>
               <Link href="/partners" className="text-sm hover:text-accent-400 transition-colors">
                 Partners
@@ -54,6 +63,9 @@ export function Footer() {
               <Link href="/disclosure" className="text-sm hover:text-accent-400 transition-colors">
                 Affiliate Disclosure
               </Link>
+              <a href="/blog/rss.xml" className="text-sm hover:text-accent-400 transition-colors">
+                RSS Feed
+              </a>
             </div>
           </div>
 

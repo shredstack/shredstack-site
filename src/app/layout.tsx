@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { ConditionalChrome } from "@/components/ConditionalChrome";
-import { GOOGLE_SITE_VERIFICATION, SITE_URL } from "@/lib/site";
+import { GOOGLE_SITE_VERIFICATION, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { JsonLd, siteSchema } from "@/components/JsonLd";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -17,19 +18,22 @@ const firaCode = Fira_Code({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ShredStack | Sarah Dorich",
-    template: "%s | ShredStack",
+    default: "ShredStack: Free Tools for Family, Fitness & Board Sports",
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "AI & Data Engineer building cool things. Projects, blog, and playground.",
-  keywords: [
-    "software engineer",
-    "data engineer",
-    "AI",
-    "machine learning",
-    "Next.js",
-    "TypeScript",
-  ],
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: "Sarah Dorich", url: absoluteUrl("/about") }],
+  creator: "Sarah Dorich",
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+  alternates: {
+    types: { "application/rss+xml": [{ url: "/blog/rss.xml", title: `${SITE_NAME} Blog` }] },
+  },
   icons: {
     icon: "/shredstack_logo.png",
     apple: "/shredstack_logo.png",
@@ -54,6 +58,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${firaCode.variable}`}>
       <body className="min-h-screen flex flex-col font-sans">
+        <JsonLd data={siteSchema()} />
         <ConditionalChrome>{children}</ConditionalChrome>
         {SiteAnalytics && <SiteAnalytics />}
       </body>

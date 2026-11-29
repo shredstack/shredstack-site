@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ProjectCard } from "@/components/ProjectCard";
 import {
@@ -8,6 +9,15 @@ import { getFeaturedPartners } from "@/data/partners";
 import { PLACEMENTS } from "@/lib/affiliate/placements";
 import { AffiliateDisclosure } from "@/components/affiliate/AffiliateDisclosure";
 import { PartnerCard } from "@/components/affiliate/PartnerCard";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "ShredStack: Free Tools for Family, Fitness & Board Sports",
+  description:
+    "Free calculators and trackers from a mom who codes: wakesurf boat setup, kids' board sizing, CrossFit-to-HYROX readiness, PushPress analysis, and the stories behind them.",
+  path: "/",
+  absoluteTitle: true,
+});
 
 export default function Home() {
   const featuredPartners = getFeaturedPartners().slice(0, 3);

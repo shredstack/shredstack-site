@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { HYROX_RACE_LIST } from "@/lib/hyroxCheer/races";
 import { formatDateLong } from "@/lib/hyroxCheer/time";
 
-export const metadata: Metadata = {
-  title: "Hyrox | ShredStack",
-  description: "Race-day cheer trackers for Sarah's HYROX races.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "HYROX: Races, Tools & Training",
+  description:
+    "Sarah's HYROX races and live cheer cards, plus free HYROX tools: a CrossFit-to-HYROX readiness check, a 24-week training tracker and a PushPress analyzer.",
+  path: "/hyrox",
+});
 
 export default function HyroxPage() {
   return (
