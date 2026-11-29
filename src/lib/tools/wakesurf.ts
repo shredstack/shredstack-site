@@ -168,7 +168,7 @@ export function driveVerdict(drive: Drive): { verdict: DriveVerdict; text: strin
     case "outboard":
       return {
         verdict: "stop",
-        text: "Don't wakesurf behind this boat. Wakesurfers ride a few feet from the transom, and on a traditional sterndrive or an outboard the propeller sits right there: evo warns it \"can lead to serious injury or even death\", and Discover Boating says these boats \"should never be used for surfing\".",
+        text: "Wakesurfers ride a few feet from the transom, and on a traditional sterndrive or an outboard the propeller sits right there: evo warns it \"can lead to serious injury or even death\", and Discover Boating says these boats \"should never be used for surfing\".",
         sources: ["evoSetup", "dbSafety"],
       };
     case "unsure":
