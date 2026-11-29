@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,20 +35,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const partner = findPartner(slug);
-  if (!partner) return { title: "Partner Not Found" };
+  if (!partner) return { title: "Partner Not Found", robots: { index: false, follow: false } };
 
-  return {
+  return buildMetadata({
     title: `${partner.name} | Partners`,
     description: partner.tagline,
-    openGraph: {
-      title: partner.name,
-      description: partner.tagline,
-      ...(partner.heroImage && {
-        images: [{ url: partner.heroImage.src, alt: partner.heroImage.alt }],
-      }),
-    },
-  };
+    path: `/partners/${partner.slug}`,
+    ...(partner.heroImage ? { ogImage: partner.heroImage.src, ogImageAlt: partner.heroImage.alt } : {}),
+  });
 }
+
 
 function formatExpiry(date: string): string {
   const parsed = new Date(`${date}T00:00:00`);

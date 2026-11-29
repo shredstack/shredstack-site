@@ -15,9 +15,12 @@ const CHROMELESS_PATTERN = /^\/hyrox\/[^/]+\/?$/;
 // is designed as a single self-contained column, so it also skips the chrome.
 const CHROMELESS_PATHS = new Set(["/links", "/links/"]);
 
+// Embeddable tool copies (/tools/<slug>/embed) render inside other sites' iframes.
+const EMBED_PATTERN = /^\/tools\/[^/]+\/embed\/?$/;
+
 export function ConditionalChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const chromeless = CHROMELESS_PATTERN.test(pathname) || CHROMELESS_PATHS.has(pathname);
+  const chromeless = CHROMELESS_PATTERN.test(pathname) || CHROMELESS_PATHS.has(pathname) || EMBED_PATTERN.test(pathname);
 
   if (chromeless) {
     return <main className="flex-1">{children}</main>;

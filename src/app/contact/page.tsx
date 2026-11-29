@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent } from "react";
+import { getTool } from "@/data/tools";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -11,6 +12,17 @@ export default function ContactPage() {
   });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  // /contact?topic=<tool-slug> (the private-beta CTAs) pre-fills the subject.
+  useEffect(() => {
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    const tool = topic ? getTool(topic) : undefined;
+    if (tool) {
+      setFormData((prev) =>
+        prev.subject ? prev : { ...prev, subject: `${tool.access === "private-beta" ? "Private beta access" : "Question"}: ${tool.shortName}` }
+      );
+    }
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

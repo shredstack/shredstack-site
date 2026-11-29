@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Playground",
-  description: "Interactive experiments, demos, and data visualizations.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Playground: Experiments & Demos",
+  description:
+    "Sarah's experiments and older demos: the interactive apps behind ShredStack's free tools, plus works in progress.",
+  path: "/playground",
+});
 
 const liveExperiments = [
   {

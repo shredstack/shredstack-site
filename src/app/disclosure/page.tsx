@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { RELATIONSHIP_LABELS, getActivePartners, getCurrentRelationships } from "@/data/partners";
 import { ExperienceBadge } from "@/components/affiliate/ExperienceBadge";
@@ -6,10 +7,11 @@ import { ExperienceBadge } from "@/components/affiliate/ExperienceBadge";
 // Bump when the policy text below changes (not when partners change; that list is generated).
 const LAST_UPDATED = "2026-11-25";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Affiliate Disclosure",
   description: "How affiliate links work on ShredStack, which brands I partner with, and what we log.",
-};
+  path: "/disclosure",
+});
 
 function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { getActivePartners, getFeaturedPartners, getPartnersByCategory } from "@/data/partners";
 import { PLACEMENTS } from "@/lib/affiliate/placements";
@@ -15,15 +16,12 @@ const DESCRIPTION =
 
 const ogImage = getFeaturedPartners().find((p) => p.heroImage)?.heroImage;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Brands I Support",
   description: DESCRIPTION,
-  openGraph: {
-    title: "Brands I Support",
-    description: DESCRIPTION,
-    images: [ogImage ? { url: ogImage.src, alt: ogImage.alt } : { url: "/shredstack_logo.png", alt: "ShredStack" }],
-  },
-};
+  path: "/partners",
+  ...(ogImage ? { ogImage: ogImage.src, ogImageAlt: ogImage.alt } : {}),
+});
 
 export default function PartnersPage() {
   const active = getActivePartners();

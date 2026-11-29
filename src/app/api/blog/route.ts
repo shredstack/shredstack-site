@@ -1,48 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, blogPosts } from '@/db';
 import { desc, eq } from 'drizzle-orm';
+import { isAdminRequest, requireAdmin } from '@/lib/admin-auth';
+import { countSarahMarkers } from '@/lib/blog/markdown';
+import { parseSeoFields } from '@/lib/blog/fields';
 
-// GET /api/blog - Get all published blog posts
+const listColumns = {
+  id: blogPosts.id,
+  slug: blogPosts.slug,
+  title: blogPosts.title,
+  excerpt: blogPosts.excerpt,
+  published: blogPosts.published,
+  tags: blogPosts.tags,
+  color: blogPosts.color,
+  createdAt: blogPosts.createdAt,
+  updatedAt: blogPosts.updatedAt,
+  publishedAt: blogPosts.publishedAt,
+};
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// GET /api/blog - Published posts. `?all=true` (drafts included) requires the admin password.
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const includeUnpublished = searchParams.get('all') === 'true';
-
-    let posts;
+    const includeUnpublished = request.nextUrl.searchParams.get('all') === 'true';
     if (includeUnpublished) {
-      posts = await db
-        .select({
-          id: blogPosts.id,
-          slug: blogPosts.slug,
-          title: blogPosts.title,
-          excerpt: blogPosts.excerpt,
-          published: blogPosts.published,
-          tags: blogPosts.tags,
-          color: blogPosts.color,
-          createdAt: blogPosts.createdAt,
-          updatedAt: blogPosts.updatedAt,
-        })
-        .from(blogPosts)
-        .orderBy(desc(blogPosts.createdAt));
-    } else {
-      posts = await db
-        .select({
-          id: blogPosts.id,
-          slug: blogPosts.slug,
-          title: blogPosts.title,
-          excerpt: blogPosts.excerpt,
-          published: blogPosts.published,
-          tags: blogPosts.tags,
-          color: blogPosts.color,
-          createdAt: blogPosts.createdAt,
-          updatedAt: blogPosts.updatedAt,
-        })
-        .from(blogPosts)
-        .where(eq(blogPosts.published, true))
-        .orderBy(desc(blogPosts.createdAt));
+      const denied = requireAdmin(request);
+      if (denied) return denied;
     }
 
-    return NextResponse.json(posts);
+    const posts = includeUnpublished
+      ? await db.select(listColumns).from(blogPosts).orderBy(desc(blogPosts.createdAt))
+      : await db
+          .select(listColumns)
+          .from(blogPosts)
+          .where(eq(blogPosts.published, true))
+          .orderBy(desc(blogPosts.createdAt));
+
+    return NextResponse.json(posts, {
+      headers: { 'Cache-Control': isAdminRequest(request) ? 'no-store' : 'public, max-age=60' },
+    });
   } catch (error) {
     console.error('Error fetching blog posts:', error);
     return NextResponse.json(
@@ -52,8 +49,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/blog - Create a new blog post
+// POST /api/blog - Create a new blog post (admin only)
 export async function POST(request: NextRequest) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { slug, title, excerpt, content, published, tags, color } = body;
@@ -62,6 +62,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
+      );
+    }
+    if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
+      return NextResponse.json(
+        { error: 'Slug must be lowercase letters, numbers and single hyphens' },
+        { status: 400 }
+      );
+    }
+
+    const seo = parseSeoFields(body);
+    if ('error' in seo) {
+      return NextResponse.json({ error: seo.error }, { status: 400 });
+    }
+
+    if (published && countSarahMarkers(title, excerpt, content, seo.fields.description, seo.fields.seoTitle, JSON.stringify(seo.fields.faq ?? [])) > 0) {
+      return NextResponse.json(
+        { error: "Can't publish: the post still has [SARAH: ...] placeholders to fill." },
+        { status: 422 }
       );
     }
 
@@ -75,6 +93,8 @@ export async function POST(request: NextRequest) {
         published: published || false,
         tags: tags || [],
         color: color || 'rainbow-cyan',
+        ...seo.fields,
+        ...(published ? { publishedAt: new Date() } : {}),
       })
       .returning();
 

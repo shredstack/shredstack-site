@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkAdminPassword } from "@/lib/admin-auth";
 
 export async function POST(request: NextRequest) {
   try {
     const { password } = await request.json();
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    const auth = checkAdminPassword(typeof password === "string" ? password : null);
 
-    if (!adminPassword) {
+    if (auth === "not-configured") {
       console.error("ADMIN_PASSWORD environment variable not set");
       return NextResponse.json(
         { error: "Admin authentication not configured" },
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (password === adminPassword) {
+    if (auth === "ok") {
       return NextResponse.json({ success: true });
     }
 

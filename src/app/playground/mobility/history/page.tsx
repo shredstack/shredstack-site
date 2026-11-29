@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import { db } from '@/db';
 import {
   mobilityExercises,
@@ -9,6 +11,13 @@ import {
 import { asc, desc, gte, inArray } from 'drizzle-orm';
 import { hydrateExercises } from '@/lib/mobility/program';
 import HistoryClient from './components/HistoryClient';
+
+export const metadata: Metadata = buildMetadata({
+  title: 'Mobility Tracker History (App)',
+  description: "Which days of Sarah's 3-day mobility program were completed, and when.",
+  path: '/tools/mobility-tracker',
+  ogImage: '/tools/mobility-tracker/og',
+});
 
 export const dynamic = 'force-dynamic';
 

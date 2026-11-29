@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "PTA | ShredStack",
-  description: "PTA events and resources.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "PTA",
+  description:
+    "PTA events, resources and interactive tools for our school community, including the Draper Elementary Field Day station map.",
+  path: "/pta",
+});
 
 const events = [
   {

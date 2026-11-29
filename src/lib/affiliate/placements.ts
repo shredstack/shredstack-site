@@ -16,6 +16,8 @@ export const PLACEMENTS = {
   /** Prefix; full id is `blog-<post-slug>` (see blogPlacement). */
   blogPrefix: "blog-",
   share: "share",
+  /** RIDGE Ramps tie-in on the Board Size Finder's skateboard tab. */
+  toolBoardSize: "tool-board-size",
   /** Stored when a /go link has no `src` (e.g. a link texted to a friend). */
   direct: "direct",
   /** Stored when `src` is present but invalid. */

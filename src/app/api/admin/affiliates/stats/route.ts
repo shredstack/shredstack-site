@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { count, desc, gte, sql, type SQL } from "drizzle-orm";
-import { checkAdminPassword } from "@/lib/admin-auth";
+import { checkAdminPassword, ADMIN_PASSWORD_HEADER } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ const ALLOWED_DAYS = new Set(["7", "30", "90"]);
 
 export async function GET(request: NextRequest) {
   // Server-side password check BEFORE touching the database.
-  const auth = checkAdminPassword(request.headers.get("x-admin-password"));
+  const auth = checkAdminPassword(request.headers.get(ADMIN_PASSWORD_HEADER));
   if (auth === "not-configured") {
     console.error("ADMIN_PASSWORD environment variable not set");
     return NextResponse.json({ error: "Admin authentication not configured" }, { status: 500 });

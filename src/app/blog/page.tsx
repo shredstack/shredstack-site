@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { db, blogPosts, type BlogPost } from "@/db";
-import { desc } from "drizzle-orm";
+import { getPublishedPosts, postPublishedDate } from "@/lib/blog/posts";
+import { readingMinutes } from "@/lib/blog/markdown";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Blog",
-  description: "Technical articles, tutorials, and thoughts from Sarah Dorich.",
-};
+  description:
+    "Posts from Sarah Dorich: the stories and real numbers behind ShredStack's free tools, from CrossFit and HYROX training data to board sizing and parenting.",
+  path: "/blog",
+});
 
 // Force dynamic rendering to always fetch fresh data
 export const dynamic = 'force-dynamic';
-
-async function getBlogPosts(): Promise<BlogPost[]> {
-  try {
-    const posts = await db
-      .select()
-      .from(blogPosts)
-      .orderBy(desc(blogPosts.createdAt));
-    return posts;
-  } catch (error) {
-    console.error('Error fetching blog posts:', error);
-    return [];
-  }
-}
 
 function formatDate(date: Date | null): string {
   if (!date) return '';
@@ -33,10 +23,17 @@ function formatDate(date: Date | null): string {
   });
 }
 
-export default async function BlogPage() {
-  const allPosts = await getBlogPosts();
-  const publishedPosts = allPosts.filter(post => post.published);
-  const upcomingPosts = allPosts.filter(post => !post.published);
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tag?: string | string[] }>;
+}) {
+  // Only published posts are ever queried: drafts (and their titles) never reach this page.
+  const publishedPosts = await getPublishedPosts();
+  const rawTag = (await searchParams).tag;
+  const activeTag = typeof rawTag === "string" ? rawTag : undefined;
+  const allTags = Array.from(new Set(publishedPosts.flatMap((p) => p.tags ?? []))).sort();
+  const posts = activeTag ? publishedPosts.filter((p) => (p.tags ?? []).includes(activeTag)) : publishedPosts;
 
   return (
     <div className="py-16">
@@ -47,33 +44,43 @@ export default async function BlogPage() {
             <span className="text-gradient-rainbow">Blog</span>
           </h1>
           <p className="text-xl text-surface-300">
-            Technical articles, tutorials, and thoughts on building software.
+            The stories and real numbers behind the free tools: training data, board sizing, and building things for my family.
           </p>
         </div>
 
-        {/* Published Posts */}
-        {publishedPosts.length > 0 ? (
+        {allTags.length > 1 && (
+          <nav aria-label="Filter by tag" className="mb-8 flex flex-wrap gap-2">
+            <Link href="/blog" className={`tag ${!activeTag ? "tag-primary" : ""}`} aria-current={!activeTag ? "page" : undefined}>
+              All
+            </Link>
+            {allTags.map((tag) => (
+              <Link
+                key={tag}
+                href={`/blog?tag=${encodeURIComponent(tag)}`}
+                className={`tag ${activeTag === tag ? "tag-primary" : ""}`}
+                aria-current={activeTag === tag ? "page" : undefined}
+              >
+                {tag}
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        {posts.length > 0 ? (
           <section className="mb-16">
-            <h2 className="text-2xl font-bold text-white mb-6">Latest Posts</h2>
+            <h2 className="sr-only">{activeTag ? `Posts tagged ${activeTag}` : "Latest posts"}</h2>
             <div className="space-y-6">
-              {publishedPosts.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/blog/${post.slug}`}
-                  className="block"
-                >
+              {posts.map((post) => (
+                <Link key={post.slug} href={`/blog/${post.slug}`} className="block">
                   <article className="card p-6 relative overflow-hidden group hover:border-primary-500/50 transition-all">
                     <div className={`absolute top-0 left-0 right-0 h-1 bg-${post.color}`} />
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
                       <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-300 rounded-full border border-surface-600">
-                        {formatDate(post.createdAt)}
+                        {formatDate(postPublishedDate(post))} · {readingMinutes(post.content)} min read
                       </span>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {(post.tags ?? []).map((tag, i) => (
-                          <span
-                            key={tag}
-                            className={`tag ${i % 2 === 0 ? 'tag-primary' : 'tag-accent'}`}
-                          >
+                          <span key={tag} className={`tag ${i % 2 === 0 ? "tag-primary" : "tag-accent"}`}>
                             {tag}
                           </span>
                         ))}
@@ -85,7 +92,7 @@ export default async function BlogPage() {
                     <p className="text-surface-400">{post.excerpt}</p>
                     <span className="inline-flex items-center text-primary-400 mt-4 text-sm font-medium">
                       Read more
-                      <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
                     </span>
@@ -95,70 +102,17 @@ export default async function BlogPage() {
             </div>
           </section>
         ) : (
-          /* Coming Soon Notice */
           <div className="mb-12 p-6 card relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rainbow-indigo via-rainbow-cyan to-rainbow-teal" />
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-primary-500/20 rounded-lg">
-                <svg
-                  className="w-6 h-6 text-primary-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-semibold text-white">Blog coming soon!</h3>
-                <p className="text-surface-400 mt-1">
-                  I&apos;m working on some posts about building with AI, data engineering,
-                  and my side projects. Check back soon!
-                </p>
-              </div>
-            </div>
+            <h2 className="font-semibold text-white">{activeTag ? `No posts tagged "${activeTag}" yet.` : "The first posts are on the way."}</h2>
+            <p className="text-surface-400 mt-1">
+              In the meantime, the free tools are ready to use: a CrossFit-to-HYROX readiness check, a board size finder,
+              a wakesurf setup calculator and more.
+            </p>
+            <Link href="/tools" className="btn-primary mt-4 inline-flex">
+              Browse the free tools
+            </Link>
           </div>
-        )}
-
-        {/* Upcoming Posts Preview */}
-        {upcomingPosts.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-bold text-white mb-6">Upcoming Posts</h2>
-            <div className="space-y-6">
-              {upcomingPosts.map((post) => (
-                <article
-                  key={post.slug}
-                  className="card p-6 relative overflow-hidden opacity-75"
-                >
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-${post.color}`} />
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="px-2 py-1 text-xs font-medium bg-surface-700/50 text-surface-400 rounded-full border border-surface-600">
-                      Coming Soon
-                    </span>
-                    <div className="flex gap-2">
-                      {(post.tags ?? []).map((tag, i) => (
-                        <span
-                          key={tag}
-                          className={`tag ${i % 2 === 0 ? 'tag-primary' : 'tag-accent'}`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-semibold text-surface-300 mb-2">
-                    {post.title}
-                  </h3>
-                  <p className="text-surface-500">{post.excerpt}</p>
-                </article>
-              ))}
-            </div>
-          </section>
         )}
 
         {/* Newsletter CTA */}

@@ -3,17 +3,21 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import type { BlogPost } from "@/db/schema";
+import { adminHeaders, signOutAndReload } from "@/lib/admin-client";
 
 export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [unauthorized, setUnauthorized] = useState(false);
 
   const fetchPosts = async () => {
     try {
-      const response = await fetch("/api/blog?all=true");
-      if (response.ok) {
+      const response = await fetch("/api/blog?all=true", { headers: adminHeaders(), cache: "no-store" });
+      if (response.status === 401) {
+        setUnauthorized(true);
+      } else if (response.ok) {
         const data = await response.json();
         setPosts(data);
       }
@@ -32,7 +36,7 @@ export default function AdminBlogPage() {
     try {
       const response = await fetch(`/api/blog/${slug}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ published: !currentStatus }),
       });
 
@@ -40,6 +44,9 @@ export default function AdminBlogPage() {
         setPosts(posts.map(post =>
           post.slug === slug ? { ...post, published: !currentStatus } : post
         ));
+      } else {
+        const data = await response.json().catch(() => ({}));
+        window.alert(data.error || "Couldn't change the publish status.");
       }
     } catch (error) {
       console.error("Failed to toggle publish status:", error);
@@ -51,6 +58,7 @@ export default function AdminBlogPage() {
     try {
       const response = await fetch(`/api/blog/${slug}`, {
         method: "DELETE",
+        headers: adminHeaders(),
       });
 
       if (response.ok) {
@@ -103,6 +111,15 @@ export default function AdminBlogPage() {
             New Post
           </Link>
         </div>
+
+        {unauthorized && (
+          <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+            The server rejected this session. Sign in again to manage posts.{" "}
+            <button type="button" onClick={signOutAndReload} className="underline hover:text-red-200">
+              Sign in again
+            </button>
+          </div>
+        )}
 
         {/* Posts Table */}
         {posts.length === 0 ? (
@@ -180,6 +197,7 @@ export default function AdminBlogPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
+                        {post.published && (
                         <Link
                           href={`/blog/${post.slug}`}
                           target="_blank"
@@ -190,6 +208,7 @@ export default function AdminBlogPage() {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                           </svg>
                         </Link>
+                        )}
                         <Link
                           href={`/admin/blog/${post.slug}/edit`}
                           className="p-2 text-surface-400 hover:text-primary-400 transition-colors"
