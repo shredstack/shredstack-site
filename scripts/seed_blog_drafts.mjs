@@ -7,6 +7,9 @@
  *
  *   node scripts/seed_blog_drafts.mjs            # uses NEON_DATABASE_URL from .env.local
  *   node scripts/seed_blog_drafts.mjs --dry-run  # parse and print, no database
+ *   node scripts/seed_blog_drafts.mjs --sql      # print the same inserts as SQL, no database
+ *                                                # (paste into the Neon SQL editor or psql to
+ *                                                # seed a branch .env.local doesn't point at)
  *
  * Frontmatter is a small YAML subset: `key: "string"`, `key: bare`, `tags: [a, b]`, and
  * `faq:` followed by `- q: "..."` / `a: "..."` pairs. Strings use JSON double-quote escaping.
@@ -20,6 +23,7 @@ import { neon } from "@neondatabase/serverless";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const draftsDir = join(root, "src", "content", "blog-drafts");
 const dryRun = process.argv.includes("--dry-run");
+const printSql = process.argv.includes("--sql");
 
 function scalar(raw) {
   const v = raw.trim();
@@ -70,6 +74,28 @@ if (dryRun) {
   for (const d of drafts) {
     const markers = (d.content.match(/\[SARAH[^\]]*\]/g) ?? []).length;
     console.log(`${d.slug}: "${d.title}" · ${d.tags?.length ?? 0} tags · ${d.faq.length} FAQ · ${markers} [SARAH] markers`);
+  }
+  process.exit(0);
+}
+
+if (printSql) {
+  // Dollar-quoted literals, so markdown quotes and backslashes need no escaping.
+  const TAG = "$seed$";
+  const lit = (v) => {
+    if (v === null || v === undefined) return "NULL";
+    const s = String(v);
+    if (s.includes(TAG)) throw new Error(`value contains ${TAG}; pick another quote tag`);
+    return `${TAG}${s}${TAG}`;
+  };
+  for (const d of drafts) {
+    const tags = `ARRAY[${(d.tags ?? []).map(lit).join(", ")}]::text[]`;
+    const faq = d.faq.length ? `${lit(JSON.stringify(d.faq))}::jsonb` : "NULL";
+    console.log(
+      `INSERT INTO blog_posts (slug, title, excerpt, content, published, tags, color, description, seo_title, faq)\n` +
+        `VALUES (${lit(d.slug)}, ${lit(d.title)}, ${lit(d.excerpt)}, ${lit(d.content)}, false, ${tags}, ` +
+        `${lit(d.color ?? "rainbow-cyan")}, ${lit(d.description ?? null)}, ${lit(d.seo_title ?? null)}, ${faq})\n` +
+        `ON CONFLICT (slug) DO NOTHING;\n`
+    );
   }
   process.exit(0);
 }
