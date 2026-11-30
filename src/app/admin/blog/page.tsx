@@ -5,8 +5,10 @@ import Link from "next/link";
 import type { BlogPost } from "@/db/schema";
 import { adminHeaders, signOutAndReload } from "@/lib/admin-client";
 
+type AdminListPost = BlogPost & { placeholders?: number };
+
 export default function AdminBlogPage() {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [posts, setPosts] = useState<AdminListPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -72,6 +74,8 @@ export default function AdminBlogPage() {
     }
   };
 
+  const needsInput = posts.filter((p) => !p.published && (p.placeholders ?? 0) > 0).length;
+
   const formatDate = (date: Date | string | null) => {
     if (!date) return "N/A";
     return new Date(date).toLocaleDateString("en-US", {
@@ -102,6 +106,11 @@ export default function AdminBlogPage() {
             <h1 className="text-3xl font-bold text-white">Blog Posts</h1>
             <p className="text-surface-400 mt-1">
               {posts.length} post{posts.length !== 1 ? "s" : ""} total
+              {needsInput > 0 && (
+                <span className="text-yellow-300">
+                  {" "}· {needsInput} draft{needsInput === 1 ? " needs" : "s need"} your input
+                </span>
+              )}
             </p>
           </div>
           <Link href="/admin/blog/new" className="btn-primary">
@@ -175,6 +184,15 @@ export default function AdminBlogPage() {
                         <span className={`w-2 h-2 rounded-full ${post.published ? "bg-green-400" : "bg-yellow-400"}`} />
                         {post.published ? "Published" : "Draft"}
                       </button>
+                      {(post.placeholders ?? 0) > 0 && (
+                        <Link
+                          href={`/admin/blog/${post.slug}/edit?assist=1`}
+                          className="mt-2 flex w-fit items-center gap-1 text-xs text-yellow-300 hover:text-yellow-200"
+                          title="Open with the writing assistant"
+                        >
+                          ✨ {post.placeholders} to fill
+                        </Link>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-1">
