@@ -42,7 +42,7 @@ export default function EditBlogPostPage() {
   return (
     <div className="py-8">
       <div className="section-container">
-        <div className="max-w-4xl mx-auto">
+        <div>
           {/* Breadcrumb */}
           <nav className="mb-6">
             <ol className="flex items-center gap-2 text-sm text-surface-400">
@@ -81,10 +81,7 @@ export default function EditBlogPostPage() {
           )}
 
           {state === "ready" && post && (
-            <div className="card p-6 md:p-8 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rainbow-indigo via-rainbow-cyan to-rainbow-teal" />
-              <BlogPostEditor mode="edit" post={post} />
-            </div>
+            <BlogPostEditor mode="edit" post={post} />
           )}
         </div>
       </div>

@@ -30,7 +30,22 @@ export async function GET(request: NextRequest) {
     }
 
     const posts = includeUnpublished
-      ? await db.select(listColumns).from(blogPosts).orderBy(desc(blogPosts.createdAt))
+      ? (
+          await db
+            .select({
+              ...listColumns,
+              content: blogPosts.content,
+              description: blogPosts.description,
+              seoTitle: blogPosts.seoTitle,
+              faq: blogPosts.faq,
+            })
+            .from(blogPosts)
+            .orderBy(desc(blogPosts.createdAt))
+        ).map(({ content, description, seoTitle, faq, ...post }) => ({
+          ...post,
+          // Admin list only: how many [SARAH: ...] placeholders still need filling.
+          placeholders: countSarahMarkers(post.title, post.excerpt, content, description, seoTitle, JSON.stringify(faq ?? [])),
+        }))
       : await db
           .select(listColumns)
           .from(blogPosts)
