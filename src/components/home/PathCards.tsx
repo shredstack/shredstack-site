@@ -36,7 +36,7 @@ export function PathCards({
       gradient: "from-rainbow-orange to-rainbow-pink",
       links: [
         { label: "CrossFit → HYROX Readiness", href: "/tools/hyrox-readiness" },
-        { label: "PushPress Analyzer", href: "/tools/pushpress-analyzer" },
+        { label: "Ask Claude about your PushPress workouts", href: "/tools/pushpress-ai-connector" },
         { label: "HYROX Tracker", href: "/tools/hyrox-tracker" },
       ],
     },
@@ -69,7 +69,7 @@ export function PathCards({
       gradient: "from-rainbow-indigo to-rainbow-cyan",
       links: [
         { label: "Projects", href: "/projects" },
-        { label: "How I built the PushPress analyzer", href: pushPressBuildHref ?? "/tools/pushpress-analyzer#how-i-built-it" },
+        { label: "How I built the PushPress AI connector", href: pushPressBuildHref ?? "/tools/pushpress-ai-connector#how-i-built-it" },
         { label: "GitHub", href: GITHUB, external: true },
       ],
     },

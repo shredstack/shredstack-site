@@ -6,7 +6,7 @@ import { SarahTodo } from "@/components/SarahTodo";
 import { AUTHOR, absoluteUrl } from "@/lib/site";
 
 export const POST_TITLES: Record<string, string> = {
-  "pushpress-data-analysis-crossfit-hyrox": "I analyzed my own PushPress data. Here's what actually made me faster.",
+  "pushpress-data-analysis-crossfit-hyrox": "I connected my PushPress workouts to Claude and ChatGPT. Here's what you can ask.",
   "reluctant-reader-ai-stories-storybloom": "My daughter hated reading. So I built her stories where she was the hero.",
   "kids-skateboard-snowboard-size-guide": "What size skateboard (or snowboard) does my kid need? A mom's cheat sheet",
 };
@@ -28,7 +28,9 @@ export function AccessBadge({ tool }: { tool: Tool }) {
         ? "bg-accent-500/15 text-accent-300 border-accent-500/30"
         : tool.access === "private-beta"
           ? "bg-purple-500/15 text-purple-300 border-purple-500/30"
-          : "bg-yellow-500/15 text-yellow-300 border-yellow-500/30";
+          : tool.access === "connector"
+            ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
+            : "bg-yellow-500/15 text-yellow-300 border-yellow-500/30";
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone}`}>
       {ACCESS_LABELS[tool.access].badge}

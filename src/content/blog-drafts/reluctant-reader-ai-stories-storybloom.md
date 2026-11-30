@@ -73,6 +73,6 @@ You are not failing because the reward chart failed. Some kids need a reason tha
 
 **[Try StoryBloom](https://story-bloom.shredstack.net)**
 
-Same pattern, different problem: [I analyzed my own PushPress data. Here's what actually made me faster.](/blog/pushpress-data-analysis-crossfit-hyrox) And if you're a school parent, our [PTA tools](/pta) are here too.
+Same pattern, different problem: [I connected my PushPress workouts to Claude and ChatGPT.](/blog/pushpress-data-analysis-crossfit-hyrox) And if you're a school parent, our [PTA tools](/pta) are here too.
 
 [SARAH: video slot: 60–90 s vertical cut plus a full version. Hook: "My daughter hated reading, so I made her the hero of her own bedtime story." Show only what you're comfortable sharing. Add the YouTube link in the post's Video field once filmed.]

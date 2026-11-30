@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import type React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ACCESS_LABELS, getLandingTools, getTool, toolCtaHref, toolPath, type Tool } from "@/data/tools";
 import { ToolPage } from "@/components/tools/ToolPage";
+import { PushPressConnectorSetup, PushPressConnectorTools } from "@/components/tools/PushPressConnector";
 import { getPublishedPosts } from "@/lib/blog/posts";
 import { buildMetadata } from "@/lib/seo";
 
@@ -77,20 +79,50 @@ export default async function ToolLandingPage({ params }: { params: Promise<{ sl
   const posts = await getPublishedPosts();
   const publishedSlugs = new Set(posts.map((p) => p.slug));
 
-  const afterQuickAnswer =
-    tool.slug === "pushpress-analyzer" ? (
+  let afterQuickAnswer: React.ReactNode = null;
+  if (tool.slug === "pushpress-analyzer") {
+    afterQuickAnswer = (
+      <>
+        <p className="mt-4 rounded-lg border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-100">
+          <strong className="text-white">Privacy:</strong> Your CSV is parsed in your browser and never uploaded, unless
+          you choose Save Dashboard, which stores the processed results on ShredStack under a shareable link.
+        </p>
+        <p className="mt-4 rounded-lg border border-accent-500/30 bg-accent-500/5 p-4 text-sm text-surface-200">
+          <strong className="text-white">New: skip the export.</strong> The{" "}
+          <Link href="/tools/pushpress-ai-connector" className="text-accent-400 underline hover:text-accent-300">
+            PushPress AI Connector
+          </Link>{" "}
+          lets Claude or ChatGPT read your PushPress account directly, so you can ask for tomorrow&apos;s goal time, your
+          1RMs or a week of scaling advice. Coaches get athlete reports for their classes.
+        </p>
+      </>
+    );
+  } else if (tool.slug === "pushpress-ai-connector") {
+    afterQuickAnswer = (
       <p className="mt-4 rounded-lg border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-100">
-        <strong className="text-white">Privacy:</strong> Your CSV is parsed in your browser and never uploaded, unless
-        you choose Save Dashboard, which stores the processed results on ShredStack under a shareable link.
+        <strong className="text-white">Read-only and private:</strong> it can&apos;t book classes or log scores. Your
+        password goes straight to PushPress and never reaches the connector&apos;s server. Not an official PushPress
+        product.
       </p>
-    ) : null;
+    );
+  }
+
+  const app =
+    tool.slug === "pushpress-ai-connector" ? (
+      <PushPressConnectorSetup />
+    ) : tool.embedded ? (
+      <EmbeddedAnalyzer tool={tool} />
+    ) : (
+      <PrimaryCta tool={tool} />
+    );
 
   return (
     <ToolPage
       tool={tool}
       publishedSlugs={publishedSlugs}
       afterQuickAnswer={afterQuickAnswer}
-      app={tool.embedded ? <EmbeddedAnalyzer tool={tool} /> : <PrimaryCta tool={tool} />}
+      app={app}
+      extra={tool.slug === "pushpress-ai-connector" ? <PushPressConnectorTools /> : undefined}
     />
   );
 }

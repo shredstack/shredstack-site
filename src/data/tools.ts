@@ -20,8 +20,10 @@ export type ToolPillar = "train" | "ride" | "family";
  * - free-login: anyone can sign in with an email magic link
  * - private-beta: magic link + an invite allowlist (each run has a real AI cost)
  * - follow-along: one shared program; visitors read along, they don't get their own data
+ * - connector: an MCP connector you add to Claude or ChatGPT (signs in with the user's own
+ *   account for the source app, e.g. PushPress; no ShredStack account)
  */
-export type ToolAccess = "open" | "free-login" | "private-beta" | "follow-along";
+export type ToolAccess = "open" | "free-login" | "private-beta" | "follow-along" | "connector";
 
 export interface ToolFaq {
   q: string;
@@ -95,6 +97,7 @@ export const ACCESS_LABELS: Record<ToolAccess, { badge: string; cta: string }> =
   "free-login": { badge: "Free, email sign-in", cta: "Start free, sign in with email" },
   "private-beta": { badge: "Private beta", cta: "Private beta, ask for access" },
   "follow-along": { badge: "Follow along", cta: "See Sarah's program" },
+  connector: { badge: "Free, for Claude & ChatGPT", cta: "Set it up" },
 };
 
 /** CTA href honoring the access level (private beta goes to the contact form). */
@@ -104,6 +107,86 @@ export function toolCtaHref(tool: Tool): string {
 
 export const tools: Tool[] = [
   // ── TRAIN ────────────────────────────────────────────────────────────────
+  {
+    slug: "pushpress-ai-connector",
+    name: "Ask Claude or ChatGPT About Your PushPress Workouts",
+    shortName: "PushPress AI Connector",
+    pillar: "train",
+    emoji: "🏋️‍♀️",
+    tagline:
+      "Connect Claude or ChatGPT to your PushPress account and ask about your WODs, scores, lift PRs and scaling. Coaches get class-by-class athlete reports.",
+    metaTitle: "Connect PushPress to Claude or ChatGPT: Ask About Your Workouts & PRs",
+    metaDescription:
+      "A free, read-only connector that lets Claude or ChatGPT read your PushPress workouts, scores and lift PRs. Ask for goal times, scaling plans and 1RMs. Coaches get athlete reports for their classes.",
+    quickAnswer:
+      "Add one URL as a custom connector in Claude (free plan works) or ChatGPT (paid plan), sign in with your PushPress email and password, and ask questions like \"What should my goal time be for tomorrow's WOD?\" or \"What's my back squat 1RM?\" It's free and read-only: it can't book classes or log scores.",
+    access: "connector",
+    appHref: "/tools/pushpress-ai-connector#setup",
+    lastModified: "2026-11-30",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "My first PushPress tools made you export a CSV and upload it. That works, but the data goes stale the day after you export it, and a dashboard can only answer the questions I thought to build charts for. What I actually wanted was to ask, the night before class, \"What's the WOD tomorrow, and what should I aim for based on the last time we did something like it?\"",
+      "So I built a connector that lets Claude or ChatGPT read my PushPress account directly. Then the coaches at my gym saw it, and it grew tools for them too: who's in my class, how did each of them do last time, and how should they scale today.",
+    ],
+    howTo: [
+      "Copy the connector URL above.",
+      "Claude: claude.ai → Customize → Connectors → + Add → Add custom connector. ChatGPT: chatgpt.com → Plugins → + → Add custom MCP server, with OAuth.",
+      "Sign in with your PushPress email and password, and pick your gym if you belong to more than one.",
+      "Ask a question in a new chat. In Claude, if it doesn't use the connector, tap + and switch PushPress on; in ChatGPT, pick it from the + menu.",
+      "Coaches: say which classes you're coaching (\"I coach the 6am and 8am today\"), then ask about the people signed up.",
+    ],
+    howItWorks: [
+      "It's an MCP server, the standard way Claude and ChatGPT plug into outside apps. When you ask a question, the AI picks from the connector's tools (get today's workouts, search your past workouts, read your lift history, and so on), and the connector reads the answer from PushPress as you, the same way the PushPress app does.",
+      "The smart part is matching. For a goal time it finds past workouts with the same movements, format and rep scheme, reads your scaling comments so a Scaled score isn't compared with Rx as if they were the same work, and checks your lift history to work from percentages of your maxes. It tells you which past workouts it used.",
+      "What it doesn't know: anything you didn't log. A Scaled score with no comment is still a guess, and for coaches, athletes who never log scores only show up if their result is readable on a whiteboard photo the gym posted.",
+    ],
+    faq: [
+      {
+        q: "Is it free?",
+        a: "Yes. The connector is free. Claude's free plan can use it (the free plan allows one custom connector). ChatGPT needs a paid plan to add custom connectors.",
+      },
+      {
+        q: "Can it change anything in PushPress?",
+        a: "No. It's read-only: it can't book or cancel classes, log scores or edit anything. It only sends read requests to PushPress.",
+      },
+      {
+        q: "Does it see or store my password?",
+        a: "No. The sign-in page sends your email and password straight from your browser to PushPress, the same way the PushPress app does, and PushPress sends back a login token. Your password never reaches the connector's server.",
+      },
+      {
+        q: "What does it store?",
+        a: "To answer quickly, the server keeps a copy of your workouts, scores, comments, lift history and the leaderboards you've asked about, in a separate file per member that only your sign-in can open. It's deleted 90 days after your last sign-in, or right away if you ask Claude or ChatGPT to \"Delete my PushPress data.\" Your chats themselves stay in Claude or ChatGPT; the connector doesn't keep them.",
+      },
+      {
+        q: "Can other members see my data?",
+        a: "No. Other people using the connector only see their own data, plus leaderboards and class rosters they can already see in the PushPress app. That's also all the coach tools use.",
+      },
+      {
+        q: "Is this an official PushPress product?",
+        a: "No. I built it on my own as a gym member. It can stop working if PushPress changes its app.",
+      },
+      {
+        q: "I signed up for PushPress with Google or Apple. Will it work?",
+        a: "Not yet. Sign-in needs a PushPress email and password.",
+      },
+      {
+        q: "How is this different from the PushPress Analyzer?",
+        a: "The analyzer reads a CSV export you upload, and shows fixed charts. The connector reads your live PushPress account, so it knows tomorrow's workout, and you can ask it anything instead of reading charts.",
+      },
+    ],
+    howIBuiltIt: [
+      "A Python MCP server on Fly.io that calls the same GraphQL API the PushPress member web app uses, signed in as the member. The client refuses anything but read queries.",
+      "OAuth for Claude and ChatGPT: the sign-in page sends your password straight to PushPress, and only the resulting token, encrypted, comes back to the server.",
+      "A per-member SQLite cache filled by a background sync (at most one request a second), so answers come back fast and history older than PushPress's score feed can still be found.",
+      "Rule-based tagging of every workout (format, time domain, movements, rep scheme, loads) and of scaling comments, so the AI compares like with like instead of guessing.",
+      "MCP Apps views for Claude: the week plan, stats dashboard and coaches' athlete report render as interactive tables and tabs right in the chat.",
+    ],
+    sources: [],
+    related: { tools: ["pushpress-analyzer", "hyrox-readiness", "hyrox-tracker"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: Share an example chat from Claude and/or ChatGPT (a share link plus screenshots) and say which bits are OK to show publicly. Other athletes' names in coach examples would need blurring or their OK.]",
+  },
   {
     slug: "pushpress-analyzer",
     name: "PushPress Workout Analyzer (CFD Progress Dashboard)",
@@ -164,7 +247,7 @@ export const tools: Tool[] = [
       "Save Dashboard posts only the processed summary (not the raw CSV) to a Next.js API route backed by Postgres.",
     ],
     sources: [],
-    related: { tools: ["pushpress-insights", "hyrox-readiness", "hyrox-tracker"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
+    related: { tools: ["pushpress-ai-connector", "pushpress-insights", "hyrox-readiness"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
     sarahsBox: null,
     sarahsBoxTodo:
       "[SARAH: OK to show a demo of your own saved dashboard? If yes, save one and give me the slug; if no, this box stays hidden.]",

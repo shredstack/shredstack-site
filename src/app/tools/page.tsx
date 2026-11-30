@@ -16,7 +16,7 @@ import { absoluteUrl } from "@/lib/site";
 export const metadata: Metadata = buildMetadata({
   title: "Free Tools: HYROX, CrossFit, Wakesurf & Board Size Calculators",
   description:
-    "Free tools from an active Utah family: CrossFit-to-HYROX readiness, a PushPress workout analyzer, a wakesurf boat setup calculator, a kids' board size finder and more.",
+    "Free tools from an active Utah family: CrossFit-to-HYROX readiness, a PushPress connector for Claude and ChatGPT, a wakesurf boat setup calculator, a kids' board size finder and more.",
   path: "/tools",
 });
 
