@@ -110,8 +110,11 @@ export interface StationWeights {
   wallBallTargetM: number;
 }
 
-/** Rulebook load sets. Women Pro uses the Men Open loads (only the wall-ball target differs). */
-const LOADS = {
+/**
+ * Rulebook load sets. Women Pro uses the Men Open loads (only the wall-ball target differs).
+ * Also used by the Division Standards tool (src/lib/hyrox/divisions.ts).
+ */
+export const LOADS = {
   light: { sledPushKg: 102, sledPullKg: 78, farmersKgEach: 16, sandbagKg: 10, wallBallKg: 4 },
   mid: { sledPushKg: 152, sledPullKg: 103, farmersKgEach: 24, sandbagKg: 20, wallBallKg: 6 },
   heavy: { sledPushKg: 202, sledPullKg: 153, farmersKgEach: 32, sandbagKg: 30, wallBallKg: 9 },

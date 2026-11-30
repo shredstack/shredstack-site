@@ -1,6 +1,7 @@
 import { BOARD_SOURCES } from "@/lib/tools/board-size";
 import { WAKESURF_SOURCES } from "@/lib/tools/wakesurf";
 import { HYROX_SOURCES } from "@/lib/hyrox/standards";
+import { DIVISION_SOURCES } from "@/lib/hyrox/divisions";
 
 /**
  * Free tools registry: the single source for /tools, the /tools/<slug> landing pages, the
@@ -492,6 +493,81 @@ const sourcesFrom = (record: Record<string, { label: string; url: string; note?:
 
 tools.push(
   {
+    slug: "hyrox-division-standards",
+    name: "HYROX Division Standards: Weights, Distances & Rules for Every Division",
+    shortName: "HYROX Division Standards",
+    pillar: "train",
+    emoji: "📋",
+    tagline:
+      "Pick any HYROX division, from Open and Pro to Doubles, Relay, Adaptive and Youngstars, and see its exact weights, distances, race rules and how the field actually races it.",
+    metaTitle: "HYROX Weights by Division (26/27): Open, Pro, Doubles, Adaptive & Youngstars",
+    metaDescription:
+      "Every HYROX division's official weights, distances and race rules in one place, including Youngstars and all 13 Adaptive divisions, plus finish-time stats from real results. Free, no sign-in.",
+    quickAnswer:
+      "Every adult HYROX race is 8 × (1 km run + 1 station), and only the loads change between divisions: Women Open pushes a 102 kg sled and throws a 4 kg wall ball, Men Open and Women Pro use 152 kg and 6 kg, and Men Pro 202 kg and 9 kg. Mixed doubles race Men Open loads. Adaptive and Youngstars divisions change distances too: pick yours below.",
+    access: "open",
+    appHref: "/tools/hyrox-division-standards",
+    customPage: true,
+    lastModified: "2026-11-30",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "I never found one place to quickly look up a HYROX division's details, especially Youngstars and the less popular divisions. The answers live in separate rulebook PDFs, and most weight charts online only cover Open and Pro.",
+      "My HYROX app, ShredTrack, already had a division explorer and a database of official race results, so I rebuilt it as a free page: pick a division, see exactly what you'll push, carry and throw, and how other people in that division actually race.",
+    ],
+    howTo: [
+      "Pick a race format (Singles, Doubles, Team Relay, Adaptive or Youngstars), then the level, classification or age group, then the category.",
+      "Read the race in order: each run, then each station with its distance, load (kg or lb) and wall ball target.",
+      "Switch to Table view for a compact cheat sheet, or tap Save race-day card to keep the standards on your phone.",
+      "Scroll down for the race-day rules for your division and the field stats: median finish, the spread of times, and where the time goes.",
+    ],
+    howItWorks: [
+      "The standards are typed in from HYROX's own rulebooks: the 26/27 Singles, Doubles, Team Relay and Adaptive rulebooks, and the 25/26 Youngstars rulebook (the newest one published). A known-answer test checks the numbers against the rulebook tables, so a typo can't slip through.",
+      "The field stats come from official results on results.hyrox.com, collected by my ShredTrack app: about 92,000 results from 2024–2026 events, with obviously broken times removed. Percentiles are straight from the data; nothing is modelled.",
+      "What it doesn't know: the results don't separate Women, Men and Mixed doubles (or relay) teams, so those stats pool every team and say so. Adaptive divisions have too few results to show honestly, and Youngstars split times aren't labelled reliably, so only their finish times are shown. Lap lengths for Youngstars and some Adaptive divisions depend on the venue.",
+    ],
+    faq: [
+      {
+        q: "What weights does each HYROX division use?",
+        a: "Women Open: 102 kg sled push, 78 kg sled pull, 2 × 16 kg farmers carry, 10 kg sandbag, 4 kg wall ball. Men Open and Women Pro: 152 kg, 103 kg, 2 × 24 kg, 20 kg, 6 kg. Men Pro: 202 kg, 153 kg, 2 × 32 kg, 30 kg, 9 kg. Sled weights include the sled. Distances are the same for every adult division.",
+      },
+      {
+        q: "What weights do Mixed Doubles use?",
+        a: "Both partners use Men Open loads (152 kg sled push, 6 kg wall ball and so on), including the woman. Each partner throws to their own target: 2.70 m for women and 3.00 m for men. There's no Mixed Pro doubles division.",
+      },
+      {
+        q: "Is Mixed Relay the same as Mixed Doubles?",
+        a: "No. The relay rulebook only lists Women and Men loads, and a mixed relay team is two women and two men, so each member uses their own loads. A woman pushing the sled in a mixed relay pushes 102 kg, not 152 kg.",
+      },
+      {
+        q: "What do kids do in HYROX Youngstars?",
+        a: "Four age groups (8-9, 10-11, 12-13 and 14-15) race shorter distances measured in 200–275 m laps. The 8-9s do frogger jumps instead of burpee broad jumps, 8-11s do a step-back sled drag, bodyweight lunges and wall ball squats with no throw, and 12-15s do the full set of stations with lighter loads. Pick an age group above for the exact numbers.",
+      },
+      {
+        q: "How do the HYROX Adaptive divisions work?",
+        a: "There are 13 adaptive divisions: Lower Limb Major and Minor, Upper Limb Major and Minor, Short Stature, Vision Impairment, Deaf or Hard of Hearing, three Neurological divisions and three Seated divisions. Each has its own distances, loads, wall ball target and approved adaptations, and you have to be officially classified. Pick one above for every station.",
+      },
+      {
+        q: "Do sled weights include the sled?",
+        a: "Yes. HYROX sled weights include the sled itself, except a few adaptive loads listed as a plain sled (50 kg push or 25 kg pull).",
+      },
+      {
+        q: "How long does a HYROX race take?",
+        a: "In the results behind this page, the median finish was 1:35:10 for Women Open, 1:25:47 for Men Open, 1:27:33 for Women Pro and 1:20:19 for Men Pro. Pick a division to see the full spread and how each station compares.",
+      },
+    ],
+    howIBuiltIt: [
+      "Every division is a typed record in one module (src/lib/hyrox/divisions.ts), built from shared load sets so Open, Pro, Doubles and Relay can't drift apart, with a known-answer script that asserts the rulebook values.",
+      "The stats are precomputed by a Python script from ShredTrack's backup of scraped HYROX results into a small generated file: aggregates only, no names. Re-running it after a new backup refreshes the page.",
+      "Writing it turned up bugs in ShredTrack itself: some adaptive loads, Mixed Relay weights and a Mixed Pro doubles division that doesn't exist, plus a scraper bug that files every doubles team as Mixed. This page is the corrected version.",
+      "Each division has its own statically generated URL, share image and race-day card, so you can send a partner straight to their standards.",
+    ],
+    sources: sourcesFrom(DIVISION_SOURCES),
+    related: { tools: ["hyrox-readiness", "hyrox-tracker", "pushpress-ai-connector"], posts: [] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: Which division(s) you've raced and which one surprised you; and if your kids have done (or want to do) Youngstars, what you'd tell another parent. Only what you're comfortable sharing.]",
+  },
+  {
     slug: "hyrox-readiness",
     name: "CrossFit → HYROX Readiness",
     shortName: "CrossFit → HYROX Readiness",
@@ -709,7 +785,7 @@ tools.push(
 
 /** Display order (homepage, /tools, llms.txt, sitemap): the new calculators lead their pillar. */
 const TOOL_ORDER = [
-  "hyrox-readiness", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
+  "hyrox-readiness", "hyrox-division-standards", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
   "wakesurf-setup", "board-size",
 ];
 tools.sort((a, b) => TOOL_ORDER.indexOf(a.slug) - TOOL_ORDER.indexOf(b.slug));
