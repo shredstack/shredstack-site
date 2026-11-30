@@ -13,7 +13,7 @@ export const SITE_NAME = "ShredStack";
 export const SITE_TAGLINE = "Free tools from an active Utah family, built by the mom who codes";
 
 export const SITE_DESCRIPTION =
-  "Free calculators and trackers from a mom who codes: wakesurf boat setup, kids' board sizing, CrossFit-to-HYROX readiness, PushPress analysis, and the stories behind them.";
+  "Free calculators and trackers from a mom who codes: wakesurf boat setup, kids' board sizing, CrossFit-to-HYROX readiness, PushPress workouts in Claude and ChatGPT, and the stories behind them.";
 
 /** Google Search Console HTML-tag verification token (public; it's in the page source).
  * Empty string = no tag rendered. Get it from Search Console → Add property → URL prefix

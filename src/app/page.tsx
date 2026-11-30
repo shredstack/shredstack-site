@@ -239,7 +239,7 @@ export default async function Home() {
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
             {([
-              { icon: "🏋️", label: "CrossFit", color: "from-rainbow-red to-rainbow-orange", href: "/tools/pushpress-analyzer", secondary: { href: "https://games.crossfit.com/athlete/2005988", label: "Games profile" } },
+              { icon: "🏋️", label: "CrossFit", color: "from-rainbow-red to-rainbow-orange", href: "/tools/pushpress-ai-connector", secondary: { href: "https://games.crossfit.com/athlete/2005988", label: "Games profile" } },
               { icon: "🏄‍♀️", label: "Wakeboarding", color: "from-rainbow-cyan to-rainbow-teal", href: "/tools/wakesurf-setup" },
               { icon: "🏂", label: "Snowboarding", color: "from-rainbow-indigo to-rainbow-purple", href: "/tools/board-size" },
               { icon: "🧗‍♀️", label: "Rock Climbing", color: "from-rainbow-orange to-rainbow-yellow" },

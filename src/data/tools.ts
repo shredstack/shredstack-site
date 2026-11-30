@@ -1,6 +1,7 @@
 import { BOARD_SOURCES } from "@/lib/tools/board-size";
 import { WAKESURF_SOURCES } from "@/lib/tools/wakesurf";
 import { HYROX_SOURCES } from "@/lib/hyrox/standards";
+import { DIVISION_SOURCES } from "@/lib/hyrox/divisions";
 
 /**
  * Free tools registry: the single source for /tools, the /tools/<slug> landing pages, the
@@ -20,8 +21,10 @@ export type ToolPillar = "train" | "ride" | "family";
  * - free-login: anyone can sign in with an email magic link
  * - private-beta: magic link + an invite allowlist (each run has a real AI cost)
  * - follow-along: one shared program; visitors read along, they don't get their own data
+ * - connector: an MCP connector you add to Claude or ChatGPT (signs in with the user's own
+ *   account for the source app, e.g. PushPress; no ShredStack account)
  */
-export type ToolAccess = "open" | "free-login" | "private-beta" | "follow-along";
+export type ToolAccess = "open" | "free-login" | "private-beta" | "follow-along" | "connector";
 
 export interface ToolFaq {
   q: string;
@@ -95,6 +98,7 @@ export const ACCESS_LABELS: Record<ToolAccess, { badge: string; cta: string }> =
   "free-login": { badge: "Free, email sign-in", cta: "Start free, sign in with email" },
   "private-beta": { badge: "Private beta", cta: "Private beta, ask for access" },
   "follow-along": { badge: "Follow along", cta: "See Sarah's program" },
+  connector: { badge: "Free, for Claude & ChatGPT", cta: "Set it up" },
 };
 
 /** CTA href honoring the access level (private beta goes to the contact form). */
@@ -104,6 +108,86 @@ export function toolCtaHref(tool: Tool): string {
 
 export const tools: Tool[] = [
   // ── TRAIN ────────────────────────────────────────────────────────────────
+  {
+    slug: "pushpress-ai-connector",
+    name: "Ask Claude or ChatGPT About Your PushPress Workouts",
+    shortName: "PushPress AI Connector",
+    pillar: "train",
+    emoji: "🏋️‍♀️",
+    tagline:
+      "Connect Claude or ChatGPT to your PushPress account and ask about your WODs, scores, lift PRs and scaling. Coaches get class-by-class athlete reports.",
+    metaTitle: "Connect PushPress to Claude or ChatGPT: Ask About Your Workouts & PRs",
+    metaDescription:
+      "A free, read-only connector that lets Claude or ChatGPT read your PushPress workouts, scores and lift PRs. Ask for goal times, scaling plans and 1RMs. Coaches get athlete reports for their classes.",
+    quickAnswer:
+      "Add one URL as a custom connector in Claude (free plan works) or ChatGPT (paid plan), sign in with your PushPress email and password, and ask questions like \"What should my goal time be for tomorrow's WOD?\" or \"What's my back squat 1RM?\" It's free and read-only: it can't book classes or log scores.",
+    access: "connector",
+    appHref: "/tools/pushpress-ai-connector#setup",
+    lastModified: "2026-11-30",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "My first PushPress tools made you export a CSV and upload it. That works, but the data goes stale the day after you export it, and a dashboard can only answer the questions I thought to build charts for. What I actually wanted was to ask, the night before class, \"What's the WOD tomorrow, and what should I aim for based on the last time we did something like it?\"",
+      "So I built a connector that lets Claude or ChatGPT read my PushPress account directly. Then the coaches at my gym saw it, and it grew tools for them too: who's in my class, how did each of them do last time, and how should they scale today.",
+    ],
+    howTo: [
+      "Copy the connector URL above.",
+      "Claude: claude.ai → Customize → Connectors → + Add → Add custom connector. ChatGPT: chatgpt.com → Plugins → + → Add custom MCP server, with OAuth.",
+      "Sign in with your PushPress email and password, and pick your gym if you belong to more than one.",
+      "Ask a question in a new chat. In Claude, if it doesn't use the connector, tap + and switch PushPress on; in ChatGPT, pick it from the + menu.",
+      "Coaches: say which classes you're coaching (\"I coach the 6am and 8am today\"), then ask about the people signed up.",
+    ],
+    howItWorks: [
+      "It's an MCP server, the standard way Claude and ChatGPT plug into outside apps. When you ask a question, the AI picks from the connector's tools (get today's workouts, search your past workouts, read your lift history, and so on), and the connector reads the answer from PushPress as you, the same way the PushPress app does.",
+      "The smart part is matching. For a goal time it finds past workouts with the same movements, format and rep scheme, reads your scaling comments so a Scaled score isn't compared with Rx as if they were the same work, and checks your lift history to work from percentages of your maxes. It tells you which past workouts it used.",
+      "What it doesn't know: anything you didn't log. A Scaled score with no comment is still a guess, and for coaches, athletes who never log scores only show up if their result is readable on a whiteboard photo the gym posted.",
+    ],
+    faq: [
+      {
+        q: "Is it free?",
+        a: "Yes. The connector is free. Claude's free plan can use it (the free plan allows one custom connector). ChatGPT needs a paid plan to add custom connectors.",
+      },
+      {
+        q: "Can it change anything in PushPress?",
+        a: "No. It's read-only: it can't book or cancel classes, log scores or edit anything. It only sends read requests to PushPress.",
+      },
+      {
+        q: "Does it see or store my password?",
+        a: "No. The sign-in page sends your email and password straight from your browser to PushPress, the same way the PushPress app does, and PushPress sends back a login token. Your password never reaches the connector's server.",
+      },
+      {
+        q: "What does it store?",
+        a: "To answer quickly, the server keeps a copy of your workouts, scores, comments, lift history and the leaderboards you've asked about, in a separate file per member that only your sign-in can open. It's deleted 90 days after your last sign-in, or right away if you ask Claude or ChatGPT to \"Delete my PushPress data.\" Your chats themselves stay in Claude or ChatGPT; the connector doesn't keep them.",
+      },
+      {
+        q: "Can other members see my data?",
+        a: "No. Other people using the connector only see their own data, plus leaderboards and class rosters they can already see in the PushPress app. That's also all the coach tools use.",
+      },
+      {
+        q: "Is this an official PushPress product?",
+        a: "No. I built it on my own as a gym member. It can stop working if PushPress changes its app.",
+      },
+      {
+        q: "I signed up for PushPress with Google or Apple. Will it work?",
+        a: "Not yet. Sign-in needs a PushPress email and password.",
+      },
+      {
+        q: "How is this different from the PushPress Analyzer?",
+        a: "The analyzer reads a CSV export you upload, and shows fixed charts. The connector reads your live PushPress account, so it knows tomorrow's workout, and you can ask it anything instead of reading charts.",
+      },
+    ],
+    howIBuiltIt: [
+      "A Python MCP server on Fly.io that calls the same GraphQL API the PushPress member web app uses, signed in as the member. The client refuses anything but read queries.",
+      "OAuth for Claude and ChatGPT: the sign-in page sends your password straight to PushPress, and only the resulting token, encrypted, comes back to the server.",
+      "A per-member SQLite cache filled by a background sync (at most one request a second), so answers come back fast and history older than PushPress's score feed can still be found.",
+      "Rule-based tagging of every workout (format, time domain, movements, rep scheme, loads) and of scaling comments, so the AI compares like with like instead of guessing.",
+      "MCP Apps views for Claude: the week plan, stats dashboard and coaches' athlete report render as interactive tables and tabs right in the chat.",
+    ],
+    sources: [],
+    related: { tools: ["pushpress-analyzer", "hyrox-readiness", "hyrox-tracker"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: Share an example chat from Claude and/or ChatGPT (a share link plus screenshots) and say which bits are OK to show publicly. Other athletes' names in coach examples would need blurring or their OK.]",
+  },
   {
     slug: "pushpress-analyzer",
     name: "PushPress Workout Analyzer (CFD Progress Dashboard)",
@@ -164,7 +248,7 @@ export const tools: Tool[] = [
       "Save Dashboard posts only the processed summary (not the raw CSV) to a Next.js API route backed by Postgres.",
     ],
     sources: [],
-    related: { tools: ["pushpress-insights", "hyrox-readiness", "hyrox-tracker"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
+    related: { tools: ["pushpress-ai-connector", "pushpress-insights", "hyrox-readiness"], posts: ["pushpress-data-analysis-crossfit-hyrox"] },
     sarahsBox: null,
     sarahsBoxTodo:
       "[SARAH: OK to show a demo of your own saved dashboard? If yes, save one and give me the slug; if no, this box stays hidden.]",
@@ -409,6 +493,81 @@ const sourcesFrom = (record: Record<string, { label: string; url: string; note?:
 
 tools.push(
   {
+    slug: "hyrox-division-standards",
+    name: "HYROX Division Standards: Weights, Distances & Rules for Every Division",
+    shortName: "HYROX Division Standards",
+    pillar: "train",
+    emoji: "📋",
+    tagline:
+      "Pick any HYROX division, from Open and Pro to Doubles, Relay, Adaptive and Youngstars, and see its exact weights, distances, race rules and how the field actually races it.",
+    metaTitle: "HYROX Weights by Division (26/27): Open, Pro, Doubles, Adaptive & Youngstars",
+    metaDescription:
+      "Every HYROX division's official weights, distances and race rules in one place, including Youngstars and all 13 Adaptive divisions, plus finish-time stats from real results. Free, no sign-in.",
+    quickAnswer:
+      "Every adult HYROX race is 8 × (1 km run + 1 station), and only the loads change between divisions: Women Open pushes a 102 kg sled and throws a 4 kg wall ball, Men Open and Women Pro use 152 kg and 6 kg, and Men Pro 202 kg and 9 kg. Mixed doubles race Men Open loads. Adaptive and Youngstars divisions change distances too: pick yours below.",
+    access: "open",
+    appHref: "/tools/hyrox-division-standards",
+    customPage: true,
+    lastModified: "2026-11-30",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "I never found one place to quickly look up a HYROX division's details, especially Youngstars and the less popular divisions. The answers live in separate rulebook PDFs, and most weight charts online only cover Open and Pro.",
+      "My HYROX app, ShredTrack, already had a division explorer and a database of official race results, so I rebuilt it as a free page: pick a division, see exactly what you'll push, carry and throw, and how other people in that division actually race.",
+    ],
+    howTo: [
+      "Pick a race format (Singles, Doubles, Team Relay, Adaptive or Youngstars), then the level, classification or age group, then the category.",
+      "Read the race in order: each run, then each station with its distance, load (kg or lb) and wall ball target.",
+      "Switch to Table view for a compact cheat sheet, or tap Save race-day card to keep the standards on your phone.",
+      "Scroll down for the race-day rules for your division and the field stats: median finish, the spread of times, and where the time goes.",
+    ],
+    howItWorks: [
+      "The standards are typed in from HYROX's own rulebooks: the 26/27 Singles, Doubles, Team Relay and Adaptive rulebooks, and the 25/26 Youngstars rulebook (the newest one published). A known-answer test checks the numbers against the rulebook tables, so a typo can't slip through.",
+      "The field stats come from official results on results.hyrox.com, collected by my ShredTrack app: about 92,000 results from 2024–2026 events, with obviously broken times removed. Percentiles are straight from the data; nothing is modelled.",
+      "What it doesn't know: the results don't separate Women, Men and Mixed doubles (or relay) teams, so those stats pool every team and say so. Adaptive divisions have too few results to show honestly, and Youngstars split times aren't labelled reliably, so only their finish times are shown. Lap lengths for Youngstars and some Adaptive divisions depend on the venue.",
+    ],
+    faq: [
+      {
+        q: "What weights does each HYROX division use?",
+        a: "Women Open: 102 kg sled push, 78 kg sled pull, 2 × 16 kg farmers carry, 10 kg sandbag, 4 kg wall ball. Men Open and Women Pro: 152 kg, 103 kg, 2 × 24 kg, 20 kg, 6 kg. Men Pro: 202 kg, 153 kg, 2 × 32 kg, 30 kg, 9 kg. Sled weights include the sled. Distances are the same for every adult division.",
+      },
+      {
+        q: "What weights do Mixed Doubles use?",
+        a: "Both partners use Men Open loads (152 kg sled push, 6 kg wall ball and so on), including the woman. Each partner throws to their own target: 2.70 m for women and 3.00 m for men. There's no Mixed Pro doubles division.",
+      },
+      {
+        q: "Is Mixed Relay the same as Mixed Doubles?",
+        a: "No. The relay rulebook only lists Women and Men loads, and a mixed relay team is two women and two men, so each member uses their own loads. A woman pushing the sled in a mixed relay pushes 102 kg, not 152 kg.",
+      },
+      {
+        q: "What do kids do in HYROX Youngstars?",
+        a: "Four age groups (8-9, 10-11, 12-13 and 14-15) race shorter distances measured in 200–275 m laps. The 8-9s do frogger jumps instead of burpee broad jumps, 8-11s do a step-back sled drag, bodyweight lunges and wall ball squats with no throw, and 12-15s do the full set of stations with lighter loads. Pick an age group above for the exact numbers.",
+      },
+      {
+        q: "How do the HYROX Adaptive divisions work?",
+        a: "There are 13 adaptive divisions: Lower Limb Major and Minor, Upper Limb Major and Minor, Short Stature, Vision Impairment, Deaf or Hard of Hearing, three Neurological divisions and three Seated divisions. Each has its own distances, loads, wall ball target and approved adaptations, and you have to be officially classified. Pick one above for every station.",
+      },
+      {
+        q: "Do sled weights include the sled?",
+        a: "Yes. HYROX sled weights include the sled itself, except a few adaptive loads listed as a plain sled (50 kg push or 25 kg pull).",
+      },
+      {
+        q: "How long does a HYROX race take?",
+        a: "In the results behind this page, the median finish was 1:35:10 for Women Open, 1:25:47 for Men Open, 1:27:33 for Women Pro and 1:20:19 for Men Pro. Pick a division to see the full spread and how each station compares.",
+      },
+    ],
+    howIBuiltIt: [
+      "Every division is a typed record in one module (src/lib/hyrox/divisions.ts), built from shared load sets so Open, Pro, Doubles and Relay can't drift apart, with a known-answer script that asserts the rulebook values.",
+      "The stats are precomputed by a Python script from ShredTrack's backup of scraped HYROX results into a small generated file: aggregates only, no names. Re-running it after a new backup refreshes the page.",
+      "Writing it turned up bugs in ShredTrack itself: some adaptive loads, Mixed Relay weights and a Mixed Pro doubles division that doesn't exist, plus a scraper bug that files every doubles team as Mixed. This page is the corrected version.",
+      "Each division has its own statically generated URL, share image and race-day card, so you can send a partner straight to their standards.",
+    ],
+    sources: sourcesFrom(DIVISION_SOURCES),
+    related: { tools: ["hyrox-readiness", "hyrox-tracker", "pushpress-ai-connector"], posts: [] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: Which division(s) you've raced and which one surprised you; and if your kids have done (or want to do) Youngstars, what you'd tell another parent. Only what you're comfortable sharing.]",
+  },
+  {
     slug: "hyrox-readiness",
     name: "CrossFit → HYROX Readiness",
     shortName: "CrossFit → HYROX Readiness",
@@ -626,7 +785,7 @@ tools.push(
 
 /** Display order (homepage, /tools, llms.txt, sitemap): the new calculators lead their pillar. */
 const TOOL_ORDER = [
-  "hyrox-readiness", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
+  "hyrox-readiness", "hyrox-division-standards", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
   "wakesurf-setup", "board-size",
 ];
 tools.sort((a, b) => TOOL_ORDER.indexOf(a.slug) - TOOL_ORDER.indexOf(b.slug));

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getActivePartners } from "@/data/partners";
 import { PARTNERS_LAST_MODIFIED, staticPages } from "@/data/pages";
 import { tools, toolPath } from "@/data/tools";
+import { DIVISIONS, divisionPath } from "@/lib/hyrox/divisions";
 import { getPublishedPosts, postPublishedDate } from "@/lib/blog/posts";
 import { absoluteUrl } from "@/lib/site";
 
@@ -23,6 +24,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const divisionTool = tools.find((t) => t.slug === "hyrox-division-standards");
+  const divisionEntries: MetadataRoute.Sitemap = divisionTool
+    ? DIVISIONS.map((d) => ({
+        url: absoluteUrl(divisionPath(d)),
+        lastModified: divisionTool.lastModified,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      }))
+    : [];
+
   const partnerEntries: MetadataRoute.Sitemap = getActivePartners()
     .filter((p) => p.story.length > 0)
     .map((p) => ({ url: absoluteUrl(`/partners/${p.slug}`), lastModified: PARTNERS_LAST_MODIFIED }));
@@ -38,5 +49,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...pages, ...toolEntries, ...partnerEntries, ...postEntries];
+  return [...pages, ...toolEntries, ...divisionEntries, ...partnerEntries, ...postEntries];
 }

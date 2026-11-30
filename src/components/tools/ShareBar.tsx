@@ -11,7 +11,11 @@ export function ShareBar({
   ogPath,
   title,
   text,
+  shareLabel = "Share result",
+  storyLabel = "Save story image",
 }: {
+  shareLabel?: string;
+  storyLabel?: string;
   /** e.g. "/tools/board-size/result?tab=skate&age=8" */
   resultPath: string;
   /** e.g. "/tools/board-size/og?tab=skate&age=8" */
@@ -50,13 +54,13 @@ export function ShareBar({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button type="button" onClick={share} className="btn-primary">
-        Share result
+        {shareLabel}
       </button>
       <button type="button" onClick={copy} className="btn-secondary">
         {status === "copied" ? "Link copied!" : "Copy link"}
       </button>
       <a href={storyHref} download="shredstack-result.png" className="btn-secondary">
-        Save story image
+        {storyLabel}
       </a>
       <span aria-live="polite" className="text-sm text-surface-400">
         {status === "error" ? "Couldn't copy. Long-press the address bar to copy the link." : ""}

@@ -12,12 +12,12 @@ import { AccessBadge, POST_TITLES } from "@/components/tools/ToolPage";
 // Re-render hourly so related posts appear once published.
 export const revalidate = 3600;
 
-const HYROX_TOOL_SLUGS = ["hyrox-readiness", "hyrox-tracker", "pushpress-analyzer"];
+const HYROX_TOOL_SLUGS = ["hyrox-readiness", "hyrox-tracker", "pushpress-ai-connector"];
 
 export const metadata: Metadata = buildMetadata({
   title: "HYROX: Races, Tools & Training",
   description:
-    "Sarah's HYROX races and live cheer cards, plus free HYROX tools: a CrossFit-to-HYROX readiness check, a 24-week training tracker and a PushPress analyzer.",
+    "Sarah's HYROX races and live cheer cards, plus free HYROX tools: a CrossFit-to-HYROX readiness check, a 24-week training tracker and a PushPress connector for Claude and ChatGPT.",
   path: "/hyrox",
 });
 
