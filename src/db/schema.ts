@@ -404,7 +404,77 @@ export const affiliateClicks = pgTable('affiliate_clicks', {
   index('affiliate_clicks_partner_created_idx').on(table.partnerSlug, table.createdAt),
 ]);
 
+// ============================================================
+// "HOW FIT ARE YOU?" TEST SCORER (/tools/fitness-test)
+// ============================================================
+// Scoring lives in src/lib/fitness-test/. Rows exist only for signed-in athletes and for
+// anonymous athletes who opted in to community percentiles; everyone else stays in
+// localStorage. No names are stored; bodyweight only when entered.
+
+export const fitnessTestEvents = pgTable('fitness_test_events', {
+  id: serial('id').primaryKey(),
+  slug: varchar('slug', { length: 100 }).unique().notNull(), // e.g. 'crossfit-hfay-2026'
+  name: varchar('name', { length: 255 }).notNull(),
+  startDate: date('start_date').notNull(),
+  endDate: date('end_date').notNull(),
+  active: boolean('active').default(true).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const fitnessTestSubmissions = pgTable('fitness_test_submissions', {
+  id: serial('id').primaryKey(),
+  eventId: integer('event_id').references(() => fitnessTestEvents.id, { onDelete: 'cascade' }).notNull(),
+  // Exactly one of userId / anonId for 'user' rows; both null for seed rows.
+  userId: integer('user_id').references(() => crossfitUsers.id, { onDelete: 'cascade' }),
+  anonId: varchar('anon_id', { length: 64 }), // random UUID kept in the athlete's localStorage
+  sex: varchar('sex', { length: 10 }).notNull(), // 'female' | 'male'
+  age: integer('age'),
+  ageGroup: varchar('age_group', { length: 10 }).notNull(), // see AGE_GROUPS in config.ts
+  bodyweightLb: real('bodyweight_lb'),
+  contribute: boolean('contribute').default(false).notNull(), // opted in to community percentiles
+  source: varchar('source', { length: 100 }).default('user').notNull(), // 'user' | 'seed:<label>'
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  // One submission per athlete per event (Postgres treats NULLs as distinct, so seed rows are free).
+  uniqueIndex('fitness_test_submissions_event_user_idx').on(table.eventId, table.userId),
+  uniqueIndex('fitness_test_submissions_event_anon_idx').on(table.eventId, table.anonId),
+]);
+
+export const fitnessTestResults = pgTable('fitness_test_results', {
+  id: serial('id').primaryKey(),
+  submissionId: integer('submission_id').references(() => fitnessTestSubmissions.id, { onDelete: 'cascade' }).notNull(),
+  testId: integer('test_id').notNull(), // 1-5
+  variantKey: varchar('variant_key', { length: 100 }).notNull(), // e.g. 't5|thr=55|pu=pullup|run=800'
+  raw: jsonb('raw').notNull(), // the validated TestInput as entered (loads in lb)
+  score: doublePrecision('score').notNull(),
+  scoreUnit: varchar('score_unit', { length: 10 }).notNull(), // 'product' | 'lb' | 'seconds'
+  components: jsonb('components').$type<{ load?: number; reps?: number; squat?: number; load_bw?: number }>().notNull(),
+  // Unusual but possible values: shown to the athlete, excluded from percentiles.
+  flagged: boolean('flagged').default(false).notNull(),
+  flagReason: text('flag_reason'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex('fitness_test_results_submission_test_idx').on(table.submissionId, table.testId),
+  index('fitness_test_results_test_variant_idx').on(table.testId, table.variantKey),
+]);
+
+// First-party funnel counts for the scorer: one row per (day, event name). No IP, no user
+// agent, no identifiers; the same privacy rules as affiliate_clicks.
+export const fitnessTestDailyCounts = pgTable('fitness_test_daily_counts', {
+  id: serial('id').primaryKey(),
+  day: date('day').notNull(),
+  event: varchar('event', { length: 40 }).notNull(),
+  count: integer('count').default(0).notNull(),
+}, (table) => [
+  uniqueIndex('fitness_test_daily_counts_day_event_idx').on(table.day, table.event),
+]);
+
 // Type exports for use in application code
+export type FitnessTestEvent = typeof fitnessTestEvents.$inferSelect;
+export type FitnessTestSubmission = typeof fitnessTestSubmissions.$inferSelect;
+export type FitnessTestResult = typeof fitnessTestResults.$inferSelect;
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type NewBlogPost = typeof blogPosts.$inferInsert;
 export type ContactMessage = typeof contactMessages.$inferSelect;

@@ -17,7 +17,8 @@ export interface StaticPage {
 
 export const staticPages: StaticPage[] = [
   { path: "/", lastModified: "2026-11-29", changeFrequency: "weekly", priority: 1 },
-  { path: "/tools", lastModified: "2026-11-29", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/tools", lastModified: "2026-12-09", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/tools/fitness-test/methodology", lastModified: "2026-12-09", changeFrequency: "monthly", priority: 0.5 },
   { path: "/blog", lastModified: "2026-11-29", changeFrequency: "weekly", priority: 0.8 },
   { path: "/hyrox", lastModified: "2026-11-29", changeFrequency: "monthly", priority: 0.7 },
   { path: "/projects", lastModified: "2026-01-19", changeFrequency: "monthly", priority: 0.6 },

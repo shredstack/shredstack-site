@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { createMagicLinkToken } from '@/lib/smart-cfd-auth';
+import { createMagicLinkToken, FITNESS_TEST_PATH, isSafeRedirect } from '@/lib/smart-cfd-auth';
+import { clientIp, createRateLimiter } from '@/lib/rate-limit';
+
+// Each request sends an email: keep scripts from using this as a mail cannon.
+const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 export async function POST(request: NextRequest) {
+  if (!limiter.check(clientIp(request)).ok) {
+    return NextResponse.json({ error: 'Too many sign-in requests. Try again in a few minutes.' }, { status: 429 });
+  }
   try {
     const { email, redirectTo } = await request.json();
 
@@ -18,14 +25,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate redirectTo against allowlist to prevent open redirects
-    const validRedirect = typeof redirectTo === 'string' && redirectTo.startsWith('/playground/')
-      ? redirectTo
-      : undefined;
+    const validRedirect = isSafeRedirect(redirectTo) ? redirectTo : undefined;
 
     const isHyrox = validRedirect?.includes('hyrox-tracker');
+    // The fitness test scorer is open to anyone (sign-in only syncs history across devices).
+    const isFitnessTest = validRedirect?.startsWith(FITNESS_TEST_PATH);
 
     // Gate CrossFit Smart Insights to allowed emails only
-    if (!isHyrox) {
+    if (!isHyrox && !isFitnessTest) {
       const allowedEmails = [
         'sarah.dorich@gmail.com',
         'shredstacksarah@gmail.com',
@@ -43,9 +50,9 @@ export async function POST(request: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || request.nextUrl.origin;
     const verifyUrl = `${baseUrl}/api/smart-cfd/auth/verify?token=${token}`;
 
-    const emailTitle = isHyrox ? 'HYROX Training Tracker' : 'Smart CFD Insights';
+    const emailTitle = isFitnessTest ? 'How Fit Are You? Test Scorer' : isHyrox ? 'HYROX Training Tracker' : 'Smart CFD Insights';
     const emailSubject = `Sign in to ${emailTitle}`;
-    const accentColor = isHyrox ? '#f97316' : '#6366f1';
+    const accentColor = isFitnessTest ? '#06b6d4' : isHyrox ? '#f97316' : '#6366f1';
 
     if (resend) {
       await resend.emails.send({

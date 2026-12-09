@@ -140,6 +140,12 @@ export function AdminShell({ children }: AdminShellProps) {
                 >
                   Affiliates
                 </Link>
+                <Link
+                  href="/admin/fitness-test"
+                  className="text-surface-300 hover:text-primary-400 transition-colors"
+                >
+                  Fitness Test
+                </Link>
               </nav>
             </div>
             <div className="flex items-center gap-4">
