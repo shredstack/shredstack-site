@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AGE_GROUPS, HARD_LIMITS, MIN_N } from "@/lib/fitness-test/config";
+import { AGE_GROUPS, EARLY_MIN_N, HARD_LIMITS, MIN_N } from "@/lib/fitness-test/config";
 import { ageGroupFor, kgToLb, lbToKg, parseProfile, type AthleteProfile } from "@/lib/fitness-test/scoring";
 import type { Division, StoredProfile, Units } from "./storage";
 import { Checkbox, NumberField, Segmented, SelectField, inputClass, labelClass } from "./ui";
@@ -147,7 +147,24 @@ export function ProfileForm({
   );
 }
 
-export type SessionState = { status: "unknown" } | { status: "anonymous" } | { status: "signed-in"; email: string };
+/**
+ * The community opt-out. On by default, shown before anything is sent (under the profile form on
+ * first run) and again under "Save & privacy". Unticking deletes what this browser shared.
+ */
+export function ContributeCheckbox({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Checkbox checked={checked} onChange={onChange}>
+      <strong className="text-white">Add my anonymized results to the community percentiles.</strong>{" "}
+      <span className="text-surface-300">
+        On by default, because every result makes the percentiles better for the next athlete. Stored: sex, age group, bodyweight if you gave it, and your scores. Never
+        your name or email. Untick anytime: your shared results are deleted and stay on this device only. Percentiles show from n = {EARLY_MIN_N} as an early read and
+        are full from n = {MIN_N}.
+      </span>
+    </Checkbox>
+  );
+}
+
+export type SessionState ={ status: "unknown" } | { status: "anonymous" } | { status: "signed-in"; email: string };
 
 export function PrivacyPanel({
   session,
@@ -195,13 +212,7 @@ export function PrivacyPanel({
   return (
     <div className="space-y-5">
       <div className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
-        <Checkbox checked={contribute} onChange={onContribute}>
-          <strong className="text-white">Add my anonymized results to the community percentiles.</strong>{" "}
-          <span className="text-surface-300">
-            Off by default. Only opted-in results count toward n, and a bucket needs {MIN_N} before anyone sees a percentile. Stored: sex, age group, bodyweight if you gave
-            it, and your results. Never your name or email.
-          </span>
-        </Checkbox>
+        <ContributeCheckbox checked={contribute} onChange={onContribute} />
         {syncNote && (
           <p className="mt-3 text-sm text-surface-300" aria-live="polite">
             {syncNote}
@@ -224,7 +235,12 @@ export function PrivacyPanel({
           <p className="mt-2 text-sm text-green-300">Check your email for a sign-in link (it expires in 15 minutes). Your results on this device come with you.</p>
         ) : (
           <form onSubmit={signIn} className="mt-2 space-y-3">
-            <p className="text-sm text-surface-300">No password: we email you a sign-in link. Without signing in, your results stay in this browser.</p>
+            <p className="text-sm text-surface-300">
+              Sign in to sync your results to other devices and compare next year&apos;s retest. No password: this emails you a sign-in link, not your results.{" "}
+              <a href="#ft-email" className="text-accent-400 underline hover:text-accent-300">
+                Just want your results by email?
+              </a>
+            </p>
             <label htmlFor="ft-email" className="sr-only">
               Email
             </label>
@@ -241,7 +257,7 @@ export function PrivacyPanel({
                 className={inputClass}
               />
               <button type="submit" disabled={status === "sending"} className="btn-secondary shrink-0 disabled:opacity-60">
-                {status === "sending" ? "Sending…" : "Email me a link"}
+                {status === "sending" ? "Sending…" : "Email me a sign-in link"}
               </button>
             </div>
             {error && (

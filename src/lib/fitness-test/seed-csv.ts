@@ -6,11 +6,14 @@
  *   athlete        any id that groups rows (never stored)
  *   sex            female | male | f | m
  *   age            optional whole number; or
- *   age_group      u18 | 18-34 | 35-39 | 40-44 | 45-49 | 50-54 | 55-59 | 60+
+ *   age_group      u18 | 18-34 | 35-39 | 40-44 | 45-49 | 50-54 | 55-59 | 60+, or "unknown"
+ *                  when the source never stated an age (counted in all-ages buckets only)
  *   bodyweight_lb  optional
  *   test           1–5
  *   variant        variant key for the test (e.g. kipping_or_butterfly, unbroken, ring_mu,
  *                  deficit_hspu, l_pullup); defaults to the RX variant when blank
+ *   division       optional rx | scaled. A scaled row must name its variant, so a scaled
+ *                  result can never be imported as RX by leaving variant blank
  *   load_lb        T1 bench, T2 clean & jerk, T4 deadlift
  *   reps           T1 pull-ups, T3 muscle-ups, T4 HSPU
  *   squat_lowest   T3
@@ -21,7 +24,7 @@
  *   run_m          T5 (default 800)
  *   thruster_lb    T5
  */
-import { AGE_GROUPS } from "./config";
+import { AGE_GROUPS, UNKNOWN_AGE_GROUP } from "./config";
 import { ageGroupFor, parseTestInput, parseTime, validateProfile, type AthleteProfile, type TestInput } from "./scoring";
 
 export interface SeedAthlete {
@@ -97,15 +100,24 @@ export function parseSeedCsv(text: string): SeedParse {
     const sex = sexRaw === "f" || sexRaw === "female" ? "female" : sexRaw === "m" || sexRaw === "male" ? "male" : undefined;
     const age = num("age");
     const ageGroupRaw = get("age_group");
+    const unknownAge = ageGroupRaw.toLowerCase() === UNKNOWN_AGE_GROUP && age === undefined;
     const ageGroup = AGE_GROUPS.some((g) => g.key === ageGroupRaw)
       ? (ageGroupRaw as AthleteProfile["ageGroup"])
       : age !== undefined && Number.isFinite(age)
         ? ageGroupFor(age)
         : undefined;
     const profile: Partial<AthleteProfile> = { sex, ageGroup, ...(age !== undefined ? { age } : {}), ...(num("bodyweight_lb") !== undefined ? { bodyweightLb: num("bodyweight_lb") } : {}) };
-    const profileErrors = validateProfile(profile);
+    // An unknown age is validated as if it had a group, then stored as "unknown" (seed rows only).
+    const profileErrors = validateProfile(unknownAge ? { ...profile, ageGroup: AGE_GROUPS[1].key } : profile);
     if (profileErrors.length) {
       errors.push({ line, message: profileErrors.join(" ") });
+      return;
+    }
+    if (unknownAge) profile.ageGroup = UNKNOWN_AGE_GROUP as AthleteProfile["ageGroup"];
+
+    const division = get("division").toLowerCase();
+    if (division === "scaled" && get("variant") === "") {
+      errors.push({ line, message: "A scaled row needs its variant (e.g. banded, jumping, ring_row); leaving it blank would import it as RX." });
       return;
     }
 

@@ -2,8 +2,8 @@
  * Puts every layer together for one athlete and event: what the summary API returns and what
  * the KiviWellness export snapshots (spec §8, §10). Pure: the caller supplies percentiles.
  */
-import { DOMAINS, MIN_N, TEST_IDS, TESTS, UNMEASURED_SKILLS, type TestId } from "./config";
-import { noData, type TestPercentiles } from "./percentile";
+import { DOMAINS, EARLY_MIN_N, MIN_N, TEST_IDS, TESTS, UNMEASURED_SKILLS, type TestId } from "./config";
+import { anyEarly, noData, type TestPercentiles } from "./percentile";
 import { balanceNotes, componentPoints, domainScores, overallPercentile, weakestLink } from "./profile";
 import {
   bodyweightRatio,
@@ -58,6 +58,9 @@ export function buildSummary({
     event: eventSlug,
     profile: { sex: profile.sex, ageGroup: profile.ageGroup, hasBodyweight: Boolean(profile.bodyweightLb) },
     minN: MIN_N,
+    earlyMinN: EARLY_MIN_N,
+    /** True when any percentile below is an early read (n < minN): treat it as provisional. */
+    earlyReads: anyEarly(percentiles),
     testsEntered: tests.length,
     tests,
     original: { total: originalTotal(inputs), labeledAs: "Official (2003 CrossFit table, calibrated to elite men)" },

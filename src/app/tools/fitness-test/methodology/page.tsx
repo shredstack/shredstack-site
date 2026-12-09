@@ -9,8 +9,10 @@ import {
   BALANCE_GAP_POINTS,
   DOMAINS,
   HARD_LIMITS,
+  EARLY_MIN_N,
   LOAD_SNAP_TOLERANCE_LB,
   MIN_N,
+  POOLED_COMPONENTS,
   ORIGINAL_MIN_SCORE,
   ORIGINAL_POINTS,
   ORIGINAL_T5_20PT_UNDER_SECONDS,
@@ -119,7 +121,8 @@ export default function MethodologyPage() {
               <strong className="text-white">Diagnosis over grade.</strong> The headline is your profile shape and weakest link, not a single number.
             </li>
             <li>
-              <strong className="text-white">Every percentile shows its sample size</strong>, and none is shown below n = {MIN_N}.
+              <strong className="text-white">Every percentile shows its sample size.</strong> Below n = {MIN_N} it&apos;s labeled an early read, and none is shown below n ={" "}
+              {EARLY_MIN_N}.
             </li>
           </ul>
 
@@ -239,24 +242,37 @@ export default function MethodologyPage() {
             </li>
             <li>
               <strong className="text-white">Minimum n = {MIN_N}.</strong> If your age group has fewer, the scorer falls back to the same test, sex and variation at all ages, and
-              says so. If that&apos;s also under {MIN_N}: “Not enough data yet.”
+              says so.
+            </li>
+            <li>
+              <strong className="text-white">Early reads (n = {EARLY_MIN_N}–{MIN_N - 1}).</strong> A new tool starts with almost no data. Rather than show nothing, an all-ages bucket
+              with at least {EARLY_MIN_N} results gives an early read, always labeled with its n and the warning that it can move a lot. Under {EARLY_MIN_N}: “Not enough data
+              yet.”
             </li>
             <li>
               <strong className="text-white">Mid-rank percentile:</strong> the share of the bucket you beat, with ties counting half. For test 5, faster is better.
             </li>
             <li>
-              <strong className="text-white">Components get their own percentile</strong> in the same bucket (bench and pull-ups, squats and muscle-ups, deadlift and HSPU), so the
-              scorer can tell which half limited a multiplied score.
+              <strong className="text-white">Components get their own percentile</strong> (bench and pull-ups, squats and muscle-ups, deadlift and HSPU), so the scorer can tell which
+              half limited a multiplied score. The half done <em>before</em> the scaled movement can&apos;t be changed by it, so it&apos;s ranked across every variation of its
+              test:{" "}
+              {Object.values(POOLED_COMPONENTS)
+                .map((c) => `${c!.what} across ${c!.across}`)
+                .join(", ")}
+              . The other half and the test score stay within your exact variation.
             </li>
             <li>
-              <strong className="text-white">Who counts:</strong> only athletes who opted in, one result per athlete per test per event, never your own result. Possible-but-unusual
+              <strong className="text-white">Who counts:</strong> athletes who left &ldquo;Add my anonymized results&rdquo; ticked (it&apos;s on by default and you can untick it
+              before logging anything), one result per athlete per test per event, never your own result. Possible-but-unusual
               values (for example a bench over {SOFT_LIMITS.benchPerBw}× bodyweight or more than {SOFT_LIMITS.pullups} pull-ups after a 1RM) are kept out until reviewed. Typos
               outside hard limits (bench {HARD_LIMITS.benchLb.min}–{HARD_LIMITS.benchLb.max} lb, test 5 {formatTime(HARD_LIMITS.t5Seconds.min)}–
               {formatTime(HARD_LIMITS.t5Seconds.max)}) are rejected.
             </li>
             <li>
-              <strong className="text-white">Seed data:</strong> anonymized historical results may be imported with consent (for example a gym leaderboard). They count toward n and are
-              marked as seed data in the admin view.
+              <strong className="text-white">Seed data:</strong> to get past the cold start, two kinds of results are imported as seed data: a gym&apos;s test-week leaderboard (with
+              the gym&apos;s OK), and scores athletes posted publicly in the comments on CrossFit.com&apos;s own &ldquo;How Fit Are You?&rdquo; week. Only the numbers are kept,
+              plus sex, age and bodyweight where the athlete stated them; never names or account ids. Comments that don&apos;t state a sex are left out, because every bucket is
+              split by sex. Seed rows count toward n and are marked as seed data in the admin view.
             </li>
           </ul>
 

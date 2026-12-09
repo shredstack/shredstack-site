@@ -5,7 +5,8 @@ import { CURRENT_EVENT, TEST_IDS, type TestId } from "@/lib/fitness-test/config"
 import { ageGroupLabel, type TestPercentiles } from "@/lib/fitness-test/percentile";
 import { formatNumber, lbToKg, scoreTest, type TestInput } from "@/lib/fitness-test/scoring";
 import { buildSummary } from "@/lib/fitness-test/summary";
-import { PrivacyPanel, ProfileForm, type SessionState } from "./Panels";
+import { EmailReport } from "./EmailReport";
+import { ContributeCheckbox, PrivacyPanel, ProfileForm, type SessionState } from "./Panels";
 import type { PercentileState } from "./ResultPanel";
 import { clearState, countMetric, downloadFile, freshState, loadState, saveState, type StoredEntry, type StoredProfile, type StoredState } from "./storage";
 import { Summary } from "./Summary";
@@ -216,7 +217,7 @@ export function FitnessTestApp() {
               and exact variation, the original CrossFit points only where they&apos;re a fair comparison, and the profile shape that points at your weakest link.
             </p>
             <p className="mt-2 text-sm text-surface-400">
-              Free, no sign-in. Results stay in this browser unless you choose to share them.{" "}
+              Free, no sign-in. Your anonymized scores (no name, no email) feed the community percentiles; you can turn that off before you log anything.{" "}
               <a href="#why-not-the-table" className="text-accent-400 underline hover:text-accent-300">
                 Why the original table doesn&apos;t work for most athletes
               </a>
@@ -240,6 +241,17 @@ export function FitnessTestApp() {
                 countMetric("profile_saved");
               }}
             />
+            {!profile && (
+              <div className="mt-5 rounded-xl border border-surface-700 bg-surface-900/40 p-4">
+                <ContributeCheckbox
+                  checked={state.contribute}
+                  onChange={(v) => {
+                    update((s) => ({ ...s, contribute: v }));
+                    countMetric(v ? "opt_in" : "opt_out");
+                  }}
+                />
+              </div>
+            )}
           </>
         )}
       </div>
@@ -316,6 +328,21 @@ export function FitnessTestApp() {
           retestMonths={state.retestMonths}
           onRetestMonths={(m) => update((s) => ({ ...s, retestMonths: m }))}
         />
+        {done > 0 && (
+          <div id="ft-email" className="mt-6 scroll-mt-24">
+            <EmailReport
+              event={EVENT}
+              anonId={state.anonId}
+              profile={profile}
+              units={state.units}
+              inputs={inputs}
+              showEstimate={state.showEstimate}
+              retestMonths={state.retestMonths}
+              defaultEmail={session.status === "signed-in" ? session.email : undefined}
+              honeypot={honeypot.current}
+            />
+          </div>
+        )}
       </section>
 
       <section id="ft-privacy" aria-labelledby="ft-privacy-heading" className="scroll-mt-24">
@@ -327,7 +354,7 @@ export function FitnessTestApp() {
           contribute={state.contribute}
           onContribute={(v) => {
             update((s) => ({ ...s, contribute: v }));
-            if (v) countMetric("opt_in");
+            countMetric(v ? "opt_in" : "opt_out");
             if (!v && session.status !== "signed-in") {
               // Opting out removes anything this browser contributed, including on earlier visits.
               lastSync.current = "";

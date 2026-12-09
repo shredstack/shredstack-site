@@ -308,6 +308,13 @@ export function layerA(input: TestInput): LayerA {
   return { comparable: true, points, outsideTable: points === 0 };
 }
 
+/** The 2003 table's 4-point floor for this test, as text ("6,000", "115 lb", "6:00 or faster"). */
+export function originalFloorText(input: TestInput, factor = 1): string {
+  if (input.test === 5) return `${formatTime(ORIGINAL_T5_MAX_SECONDS[0])} or faster`;
+  const min = ORIGINAL_MIN_SCORE[input.test][0] * factor;
+  return input.test === 2 ? `${formatNumber(min, 1)} lb` : formatNumber(min, 1);
+}
+
 /** Sum of the five original scores, only when all five are comparable (spec §4.1). */
 export function originalTotal(inputs: Partial<Record<TestId, TestInput>>): number | null {
   let total = 0;

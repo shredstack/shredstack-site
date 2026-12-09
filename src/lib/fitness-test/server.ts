@@ -6,7 +6,7 @@ import { and, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { fitnessTestDailyCounts, fitnessTestEvents, fitnessTestResults, fitnessTestSubmissions } from "@/db/schema";
 import { verifySession } from "@/lib/smart-cfd-auth";
-import { EVENTS, MIN_N, TESTS, type Sex, type TestId } from "./config";
+import { EARLY_MIN_N, EVENTS, MIN_N, TESTS, type Sex, type TestId } from "./config";
 import { testPercentiles, type BucketRow, type TestPercentiles } from "./percentile";
 import { flagsFor, scoreTest, type AthleteProfile, type Components, type TestInput } from "./scoring";
 
@@ -153,23 +153,31 @@ function notMine(who: Requester) {
   return conds;
 }
 
-/** Opted-in, unflagged results for one test × sex × variant key, across all events and ages. */
-export async function fetchBucketRows(testId: TestId, sex: Sex, variantKey: string, who: Requester): Promise<BucketRow[]> {
+/**
+ * Opted-in, unflagged results for one test × sex, across every variant, event and age. The
+ * percentile code splits them by variant key itself, so pooled components (bench, deadlift,
+ * Tabata squats) can rank across variants while scores stay within one variant.
+ */
+export async function fetchTestRows(testId: TestId, sex: Sex, who: Requester): Promise<BucketRow[]> {
   const rows = await db
-    .select({ ageGroup: fitnessTestSubmissions.ageGroup, score: fitnessTestResults.score, components: fitnessTestResults.components })
+    .select({
+      ageGroup: fitnessTestSubmissions.ageGroup,
+      variantKey: fitnessTestResults.variantKey,
+      score: fitnessTestResults.score,
+      components: fitnessTestResults.components,
+    })
     .from(fitnessTestResults)
     .innerJoin(fitnessTestSubmissions, eq(fitnessTestResults.submissionId, fitnessTestSubmissions.id))
     .where(
       and(
         eq(fitnessTestResults.testId, testId),
-        eq(fitnessTestResults.variantKey, variantKey),
         eq(fitnessTestResults.flagged, false),
         eq(fitnessTestSubmissions.sex, sex),
         eq(fitnessTestSubmissions.contribute, true),
         ...notMine(who)
       )
     );
-  return rows.map((r) => ({ ageGroup: r.ageGroup, score: r.score, components: (r.components ?? {}) as Components }));
+  return rows.map((r) => ({ ageGroup: r.ageGroup, variantKey: r.variantKey, score: r.score, components: (r.components ?? {}) as Components }));
 }
 
 export async function percentilesFor(
@@ -180,8 +188,13 @@ export async function percentilesFor(
   const out: Partial<Record<TestId, TestPercentiles>> = {};
   await Promise.all(
     scored.map(async (s) => {
-      const rows = await fetchBucketRows(s.test, profile.sex, s.variantKey, who);
-      out[s.test] = testPercentiles(rows, { ageGroup: profile.ageGroup, score: s.score, components: s.components, lowerIsBetter: TESTS[s.test].lowerIsBetter }, MIN_N);
+      const rows = await fetchTestRows(s.test, profile.sex, who);
+      out[s.test] = testPercentiles(
+        rows,
+        { test: s.test, variantKey: s.variantKey, ageGroup: profile.ageGroup, score: s.score, components: s.components, lowerIsBetter: TESTS[s.test].lowerIsBetter },
+        MIN_N,
+        EARLY_MIN_N
+      );
     })
   );
   return out;
@@ -250,10 +263,13 @@ export const METRIC_EVENTS = [
   "summary_partial",
   "summary_full",
   "opt_in",
+  "opt_out",
   "sign_in_started",
   "estimate_on",
   "ics_download",
   "export",
+  /** Counted by /api/fitness-test/email after a report is sent. */
+  "email_report",
 ] as const;
 export type MetricEvent = (typeof METRIC_EVENTS)[number];
 

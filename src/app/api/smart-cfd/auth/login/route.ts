@@ -51,7 +51,11 @@ export async function POST(request: NextRequest) {
     const verifyUrl = `${baseUrl}/api/smart-cfd/auth/verify?token=${token}`;
 
     const emailTitle = isFitnessTest ? 'How Fit Are You? Test Scorer' : isHyrox ? 'HYROX Training Tracker' : 'Smart CFD Insights';
-    const emailSubject = `Sign in to ${emailTitle}`;
+    const emailSubject = isFitnessTest ? 'Your sign-in link for the How Fit Are You? scorer' : `Sign in to ${emailTitle}`;
+    // The scorer also has an "Email me my results" report; say plainly which one this is.
+    const emailIntro = isFitnessTest
+      ? 'Click the button below to sign in and sync your test results across your devices. This link expires in 15 minutes. Looking for your results? Use "Email me my results" under your fitness profile on the scorer.'
+      : 'Click the link below to sign in. This link expires in 15 minutes.';
     const accentColor = isFitnessTest ? '#06b6d4' : isHyrox ? '#f97316' : '#6366f1';
 
     if (resend) {
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest) {
         html: `
           <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
             <h2 style="color: #e8e8f0; margin-bottom: 8px;">${emailTitle}</h2>
-            <p style="color: #8888a0; margin-bottom: 24px;">Click the link below to sign in. This link expires in 15 minutes.</p>
+            <p style="color: #8888a0; margin-bottom: 24px;">${emailIntro}</p>
             <a href="${verifyUrl}" style="display: inline-block; background: ${accentColor}; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
               Sign In
             </a>
