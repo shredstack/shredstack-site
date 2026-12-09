@@ -148,6 +148,13 @@
       "when": 1795980220860,
       "tag": "0020_blog-seo-fields",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796856650615,
+      "tag": "0021_add-fitness-test-scorer",
+      "breakpoints": true
     }
   ]
 }

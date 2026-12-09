@@ -5,6 +5,18 @@ import { crossfitUsers } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 const COOKIE_NAME = 'smart-cfd-session';
+
+/** The fitness test scorer; open to any email (sign-in only syncs history). */
+export const FITNESS_TEST_PATH = '/tools/fitness-test';
+
+/**
+ * Where a magic link may send someone after sign-in: the playground apps or the fitness test
+ * scorer. Same-site paths only (no "//host", no backslashes), to prevent open redirects.
+ */
+export function isSafeRedirect(path: unknown): path is string {
+  if (typeof path !== 'string' || path.length > 200 || path.includes('\\') || path.startsWith('//')) return false;
+  return path.startsWith('/playground/') || path === FITNESS_TEST_PATH || path.startsWith(`${FITNESS_TEST_PATH}?`) || path.startsWith(`${FITNESS_TEST_PATH}#`);
+}
 const MAGIC_LINK_EXPIRY = '15m';
 const SESSION_EXPIRY = '30d';
 

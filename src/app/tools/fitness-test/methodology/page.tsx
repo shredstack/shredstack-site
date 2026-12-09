@@ -1,0 +1,354 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTool, toolPath } from "@/data/tools";
+import { Byline, SectionHeading, SourcesList, ToolBreadcrumb } from "@/components/tools/ToolPage";
+import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
+import { buildMetadata } from "@/lib/seo";
+import {
+  AGE_GROUPS,
+  BALANCE_GAP_POINTS,
+  DOMAINS,
+  HARD_LIMITS,
+  LOAD_SNAP_TOLERANCE_LB,
+  MIN_N,
+  ORIGINAL_MIN_SCORE,
+  ORIGINAL_POINTS,
+  ORIGINAL_T5_20PT_UNDER_SECONDS,
+  ORIGINAL_T5_MAX_SECONDS,
+  ORIGINAL_TOTAL_QUOTE,
+  SOFT_LIMITS,
+  SOURCES,
+  T1_PULLUP_VARIANTS,
+  T2_STYLES,
+  T3_MU_VARIANTS,
+  T4_HSPU_VARIANTS,
+  T5_PULLUP_VARIANTS,
+  TEST_IDS,
+  TESTS,
+  THRUSTER_STANDARD_LB,
+  UNMEASURED_SKILLS,
+  WOMEN_LOAD_FACTOR,
+  type VariantDef,
+} from "@/lib/fitness-test/config";
+import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
+
+const tool = getTool("fitness-test")!;
+const PATH = `${toolPath(tool)}/methodology`;
+const LAST_UPDATED = "2026-12-09";
+
+export const metadata: Metadata = buildMetadata({
+  title: "How Fit Are You? Scorer: Methodology & Sources",
+  description:
+    "How the How Fit Are You? scorer works: the full 2003 CrossFit points table, which variations are comparable, how community percentiles and the fitness profile are calculated.",
+  path: PATH,
+  ogImage: `${toolPath(tool)}/og`,
+});
+
+const th = "py-2 pr-3 text-left text-xs font-semibold uppercase tracking-wider text-surface-400";
+const td = "py-2 pr-3 text-surface-200";
+
+function band(test: 1 | 2 | 3 | 4 | 5, i: number): string {
+  if (test === 5) {
+    if (i === 4) return `< ${formatTime(ORIGINAL_T5_20PT_UNDER_SECONDS)}`;
+    const max = ORIGINAL_T5_MAX_SECONDS[i];
+    const min = i === 3 ? ORIGINAL_T5_20PT_UNDER_SECONDS : ORIGINAL_T5_MAX_SECONDS[i + 1] + 1;
+    return `${formatTime(min)}–${formatTime(max)}`;
+  }
+  const mins = ORIGINAL_MIN_SCORE[test];
+  const unit = test === 2 ? " lb" : "";
+  return i === 4 ? `≥ ${formatNumber(mins[i])}${unit}` : `${formatNumber(mins[i])}–${formatNumber(mins[i + 1] - 1)}${unit}`;
+}
+
+const COMPARABLE: Record<number, string> = {
+  1: "Kipping, butterfly or strict pull-ups (“Any grip is allowed”).",
+  2: "Unbroken: the bar never rests on the floor.",
+  3: "Ring muscle-ups.",
+  4: "HSPU with the ears below the hands (parallettes, bars or a raised platform).",
+  5: "800 m run, 75 lb thrusters, L pull-ups.",
+};
+
+function VariantList({ list }: { list: readonly VariantDef[] }) {
+  return (
+    <ul className="mt-1 list-disc space-y-0.5 pl-5">
+      {list.map((v) => (
+        <li key={v.key}>
+          {v.label}
+          {v.official && <span className="text-amber-300"> ◆ listed in the 2003 article</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function MethodologyPage() {
+  return (
+    <div className="py-12 md:py-16">
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Tools", path: "/tools" },
+          { name: tool.shortName, path: toolPath(tool) },
+          { name: "Methodology", path: PATH },
+        ])}
+      />
+      <div className="section-container">
+        <article className="mx-auto max-w-3xl">
+          <ToolBreadcrumb tool={tool} extra="Methodology" />
+          <h1 className="text-4xl font-bold text-white md:text-5xl">Methodology &amp; sources</h1>
+          <div className="mt-3 mb-6">
+            <Byline lastModified={LAST_UPDATED} />
+          </div>
+          <p className="text-lg text-surface-300">
+            How the{" "}
+            <Link href={toolPath(tool)} className="text-accent-400 hover:text-accent-300">
+              “How Fit Are You?” scorer
+            </Link>{" "}
+            turns your five results into percentiles, points and a profile, and which parts are CrossFit&apos;s, which come from real data and which are my design choices.
+          </p>
+
+          <SectionHeading id="principles">The honesty rules</SectionHeading>
+          <ul className="list-disc space-y-2 pl-5 text-surface-300">
+            <li>
+              <strong className="text-white">Nothing invented is presented as official.</strong> Every number is tagged <em>Official (2003 table)</em>,{" "}
+              <em>Community (n = …)</em>, <em>Bodyweight ratio</em> or <em>Estimate</em>. Estimates show their assumption.
+            </li>
+            <li>
+              <strong className="text-white">Incompatible scores are never compared.</strong> A scaled variation is ranked only against athletes who did the same variation.
+            </li>
+            <li>
+              <strong className="text-white">Diagnosis over grade.</strong> The headline is your profile shape and weakest link, not a single number.
+            </li>
+            <li>
+              <strong className="text-white">Every percentile shows its sample size</strong>, and none is shown below n = {MIN_N}.
+            </li>
+          </ul>
+
+          <SectionHeading id="sources">The two CrossFit articles</SectionHeading>
+          <div className="space-y-3 text-surface-300 leading-relaxed">
+            <p>
+              <strong className="text-white">“How Fit Are You?”</strong> by Greg Glassman, first published in CrossFit Journal Issue 08, April 2003 (often called the 2008 table,
+              but the original PDF is dated 2003). It defines the five tests, how each is scored, the modifications, and the points table below. On the total, it says: &ldquo;
+              {ORIGINAL_TOTAL_QUOTE}&rdquo;
+            </p>
+            <p>
+              <strong className="text-white">“What Is Fitness?”</strong> (CrossFit Journal, October 2002) defines fitness three ways: competence in ten general physical skills
+              (cardiovascular/respiratory endurance, stamina, strength, flexibility, power, speed, coordination, agility, balance and accuracy); the ability to perform well at
+              any task, measured &ldquo;in relation to other individuals&rdquo;; and competence in three metabolic pathways: phosphagen (activities under about ten seconds),
+              glycolytic (up to several minutes) and oxidative (beyond several minutes). The second definition is the reason this tool ranks you against other athletes.
+            </p>
+          </div>
+          <div className="mt-4">
+            <SourcesList sources={Object.values(SOURCES)} />
+          </div>
+
+          <SectionHeading id="tests">The five tests and the variations you can log</SectionHeading>
+          <div className="space-y-5 text-sm text-surface-300">
+            {TEST_IDS.map((id) => (
+              <div key={id}>
+                <h3 className="text-base font-semibold text-white">
+                  Test {id}: {TESTS[id].name}
+                </h3>
+                <p className="mt-1">
+                  {TESTS[id].rx} <span className="text-surface-400">Score: {TESTS[id].scoring}.</span>
+                  {TESTS[id].masters && <span className="text-surface-400"> Masters 55+: {TESTS[id].masters}</span>}
+                </p>
+                {id === 1 && <VariantList list={T1_PULLUP_VARIANTS} />}
+                {id === 2 && <VariantList list={T2_STYLES} />}
+                {id === 3 && <VariantList list={T3_MU_VARIANTS} />}
+                {id === 4 && <VariantList list={T4_HSPU_VARIANTS} />}
+                {id === 5 && (
+                  <>
+                    <VariantList list={T5_PULLUP_VARIANTS} />
+                    <p className="mt-1 text-surface-400">
+                      Run 800 m or 600 m. Thruster loads within ±{LOAD_SNAP_TOLERANCE_LB} lb of {THRUSTER_STANDARD_LB.join(", ")} lb snap to that standard (so 20/25/30/35 kg bars
+                      count); other loads are bucketed to the nearest 5 lb.
+                    </p>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <SectionHeading id="original-table">Layer A: the original 2003 points table</SectionHeading>
+          <p className="text-surface-300">Transcribed from the article&apos;s scoring table (p. 4). Shown only for results done as the 2003 standard.</p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-sm">
+              <caption className="sr-only">2003 CrossFit “How Fit Are You?” scoring table</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className={th}>Test</th>
+                  {ORIGINAL_POINTS.map((p) => (
+                    <th key={p} scope="col" className={th}>
+                      {p} pts
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-surface-700">
+                {TEST_IDS.map((id) => (
+                  <tr key={id}>
+                    <th scope="row" className={`${td} font-medium text-white`}>
+                      {id}. {TESTS[id].short}
+                    </th>
+                    {ORIGINAL_POINTS.map((_, i) => (
+                      <td key={i} className={td}>
+                        {band(id, i)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-surface-300">
+            <li>
+              <strong className="text-white">Band edges.</strong> The printed table overlaps (test 2 is “115 - 135” then “135 - 159”) and has a gap (test 5 is “4:30 - 4:01” then
+              “&lt; 4:00”). One rule settles both: a score earns a band when it reaches that band&apos;s lower bound. So 135 lb earns 8 points and exactly 4:00 earns 16.
+            </li>
+            <li>
+              <strong className="text-white">Below the table</strong> scores 0 and reads “Outside the 2003 elite men&apos;s table.”
+            </li>
+            <li>
+              <strong className="text-white">Totals</strong> are shown only when all five tests are comparable.
+            </li>
+          </ul>
+          <h3 className="mt-6 text-lg font-semibold text-white">What counts as comparable</h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-surface-300">
+            {TEST_IDS.map((id) => (
+              <li key={id}>
+                Test {id}: {COMPARABLE[id]}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-surface-300">
+            A note on handstand push-ups: the 2003 rule is &ldquo;The handstand push-ups must bring the ears below the hands so they needs to be done on parallel bars,
+            parallettes, or some other raised platform like chairs or books.&rdquo; That&apos;s a deep deficit. So a shallower deficit isn&apos;t comparable, and neither is a
+            head-to-floor HSPU, which is easier than the original.
+          </p>
+
+          <SectionHeading id="bodyweight">Layer B: bodyweight ratios</SectionHeading>
+          <p className="text-surface-300">
+            Bench ÷ bodyweight, clean and jerk (×15) ÷ bodyweight, deadlift ÷ bodyweight and thruster load ÷ bodyweight, shown as raw numbers when you enter your bodyweight. There are
+            no external strength-standard tables here: the bench, clean and jerk and deadlift ratios get percentiles from the community data like everything else.
+          </p>
+
+          <SectionHeading id="community">Layer C: community percentiles</SectionHeading>
+          <ul className="list-disc space-y-2 pl-5 text-surface-300">
+            <li>
+              <strong className="text-white">Bucket</strong> = test × sex × age group × exact variation. Age groups mirror the Open: {AGE_GROUPS.map((g) => g.label).join(", ")}.
+            </li>
+            <li>
+              <strong className="text-white">Minimum n = {MIN_N}.</strong> If your age group has fewer, the scorer falls back to the same test, sex and variation at all ages, and
+              says so. If that&apos;s also under {MIN_N}: “Not enough data yet.”
+            </li>
+            <li>
+              <strong className="text-white">Mid-rank percentile:</strong> the share of the bucket you beat, with ties counting half. For test 5, faster is better.
+            </li>
+            <li>
+              <strong className="text-white">Components get their own percentile</strong> in the same bucket (bench and pull-ups, squats and muscle-ups, deadlift and HSPU), so the
+              scorer can tell which half limited a multiplied score.
+            </li>
+            <li>
+              <strong className="text-white">Who counts:</strong> only athletes who opted in, one result per athlete per test per event, never your own result. Possible-but-unusual
+              values (for example a bench over {SOFT_LIMITS.benchPerBw}× bodyweight or more than {SOFT_LIMITS.pullups} pull-ups after a 1RM) are kept out until reviewed. Typos
+              outside hard limits (bench {HARD_LIMITS.benchLb.min}–{HARD_LIMITS.benchLb.max} lb, test 5 {formatTime(HARD_LIMITS.t5Seconds.min)}–
+              {formatTime(HARD_LIMITS.t5Seconds.max)}) are rejected.
+            </li>
+            <li>
+              <strong className="text-white">Seed data:</strong> anonymized historical results may be imported with consent (for example a gym leaderboard). They count toward n and are
+              marked as seed data in the admin view.
+            </li>
+          </ul>
+
+          <SectionHeading id="estimate">Layer D: the sex-adjusted estimate (experimental)</SectionHeading>
+          <p className="text-surface-300">
+            Off by default and always labeled <em>Estimate, not an official CrossFit standard</em>. For women, it multiplies the load part of the 2003 thresholds by{" "}
+            {WOMEN_LOAD_FACTOR.toFixed(2)}: the bench load in test 1, the clean and jerk in test 2 and the deadlift in test 4. Rep counts aren&apos;t adjusted, and tests 3 and 5
+            keep their 2003 points. Why {Math.round(WOMEN_LOAD_FACTOR * 100)}%: CrossFit&apos;s own women&apos;s RX loads are about 70–73% of the men&apos;s (95/135 lb barbells
+            = 70%, 55/75 lb thrusters = 73%). It&apos;s a rough adjustment, not a standard, which is why the community percentile leads.
+          </p>
+
+          <SectionHeading id="profile">The profile: skills and energy systems</SectionHeading>
+          <p className="text-surface-300">
+            <strong className="text-white">These weights are my design choice</strong>, not CrossFit&apos;s or science&apos;s. They express how much each test informs each domain.
+            A domain&apos;s score is the weighted mean of whichever percentiles you have. Where a part of a test fits better than its multiplied score, the domain uses the part.
+          </p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-sm">
+              <caption className="sr-only">Domain weights by test</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className={th}>Domain</th>
+                  {TEST_IDS.map((id) => (
+                    <th key={id} scope="col" className={th}>
+                      T{id}
+                    </th>
+                  ))}
+                  <th scope="col" className={th}>Why</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-surface-700">
+                {DOMAINS.map((d) => (
+                  <tr key={d.key}>
+                    <th scope="row" className={`${td} font-medium text-white`}>
+                      {d.label}
+                    </th>
+                    {TEST_IDS.map((id) => {
+                      const c = d.weights[id];
+                      return (
+                        <td key={id} className={td}>
+                          {c ? (
+                            <>
+                              {c.weight}
+                              {c.metric !== "score" && <span className="block text-xs text-surface-400">{c.metric === "load" ? "load" : c.metric === "squat" ? "squats" : "reps"}</span>}
+                            </>
+                          ) : (
+                            <span className="text-surface-500">–</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td className="py-2 text-xs text-surface-400">{d.why}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-surface-300">
+            <li>
+              <strong className="text-white">{UNMEASURED_SKILLS.map((s) => s.label).join(" and ")}</strong> aren&apos;t tested by this battery, so they show as “Not measured by this
+              test” instead of a guess. Agility, balance and accuracy are folded into gymnastics and coordination.
+            </li>
+            <li>
+              <strong className="text-white">Weakest link</strong> = your lowest part (bench, pull-ups, clean and jerk, Tabata squats, muscle-ups, deadlift, HSPU, the chipper),
+              compared with the median of your other parts.
+            </li>
+            <li>
+              <strong className="text-white">Balance note:</strong> tests 1, 3 and 4 multiply two numbers, so a lopsided athlete loses more than they would in a sum. When the two
+              halves of one test are {BALANCE_GAP_POINTS}+ percentile points apart, the scorer says which half is holding the score back.
+            </li>
+            <li>
+              <strong className="text-white">Overall percentile</strong> = the median of your five test percentiles, shown only with at least four.
+            </li>
+            <li>
+              <strong className="text-white">Retest:</strong> the reprint suggests three to six months of practice on a weakness; the scorer offers a date in that window and a
+              calendar file.
+            </li>
+          </ul>
+
+          <SectionHeading id="privacy">Privacy</SectionHeading>
+          <p className="text-surface-300">
+            Results stay in your browser unless you opt in to the community data or sign in. Opted-in results store sex, age group (and age if you gave it), bodyweight if you gave
+            it, and your results; never a name. Signing in links results to your email so they sync across devices; you can delete everything from the tool at any time.
+          </p>
+
+          <p className="mt-10">
+            <Link href={toolPath(tool)} className="btn-primary">
+              Score your tests
+            </Link>
+          </p>
+        </article>
+      </div>
+    </div>
+  );
+}

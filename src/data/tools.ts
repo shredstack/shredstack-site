@@ -2,6 +2,7 @@ import { BOARD_SOURCES } from "@/lib/tools/board-size";
 import { WAKESURF_SOURCES } from "@/lib/tools/wakesurf";
 import { HYROX_SOURCES } from "@/lib/hyrox/standards";
 import { DIVISION_SOURCES } from "@/lib/hyrox/divisions";
+import { SOURCES as FITNESS_TEST_SOURCES } from "@/lib/fitness-test/config";
 
 /**
  * Free tools registry: the single source for /tools, the /tools/<slug> landing pages, the
@@ -493,6 +494,82 @@ const sourcesFrom = (record: Record<string, { label: string; url: string; note?:
 
 tools.push(
   {
+    slug: "fitness-test",
+    name: "“How Fit Are You?” Test Scorer: CrossFit's 5 Tests, Scored for Every Athlete",
+    shortName: "How Fit Are You? Scorer",
+    pillar: "train",
+    emoji: "🎯",
+    tagline:
+      "Score CrossFit's five “How Fit Are You?” tests, scaled or RX: see how you compare with athletes of your sex, age and exact variation, get the original points only where they're fair, and find your weakest link.",
+    metaTitle: "How Fit Are You? CrossFit Test Scorer for Women, Masters & Scaled",
+    metaDescription:
+      "Score CrossFit's 5 “How Fit Are You?” tests, scaled or RX. Compare with athletes of your sex, age and variation, and find your weakest link. Free.",
+    quickAnswer:
+      "CrossFit's “How Fit Are You?” points table dates from 2003 and was calibrated to elite men: there are no women's standards and scaled versions aren't scored, so most athletes land outside it. This scorer ranks each test against athletes of your sex, age group and exact variation, and maps your results to a profile that shows your weakest link.",
+    access: "open",
+    appHref: "/tools/fitness-test",
+    embedded: true,
+    customPage: true,
+    lastModified: "2026-12-09",
+    applicationCategory: "SportsApplication",
+    whyIBuiltIt: [
+      "My gym is running CrossFit's “How Fit Are You?” tests this week. The article's scoring table is the only yardstick it gives you, it was built for elite men, and most of us don't land in any of its zones. I have a hard time believing we're all just “not fit”.",
+      "The article that actually resonated with me is CrossFit's own “What Is Fitness?” from 2002: fitness is competence across ten physical skills and three energy systems, measured “in relation to other individuals”. So that's what this does: it compares you with people doing the same version of each test, and shows you the shape of your fitness instead of one number.",
+    ],
+    howTo: [
+      "Tell it who to compare you with (women or men, age or age group) and, optionally, your bodyweight. Pick lb or kg.",
+      "Log each test as you do it, in any order across the week, with the exact variation you did: kipping or banded pull-ups, ring or bar muscle-ups, deficit HSPU or a strict press, 55 or 75 lb thrusters.",
+      "Read each test's results right after you save it: your community percentile, the original 2003 points (only when it's a fair comparison) and your bodyweight ratio.",
+      "After three tests your profile opens: your weakest link, a skills and energy-system chart, and a retest date you can add to your calendar.",
+    ],
+    howItWorks: [
+      "Each result gets up to four labeled layers. Community: your percentile among opted-in athletes of the same sex, age group and exact variation (a scaled variation is only ever ranked against itself), shown only once at least 30 results exist, otherwise falling back to all ages and saying so. Official: the 2003 points, shown only when you did the 2003 version. Bodyweight ratio: load ÷ bodyweight. Estimate (off by default): the 2003 points with women's load thresholds at 70%, clearly labeled as not a CrossFit standard.",
+      "The profile maps the five tests to six skills and three energy systems with weights I chose (they're published on the methodology page). Strength uses your bench and deadlift, gymnastics your pull-up, muscle-up and HSPU reps, and the weakest link is the lowest of those parts.",
+      "What it doesn't know: flexibility and speed aren't tested by this battery, so they show as not measured. Percentiles depend on who has added results, so early on many tests will say “not enough data yet”. The domain weights are a judgment call, not science.",
+    ],
+    faq: [
+      {
+        q: "What are CrossFit's 5 “How Fit Are You?” tests?",
+        a: "1) A 1-rep-max bench press followed by a max set of pull-ups (bench × reps). 2) Max load for 15 touch-and-go clean and jerks. 3) Tabata squats, then 4 minutes of muscle-ups (lowest squat round × muscle-ups). 4) A 1-rep-max deadlift followed by a max set of handstand push-ups (deadlift × reps). 5) For time: 800 m run, 21 thrusters at 75 lb, 21 L pull-ups.",
+      },
+      {
+        q: "Are there women's standards for the How Fit Are You? test?",
+        a: "No. The 2003 table has one set of numbers, and its own text says a 100-point athlete \"has credible claim to being one of the fittest men on earth.\" This scorer compares women with women (and men with men) at the same age and variation instead, and offers a clearly labeled estimate with load thresholds at 70%.",
+      },
+      {
+        q: "Why did I score zero points on the original table?",
+        a: "Because it starts high: the lowest band on test 1 is 6,000 (300 lb × 20 pull-ups) and on test 2 a 115 lb clean and jerk for 15. The article itself says \"Don't despair if your score looks like what would be a D- on a sixth grade spelling test – the numbers are just that, numbers.\" Your community percentile is the more useful number.",
+      },
+      {
+        q: "Can I score the scaled versions?",
+        a: "Yes. Every listed scaling option can be logged, including the modifications the 2003 article itself lists (an assisted pull-up machine, partner-assisted muscle-ups or HSPU, pull-ups plus dips, a strict press, a \"sloppy L\"). Each variation is ranked only against athletes who did the same one, and the original points are shown only for the 2003 versions.",
+      },
+      {
+        q: "Do deficit handstand push-ups count for the original points?",
+        a: "Only a deep deficit. The 2003 article says \"The handstand push-ups must bring the ears below the hands\", done on parallettes, bars or another raised platform. A shallower deficit or head-to-floor HSPU are each ranked in their own community bucket instead.",
+      },
+      {
+        q: "Is my data private?",
+        a: "Without signing in, your results stay in your browser. Only if you tick \"Add my anonymized results to the community percentiles\" are they sent: sex, age group, bodyweight if you gave it, and your results, never your name or email. Signing in with an email link is optional and syncs your history across devices. You can delete everything at any time.",
+      },
+      {
+        q: "When should I retest?",
+        a: "CrossFit's reprint suggests spending three to six months practicing a weakness. The scorer suggests a retest date in that window and can add it to your calendar.",
+      },
+    ],
+    howIBuiltIt: [
+      "All the scoring (2003 table, variant buckets, percentiles, profile weights) is pure TypeScript in src/lib/fitness-test/, with every constant in one config file and unit tests that pin the table to the original PDF.",
+      "Percentiles are computed on read from opted-in rows in Postgres (Neon via Drizzle) using the mid-rank method, with a minimum of 30 per bucket and a fallback from your age group to all ages.",
+      "The radar charts are hand-drawn SVG with a table alternative, so the page stays light on a phone at the gym.",
+      "Anonymous use is local-first: nothing leaves the browser unless you opt in, and opting out deletes what you shared.",
+    ],
+    sources: sourcesFrom(FITNESS_TEST_SOURCES),
+    related: { tools: ["hyrox-readiness", "pushpress-ai-connector", "pushpress-analyzer"], posts: [] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: your own test-week results (what you did RX vs scaled, which test surprised you, and what your weakest link turned out to be). Only what you're comfortable sharing.]",
+  },
+  {
     slug: "hyrox-division-standards",
     name: "HYROX Division Standards: Weights, Distances & Rules for Every Division",
     shortName: "HYROX Division Standards",
@@ -785,7 +862,7 @@ tools.push(
 
 /** Display order (homepage, /tools, llms.txt, sitemap): the new calculators lead their pillar. */
 const TOOL_ORDER = [
-  "hyrox-readiness", "hyrox-division-standards", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
+  "fitness-test", "hyrox-readiness", "hyrox-division-standards", "pushpress-analyzer", "hyrox-tracker", "pushpress-insights", "daily-movers", "mobility-tracker",
   "wakesurf-setup", "board-size",
 ];
 tools.sort((a, b) => TOOL_ORDER.indexOf(a.slug) - TOOL_ORDER.indexOf(b.slug));

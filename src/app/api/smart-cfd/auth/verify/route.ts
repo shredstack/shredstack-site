@@ -4,6 +4,7 @@ import {
   getOrCreateUser,
   createSessionToken,
   setSessionCookie,
+  isSafeRedirect,
 } from '@/lib/smart-cfd-auth';
 
 export async function GET(request: NextRequest) {
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
   const defaultRedirect = '/playground/smart-cfd';
 
   function safeRedirect(path?: string): string {
-    if (typeof path === 'string' && path.startsWith('/playground/')) return path;
+    if (isSafeRedirect(path)) return path;
     return defaultRedirect;
   }
 
