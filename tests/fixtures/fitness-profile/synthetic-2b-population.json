@@ -1,0 +1,1111 @@
+{
+  "schema": "shredstack.fitness-profile",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-11T09:00:00Z",
+  "generator": {
+    "name": "shredstack-pushpress-mcp",
+    "version": "0.0.0-synthetic",
+    "library_version": "2026.12"
+  },
+  "window": {
+    "start": "2025-12-11",
+    "end": "2026-12-11",
+    "extended_movements": [
+      "ring-dip"
+    ]
+  },
+  "athlete": {
+    "sex": "female",
+    "age_group": null,
+    "bodyweight": 140,
+    "units": "lb",
+    "gym_rx_profile": {}
+  },
+  "lifts": [
+    {
+      "lift": "back-squat",
+      "reps": 1,
+      "load": 185,
+      "date": "2026-11-16",
+      "source": "lift_record",
+      "made": true
+    },
+    {
+      "lift": "bench-press",
+      "reps": 1,
+      "load": 105,
+      "date": "2026-09-21",
+      "source": "lift_record",
+      "made": true
+    },
+    {
+      "lift": "clean-and-jerk",
+      "reps": 1,
+      "load": 125,
+      "date": "2026-08-24",
+      "source": "lift_record",
+      "made": true
+    },
+    {
+      "lift": "deadlift",
+      "reps": 3,
+      "load": 215,
+      "date": "2026-10-19",
+      "source": "lift_record",
+      "made": true
+    },
+    {
+      "lift": "front-squat",
+      "reps": 5,
+      "load": 135,
+      "date": "2026-11-09",
+      "source": "strength_part",
+      "made": true
+    },
+    {
+      "lift": "power-snatch",
+      "reps": 1,
+      "load": 90,
+      "date": "2026-10-05",
+      "source": "lift_record",
+      "made": true
+    },
+    {
+      "lift": "snatch",
+      "reps": 1,
+      "load": 85,
+      "date": "2026-11-02",
+      "source": "lift_record",
+      "made": true
+    },
+    {
+      "lift": "snatch",
+      "reps": 3,
+      "load": 80,
+      "date": "2026-11-23",
+      "source": "strength_part",
+      "made": true
+    }
+  ],
+  "benchmarks": [
+    {
+      "name": "Fran",
+      "slug": "fran",
+      "date": "2026-06-01",
+      "score": "4:10",
+      "score_type": "time",
+      "division": "scaled",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    },
+    {
+      "name": "Fran",
+      "slug": "fran",
+      "date": "2026-10-12",
+      "score": "5:05",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    },
+    {
+      "name": "Grace",
+      "slug": "grace",
+      "date": "2026-09-07",
+      "score": "3:40",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    },
+    {
+      "name": "Helen",
+      "slug": "helen",
+      "date": "2026-07-20",
+      "score": "11:20",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    },
+    {
+      "name": "Helen",
+      "slug": "helen",
+      "date": "2026-10-26",
+      "score": "10:30",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [
+        "run shortened to 300 m"
+      ],
+      "canonical": false
+    },
+    {
+      "name": "Filthy Fifty",
+      "slug": "filthy-fifty",
+      "date": "2026-05-04",
+      "score": "26:30",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    },
+    {
+      "name": "Fight Gone Bad",
+      "slug": "fight-gone-bad",
+      "date": "2026-11-30",
+      "score": "245",
+      "score_type": "reps",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    },
+    {
+      "name": "Run 400 m",
+      "slug": "run-400m",
+      "date": "2026-08-03",
+      "score": "1:32",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "format": "single"
+    },
+    {
+      "name": "Run 400 m",
+      "slug": "run-400m",
+      "date": "2026-08-10",
+      "score": "1:25",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "format": "interval"
+    },
+    {
+      "name": "Run 5 km",
+      "slug": "run-5k",
+      "date": "2026-06-15",
+      "score": "24:40",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "format": "single"
+    },
+    {
+      "name": "Row 2000 m",
+      "slug": "row-2000m",
+      "date": "2026-04-13",
+      "score": "8:05",
+      "score_type": "time",
+      "division": "rx",
+      "comment": null,
+      "format": "single"
+    },
+    {
+      "name": "Cindy",
+      "slug": "cindy",
+      "date": "2026-03-16",
+      "score": "18+5",
+      "score_type": "rounds_reps",
+      "division": "rx",
+      "comment": null,
+      "variant_notes": [],
+      "canonical": true
+    }
+  ],
+  "movements": [
+    {
+      "slug": "back-squat",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_100000232826",
+          "date": "2026-06-22",
+          "workout_id": "0000a1b2c3d78e80",
+          "workout_excerpt": "5 rounds: 12 back squats @ bodyweight, 400m run",
+          "division": "scaled",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "load_scaled",
+          "reps": 60,
+          "load": {
+            "used": 104,
+            "unit": "lb",
+            "prescribed_rx": null,
+            "prescribed_rx_rule": "bodyweight",
+            "common_rx": null,
+            "common_rx_source": null,
+            "pct_prescribed": null,
+            "pct_common": null,
+            "heavy_rx": false,
+            "related_lift": "back-squat",
+            "sets": [
+              12,
+              12,
+              12,
+              12,
+              12
+            ],
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 1,
+        "rx_count": 0,
+        "last_rx": null,
+        "highest_step_seen": null,
+        "load_lens_b_median": null,
+        "heavy_rx_count": 0
+      }
+    },
+    {
+      "slug": "clean",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_1000002cbebc",
+          "date": "2026-07-20",
+          "workout_id": "0000a1b2c3d8481a",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "load_scaled",
+          "reps": null,
+          "load": {
+            "used": 85,
+            "unit": "lb",
+            "prescribed_rx": 95,
+            "common_rx": 95,
+            "common_rx_source": "gym",
+            "pct_prescribed": 0.895,
+            "pct_common": 0.895,
+            "heavy_rx": false,
+            "related_lift": "zercher-squat",
+            "sets": [
+              3,
+              3,
+              3
+            ],
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 1,
+        "rx_count": 0,
+        "last_rx": null,
+        "highest_step_seen": null,
+        "load_lens_b_median": 0.895,
+        "heavy_rx_count": 0
+      }
+    },
+    {
+      "slug": "double-under",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_1000001cc3c2",
+          "date": "2026-10-26",
+          "workout_id": "0000a1b2c3d712c4",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "du.consecutive",
+          "performed_step": "du.small-sets",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: first sets of 5",
+          "needs_review": false,
+          "pr_signal": true,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 1,
+        "rx_count": 0,
+        "last_rx": null,
+        "highest_step_seen": "du.small-sets",
+        "current_step_candidate": "du.small-sets"
+      }
+    },
+    {
+      "slug": "handstand-push-up",
+      "gym_rx_variant": "deficit-hspu",
+      "exposures": [
+        {
+          "exposure_id": "ex_100000165f5e",
+          "date": "2026-04-06",
+          "workout_id": "0000a1b2c3d69708",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "hspu.kipping",
+          "performed_step": "hspu.pike-box-feet",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_10000017f877",
+          "date": "2026-06-15",
+          "workout_id": "0000a1b2c3d6b5f7",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "hspu.kipping",
+          "performed_step": "hspu.pike-box-feet",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000199190",
+          "date": "2026-10-12",
+          "workout_id": "0000a1b2c3d6d4e6",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": "hspu.kipping",
+          "performed_step": "hspu.kipping",
+          "scaling": "rx",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment mentions a sore shoulder",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": true,
+          "exclude_from_competency": true,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_1000001b2aa9",
+          "date": "2026-11-09",
+          "workout_id": "0000a1b2c3d6f3d5",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": "hspu.kipping",
+          "performed_step": "hspu.kipping",
+          "scaling": "rx",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": true
+        }
+      ],
+      "summary": {
+        "exposures": 4,
+        "rx_count": 2,
+        "last_rx": "2026-11-09",
+        "highest_step_seen": "hspu.kipping",
+        "current_step_candidate": "hspu.pike-box-feet"
+      }
+    },
+    {
+      "slug": "pull-up",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_100000019919",
+          "date": "2026-01-12",
+          "workout_id": "0000a1b2c3d504e5",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.band-light",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000033232",
+          "date": "2026-03-09",
+          "workout_id": "0000a1b2c3d523d4",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.band-light",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_10000004cb4b",
+          "date": "2026-05-18",
+          "workout_id": "0000a1b2c3d542c3",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.kipping",
+          "scaling": "rx",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: first kipping pull-ups",
+          "needs_review": false,
+          "pr_signal": true,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000066464",
+          "date": "2026-07-06",
+          "workout_id": "0000a1b2c3d561b2",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.kipping",
+          "scaling": "rx",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_10000007fd7d",
+          "date": "2026-09-21",
+          "workout_id": "0000a1b2c3d580a1",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.band-light",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "medium",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000099696",
+          "date": "2026-10-19",
+          "workout_id": "0000a1b2c3d59f90",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.kipping",
+          "scaling": "rx",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_1000000b2faf",
+          "date": "2026-11-16",
+          "workout_id": "0000a1b2c3d5be7f",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "pu.kipping",
+          "performed_step": null,
+          "scaling": "unknown",
+          "reps": null,
+          "confidence": "low",
+          "evidence": "synthetic: Scaled, no comment",
+          "needs_review": true,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_1000000cc8c8",
+          "date": "2026-12-01",
+          "workout_id": "0000a1b2c3d5dd6e",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "pu.kipping",
+          "performed_step": "pu.kipping",
+          "scaling": "probably_rx",
+          "reps": null,
+          "confidence": "medium",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 8,
+        "rx_count": 3,
+        "last_rx": "2026-10-19",
+        "highest_step_seen": "pu.kipping",
+        "current_step_candidate": "pu.kipping"
+      }
+    },
+    {
+      "slug": "ring-dip",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_100000132d2c",
+          "date": "2025-01-13",
+          "workout_id": "0000a1b2c3d6592a",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "rd.full",
+          "performed_step": "rd.banded",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_10000014c645",
+          "date": "2025-06-02",
+          "workout_id": "0000a1b2c3d67819",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "rd.full",
+          "performed_step": "rd.banded",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 2,
+        "rx_count": 0,
+        "last_rx": null,
+        "highest_step_seen": "rd.banded",
+        "current_step_candidate": "rd.banded"
+      }
+    },
+    {
+      "slug": "ring-muscle-up",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_1000000e61e1",
+          "date": "2026-02-16",
+          "workout_id": "0000a1b2c3d5fc5d",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "rmu.kipping",
+          "performed_step": "rmu.banded",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_1000000ffafa",
+          "date": "2026-08-24",
+          "workout_id": "0000a1b2c3d61b4c",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "rmu.kipping",
+          "performed_step": "rmu.box",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000119413",
+          "date": "2026-11-30",
+          "workout_id": "0000a1b2c3d63a3b",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "rmu.kipping",
+          "performed_step": null,
+          "scaling": "unknown",
+          "reps": null,
+          "confidence": "low",
+          "evidence": "synthetic: Scaled, no comment",
+          "needs_review": true,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 3,
+        "rx_count": 0,
+        "last_rx": null,
+        "highest_step_seen": "rmu.box",
+        "current_step_candidate": "rmu.banded"
+      }
+    },
+    {
+      "slug": "sled-push",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_1000002e57d5",
+          "date": "2026-04-20",
+          "workout_id": "0000a1b2c3d86709",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "rx",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: not a library movement",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 1,
+        "rx_count": 1,
+        "last_rx": "2026-04-20",
+        "highest_step_seen": null
+      }
+    },
+    {
+      "slug": "thruster",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_10000024c13f",
+          "date": "2026-02-09",
+          "workout_id": "0000a1b2c3d7ad6f",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "load_scaled",
+          "reps": null,
+          "load": {
+            "used": 55,
+            "unit": "lb",
+            "prescribed_rx": 65,
+            "common_rx": 65,
+            "common_rx_source": "gym",
+            "pct_prescribed": 0.846,
+            "pct_common": 0.846,
+            "heavy_rx": false,
+            "related_lift": "front-squat",
+            "sets": [
+              21,
+              15,
+              9
+            ],
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000265a58",
+          "date": "2026-05-04",
+          "workout_id": "0000a1b2c3d7cc5e",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "rx",
+          "reps": null,
+          "load": {
+            "used": 65,
+            "unit": "lb",
+            "prescribed_rx": 65,
+            "common_rx": 65,
+            "common_rx_source": "gym",
+            "pct_prescribed": 1,
+            "pct_common": 1,
+            "heavy_rx": false,
+            "related_lift": "front-squat",
+            "sets": [
+              21,
+              15,
+              9
+            ],
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_10000027f371",
+          "date": "2026-08-17",
+          "workout_id": "0000a1b2c3d7eb4d",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "load_scaled",
+          "reps": null,
+          "load": {
+            "used": 65,
+            "unit": "lb",
+            "prescribed_rx": 95,
+            "common_rx": 65,
+            "common_rx_source": "gym",
+            "pct_prescribed": 0.684,
+            "pct_common": 1,
+            "heavy_rx": true,
+            "related_lift": "front-squat",
+            "sets": [
+              5,
+              5,
+              5
+            ],
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000298c8a",
+          "date": "2026-11-23",
+          "workout_id": "0000a1b2c3d80a3c",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "rx",
+          "reps": null,
+          "load": {
+            "used": 65,
+            "unit": "lb",
+            "prescribed_rx": 65,
+            "common_rx": 65,
+            "common_rx_source": "gym",
+            "pct_prescribed": 1,
+            "pct_common": 1,
+            "heavy_rx": false,
+            "related_lift": "front-squat",
+            "sets": [
+              15,
+              12,
+              9
+            ],
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 4,
+        "rx_count": 2,
+        "last_rx": "2026-11-23",
+        "highest_step_seen": null,
+        "load_lens_b_median": null,
+        "heavy_rx_count": 1
+      }
+    },
+    {
+      "slug": "toes-to-bar",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_1000001e5cdb",
+          "date": "2026-03-23",
+          "workout_id": "0000a1b2c3d731b3",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "t2b.kipping",
+          "performed_step": "t2b.knees-to-chest",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_1000001ff5f4",
+          "date": "2026-08-03",
+          "workout_id": "0000a1b2c3d750a2",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "t2b.kipping",
+          "performed_step": "t2b.knees-to-chest",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        },
+        {
+          "exposure_id": "ex_100000218f0d",
+          "date": "2026-09-28",
+          "workout_id": "0000a1b2c3d76f91",
+          "workout_excerpt": "Synthetic workout",
+          "division": "scaled",
+          "prescribed_step": "t2b.kipping",
+          "performed_step": "t2b.flying",
+          "scaling": "step_substituted",
+          "reps": null,
+          "confidence": "medium",
+          "evidence": "synthetic: a step id the library doesn't have",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 3,
+        "rx_count": 0,
+        "last_rx": null,
+        "highest_step_seen": "t2b.knees-to-chest",
+        "current_step_candidate": "t2b.knees-to-chest"
+      }
+    },
+    {
+      "slug": "wall-ball",
+      "gym_rx_variant": null,
+      "exposures": [
+        {
+          "exposure_id": "ex_1000002b25a3",
+          "date": "2026-09-07",
+          "workout_id": "0000a1b2c3d8292b",
+          "workout_excerpt": "Synthetic workout",
+          "division": "rx",
+          "prescribed_step": null,
+          "performed_step": null,
+          "scaling": "rx",
+          "reps": null,
+          "load": {
+            "used": 14,
+            "unit": "lb",
+            "prescribed_rx": null,
+            "common_rx": null,
+            "common_rx_source": null,
+            "pct_prescribed": null,
+            "pct_common": null,
+            "heavy_rx": false,
+            "related_lift": null,
+            "sets": null,
+            "under_fatigue": true
+          },
+          "confidence": "high",
+          "evidence": "synthetic: comment names the version",
+          "needs_review": false,
+          "pr_signal": false,
+          "struggle_signal": false,
+          "pain_signal": false,
+          "exclude_from_competency": false,
+          "gym_modified": false
+        }
+      ],
+      "summary": {
+        "exposures": 1,
+        "rx_count": 1,
+        "last_rx": "2026-09-07",
+        "highest_step_seen": null,
+        "load_lens_b_median": null,
+        "heavy_rx_count": 0
+      }
+    }
+  ],
+  "other_movements": [
+    {
+      "name": "sandbag carry",
+      "exposures": 3,
+      "last_seen": "2026-09-01"
+    }
+  ],
+  "open_history": [
+    {
+      "open_id": "25.3",
+      "date": "2025-03-14",
+      "division": "rx",
+      "score": "20:00",
+      "score_type": "time",
+      "comment": "synthetic: 150 reps",
+      "total_reps": 150,
+      "total_reps_source": "comment",
+      "match": "title",
+      "tiebreaks": [
+        "9:41"
+      ]
+    },
+    {
+      "open_id": "26.1",
+      "date": "2026-02-27",
+      "division": "scaled",
+      "score": "156",
+      "score_type": "reps",
+      "comment": null,
+      "total_reps": 156,
+      "total_reps_source": "score",
+      "match": "title",
+      "tiebreaks": []
+    },
+    {
+      "open_id": "26.2",
+      "date": "2026-03-06",
+      "division": "rx",
+      "score": "15:00",
+      "score_type": "time",
+      "comment": null,
+      "total_reps": null,
+      "total_reps_source": "unknown",
+      "match": "title",
+      "tiebreaks": []
+    }
+  ],
+  "gym_modifications": [
+    {
+      "date": "2026-11-09",
+      "workout_id": "0000a1b2c3d6f3d5",
+      "note": "Synthetic: standard HSPU instead of deficit today",
+      "movements": [
+        "handstand-push-up"
+      ]
+    }
+  ],
+  "test_week": [],
+  "data_quality": {
+    "scores_total": 120,
+    "scores_missing_description": 4,
+    "movements_insufficient": [
+      "double-under"
+    ],
+    "warnings": [
+      "Open 26.2: total reps unknown (not in the score or your note)."
+    ]
+  },
+  "consent": {
+    "share_with_shredstack": true,
+    "contribute_to_community": false
+  }
+}

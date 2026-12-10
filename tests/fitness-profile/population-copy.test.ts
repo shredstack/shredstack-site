@@ -1,0 +1,123 @@
+/**
+ * No-shaming copy (Phase 2b plan, test 8): every string the population copy module can produce is checked
+ * against product.md's word list, and missing-data messages say "yet" or "add".
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { AGE_GROUPS } from "@/lib/fitness-test/config";
+import * as C from "@/lib/fitness-profile/population/config";
+import * as T from "@/lib/fitness-profile/population/copy";
+import type { ItemReason } from "@/lib/fitness-profile/population";
+import type { Level } from "@/lib/reference-data/lookup";
+import { REFERENCE_SOURCES } from "@/data/reference-data/sources";
+import { allTables, fixture, lift, population, profileWith } from "./population-helpers";
+
+/** product.md "Copy rules": never these. ("weak" is allowed only in the methodology's "weakest link" note.) */
+const BANNED = /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b|below table/i;
+const REASONS: ItemReason[] = ["no_reference", "needs_sex", "singles_only", "no_short_set", "scaled", "modified", "interval", "unreadable", "no_slug", "not_enough_evidence"];
+const LEVELS: Level[] = ["age_bw", "age", "nearest_age_bw", "nearest_age", "all_ages_bw", "all_ages"];
+const SEXES = ["female", "male"] as const;
+const AGES = [null, ...AGE_GROUPS.map((g) => g.key)];
+const ROW_AGES = ["all", "u18", "18-34", "35-39", "55-59", "55+", "50+", "35+"];
+
+function everyString(): { text: string; missingData: boolean }[] {
+  const out: { text: string; missingData: boolean }[] = [];
+  const add = (text: string, missingData = false) => out.push({ text, missingData });
+  for (const s of [T.POPULATION_CAVEAT, T.ROOM_TO_GROW_HEADING, T.LOADING_TEXT, T.LOWER_BOUND_NOTE, T.RETRY_LABEL, T.MODEL_ONLY_NOTE, T.CLOSE_TOGETHER_HEADING, T.ROOM_NOT_ENOUGH_HEADING, T.LEFT_OUT_UNTIL_LOADED, T.RADAR_LEGEND]) add(s);
+  add(T.RADAR_NO_DATA, true);
+  for (const b of Object.values(C.TIER_BANDS)) add(T.modelEstimateText(b!.band));
+  add(T.ENGINE_LEAD);
+  add(T.BENCHMARKS_LEAD);
+  add(T.overallFromText(C.DOMAIN_DEFS.slice(0, 3).map((d) => d.label)));
+  add(T.NO_DATA_YET, true);
+  add(T.OVERALL_NOT_ENOUGH, true);
+  add(T.ROOM_NOT_ENOUGH, true);
+  for (const reason of REASONS)
+    for (const kind of ["lift", "benchmark", "movement"] as const)
+      for (const slug of ["snatch", "row-2000m", "murph", "pull-up"]) add(T.reasonText(reason, { name: "Snatch", slug, kind }), true);
+  for (const p of [0.4, 1, 2, 3, 11, 12, 13, 21, 22, 23, 50, 99, 99.6])
+    for (const clamped of [null, "below_range", "above_range"] as const) for (const lb of [false, true]) add(T.headline(p, clamped, lb));
+  for (const sex of SEXES) {
+    for (const age of ROW_AGES) for (const band of [null, "140-149lb"]) add(T.comparedWithLine(sex, age, band, "CrossFit Games athletes (2015 profiles)", 12345));
+    for (const level of LEVELS)
+      for (const athleteAge of AGES)
+        for (const rowAge of ROW_AGES)
+          for (const oldest of [false, true])
+            for (const youngest of [false, true])
+              for (const [usesBodyweight, bodyweightKnown, rowBand] of [
+                [false, false, null],
+                [true, false, null],
+                [true, true, null],
+                [true, true, "140-149lb"],
+              ] as const)
+                for (const note of T.matchNotes({ sex, level, athleteAge, rowAge, rowIsOldest: oldest, rowIsYoungest: youngest, usesBodyweight, bodyweightKnown, rowBand }))
+                  add(note, /^Add|Add your|yet/.test(note) || /Add/.test(note));
+    for (const age of AGES) add(T.overallText(35, 55, sex, age));
+  }
+  for (const s of REFERENCE_SOURCES) {
+    add(T.loadFailedText(s.population_label));
+    add(T.contextLoadingText(s.population_label));
+    add(T.contextText(s.population_label, T.headline(40, null, false)));
+    add(T.fallbackNote(s.population_label));
+  }
+  const labels = C.DOMAIN_DEFS.map((d) => d.label);
+  for (const l of labels) {
+    add(T.domainNoDataText(l), true);
+    add(T.roomHeading(l));
+    add(T.closeTogetherText(l, 45));
+    add(T.roomText(30, T.namedResult("Snatch", "85 lb")));
+    add(T.roomText(30, null));
+  }
+  for (let n = 1; n <= labels.length; n++) add(T.addDataText(labels.slice(0, n)), true);
+  const suggestions = Object.entries(C.METRIC_MAP).map(([slug, d]) => T.suggestionFor(slug, slug, d.class, Boolean(d.singlesOnly)));
+  for (const s of suggestions) add(s);
+  for (let n = 0; n <= 2; n++) {
+    const s = T.suggestionsText(suggestions.slice(0, n));
+    if (s) add(s, true);
+  }
+  // And everything a real run produces, across several athletes and table states.
+  const profiles = [fixture("synthetic-full"), fixture("synthetic-2b-population"), profileWith([lift("snatch", 3, 95), lift("back-squat", 5, 150, "2026-12-01", "strength_part")])];
+  const athletes = [
+    { sex: "female", age_group: "35-39", bodyweight: 140, units: "lb" },
+    { sex: "female", age_group: "60+", bodyweight: null, units: "lb" },
+    { sex: "male", age_group: null, bodyweight: null, units: "kg" },
+    { sex: null, age_group: null, bodyweight: null, units: "lb" },
+  ] as const;
+  for (const p of profiles)
+    for (const a of athletes)
+      for (const tables of [allTables(), allTables({ failed: [C.TABLE.crossfit, C.TABLE.powerlifting] })]) {
+        const pop = population(p, { ...a }, tables);
+        add(pop.caveat);
+        for (const i of pop.items) {
+          if (i.message) add(i.message, i.status === "not_eligible");
+          if (i.comparison) [i.comparison.headline, i.comparison.comparedWith, ...i.comparison.matchNotes].forEach((s) => add(s));
+          i.context.forEach((c) => c.text && add(c.text));
+        }
+        if (pop.overall) add(pop.overall.text, pop.overall.status === "not_enough_data");
+        if (pop.roomToGrow) [pop.roomToGrow.heading, pop.roomToGrow.text].forEach((s) => add(s));
+        if (pop.addData) add(pop.addData.text, true);
+      }
+  return out;
+}
+
+test("every population string passes the no-shaming word list", () => {
+  const all = everyString();
+  assert.ok(all.length > 500, `checked ${all.length} strings`);
+  // "Fight Gone Bad" is a benchmark's proper name, the only allowed use of "bad".
+  for (const { text } of all) assert.doesNotMatch(text.replace(/Fight Gone Bad|fight-gone-bad/gi, ""), BANNED, text);
+});
+
+test("missing-data messages say 'yet' or 'add'", () => {
+  for (const { text, missingData } of everyString()) if (missingData) assert.match(text, /\byet\b|\badd\b/i, text);
+});
+
+test("the caveat is D-059's wording and the heading is 'Most room to grow'", () => {
+  const decisions = readFileSync("docs/how-fit-are-you/decisions.md", "utf8");
+  assert.ok(decisions.includes(T.POPULATION_CAVEAT), "the caveat matches D-059 word for word");
+  assert.equal(T.ROOM_TO_GROW_HEADING, "Most room to grow");
+});
+
+test("ordinals", () => {
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(T.ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th"]);
+});

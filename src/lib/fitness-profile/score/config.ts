@@ -4,7 +4,8 @@
  * the PushPress MCP (so both sides agree), or "ShredStack judgment" when it's ours to tune.
  */
 
-export const MODEL_VERSION = "2.0.0-alpha.1";
+/** alpha.2: the population layer (Phase 2b, src/lib/fitness-profile/population/); Half 1 is unchanged (golden snapshots). */
+export const MODEL_VERSION = "2.0.0-alpha.2";
 
 // ── Recency ───────────────────────────────────────────────────────────────────────────────────
 

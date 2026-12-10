@@ -34,6 +34,7 @@ import {
 } from "@/lib/fitness-test/config";
 import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 import { DataSources } from "@/components/tools/fitness-test/DataSources";
+import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
 
 const tool = getTool("fitness-test")!;
 const PATH = `${toolPath(tool)}/methodology`;
@@ -353,11 +354,17 @@ export default function MethodologyPage() {
             </li>
           </ul>
 
+          <SectionHeading id="population-model">How an imported profile compares you with other athletes</SectionHeading>
+          <PopulationModel />
+
           <SectionHeading id="data-sources">Data sources &amp; licenses</SectionHeading>
           <p className="mb-4 text-surface-300">
-            Population comparisons for profiles imported from your training history will use these published datasets. They aren&apos;t used for any number on this tool yet;
-            that comes with the population comparisons in the next phase. Only aggregate tables are kept: percentiles per group, never anyone&apos;s individual result, and only
-            for groups of at least {MIN_N} people. This list and its build dates are generated from the data files themselves.
+            Population comparisons for profiles imported from your training history use these published datasets (see{" "}
+            <a href="#population-model" className="text-accent-400 underline hover:text-accent-300">
+              how
+            </a>
+            ). The test-week scorer above uses community data instead. Only aggregate tables are kept: percentiles per group, never anyone&apos;s individual result, and only for
+            groups of at least {MIN_N} people. Your browser downloads only the tables your results need. This list and its build dates are generated from the data files themselves.
           </p>
           <DataSources />
 
@@ -382,8 +389,9 @@ export default function MethodologyPage() {
               <strong className="text-white">Community sharing of an import is off by default.</strong> If you turn it on, only derived data points are stored: each
               movement&apos;s ladder level, your load level on lifts in workouts (as a share of the common RX load), estimated 1RMs, benchmark and Open scores, each with a month,
               a confidence and a count; plus sex, age group and a 10 lb (5 kg) bodyweight band. Never your notes, workout details, exact dates, workout ids or the file. A random
-              id kept only in your browser lets you delete them any time (deleting the imported profile deletes them too). They aren&apos;t used for percentiles yet; that comes
-              with the population comparisons in the next phase.
+              id kept only in your browser lets you delete them any time (deleting the imported profile deletes them too). They aren&apos;t used for percentiles yet: community
+              percentiles start once enough people have shared. The comparisons on your results come from the published datasets below, downloaded to your browser; nothing
+              about you is sent to get them.
             </li>
           </ul>
 

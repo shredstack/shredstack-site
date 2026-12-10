@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { IMPORT_ERROR_CODES, MAX_BODY_BYTES, MESSAGES } from "@/lib/fitness-profile/import-handler";
 import { sign, verify } from "@/lib/fitness-profile/signing";
 
-const DOC = path.join(process.cwd(), "claude_instructions/how_fit_are_you_tool/import-endpoint-contract.md");
+const DOC = path.join(process.cwd(), "docs/how-fit-are-you/import-endpoint-contract.md");
 const doc = readFileSync(DOC, "utf8");
 
 function example(): Record<string, string> {

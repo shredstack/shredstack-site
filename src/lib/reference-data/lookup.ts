@@ -1,11 +1,15 @@
 /**
- * Percentile lookup against a committed reference table (spec §6). Pure; not wired into the scorer or
- * the UI (that's Phase 2b).
+ * Percentile lookup against a committed reference table (spec §6). Pure. The population layer
+ * (src/lib/fitness-profile/population/) is its caller.
  *
  * Fallback, most specific first (v1's order, with bodyweight in front):
  *   age_bw → age → all_ages_bw → all_ages → no_reference
  * "age" is the athlete's own age group row, else the smallest merged/published row whose age range
  * contains the whole group (e.g. "35+" for 50–54, or a published "30-39" for 35–39).
+ *
+ * With `nearestAge` (the population layer, D-047), a known age group the table has no row for uses the
+ * table's nearest age group before all ages: age_bw → age → nearest_age_bw → nearest_age → all ages.
+ * Docs: docs/how-fit-are-you/reference-data.md#lookup.
  *
  * Between stored points the percentile is interpolated (value-linear for empirical tables, probit-space
  * for published ones). A value on a flat run of equal stored values gets the run's midpoint (ties count
@@ -22,9 +26,11 @@ export interface BucketQuery {
   /** A v1 age group key, or "unknown". */
   ageGroup: AgeGroup | "unknown";
   bodyweightLb?: number | null;
+  /** D-047: with a known age group and no row for it, use the nearest age group instead of all ages. */
+  nearestAge?: boolean;
 }
 
-export type Level = "age_bw" | "age" | "all_ages_bw" | "all_ages";
+export type Level = "age_bw" | "age" | "nearest_age_bw" | "nearest_age" | "all_ages_bw" | "all_ages";
 
 export type LookupResult =
   | {
@@ -54,15 +60,32 @@ function ageRowLabel(rows: Row[], ageGroup: BucketQuery["ageGroup"]): string | n
   return containing[0]?.age_group ?? null;
 }
 
+/**
+ * The age row nearest to the athlete's group when the table has none containing it (D-047): smallest
+ * gap in years, then the narrower row, then the younger one. For a 60+ athlete with no 60+ or merged row
+ * that's 55–59: a little younger, so the comparison errs on the hard side.
+ */
+export function nearestAgeRowLabel(rows: readonly Row[], ageGroup: BucketQuery["ageGroup"]): string | null {
+  const g = AGE_GROUPS.find((x) => x.key === ageGroup);
+  if (!g) return null;
+  const gap = (r: Row) => Math.max(0, r.age_min - g.max, g.min - r.age_max);
+  const unbanded = rows.filter((r) => r.bw_band === null && r.age_group !== ALL_AGES);
+  const sorted = [...unbanded].sort((a, b) => gap(a) - gap(b) || a.age_max - a.age_min - (b.age_max - b.age_min) || a.age_min - b.age_min);
+  return sorted[0]?.age_group ?? null;
+}
+
 export function resolveBucket(table: ReferenceTable, query: BucketQuery): { row: Row; level: Level } | null {
   const rows = table.rows.filter((r) => r.metric === query.metric && r.sex === query.sex);
   if (rows.length === 0) return null;
   const band = bwBand(query.bodyweightLb);
   const label = ageRowLabel(rows, query.ageGroup);
+  const nearest = query.nearestAge && label === null ? nearestAgeRowLabel(rows, query.ageGroup) : null;
   const find = (age: string | null, b: string | null) => (age === null ? undefined : rows.find((r) => r.age_group === age && r.bw_band === b));
   const tries: [string | null, string | null, Level][] = [
     [label, band, "age_bw"],
     [label, null, "age"],
+    [nearest, band, "nearest_age_bw"],
+    [nearest, null, "nearest_age"],
     [ALL_AGES, band, "all_ages_bw"],
     [ALL_AGES, null, "all_ages"],
   ];

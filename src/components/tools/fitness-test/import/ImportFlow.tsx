@@ -6,12 +6,14 @@ import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import { checkUpload, parseProfileFile } from "@/lib/fitness-profile/pipeline";
 import { buildReview } from "@/lib/fitness-profile/review";
+import { metricsNeeded, scorePopulation } from "@/lib/fitness-profile/population";
 import { score, type ProfileResult } from "@/lib/fitness-profile/score";
 import { buildContribution } from "@/lib/fitness-profile/score/points";
 import type { SchemaIssue } from "@/lib/fitness-profile/validate";
 import { ReviewScreen, type ReviewAnswers } from "./ReviewScreen";
 import { Results } from "./Results";
 import { clearImport, loadImport, newContributionId, saveImport, todayIso, type SaveOutcome, type StoredImport } from "./storage";
+import { useReferenceTables } from "./useReferenceTables";
 
 type Stage =
   | { kind: "start" }
@@ -160,10 +162,15 @@ export function ImportFlow({ token }: { token?: string }) {
     setStage({ kind: "start" });
   };
 
+  const asOf = useMemo(() => todayIso(), []);
   const result = useMemo(
-    () => (stage.kind === "results" ? score(stage.stored.profile, stage.stored.overrides, stage.stored.athlete, library, todayIso()) : null),
-    [stage, library]
+    () => (stage.kind === "results" ? score(stage.stored.profile, stage.stored.overrides, stage.stored.athlete, library, asOf) : null),
+    [stage, library, asOf]
   );
+  // Population layer (Phase 2b): Half 1 renders at once; reference tables load lazily, only the ones needed.
+  const metrics = useMemo(() => (result ? metricsNeeded(result, library, asOf) : []), [result, library, asOf]);
+  const { tables, retry } = useReferenceTables(metrics);
+  const population = useMemo(() => (result ? scorePopulation(result, library, tables, asOf) : null), [result, library, tables, asOf]);
 
   // ── Render ──────────────────────────────────────────────────────────────────────────────────
 
@@ -179,11 +186,13 @@ export function ImportFlow({ token }: { token?: string }) {
     );
   }
 
-  if (stage.kind === "results" && result) {
+  if (stage.kind === "results" && result && population) {
     return (
       <div className="space-y-4">
         <Results
           result={result}
+          population={population}
+          onRetry={() => population.tables.failed.forEach(retry)}
           saveNote={saveNote}
           syncNote={syncNote}
           onEdit={() =>

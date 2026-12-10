@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert one sheet of an .xlsx file to CSV with the standard library only (no openpyxl).
 
-Used by Phase 2a reference data (claude_instructions/how_fit_are_you_tool/phase-2a-reference-data-spec.md)
+Used by Phase 2a reference data (docs/how-fit-are-you/reference-data.md)
 for sources that publish .xlsx, so the TypeScript builder only ever reads CSV. Deterministic: the same
 .xlsx gives byte-identical CSV. Numbers are written as Excel stores them (no locale, no formatting);
 dates stay as Excel serial numbers.

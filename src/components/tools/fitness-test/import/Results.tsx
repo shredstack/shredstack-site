@@ -1,9 +1,13 @@
 "use client";
 
+import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import type { PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
+import { BENCHMARKS_LEAD, ENGINE_LEAD, modelEstimateText } from "@/lib/fitness-profile/population/copy";
 import type { LadderMovementResult, LoadedMovementResult, MovementTier, ProfileResult } from "@/lib/fitness-profile/score";
 import { shortDate, monthYear } from "@/lib/fitness-profile/review";
 import { LB_PER_KG } from "@/lib/fitness-profile/score/config";
 import { Tag } from "../ui";
+import { BenchmarkCard, ComparisonBlock, PopulationDataLines, ProfileSection } from "./PopulationSections";
 
 const TIER: Record<MovementTier, { label: string; style: string }> = {
   not_enough_evidence: { label: "Not enough evidence", style: "border-surface-500 text-surface-300" },
@@ -61,7 +65,7 @@ function LadderTrack({ m }: { m: LadderMovementResult }) {
   );
 }
 
-function MovementCard({ m }: { m: LadderMovementResult }) {
+function MovementCard({ m, estimate }: { m: LadderMovementResult; estimate: PopulationItem | undefined }) {
   const tier = TIER[m.tier];
   return (
     <article className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
@@ -83,6 +87,14 @@ function MovementCard({ m }: { m: LadderMovementResult }) {
         </p>
       )}
       <LadderTrack m={m} />
+      {estimate?.modelEstimate && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-surface-400">
+          <Tag kind="estimate" href="/tools/fitness-test/methodology#population-model">
+            Model estimate
+          </Tag>
+          <span>{modelEstimateText(estimate.modelEstimate.band)}</span>
+        </p>
+      )}
       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-surface-400">
         <Tag kind="history">Your history</Tag>
         <span>
@@ -159,9 +171,54 @@ function LoadedCard({ m, units }: { m: LoadedMovementResult; units: "lb" | "kg" 
   );
 }
 
-export function Results({ result, onEdit, onDelete, saveNote, syncNote }: { result: ProfileResult; onEdit: () => void; onDelete: () => void; saveNote: string | null; syncNote: string | null }) {
+/** A lift's percentile. Snatch and C&J compare a made single (D-049), which can differ from the e1RM shown above. */
+function LiftComparison({ item, e1rmLb, onRetry }: { item: PopulationItem | undefined; e1rmLb: number | null; onRetry: () => void }) {
+  const differs = item?.status === "ok" && item.value !== null && (e1rmLb === null || Math.abs(item.value - e1rmLb) > 0.05);
+  return (
+    <>
+      {differs && <p className="mt-2 text-xs text-surface-400">Compared: your best single, {item!.valueText}.</p>}
+      <ComparisonBlock item={item} onRetry={onRetry} />
+    </>
+  );
+}
+
+/** In the benchmark history list: the percentile on the result that was compared, or why a result wasn't. */
+function BenchmarkRowNote({ item, date, score }: { item: PopulationItem | undefined; date: string; score: string }) {
+  if (!item) return null;
+  if (item.status === "ok" && item.date === date && item.comparison && item.excludedResults.every((x) => x.date !== date || x.score !== score)) {
+    return <span className="rounded-full border border-sky-400/40 px-2 py-0.5 text-[11px] text-sky-200">{item.comparison.headline}</span>;
+  }
+  const why = item.excludedResults.find((x) => x.date === date && x.score === score);
+  if (!why) return null;
+  const label = why.reason === "scaled" ? "Scaled · history" : why.reason === "interval" ? "Interval · history" : why.reason === "modified" ? "Modified · history" : "History";
+  return <span className="text-[11px] text-surface-500">{label}</span>;
+}
+
+export function Results({
+  result,
+  population,
+  onRetry,
+  onEdit,
+  onDelete,
+  saveNote,
+  syncNote,
+}: {
+  result: ProfileResult;
+  population: PopulationResult;
+  onRetry: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  saveNote: string | null;
+  syncNote: string | null;
+}) {
   const units = result.athlete.units;
   const d = result.data;
+  const lib = bundledLibrary();
+  const itemById = new Map(population.items.map((i) => [i.id, i]));
+  const isEngine = (i: PopulationItem) => lib.benchmarks.get(i.key)?.kind === "monostructural";
+  const benchmarkItems = population.items.filter((i) => i.kind === "benchmark");
+  const engine = benchmarkItems.filter(isEngine);
+  const named = benchmarkItems.filter((i) => !isEngine(i) && i.status !== "not_eligible");
   return (
     <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-700 bg-surface-800/60 px-4 py-3 text-sm">
@@ -181,34 +238,8 @@ export function Results({ result, onEdit, onDelete, saveNote, syncNote }: { resu
       )}
 
       <Section id="fp-profile" title="Your profile">
-        <div className="rounded-xl border border-dashed border-surface-600 bg-surface-800/40 p-4 text-surface-300">
-          <p className="font-semibold text-surface-100">Population comparisons are coming</p>
-          <p className="mt-1 text-sm">
-            Percentiles, the skills radar, an overall range and your weakest link need reference data from large public datasets. That&apos;s the next phase. Everything below
-            compares you with the RX standard, the scaling ladders and your own maxes, so it doesn&apos;t need anyone else&apos;s data.
-          </p>
-        </div>
+        <ProfileSection population={population} onRetry={onRetry} />
       </Section>
-
-      {result.movements.length > 0 && (
-        <Section id="fp-gymnastics" title="Gymnastics & skills" lead="Where you are on each movement's scaling ladder, from what you actually did.">
-          <div className="grid gap-4 md:grid-cols-2">
-            {result.movements.map((m) => (
-              <MovementCard key={m.slug} m={m} />
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {result.loaded.length > 0 && (
-        <Section id="fp-loads" title="Loads in workouts" lead="Your loads compared with the usual RX load (Building <60%, Close 60–89%, RX-ready ≥90%), and with your own max.">
-          <div className="grid gap-4 md:grid-cols-2">
-            {result.loaded.map((m) => (
-              <LoadedCard key={m.slug} m={m} units={units} />
-            ))}
-          </div>
-        </Section>
-      )}
 
       {result.lifts.length > 0 && (
         <Section id="fp-strength" title="Strength">
@@ -234,14 +265,52 @@ export function Results({ result, onEdit, onDelete, saveNote, syncNote }: { resu
                     Misses (history only): {l.history.filter((h) => !h.made).map((h) => `${h.reps} × ${load(h.loadLb, units)}`).join(", ")}
                   </p>
                 )}
+                <LiftComparison item={itemById.get(`lift:${l.lift}`)} e1rmLb={l.e1rmLb} onRetry={onRetry} />
               </article>
             ))}
           </div>
         </Section>
       )}
 
+      {engine.length > 0 && (
+        <Section id="fp-engine" title="Engine" lead={ENGINE_LEAD}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {engine.map((i) => (
+              <BenchmarkCard key={i.id} item={i} onRetry={onRetry} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {result.movements.length > 0 && (
+        <Section id="fp-gymnastics" title="Gymnastics & skills" lead="Where you are on each movement's scaling ladder, from what you actually did.">
+          <div className="grid gap-4 md:grid-cols-2">
+            {result.movements.map((m) => (
+              <MovementCard key={m.slug} m={m} estimate={itemById.get(`movement:${m.slug}`)} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {result.loaded.length > 0 && (
+        <Section id="fp-loads" title="Loads in workouts" lead="Your loads compared with the usual RX load (Building <60%, Close 60–89%, RX-ready ≥90%), and with your own max.">
+          <div className="grid gap-4 md:grid-cols-2">
+            {result.loaded.map((m) => (
+              <LoadedCard key={m.slug} m={m} units={units} />
+            ))}
+          </div>
+        </Section>
+      )}
+
       {result.benchmarks.length > 0 && (
-        <Section id="fp-benchmarks" title="Benchmarks" lead="History only for now. Rx results of the standard workout will be compared with published norms once that data is in; Scaled results are never compared with Rx.">
+        <Section id="fp-benchmarks" title="Benchmarks" lead={BENCHMARKS_LEAD}>
+          {named.length > 0 && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {named.map((i) => (
+                <BenchmarkCard key={i.id} item={i} onRetry={onRetry} />
+              ))}
+            </div>
+          )}
           <ul className="divide-y divide-surface-700 rounded-xl border border-surface-700 bg-surface-800/60">
             {result.benchmarks.map((b, i) => (
               <li key={`${b.name}-${b.date}-${i}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
@@ -251,7 +320,7 @@ export function Results({ result, onEdit, onDelete, saveNote, syncNote }: { resu
                 </span>
                 <span className="flex items-center gap-2 text-surface-400">
                   {shortDate(b.date)}
-                  {b.eligibleForNorms && <span className="rounded-full border border-surface-600 px-2 py-0.5 text-[11px]">eligible for norms (coming)</span>}
+                  <BenchmarkRowNote item={b.slug ? itemById.get(`benchmark:${b.slug}`) : undefined} date={b.date} score={b.score} />
                 </span>
               </li>
             ))}
@@ -287,6 +356,7 @@ export function Results({ result, onEdit, onDelete, saveNote, syncNote }: { resu
           {d.warnings.map((w) => (
             <li key={w}>{w}</li>
           ))}
+          <PopulationDataLines population={population} />
           <li>Re-import in about 3 months to see your progress.</li>
         </ul>
         <button
