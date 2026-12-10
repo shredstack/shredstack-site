@@ -1,0 +1,55 @@
+# Ladder order: CrossFit "The Push-Up" + workout scaling notes.
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: push-up
+prefix: pup
+name: Push-up
+status: published
+category: push
+aliases: [push up, press up]
+abbreviations: []
+domains: { strength: 0.35, stamina: 0.3, coordination: 0.1, balance: 0.1, accuracy: 0.1, flexibility: 0.05 }
+rx:
+  step_id: pup.full
+  standard: >-
+    From a plank with the arms locked out, lower until the chest touches the floor while the body
+    stays rigid, then press back to full lockout with the hips and shoulders rising together.
+ladder:
+  - id: pup.elevated
+    name: Hands-elevated push-up
+    difficulty: 25
+    is_rx: false
+    aliases: [elevated push up, incline push up, box push up, bench push up, wall push up, hands elevated push up]
+    cue: Hands on a box or bench, body in one straight line.
+  - id: pup.knees
+    name: Push-up from the knees
+    difficulty: 40
+    is_rx: false
+    aliases: [knee push up, kneeling push up, push up from knees, push ups on knees, knees push up]
+    cue: Straight line from knees to head; chest to the floor.
+  - id: pup.negative
+    name: Push-up negative
+    difficulty: 50
+    is_rx: false
+    aliases: [negative push up, push up negative, eccentric push up]
+    cue: Lower from the top in 3–5 seconds, then reset from the knees.
+  - id: pup.full
+    name: Push-up
+    difficulty: 100
+    is_rx: true
+    aliases: [full push up, regular push up]
+    open_division_equivalent: rx
+    cue: Squeeze the glutes, elbows about 45 degrees, chest to the floor.
+  - id: pup.hand-release
+    name: Hand-release push-up
+    difficulty: 105
+    is_rx: false
+    beyond_rx: true
+    aliases: [hand release push up, hand release]
+    cue: Chest and thighs to the floor, lift the hands, then press up as one piece.
+prerequisites: []
+drills:
+  - name: Plank holds
+    note: The body position the push-up keeps from top to bottom.
+  - name: Slow negatives
+    note: Build the bottom of the push-up.
+sources: [crossfit-push-up]

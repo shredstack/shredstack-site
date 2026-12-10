@@ -1,0 +1,44 @@
+# Legless rope climb as its own RX. Ladder order: CrossFit "The Legless Rope Climb".
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: legless-rope-climb
+prefix: lrc
+name: Legless rope climb
+status: published
+category: climb
+aliases: [legless rope climb, legless climb, legless]
+abbreviations: []
+domains: { strength: 0.4, coordination: 0.2, stamina: 0.2, power: 0.1, accuracy: 0.1 }
+rx:
+  step_id: lrc.15ft
+  standard: >-
+    Climb a 15-ft rope using only the arms (no feet or legs on the rope) until a hand touches the
+    target at the top.
+ladder:
+  - id: lrc.rope-climb
+    name: Rope climb with legs
+    difficulty: 60
+    is_rx: false
+    aliases: [rope climb, regular rope climb, rope climb with legs]
+    ambiguous_with: [rc.15ft]
+    cue: A normal 15-ft climb using a foot lock.
+  - id: lrc.partial-legless
+    name: Partial legless rope climb
+    difficulty: 80
+    is_rx: false
+    aliases: [partial legless, partial legless rope climb]
+    ambiguous_with: [rc.partial-legless]
+    cue: Climb arms-only as far as you can, then use the legs.
+  - id: lrc.15ft
+    name: 15 ft legless rope climb
+    difficulty: 100
+    is_rx: true
+    aliases: [15 ft legless rope climb, full legless rope climb]
+    open_division_equivalent: rx
+    cue: Long reaches, keep the legs in an L or hollow, and pull to the chest each time.
+prerequisites: []
+drills:
+  - name: Seated legless climbs
+    note: Start from the floor and climb as high as you can with arms only.
+  - name: Rope hangs and lock-offs
+    note: Build grip and pulling strength at the bent-arm position.
+sources: [crossfit-legless-rope-climb]

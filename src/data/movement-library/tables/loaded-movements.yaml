@@ -1,0 +1,93 @@
+# Loaded movements (spec §7; export spec §3.3). common_rx_lb values are FALLBACK defaults: the MCP
+# prefers the gym's own programming mode (≥5 occurrences) and records common_rx_source.
+# related_lift feeds lens C (load ÷ the athlete's max of that lift).
+- slug: thruster
+  name: Thruster
+  aliases: [thruster, bb thruster, barbell thruster]
+  implement: barbell
+  common_rx_lb: { female: 65, male: 95 }
+  related_lift: front-squat
+  source_id: shredstack-methodology
+- slug: clean
+  name: Clean (any variant in a metcon)
+  aliases: [clean, power clean, squat clean, hang clean, hang power clean, hang squat clean]
+  implement: barbell
+  common_rx_lb: { female: 95, male: 135 }
+  related_lift: clean
+  source_id: shredstack-methodology
+- slug: snatch
+  name: Snatch (any variant in a metcon)
+  aliases: [snatch, power snatch, squat snatch, hang snatch, hang power snatch]
+  implement: barbell
+  common_rx_lb: { female: 65, male: 95 }
+  related_lift: snatch
+  source_id: shredstack-methodology
+- slug: deadlift
+  name: Deadlift
+  aliases: [deadlift]
+  implement: barbell
+  common_rx_lb: { female: 155, male: 225 }
+  related_lift: deadlift
+  source_id: shredstack-methodology
+- slug: overhead-squat
+  name: Overhead squat
+  aliases: [overhead squat]
+  implement: barbell
+  common_rx_lb: { female: 65, male: 95 }
+  related_lift: overhead-squat
+  source_id: shredstack-methodology
+- slug: push-press
+  name: Push press
+  aliases: [push press]
+  implement: barbell
+  common_rx_lb: { female: 75, male: 115 }
+  related_lift: push-press
+  source_id: shredstack-methodology
+- slug: wall-ball
+  name: Wall-ball shot
+  aliases: [wall ball, wall ball shot, wallball]
+  implement: medicine-ball
+  common_rx_lb: { female: 14, male: 20 }
+  target_ft: { female: 9, male: 10 }
+  related_lift: null
+  source_id: shredstack-methodology
+- slug: kettlebell-swing
+  name: Kettlebell swing
+  aliases: [kettlebell swing, kb swing, american kettlebell swing, russian kettlebell swing]
+  implement: kettlebell
+  common_rx_lb: { female: 35, male: 53 }
+  related_lift: null
+  source_id: shredstack-methodology
+- slug: dumbbell-generic
+  name: Dumbbell movements (snatch, clean, devil press, etc.)
+  aliases: [dumbbell snatch, db snatch, dumbbell clean, db clean, devil press, devils press, dumbbell thruster, db thruster]
+  implement: dumbbell
+  common_rx_lb: { female: 35, male: 50 }
+  related_lift: null
+  source_id: shredstack-methodology
+- slug: back-squat
+  name: Back squat
+  aliases: [back squat]
+  implement: barbell
+  related_lift: back-squat
+  rx_rules: [bodyweight]
+  notes: Some workouts prescribe bodyweight back squats; prescribed_rx is then the athlete's bodyweight.
+  source_id: shredstack-methodology
+- slug: front-squat
+  name: Front squat
+  aliases: [front squat]
+  implement: barbell
+  related_lift: front-squat
+  source_id: shredstack-methodology
+- slug: strict-press
+  name: Strict press
+  aliases: [strict press, shoulder press, overhead press, military press]
+  implement: barbell
+  related_lift: strict-press
+  source_id: shredstack-methodology
+- slug: bench-press
+  name: Bench press
+  aliases: [bench press, bench]
+  implement: barbell
+  related_lift: bench-press
+  source_id: shredstack-methodology

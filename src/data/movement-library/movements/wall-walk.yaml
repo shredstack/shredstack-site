@@ -1,0 +1,59 @@
+# Ladder order: CrossFit "The Wall Walk" + Open 25.3 (Rx line and the Scaled wall walk).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: wall-walk
+prefix: ww
+name: Wall walk
+status: published
+category: push-inverted
+aliases: [wall walk]
+abbreviations: []
+domains: { strength: 0.3, balance: 0.2, coordination: 0.2, stamina: 0.2, flexibility: 0.1 }
+rx:
+  step_id: ww.standard
+  standard: >-
+    Start lying face down with the hands behind the start line. Walk the feet up the wall and the
+    hands back until both hands touch the line near the wall, then walk back down until the hands
+    are past the start line again. In Open 25.3 the start line was 55 in (women) / 60 in (men)
+    from the wall, and the hands had to reach a line 10 in from the wall.
+ladder:
+  - id: ww.inchworm
+    name: Inchworm
+    difficulty: 15
+    is_rx: false
+    aliases: [inchworm, inch worm]
+    cue: Walk the hands out to a plank and back while keeping the legs as straight as you can.
+  - id: ww.bear-crawl
+    name: Bear crawl
+    difficulty: 20
+    is_rx: false
+    aliases: [bear crawl]
+    ambiguous_with: [hsw.bear-crawl]
+    cue: Knees just off the floor, back flat, move the opposite hand and foot together.
+  - id: ww.partial
+    name: Partial wall walk (shorter line)
+    difficulty: 50
+    is_rx: false
+    aliases: [partial wall walk, half wall walk, short wall walk]
+    cue: Walk up only as far as you can control, then walk down the same way.
+  - id: ww.open-scaled
+    name: Open Scaled wall walk
+    difficulty: 60
+    is_rx: false
+    aliases: [scaled wall walk, open scaled wall walk]
+    open_division_equivalent: scaled
+    cue: The Open 25.3 Scaled version, where both hands only need to get past a line 55 in from the wall.
+  - id: ww.standard
+    name: Wall walk to the standard line
+    difficulty: 100
+    is_rx: true
+    aliases: [full wall walk, wall walk to the line]
+    ambiguous_with: [hsw.wall-walk]
+    open_division_equivalent: rx
+    cue: Squeeze the glutes and keep the ribs down as the hands walk in to the line.
+prerequisites: []
+drills:
+  - name: Plank and pike holds
+    note: Trunk position for the top of the walk.
+  - name: Partial wall walks
+    note: Build range one hand-step at a time.
+sources: [crossfit-wall-walk, games-open-2025]

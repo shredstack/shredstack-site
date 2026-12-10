@@ -1,0 +1,58 @@
+# Ladder order: CrossFit workout scaling notes for bar muscle-ups + Open analyses.
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: bar-muscle-up
+prefix: bmu
+name: Bar muscle-up
+status: published
+category: pull
+aliases: [bar muscle up, bar mu]
+abbreviations: [bmu]
+domains: { power: 0.3, coordination: 0.3, strength: 0.25, accuracy: 0.15 }
+rx:
+  step_id: bmu.kipping
+  standard: >-
+    Start from a hang below the bar, then pull and turn over the bar into support, finishing with
+    the arms locked out above the bar. Kipping is allowed.
+ladder:
+  - id: bmu.c2b
+    name: Chest-to-bar pull-up (RX)
+    difficulty: 45
+    is_rx: false
+    aliases: [chest to bar, c2b, chest to bar pull up]
+    ambiguous_with: [c2b.kipping]
+    cue: RX chest-to-bar pull-ups, pulling the bar as low on the body as you can.
+  - id: bmu.banded
+    name: Banded bar muscle-up
+    difficulty: 55
+    is_rx: false
+    aliases: [banded bar muscle up, banded bmu, band bar muscle up, banded bar mu]
+    cue: The band helps through the turnover; still finish locked out on top of the bar.
+  - id: bmu.jumping
+    name: Jumping / box bar muscle-up
+    difficulty: 60
+    is_rx: false
+    aliases: [jumping bar muscle up, jumping bmu, jumping bar mu, box bar muscle up, box bmu, box bar mu]
+    cue: Jump from a box so the hips get to the bar, then turn over and press out.
+  - id: bmu.kipping
+    name: Kipping bar muscle-up
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping bar muscle up, kipping bmu]
+    open_division_equivalent: rx
+    cue: Big kip, drive the hips to the bar, then snap the chest over and press out.
+  - id: bmu.strict
+    name: Strict bar muscle-up
+    difficulty: 125
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict bar muscle up, strict bmu]
+    cue: No kip; pull the bar to the lower chest and lean over it.
+prerequisites: []
+drills:
+  - name: Hip-to-bar pulls
+    note: Kip swings that finish with the hips touching the bar.
+  - name: Chest-to-bar pull-ups
+    note: The pull height a muscle-up needs.
+  - name: Straight-bar dips
+    note: The finish of every bar muscle-up.
+sources: [crossfit-bar-muscle-up, crossfit-bar-muscle-up-rx, games-open-analysis-19-4]

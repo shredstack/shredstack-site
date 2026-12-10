@@ -1,0 +1,43 @@
+# Ladder order: CrossFit "The GHD Sit-Up".
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: ghd-sit-up
+prefix: ghd
+name: GHD sit-up
+status: published
+category: core
+aliases: [ghd sit up, glute ham developer sit up]
+abbreviations: [ghd]
+domains: { strength: 0.25, stamina: 0.25, flexibility: 0.2, coordination: 0.15, power: 0.15 }
+rx:
+  step_id: ghd.full
+  standard: >-
+    Seated on the GHD with the feet anchored, lower back until the hands touch the floor behind
+    you, then sit up and touch the foot pads in front.
+ladder:
+  - id: ghd.abmat
+    name: AbMat sit-up
+    difficulty: 50
+    is_rx: false
+    aliases: [abmat sit up, sit up, situp, abmat]
+    ambiguous_with: [t2b.situp]
+    cue: Feet together and knees out (butterfly), touch the floor behind you and then the feet.
+  - id: ghd.partial
+    name: Partial-range GHD sit-up
+    difficulty: 75
+    is_rx: false
+    aliases: [partial ghd, partial ghd sit up, ghd to parallel, parallel ghd sit up, ghd sit up to parallel]
+    cue: Lower only to parallel (or to a target), then sit up.
+  - id: ghd.full
+    name: GHD sit-up (full range)
+    difficulty: 100
+    is_rx: true
+    aliases: [full ghd sit up, full range ghd sit up]
+    open_division_equivalent: rx
+    cue: Extend fully back, then drive the knees straight to kick up and reach for the pads.
+prerequisites: []
+drills:
+  - name: AbMat sit-ups
+    note: Builds the sit-up before adding the GHD's range.
+  - name: Short-range GHD sit-ups
+    note: Increase the range over time.
+sources: [crossfit-ghd-sit-up]

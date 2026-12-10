@@ -1,0 +1,71 @@
+# Ladder order: CrossFit "Mastering the Handstand Walk" + workout scaling (bear crawl, shoulder taps).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: handstand-walk
+prefix: hsw
+name: Handstand walk
+status: published
+category: push-inverted
+aliases: [handstand walk, handstand walking, hand stand walk, hs walk]
+abbreviations: [hsw]
+domains: { balance: 0.3, coordination: 0.25, accuracy: 0.15, strength: 0.15, agility: 0.15 }
+rx:
+  step_id: hsw.25ft
+  standard: >-
+    Walk on the hands in a handstand for 25 feet unbroken, unless the workout states another
+    distance. A foot touching down ends the set.
+ladder:
+  - id: hsw.bear-crawl
+    name: Bear crawl
+    difficulty: 15
+    is_rx: false
+    aliases: [bear crawl]
+    ambiguous_with: [ww.bear-crawl]
+    cue: Knees just off the floor, back flat, move the opposite hand and foot together.
+  - id: hsw.wall-walk
+    name: Wall walk
+    difficulty: 30
+    is_rx: false
+    aliases: [wall walk]
+    ambiguous_with: [ww.standard]
+    cue: Walk up the wall into a handstand and back down under control.
+  - id: hsw.wall-shoulder-taps
+    name: Wall-facing shoulder taps
+    difficulty: 45
+    is_rx: false
+    aliases: [wall shoulder taps, shoulder taps, handstand shoulder taps, wall facing shoulder taps, pike shoulder taps]
+    cue: Shift the weight onto one hand and tap the opposite shoulder.
+  - id: hsw.box-walk
+    name: Box handstand walk
+    difficulty: 55
+    is_rx: false
+    aliases: [box handstand walk, box walk, pike walk, box pike walk]
+    cue: Feet on a box in a pike, walk the hands side to side and around it.
+  - id: hsw.segments
+    name: Short handstand walk segments
+    difficulty: 70
+    is_rx: false
+    aliases: [handstand walk segments, short handstand walk, partial handstand walk, broken handstand walk]
+    cue: Kick up and take as many controlled steps as you can before coming down.
+  - id: hsw.25ft
+    name: 25 ft unbroken handstand walk
+    difficulty: 100
+    is_rx: true
+    aliases: [25 ft handstand walk, 25 foot handstand walk, unbroken handstand walk]
+    open_division_equivalent: rx
+    cue: Lean the shoulders slightly forward and take small steps to stay under the hips.
+  - id: hsw.50ft
+    name: 50 ft+ handstand walk, turns or obstacles
+    difficulty: 115
+    is_rx: false
+    beyond_rx: true
+    aliases: [50 ft handstand walk, 50 foot handstand walk, handstand walk obstacles, handstand walk turns]
+    cue: Longer distances, turns and obstacles with the same small steps.
+prerequisites: []
+drills:
+  - name: Wall-facing handstand holds
+    note: Build a tight, stacked handstand.
+  - name: Wall shoulder taps
+    note: Teaches shifting weight from hand to hand.
+  - name: Kick-up and bail practice
+    note: Learn to come down safely before walking.
+sources: [crossfit-handstand-walk-rx-plan]

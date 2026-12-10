@@ -1,0 +1,62 @@
+# Ladder order: Open 25.2 (Scaled replaced C2B with pull-ups; Foundations used jumping C2B) +
+# CrossFit pull-up progressions.
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: chest-to-bar-pull-up
+prefix: c2b
+name: Chest-to-bar pull-up
+status: published
+category: pull
+aliases: [chest to bar pull up, chest to bar, c2b pull up]
+abbreviations: [c2b, ctb]
+domains: { strength: 0.3, stamina: 0.25, coordination: 0.2, power: 0.15, accuracy: 0.1 }
+rx:
+  step_id: c2b.kipping
+  standard: >-
+    Start from a hang with the arms fully extended and pull until the chest clearly touches the
+    bar at or below the collarbone. Kipping and butterfly are allowed. The arms return to full
+    extension at the bottom of every rep.
+ladder:
+  - id: c2b.pull-up
+    name: Pull-up (chin over bar)
+    difficulty: 50
+    is_rx: false
+    aliases: [pull up, chin over bar, regular pull up]
+    ambiguous_with: [pu.kipping]
+    open_division_equivalent: scaled
+    cue: Do RX pull-ups, chin clearly over the bar each rep.
+  - id: c2b.jumping
+    name: Jumping chest-to-bar pull-up
+    difficulty: 60
+    is_rx: false
+    aliases: [jumping chest to bar, jumping c2b, jumping chest to bar pull up]
+    open_division_equivalent: foundations
+    cue: Jump from a box and finish the pull so the chest touches the bar.
+  - id: c2b.kipping
+    name: Kipping chest-to-bar pull-up
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping chest to bar, kipping c2b]
+    ambiguous_with: [bmu.c2b]
+    open_division_equivalent: rx
+    cue: A bigger kip than a pull-up; pull the elbows back and drive the chest to the bar.
+  - id: c2b.butterfly
+    name: Butterfly chest-to-bar pull-up
+    difficulty: 110
+    is_rx: false
+    beyond_rx: true
+    aliases: [butterfly chest to bar, butterfly c2b]
+    cue: Keep the butterfly loop, but pull higher so the chest meets the bar.
+  - id: c2b.strict
+    name: Strict chest-to-bar pull-up
+    difficulty: 120
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict chest to bar, strict c2b]
+    cue: No swing; pull from a dead hang all the way to the chest.
+prerequisites: []
+drills:
+  - name: Kip swings with a hard push-away
+    note: Practice pushing the bar away at the top of the arch to set up the next rep.
+  - name: Strict C2B negatives
+    note: Start with the chest on the bar and lower slowly to a full hang.
+sources: [crossfit-chest-to-bar, games-open-2025, crossfit-scaling-pull-ups]

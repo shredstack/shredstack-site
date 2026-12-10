@@ -1,0 +1,118 @@
+# Ladder order: CrossFit "Scaling Pull-ups for Beginners" + CAP Open Training Plan (Pull-Up).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: pull-up
+prefix: pu
+name: Pull-up
+status: published
+category: pull
+aliases: [pull up, kipping pull up]
+abbreviations: []
+domains: { strength: 0.35, stamina: 0.25, coordination: 0.2, power: 0.1, accuracy: 0.1 }
+rx:
+  step_id: pu.kipping
+  standard: >-
+    Start from a hang with the arms fully extended and pull until the chin is clearly above the
+    bar. Any grip is fine, and kipping or butterfly is allowed. The arms return to full extension
+    at the bottom of every rep.
+  notes: Strict pull-ups only count as the RX standard when a workout prescribes strict.
+ladder:
+  - id: pu.hang
+    name: Dead / active hang
+    difficulty: 10
+    is_rx: false
+    aliases: [dead hang, active hang, bar hang]
+    cue: Grip the bar, pull the shoulders down away from the ears, and hold.
+  - id: pu.ring-row-feet-back
+    name: Ring row (feet back)
+    difficulty: 15
+    is_rx: false
+    aliases: [ring row, ring row feet back, easy ring row]
+    ambiguous_with: [pu.ring-row-feet-under]
+    cue: Body straight like a plank; pull the rings to the chest and lower under control.
+  - id: pu.ring-row-feet-under
+    name: Ring row (feet under the rings)
+    difficulty: 25
+    is_rx: false
+    aliases: [ring row, ring row feet under, low ring row, hard ring row]
+    ambiguous_with: [pu.ring-row-feet-back]
+    cue: Walk the feet under the rings so the body is closer to horizontal, then pull.
+  - id: pu.band-heavy
+    name: Heavy-band pull-up
+    difficulty: 30
+    is_rx: false
+    aliases: [heavy band pull up, thick band pull up, banded pull up, band pull up, band assisted pull up, pull up with band]
+    ambiguous_with: [pu.band-light]
+    cue: Keep the band under one foot or knee and finish every rep with the chin over the bar.
+  - id: pu.jumping
+    name: Jumping pull-up
+    difficulty: 35
+    is_rx: false
+    aliases: [jumping pull up, jump pull up]
+    cue: Set the box so the chin is near the bar; jump, then pull to finish and lower slowly.
+  - id: pu.negative
+    name: Negative (eccentric) pull-up
+    difficulty: 40
+    is_rx: false
+    aliases: [negative pull up, pull up negative, eccentric pull up]
+    cue: Start with the chin over the bar and take 3–5 seconds to lower to a full hang.
+  - id: pu.band-light
+    name: Light-band pull-up
+    difficulty: 45
+    is_rx: false
+    aliases: [light band pull up, thin band pull up, banded pull up, band pull up, band assisted pull up, pull up with band]
+    ambiguous_with: [pu.band-heavy]
+    cue: Use the thinnest band that still lets you finish every rep with the chin over the bar.
+  - id: pu.strict-1
+    name: 1 strict pull-up
+    difficulty: 60
+    is_rx: false
+    aliases: [first strict pull up, one strict pull up, 1 strict pull up, strict pull up]
+    ambiguous_with: [pu.strict-3-5, pu.strict-10]
+    cue: No swing; pull from a dead hang until the chin clears the bar.
+  - id: pu.strict-3-5
+    name: 3–5 strict pull-ups
+    difficulty: 75
+    is_rx: false
+    aliases: [3 strict pull ups, 5 strict pull ups, 3 to 5 strict pull ups, strict pull up]
+    ambiguous_with: [pu.strict-1, pu.strict-10]
+    cue: Link 3–5 strict reps with full extension at the bottom of each one.
+  - id: pu.kipping
+    name: Kipping pull-up
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping pull up, kip pull up, rx pull up]
+    ambiguous_with: [c2b.pull-up]
+    open_division_equivalent: rx
+    cue: Drive the kip from the hollow-to-arch swing and push the bar away on the way down.
+  - id: pu.butterfly
+    name: Butterfly pull-up
+    difficulty: 110
+    is_rx: false
+    beyond_rx: true
+    aliases: [butterfly pull up, butterfly kip pull up]
+    cue: Keep a circular path, chin over the bar at the top of each loop.
+  - id: pu.strict-10
+    name: 10+ strict pull-ups
+    difficulty: 115
+    is_rx: false
+    beyond_rx: true
+    aliases: [10 strict pull ups, ten strict pull ups, strict pull up]
+    ambiguous_with: [pu.strict-1, pu.strict-3-5]
+    cue: Ten or more unbroken strict reps, full hang to chin over the bar.
+prerequisites:
+  - label: Unbroken ring rows
+    target: 10+
+    evidence: guideline
+    source_id: cap-open-plan-pull-up
+  - label: Banded pull-ups
+    target: 3–5+
+    evidence: guideline
+    source_id: cap-open-plan-pull-up
+drills:
+  - name: Kip swings
+    note: Hollow-to-arch swings from the bar to build the timing before linking reps.
+  - name: Scap pull-ups
+    note: From a dead hang, pull the shoulders down without bending the arms.
+  - name: Slow negatives
+    note: 3–5 second lowers from chin over the bar.
+sources: [crossfit-scaling-pull-ups, cap-open-plan-pull-up, crossfit-kipping-pull-up]

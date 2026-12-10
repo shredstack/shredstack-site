@@ -1,0 +1,22 @@
+# Lift catalog for rep-max export (spec §4.2; export spec §2(A)). The MCP maps PushPress lift names
+# and strength parts onto these slugs.
+- { slug: back-squat, name: Back squat, family: squat, aliases: [back squat, high bar back squat, low bar back squat] }
+- { slug: front-squat, name: Front squat, family: squat, aliases: [front squat] }
+- { slug: overhead-squat, name: Overhead squat, family: squat, aliases: [overhead squat] }
+- { slug: deadlift, name: Deadlift, family: hinge, aliases: [deadlift, conventional deadlift] }
+- { slug: bench-press, name: Bench press, family: press, aliases: [bench press, bench] }
+- { slug: strict-press, name: Strict press, family: press, aliases: [strict press, shoulder press, overhead press, military press] }
+- { slug: push-press, name: Push press, family: press, aliases: [push press] }
+- { slug: push-jerk, name: Push jerk, family: jerk, aliases: [push jerk, power jerk] }
+- { slug: split-jerk, name: Split jerk, family: jerk, aliases: [split jerk] }
+- { slug: clean, name: Clean, family: clean, aliases: [clean, full clean] }
+- { slug: power-clean, name: Power clean, family: clean, aliases: [power clean] }
+- { slug: squat-clean, name: Squat clean, family: clean, aliases: [squat clean] }
+- { slug: hang-clean, name: Hang clean, family: clean, aliases: [hang clean, hang squat clean] }
+- { slug: hang-power-clean, name: Hang power clean, family: clean, aliases: [hang power clean] }
+- { slug: snatch, name: Snatch, family: snatch, aliases: [snatch, squat snatch, full snatch] }
+- { slug: power-snatch, name: Power snatch, family: snatch, aliases: [power snatch] }
+- { slug: hang-snatch, name: Hang snatch, family: snatch, aliases: [hang snatch, hang squat snatch] }
+- { slug: hang-power-snatch, name: Hang power snatch, family: snatch, aliases: [hang power snatch] }
+- { slug: clean-and-jerk, name: Clean and jerk, family: clean-and-jerk, aliases: [clean and jerk, clean & jerk, cj] }
+- { slug: thruster, name: Thruster, family: squat-to-press, aliases: [thruster] }

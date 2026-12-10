@@ -1,0 +1,92 @@
+# Ladder order: CrossFit Toes-to-Bar Rx plan + CAP Open Training Plan (Toes-to-Bar).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: toes-to-bar
+prefix: t2b
+name: Toes-to-bar
+status: published
+category: core
+aliases: [toes to bar]
+abbreviations: [t2b, ttb]
+domains: { coordination: 0.3, stamina: 0.2, strength: 0.2, flexibility: 0.15, accuracy: 0.15 }
+rx:
+  step_id: t2b.kipping
+  standard: >-
+    Hang from the bar with the arms and hips fully extended, then bring both feet up to touch the
+    bar at the same time, inside the hands. Kipping is allowed. The feet pass back behind the bar
+    to start each rep.
+ladder:
+  - id: t2b.situp
+    name: AbMat sit-up / V-up
+    difficulty: 15
+    is_rx: false
+    aliases: [abmat sit up, sit up, situp, abmat, v up]
+    ambiguous_with: [ghd.abmat]
+    cue: Touch the floor behind you and then the toes in front, with a controlled sit-up each rep.
+  - id: t2b.knee-raise-strict
+    name: Strict hanging knee raise
+    difficulty: 30
+    is_rx: false
+    aliases: [strict knee raise, hanging knee raise, knee raise, knee tuck, hanging knee tuck, knee up]
+    ambiguous_with: [t2b.knee-raise-kipping, k2e.knee-raise-strict, k2e.knee-raise-kipping]
+    cue: From a still hang, lift the knees above the hips without swinging.
+  - id: t2b.knee-raise-kipping
+    name: Kipping knee raise
+    difficulty: 45
+    is_rx: false
+    aliases: [kipping knee raise, kipping knee tuck, knee raise, knee tuck, knee up]
+    ambiguous_with: [t2b.knee-raise-strict, k2e.knee-raise-strict, k2e.knee-raise-kipping]
+    cue: Use the hollow-to-arch swing and snap the knees up at the front of the swing.
+  - id: t2b.knees-to-chest
+    name: Knees-to-chest / knees-to-elbows
+    difficulty: 60
+    is_rx: false
+    aliases: [knees to chest, k2c, knees to elbows, k2e]
+    ambiguous_with: [k2e.knees-to-chest, k2e.kipping]
+    cue: Drive the knees all the way to the chest or elbows, then extend fully at the bottom.
+  - id: t2b.alternating
+    name: Alternating single-leg toes-to-bar
+    difficulty: 75
+    is_rx: false
+    aliases: [alternating toes to bar, single leg toes to bar, one leg toes to bar, alternating t2b]
+    cue: Kick one foot to the bar at a time while keeping the kip rhythm.
+  - id: t2b.snap-down
+    name: Snap-down toes-to-bar (singles)
+    difficulty: 85
+    is_rx: false
+    aliases: [snap down toes to bar, snap down t2b, single toes to bar]
+    cue: One rep at a time; snap the feet down and reset the swing before the next rep.
+  - id: t2b.kipping
+    name: Kipping toes-to-bar
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping toes to bar, kipping t2b]
+    open_division_equivalent: rx
+    cue: Lats engaged, push the bar down as the feet rise, and let the feet swing back behind the bar.
+  - id: t2b.strict
+    name: Strict toes-to-bar
+    difficulty: 125
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict toes to bar, strict t2b]
+    cue: No swing; lift straight legs to the bar from a still hang.
+prerequisites:
+  - label: Unbroken AbMat sit-ups
+    target: 20+
+    evidence: guideline
+    source_id: cap-open-plan-toes-to-bar
+  - label: Active hang
+    target: 30 seconds
+    evidence: guideline
+    source_id: cap-open-plan-toes-to-bar
+  - label: Kip swings
+    target: 5+
+    evidence: guideline
+    source_id: cap-open-plan-toes-to-bar
+drills:
+  - name: Hollow and arch holds
+    note: The two shapes the kip moves between.
+  - name: Kip swings
+    note: Push the bar down to rise into the hollow; stay tight through the arch.
+  - name: Strict knee raises
+    note: Builds the compression the kip relies on.
+sources: [crossfit-t2b-rx-plan, cap-open-plan-toes-to-bar]
