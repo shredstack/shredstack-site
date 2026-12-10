@@ -5,13 +5,23 @@ import { CURRENT_EVENT, TEST_IDS, type TestId } from "@/lib/fitness-test/config"
 import { ageGroupLabel, type TestPercentiles } from "@/lib/fitness-test/percentile";
 import { formatNumber, lbToKg, scoreTest, type TestInput } from "@/lib/fitness-test/scoring";
 import { buildSummary } from "@/lib/fitness-test/summary";
+import { ageGate, canSave, cardNeeded, decide, mergeAbout, type AthleteStore } from "@/lib/fitness-profile/athlete";
+import { SAVING_COPY } from "@/lib/fitness-profile/athlete/copy";
+import { deleteRemote, loadAthlete, saveAthleteLocal, saveRemote } from "./athlete-client";
+import { ConsentCard, SavingLine } from "./Consent";
 import { EmailReport } from "./EmailReport";
-import { ContributeCheckbox, PrivacyPanel, ProfileForm, type SessionState } from "./Panels";
+import { PrivacyPanel, ProfileForm, type SessionState } from "./Panels";
 import type { PercentileState } from "./ResultPanel";
 import { clearState, countMetric, downloadFile, freshState, loadState, saveState, type StoredEntry, type StoredProfile, type StoredState } from "./storage";
 import { Summary } from "./Summary";
 import { TestCard } from "./TestCard";
 import { Checkbox } from "./ui";
+
+/** v1's profile as the shared "About you" (D-046, D-056). */
+function aboutPatch(p: StoredProfile, units: StoredState["units"]) {
+  const bw = p.bodyweightLb === undefined ? null : units === "kg" ? lbToKg(p.bodyweightLb) : p.bodyweightLb;
+  return { sex: p.sex, age: p.age ?? null, age_group: p.ageGroup, bodyweight: bw, units };
+}
 
 const EVENT = CURRENT_EVENT.slug;
 
@@ -49,6 +59,7 @@ function percentileUrl(profile: StoredProfile, input: TestInput): string {
 
 export function FitnessTestApp() {
   const [state, setState] = useState<StoredState | null>(null);
+  const [athlete, setAthlete] = useState<AthleteStore | null>(null);
   const [session, setSession] = useState<SessionState>({ status: "unknown" });
   const [editingProfile, setEditingProfile] = useState(false);
   const [started, setStarted] = useState(false);
@@ -57,9 +68,25 @@ export function FitnessTestApp() {
   const honeypot = useRef("");
   const fetched = useRef<Partial<Record<TestId, string>>>({});
 
-  // Load this device's data, then the account's (if signed in).
+  // Load this device's data, then the account's (if signed in). The athlete store comes first: its id is
+  // v1's anonId from now on (D-056), and its consent answer decides whether anything is shared (D-055).
   useEffect(() => {
-    const local = loadState();
+    const a = loadAthlete();
+    const stored = loadState();
+    const allowed = canSave(a.consent, a.about);
+    // Shared before 2c under the old pre-ticked box (D-003) and not re-confirmed yet; a "No" withdraws those rows (D-070).
+    const legacyShared = stored.legacyShared ?? (stored.consentAt === undefined && stored.contribute && a.consent.save !== "yes");
+    const withdraw = legacyShared && a.consent.save === "no";
+    const contribute = !allowed ? false : stored.consentAt !== a.consent.decided_at ? true : stored.contribute;
+    const local: StoredState = {
+      ...stored,
+      anonId: a.athlete_id,
+      contribute,
+      consentAt: a.consent.decided_at ?? undefined,
+      legacyShared: legacyShared && a.consent.save === null,
+    };
+    if (withdraw) fetch("/api/fitness-test/results", { method: "DELETE", headers: { "x-ft-anon": a.athlete_id } }).catch(() => {});
+    setAthlete(a);
     setState(local);
     fetch("/api/fitness-test/me")
       .then((res) => (res.ok ? res.json() : null))
@@ -75,6 +102,53 @@ export function FitnessTestApp() {
   useEffect(() => {
     if (state) saveState(state);
   }, [state]);
+
+  const updateAthlete = useCallback((fn: (a: AthleteStore) => AthleteStore) => {
+    setAthlete((a) => {
+      if (!a) return a;
+      const next = fn(a);
+      saveAthleteLocal(next);
+      return next;
+    });
+  }, []);
+
+  // "About you" goes to the server only with a current yes, and only when it changed (once per change).
+  const lastAthleteSave = useRef("");
+  useEffect(() => {
+    if (!athlete || !state?.profile || !canSave(athlete.consent, athlete.about)) return;
+    const key = JSON.stringify([athlete.athlete_id, athlete.about, athlete.consent.version]);
+    if (key === lastAthleteSave.current) return;
+    lastAthleteSave.current = key;
+    saveRemote(athlete, []).then((r) => {
+      if (r.status === "error") lastAthleteSave.current = "";
+      if (r.status === "saved" && r.retiredCleared) updateAthlete((a) => ({ ...a, retired_ids: [] }));
+    });
+  }, [athlete, state?.profile, updateAthlete]);
+
+  const answerConsent = (save: "yes" | "no") => {
+    const consent = decide(save, new Date().toISOString());
+    if (save === "no" && state?.legacyShared && athlete) {
+      fetch("/api/fitness-test/results", { method: "DELETE", headers: { "x-ft-anon": athlete.athlete_id } }).catch(() => {});
+    }
+    updateAthlete((a) => ({ ...a, consent }));
+    update((s) => ({ ...s, contribute: save === "yes", consentAt: consent.decided_at ?? undefined, legacyShared: false }));
+    countMetric(save === "yes" ? "opt_in" : "opt_out");
+  };
+
+  const deleteSaved = async () => {
+    if (!athlete) return;
+    const ok = await deleteRemote(athlete);
+    if (!ok) {
+      setSyncNote(SAVING_COPY.deleteFailed);
+      return;
+    }
+    const consent = decide("no", new Date().toISOString());
+    lastSync.current = "";
+    lastAthleteSave.current = "";
+    updateAthlete((a) => ({ ...a, consent, retired_ids: [] }));
+    update((s) => ({ ...s, contribute: false, consentAt: consent.decided_at ?? undefined }));
+    setSyncNote(SAVING_COPY.deleted);
+  };
 
   const entries = useMemo(() => (state?.events[EVENT] ?? {}) as Partial<Record<TestId, StoredEntry>>, [state]);
   const inputs = useMemo(() => {
@@ -173,7 +247,8 @@ export function FitnessTestApp() {
     lastSync.current = "";
     fetched.current = {};
     setStates({});
-    setState(freshState());
+    // The athlete id stays (it lives in ft.athlete.v1), so anything saved can still be deleted later.
+    setState({ ...freshState(), anonId, contribute: athlete ? canSave(athlete.consent, athlete.about) : false, consentAt: athlete?.consent.decided_at ?? undefined });
     setStarted(false);
     setSyncNote(null);
   };
@@ -217,7 +292,7 @@ export function FitnessTestApp() {
               and exact variation, the original CrossFit points only where they&apos;re a fair comparison, and the profile shape that points at your weakest link.
             </p>
             <p className="mt-2 text-sm text-surface-400">
-              Free, no sign-in. Your anonymized scores (no name, no email) feed the community percentiles; you can turn that off before you log anything.{" "}
+              Free, no sign-in. We ask before saving anything; saved scores (no name, no email) feed the community percentiles.{" "}
               <a href="#why-not-the-table" className="text-accent-400 underline hover:text-accent-300">
                 Why the original table doesn&apos;t work for most athletes
               </a>
@@ -237,20 +312,15 @@ export function FitnessTestApp() {
               onSave={(p, hp) => {
                 honeypot.current = hp;
                 update((s) => ({ ...s, profile: p }));
+                updateAthlete((a) => ({ ...a, about: mergeAbout(a.about, aboutPatch(p, state.units)) }));
                 setEditingProfile(false);
                 countMetric("profile_saved");
               }}
             />
             {!profile && (
-              <div className="mt-5 rounded-xl border border-surface-700 bg-surface-900/40 p-4">
-                <ContributeCheckbox
-                  checked={state.contribute}
-                  onChange={(v) => {
-                    update((s) => ({ ...s, contribute: v }));
-                    countMetric(v ? "opt_in" : "opt_out");
-                  }}
-                />
-              </div>
+              <p className="mt-5 rounded-xl border border-surface-700 bg-surface-900/40 p-4 text-sm text-surface-300">
+                Next, we&apos;ll ask whether to save your results. Nothing is sent until you answer.
+              </p>
             )}
           </>
         )}
@@ -276,6 +346,17 @@ export function FitnessTestApp() {
           Edit profile
         </button>
       </div>
+
+      {athlete && (cardNeeded(athlete.consent, athlete.about) || ageGate(athlete.about) === "under_13") && (
+        <ConsentCard
+          about={athlete.about}
+          onAnswer={answerConsent}
+          onAge={(ok) => {
+            updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }));
+            if (!ok) update((s) => ({ ...s, contribute: false }));
+          }}
+        />
+      )}
 
       <section aria-labelledby="ft-tests">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -351,18 +432,19 @@ export function FitnessTestApp() {
         </h2>
         <PrivacyPanel
           session={session}
-          contribute={state.contribute}
-          onContribute={(v) => {
-            update((s) => ({ ...s, contribute: v }));
-            countMetric(v ? "opt_in" : "opt_out");
-            if (!v && session.status !== "signed-in") {
-              // Opting out removes anything this browser contributed, including on earlier visits.
-              lastSync.current = "";
-              fetch("/api/fitness-test/results", { method: "DELETE", headers: { "x-ft-anon": state.anonId } })
-                .then((res) => setSyncNote(res.ok ? "Removed your results from the community data." : null))
-                .catch(() => setSyncNote("Couldn't reach the server to remove your shared results. Try again in a moment."));
-            }
-          }}
+          savingLine={
+            athlete && (
+              <SavingLine
+                consent={athlete.consent}
+                about={athlete.about}
+                onTurnOn={() => {
+                  updateAthlete((a) => ({ ...a, consent: { save: null, version: null, decided_at: null } }));
+                  setTimeout(() => document.getElementById("ft-consent")?.scrollIntoView({ behavior: "smooth" }), 50);
+                }}
+                onDelete={deleteSaved}
+              />
+            )
+          }
           syncNote={syncNote}
           onSignOut={signOut}
           onDeleteAll={deleteAll}

@@ -52,7 +52,14 @@ export function ImportEntryCard() {
           .
         </li>
       </ol>
-      <p className="mt-4 text-sm text-surface-400">Did the test week instead? Log it below, same as before.</p>
+      <p className="mt-4 text-sm text-surface-300">
+        No PushPress history?{" "}
+        <Link href="/tools/fitness-test/manual" className="font-medium text-accent-400 underline hover:text-accent-300">
+          Enter your numbers
+        </Link>{" "}
+        instead: a few lifts, benchmarks and where you are on each movement.
+      </p>
+      <p className="mt-2 text-sm text-surface-400">Did the test week instead? Log it below, same as before.</p>
     </section>
   );
 }

@@ -548,7 +548,82 @@ export const fitnessProfileContributionPoints = pgTable('fitness_profile_contrib
   index('fitness_profile_contribution_points_kind_key_idx').on(table.kind, table.key),
 ]);
 
+// ============================================================
+// "HOW FIT ARE YOU?" PHASE 2c: ONE ANONYMOUS ATHLETE, SAVED FROM EVERY PATH
+// ============================================================
+// docs/how-fit-are-you/data-and-privacy.md. Rows exist only after the athlete answered "Yes" on the consent
+// card (D-055) and is 13 or older (D-056). athlete_id is a random UUID kept in the athlete's browser
+// (ft.athlete.v1; v1's anon_id is the same id). Never stored: names, emails, free text, workout ids, gym
+// details, IP addresses or exact dates (months only, D-057). Exact bodyweight is kept (D-067). An id with no
+// activity for 36 months is to be deleted (D-068; the scheduled job is not built yet).
+// The fitness_profile_contributions* tables above are retired: migration 0024 copies them here, and a later
+// migration drops them once production is verified.
+
+export const fitnessAthletes = pgTable('fitness_athletes', {
+  athleteId: uuid('athlete_id').primaryKey(),
+  sex: varchar('sex', { length: 10 }), // 'female' | 'male'
+  ageGroup: varchar('age_group', { length: 10 }), // AGE_GROUPS in src/lib/fitness-test/config.ts
+  age: integer('age'),
+  bodyweightLb: real('bodyweight_lb'), // exact (D-067); bands are derived when aggregating
+  units: varchar('units', { length: 2 }).default('lb').notNull(), // 'lb' | 'kg': the units the athlete uses
+  persona: varchar('persona', { length: 12 }), // questionnaire (Phase Q)
+  trainingDays: integer('training_days'), // questionnaire (Phase Q)
+  trainingAge: varchar('training_age', { length: 12 }), // questionnaire (Phase Q)
+  consentVersion: varchar('consent_version', { length: 64 }).notNull(), // CONSENT_VERSION in src/lib/fitness-profile/athlete/consent.ts
+  consentedAt: timestamp('consented_at', { withTimezone: true }).notNull(),
+  userId: integer('user_id').references(() => crossfitUsers.id, { onDelete: 'set null' }), // accounts, later
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  lastActiveAt: timestamp('last_active_at', { withTimezone: true }).defaultNow().notNull(), // D-068 retention
+});
+
+/** One row per athlete per path. A save replaces that source's evidence. */
+export const fitnessAthleteSources = pgTable('fitness_athlete_sources', {
+  id: serial('id').primaryKey(),
+  athleteId: uuid('athlete_id').notNull(),
+  kind: varchar('kind', { length: 16 }).notNull(), // 'test_week' | 'import' | 'manual' | 'questionnaire'
+  generator: varchar('generator', { length: 64 }), // '<known name or other>@<version>', never free text
+  schemaVersion: varchar('schema_version', { length: 8 }), // the import contract's version
+  modelVersion: varchar('model_version', { length: 32 }).notNull(),
+  libraryVersion: varchar('library_version', { length: 20 }).notNull(),
+  windowStart: date('window_start'), // first day of a month
+  windowEnd: date('window_end'), // first day of a month
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  // Named explicitly: the generated names are longer than Postgres's 63-character limit.
+  foreignKey({ name: 'fitness_athlete_sources_athlete_fk', columns: [table.athleteId], foreignColumns: [fitnessAthletes.athleteId] }).onDelete('cascade'),
+  uniqueIndex('fitness_athlete_sources_athlete_kind_idx').on(table.athleteId, table.kind),
+]);
+
+/** The athlete's inputs (not scorer outputs), so a future model can re-score them. */
+export const fitnessAthleteEvidence = pgTable('fitness_athlete_evidence', {
+  id: serial('id').primaryKey(),
+  sourceId: integer('source_id').notNull(),
+  athleteId: uuid('athlete_id').notNull(),
+  kind: varchar('kind', { length: 20 }).notNull(), // STORED_EVIDENCE_KINDS in src/lib/fitness-profile/athlete/evidence.ts
+  key: varchar('key', { length: 100 }).notNull(), // lift, benchmark or movement slug, or an Open id
+  stepId: varchar('step_id', { length: 100 }),
+  value: doublePrecision('value').notNull(),
+  unit: varchar('unit', { length: 12 }),
+  reps: integer('reps'),
+  division: varchar('division', { length: 12 }),
+  month: date('month').notNull(), // first day of the month (D-057)
+  confidence: varchar('confidence', { length: 8 }),
+  provenance: varchar('provenance', { length: 12 }).notNull(), // 'logged' | 'self_report' | 'tested_now'
+  quality: varchar('quality', { length: 16 }),
+  flags: jsonb('flags').$type<Record<string, boolean>>().default({}).notNull(), // EVIDENCE_FLAGS only; never text
+}, (table) => [
+  foreignKey({ name: 'fitness_athlete_evidence_source_fk', columns: [table.sourceId], foreignColumns: [fitnessAthleteSources.id] }).onDelete('cascade'),
+  index('fitness_athlete_evidence_kind_key_idx').on(table.kind, table.key),
+  index('fitness_athlete_evidence_athlete_idx').on(table.athleteId),
+  index('fitness_athlete_evidence_source_idx').on(table.sourceId),
+]);
+
 // Type exports for use in application code
+export type FitnessAthlete = typeof fitnessAthletes.$inferSelect;
+export type FitnessAthleteSource = typeof fitnessAthleteSources.$inferSelect;
+export type FitnessAthleteEvidence = typeof fitnessAthleteEvidence.$inferSelect;
 export type FitnessProfileImport = typeof fitnessProfileImports.$inferSelect;
 export type FitnessProfileContribution = typeof fitnessProfileContributions.$inferSelect;
 export type FitnessTestEvent = typeof fitnessTestEvents.$inferSelect;

@@ -11,7 +11,8 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 | `/tools/fitness-test/import/[token]` | Claim a profile the MCP sent ("Load my profile") → review → results. `noindex`, no referrer, `no-store` | Built |
 | `/tools/fitness-test/methodology` | Methodology, privacy, how imported profiles are compared (`#population-model`), "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built |
 | `/tools/fitness-test/og` | Social image | Built |
-| `/tools/fitness-test/manual` | Enter or edit your numbers | Proposed (2c, D-058) |
+| `/tools/fitness-test/manual` | Enter or edit your numbers; `?view=results` shows the results. `noindex`, no referrer | Built (2c, D-058) |
+| `/health-data-privacy` | Consumer Health Data Privacy Policy (**draft**, pending legal review), linked from the site footer | Built (2c) |
 | Questionnaire route | "Answer a few questions" | Draft ([plans/questionnaire.md](plans/questionnaire.md)) |
 | `/tools/crossfit-movements`, `/[slug]` | Browsable movement library | Planned (Phase C, [movement-library.md](movement-library.md)) |
 | `/admin/fitness-test` | Seed import and flagged results (v1) | Built |
@@ -20,12 +21,11 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 
 Retitled "How Fit Are You?". There are two cards today:
 
-- **From my training history** (recommended): links to the import page.
+- **From my training history** (recommended): links to the import page, with "No PushPress history? Enter your numbers" under it (manual entry, 2c).
 - **I did the test week**: the v1 flow.
 
 Planned:
 
-- Manual entry is added under the history card (2c).
 - The questionnaire adds a third path. A single first question ("Do you log workouts in PushPress?") recommends import or questionnaire, and all paths stay visible.
 
 ## Test week (v1)
@@ -55,8 +55,10 @@ Planned:
 **Saving.**
 
 - Anonymous use: results are kept in localStorage.
+- **Consent card** (D-055): once the profile is saved, "Can we save your answers?" appears above the tests until answered (the profile form says it's next). Nothing is sent before "Yes"; "No" sends nothing. Under 18 without an exact age: "Are you 13 or older?" first. See [data-and-privacy.md](data-and-privacy.md#consent).
+- With a yes, results feed the community percentiles under the athlete id (v1's `anonId` is that id, D-056), and "About you" is saved to the athlete tables.
+- **Save & privacy** shows "Saving: on · Delete my data" (or "Saving: off · Turn on") in place of the old pre-ticked box (D-003, superseded).
 - Optional sign-in with the existing ShredStack CrossFit account syncs history across devices.
-- Contributing to community percentiles is on by default (D-003; under review by D-055).
 - Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` 1.0. Don't confuse the two.
 
 ## Import from PushPress (path A1)
@@ -82,7 +84,7 @@ Link mode depends on the MCP's side, which isn't built yet ([roadmap.md](roadmap
 **Review screen: "Here's what we found".** In order:
 
 - **Chips:** lifts, benchmarks, movements, Open workouts, and the window.
-- **About you:**
+- **About you** (the shared answers, D-046; prefilled from earlier paths):
   - sex, required: it picks RX loads and comparisons;
   - age group, optional: it's used to compare you with your age group (D-045);
   - bodyweight, optional: it's used for ratios and size-matched comparisons.
@@ -90,13 +92,17 @@ Link mode depends on the MCP's side, which isn't built yet ([roadmap.md](roadmap
 - **Left out for safety:** pain-flagged items only, each with "Count it anyway" (D-026).
 - **From the export:** warnings, movements with too little evidence, movements not in the library.
 - **Couldn't use**, then **Open history** found.
-- **Community sharing** toggle (see D-055 for the consent change being proposed).
 
-Answers are stored as overrides next to the untouched profile. **Delete imported profile** also deletes any shared data.
+There's no sharing toggle any more: saving is asked once, on the results (D-082). Answers are stored as overrides next to the untouched profile. **Delete imported profile** also deletes its saved copy when saving is on.
 
 ## Results page (v2 profile)
 
-**Built** (Phase 2b). Components: `src/components/tools/fitness-test/import/Results.tsx` and `PopulationSections.tsx`. Sections, in order:
+**Built** (Phase 2b; 2c added manual entries and saving). Components: `src/components/tools/fitness-test/import/ProfileResults.tsx` (scores the import and manual entries together), `Results.tsx` and `PopulationSections.tsx`. The same page shows on `/import` and on `/manual?view=results`.
+
+- **Header:** the window, RX loads, "Edit answers" (with an import) and **"Add or edit entries"** (manual entry).
+- **Consent card** at the top until answered (D-055, D-078).
+
+Sections, in order:
 
 1. **Your profile:**
    - the population caveat (D-059), once;
@@ -111,7 +117,9 @@ Answers are stored as overrides next to the untouched profile. **Delete imported
 5. **Loads in workouts.**
 6. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
 7. **Open history.**
-8. **Data & confidence:** adds the reference tables used (with versions), any that didn't load, confidence per area, and an attribution line generated from the registry.
+8. **Data & confidence:** adds the reference tables used (with versions), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079) and, with an import, "Delete imported profile".
+
+Self-reported results carry **You told us**: a lift whose best set was typed in, a benchmark result typed in, and a movement level picked in manual entry (with an "Edit" link to its picker). A **"Not enough evidence yet"** movement card links to its picker: "Tell us your level" (`/tools/fitness-test/manual#movement-<slug>`).
 
 Later: Open readiness after "Your profile" (Phase 4), and Health markers before Data & confidence (Phase 5).
 
@@ -123,7 +131,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 | Community · n = … | ShredStack's own data (later) | `#community` |
 | Model estimate | gymnastics bands, e1RM, domain scores, overall range | `#population-model` |
 | Your history | anything from the athlete's own data | none |
-| You told us | a self-reported entry (2c) | none |
+| You told us | a self-reported entry (manual entry; the questionnaire later) | the movement's picker, for a level |
 
 **Loading.**
 
@@ -133,14 +141,15 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 
 ## Manual entry ("Enter or edit your numbers")
 
-**Proposed** for 2c (D-058). The same answer store the questionnaire will use later; this page becomes its "edit all answers" table.
+**Built** in 2c (D-058). Code: `src/components/tools/fitness-test/manual/ManualEntry.tsx`, helpers in `src/lib/fitness-profile/athlete/manual.ts`. The same answer store (`ft.selfReport.v1`) the questionnaire will use later; this page is its "edit all answers" table.
 
-- **About you:** shared with the import (one set of answers, D-046).
-- **Lifts:** lift → reps (1 / 3 / 5) → load and unit → date (month is enough) → "Was this a max effort?".
-  - Lifts with population data are marked.
-  - Snatch and clean & jerk compare from singles only (D-049).
-- **Benchmarks:** benchmark → Rx / Scaled → score in that benchmark's score type → date. Help text: "Only Rx results of the workout as written get a percentile. Scaled results are kept as history."
-- **Movements:** a ladder picker per movement ("Where are you today?"), RX ringed, plus **I don't know** (the default). Picking the RX step asks: "How often do you do it as written? Sometimes / Most of the time".
+- **About you:** the shared answers (one set for every path, D-046): sex, age group, bodyweight and units.
+- **Lifts:** lift → reps (1 / 3 / 5) → load in your units → month → "Was this a max effort?" (a "No" counts as a floor, like a class strength-part set, D-062).
+  - Lifts with population data are marked ◆.
+  - Snatch and clean & jerk compare from singles only (D-049); the picker says so.
+- **Benchmarks:** benchmark (test-week benchmarks are left out; they come from the test week) → Rx / Scaled → score in that benchmark's score type (`mm:ss` for times, "rounds+reps", reps, calories) → month. Help text: "Only Rx results of the workout as written get a percentile. Scaled results are kept as history."
+- **Movements:** a ladder picker per movement ("Where are you today?"), the RX step marked ◎ … (RX), plus **I don't know** (the default). Picking the RX step asks: "How often do you do it as written? Sometimes / Most of the time". Each picker has the anchor `#movement-<slug>`.
+- **Saving:** entries are kept on the device as you go. **See my results** shows the results (with an import, if there is one); the server gets the entries only after a yes on the card. **Clear all entries** empties the store.
 - **Precedence:** imported evidence beats a self-reported level, and self-reports fill gaps (D-046). Cards show **You told us** next to **Your history**.
 
 ## Copy rules (all paths)

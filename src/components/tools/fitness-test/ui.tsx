@@ -6,7 +6,7 @@ export const inputClass =
   "w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-3 text-lg text-white placeholder-surface-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30";
 export const labelClass = "block text-sm font-medium text-surface-200";
 
-export type TagKind = "official" | "community" | "ratio" | "estimate" | "design" | "history" | "reference";
+export type TagKind = "official" | "community" | "ratio" | "estimate" | "design" | "history" | "reference" | "self_report";
 
 const TAG_STYLE: Record<TagKind, string> = {
   history: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
@@ -16,6 +16,8 @@ const TAG_STYLE: Record<TagKind, string> = {
   estimate: "border-dashed border-rainbow-pink/60 bg-rainbow-pink/10 text-pink-200",
   design: "border-primary-400/40 bg-primary-400/10 text-primary-200",
   reference: "border-sky-400/40 bg-sky-400/10 text-sky-200",
+  /** "You told us": a self-reported entry (Phase 2c). */
+  self_report: "border-violet-400/40 bg-violet-400/10 text-violet-200",
 };
 
 /**

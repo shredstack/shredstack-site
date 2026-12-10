@@ -13,6 +13,7 @@ import { LB_PER_KG } from "../score/config";
 import { daysBetween } from "../score/decay";
 import { benchmarkValue } from "../score/points";
 import type { AthleteAnswers, BenchmarkResult, LiftResult, ProfileResult } from "../score/types";
+import { benchmarkKey, liftSetKey, type Provenance } from "../self-report";
 import * as C from "./config";
 import * as T from "./copy";
 import type { Comparison, ContextLine, ItemReason, PopulationItem, ReferenceTables, TableState } from "./types";
@@ -144,12 +145,15 @@ export function itemVariance(cls: C.MetricClass, reps: number, date: string, asO
 
 export const zOf = (percentile: number) => normInv(Math.min(C.P_CLIP[1], Math.max(C.P_CLIP[0], percentile)) / 100);
 
-/** Fill z, σ² and per-domain precision for a compared item: π = map × source quality × match / σ². */
-function withPrecision(item: PopulationItem, asOf: string): PopulationItem {
+/**
+ * Fill z, σ² and per-domain precision for a compared item: π = map × source quality × match / σ², times
+ * SELF_REPORT_PRECISION when the athlete told us the result (Phase 2c).
+ */
+function withPrecision(item: PopulationItem, asOf: string, selfReported = false): PopulationItem {
   if (item.status !== "ok" || !item.comparison || !item.date || item.metricClass === null || item.metricClass === "model_estimate") return item;
   const variance = itemVariance(item.metricClass, item.reps ?? 1, item.date, asOf);
   const quality = referenceSource(item.comparison.source_id)?.quality_weight ?? 0;
-  const match = C.MATCH_MULTIPLIER[item.comparison.level];
+  const match = C.MATCH_MULTIPLIER[item.comparison.level] * (selfReported ? C.SELF_REPORT_PRECISION : 1);
   const precision: PopulationItem["precision"] = {};
   for (const [d, w] of Object.entries(item.weights) as [C.DomainKey, number][]) if (w > 0) precision[d] = (w * quality * match) / variance.total;
   return { ...item, z: zOf(item.comparison.percentile), variance, precision };
@@ -157,7 +161,8 @@ function withPrecision(item: PopulationItem, asOf: string): PopulationItem {
 
 // ── Lifts ─────────────────────────────────────────────────────────────────────────────────
 
-function liftItem(l: LiftResult, athlete: AthleteAnswers, tables: ReferenceTables, asOf: string): PopulationItem {
+function liftItem(l: LiftResult, athlete: AthleteAnswers, tables: ReferenceTables, asOf: string, provenance?: Provenance): PopulationItem {
+  const told = (reps: number, loadLb: number, date: string) => provenance?.liftSets.has(liftSetKey(l.lift, reps, loadLb, date)) ?? false;
   const item = blank({ id: `lift:${l.lift}`, kind: "lift", key: l.lift, name: l.name });
   const def = C.METRIC_MAP[l.lift];
   if (!def) return excluded(item, "no_reference");
@@ -167,13 +172,13 @@ function liftItem(l: LiftResult, athlete: AthleteAnswers, tables: ReferenceTable
     const single = [...l.history].filter((h) => h.made && h.reps === 1 && h.loadLb > 0).sort((a, b) => b.loadLb - a.loadLb || (a.date < b.date ? 1 : -1))[0];
     if (!single) return excluded({ ...item, metricClass: def.class, weights: { ...def.weights } }, "singles_only");
     const filled = { ...item, value: single.loadLb, valueText: fmtLoad(single.loadLb, units), reps: 1, date: single.date };
-    return withPrecision(withPrimary(filled, l.lift, single.loadLb, def, athlete, tables), asOf);
+    return withPrecision(withPrimary(filled, l.lift, single.loadLb, def, athlete, tables), asOf, told(1, single.loadLb, single.date));
   }
   // Half 1's e1RM (the number on the card), from its best made set of ≤ E1RM_MAX_REPS.
   if (l.e1rmLb === null || !l.best) return excluded({ ...item, metricClass: def.class, weights: { ...def.weights } }, "no_short_set");
   const lowerBound = l.best.source === "strength_part" && l.best.reps > 1;
   const filled = { ...item, value: l.e1rmLb, valueText: fmtLoad(l.e1rmLb, units), reps: l.best.reps, date: l.best.date, lowerBound };
-  return withPrecision(withPrimary(filled, l.lift, l.e1rmLb, def, athlete, tables), asOf);
+  return withPrecision(withPrimary(filled, l.lift, l.e1rmLb, def, athlete, tables), asOf, told(l.best.reps, l.best.loadLb, l.best.date));
 }
 
 // ── Benchmarks and runs ───────────────────────────────────────────────────────────────────
@@ -190,7 +195,7 @@ function benchmarkReason(b: BenchmarkResult): ItemReason | null {
   return null;
 }
 
-function benchmarkItems(benchmarks: readonly BenchmarkResult[], athlete: AthleteAnswers, tables: ReferenceTables, asOf: string): PopulationItem[] {
+function benchmarkItems(benchmarks: readonly BenchmarkResult[], athlete: AthleteAnswers, tables: ReferenceTables, asOf: string, provenance?: Provenance): PopulationItem[] {
   const groups = new Map<string, BenchmarkResult[]>();
   for (const b of benchmarks) {
     const key = b.slug ?? `name:${b.name}`;
@@ -216,7 +221,8 @@ function benchmarkItems(benchmarks: readonly BenchmarkResult[], athlete: Athlete
       .sort((x, y) => (lowerIsBetter ? x.v - y.v : y.v - x.v) || (x.b.date < y.b.date ? 1 : -1))[0];
     const valueText = EXPECTED_SCORE_TYPE(key) === "time" ? fmtTime(best.v) : `${best.v} reps`;
     const filled = { ...item, value: best.v, valueText, reps: null, date: best.b.date, excludedResults };
-    out.push(withPrecision(withPrimary(filled, key, best.v, def, athlete, tables), asOf));
+    const told = provenance?.benchmarks.has(benchmarkKey(key, best.b.date, best.b.score)) ?? false;
+    out.push(withPrecision(withPrimary(filled, key, best.v, def, athlete, tables), asOf, told));
   }
   return out;
 }
@@ -250,11 +256,11 @@ function movementItems(result: ProfileResult, lib: LibraryView): PopulationItem[
   });
 }
 
-/** Every population item for a scored profile, in a stable order: lifts, benchmarks, movements. */
-export function extractItems(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string): PopulationItem[] {
+/** Every population item for a scored profile, in a stable order: lifts, benchmarks, movements. `provenance` marks self-reports (Phase 2c). */
+export function extractItems(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string, provenance?: Provenance): PopulationItem[] {
   return [
-    ...result.lifts.map((l) => liftItem(l, result.athlete, tables, asOf)),
-    ...benchmarkItems(result.benchmarks, result.athlete, tables, asOf),
+    ...result.lifts.map((l) => liftItem(l, result.athlete, tables, asOf, provenance)),
+    ...benchmarkItems(result.benchmarks, result.athlete, tables, asOf, provenance),
     ...movementItems(result, lib),
   ];
 }

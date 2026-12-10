@@ -243,7 +243,7 @@ Never echoes the body or internals.
 - The body must not contain names, emails, gym names or PushPress ids. The schema is strict (unknown fields are rejected) and workout ids must be salted hashes.
 - `X-ShredStack-Sender` is a pseudonym; ShredStack stores only its sha256, with the signature's sha256 and a time, for 24 hours. No IP is stored.
 - The profile is stored encrypted with a key derived from the claim token (AES-256-GCM, HKDF-SHA256); ShredStack's database holds only `sha256(token)`, so the stored copy can't be read without the link.
-- Send only after the member has agreed in chat; set `consent.share_with_shredstack: true` only then. Leave `consent.contribute_to_community` false; the member chooses on ShredStack's review screen.
+- Send only after the member has agreed in chat; set `consent.share_with_shredstack: true` only then. Leave `consent.contribute_to_community` false; the member chooses on ShredStack's consent card (since Phase 2c the site doesn't read this field: one yes/no per browser, D-055).
 
 ---
 

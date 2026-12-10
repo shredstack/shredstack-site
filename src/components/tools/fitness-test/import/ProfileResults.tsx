@@ -1,0 +1,152 @@
+"use client";
+
+/**
+ * The v2 results page with everything this browser has: an imported profile and manual entries, scored
+ * together (src/lib/fitness-profile/self-report.ts), with the consent card before the first save and the
+ * "Saving: on/off · Delete my data" line (D-055). Used by /tools/fitness-test/import and /manual.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
+import {
+  NO_DECISION,
+  ageGate,
+  answersFromAbout,
+  canSave,
+  cardNeeded,
+  decide,
+  importSourceBody,
+  manualSourceBody,
+  type AthleteStore,
+  type SelfReport,
+} from "@/lib/fitness-profile/athlete";
+import { CONSENT_COPY, SAVING_COPY } from "@/lib/fitness-profile/athlete/copy";
+import type { SourceBody } from "@/lib/fitness-profile/athlete/handlers";
+import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { metricsNeeded, scorePopulation } from "@/lib/fitness-profile/population";
+import type { Overrides } from "@/lib/fitness-profile/score";
+import { scoreWithSelfReport } from "@/lib/fitness-profile/self-report";
+import { deleteRemote, saveRemote } from "../athlete-client";
+import { ConsentCard, SavingLine } from "../Consent";
+import { Results } from "./Results";
+import { todayIso } from "./storage";
+import { useReferenceTables } from "./useReferenceTables";
+
+export interface ImportedInput {
+  profile: FitnessProfile;
+  overrides: Overrides;
+}
+
+/** Every source this page shows, as request bodies (an import, manual entries). */
+export function sourcesFor(a: AthleteStore, imported: ImportedInput | null, sr: SelfReport | null): SourceBody[] {
+  const lib = bundledLibrary();
+  const now = Date.now();
+  const out: SourceBody[] = [];
+  if (imported) out.push(importSourceBody(a, imported.profile, imported.overrides, lib, now));
+  if (sr) out.push(manualSourceBody(a, sr, lib, now));
+  return out;
+}
+
+export function ProfileResults({
+  athlete,
+  updateAthlete,
+  imported,
+  selfReport,
+  saveRequest,
+  onSaveHandled,
+  ownSource,
+  onEdit,
+  onDelete,
+  saveNote,
+}: {
+  athlete: AthleteStore;
+  updateAthlete: (fn: (a: AthleteStore) => AthleteStore) => void;
+  imported: ImportedInput | null;
+  selfReport: SelfReport | null;
+  /** Non-zero after the athlete changed their answers or entries: save (if saving is on), then `onSaveHandled`. */
+  saveRequest: number;
+  onSaveHandled: () => void;
+  /** The path this page edits: a save request re-sends only that source ("Yes" sends every source shown). */
+  ownSource: SourceBody["kind"];
+  onEdit?: () => void;
+  onDelete?: () => void;
+  saveNote?: string | null;
+}) {
+  const lib = useMemo(() => bundledLibrary(), []);
+  const asOf = useMemo(() => todayIso(), []);
+  const [syncNote, setSyncNote] = useState<string | null>(null);
+  const answers = answersFromAbout(athlete.about);
+  const { result, provenance } = useMemo(
+    () => scoreWithSelfReport(imported, selfReport, answers, lib, asOf),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- answers is rebuilt from athlete.about each render
+    [imported, selfReport, athlete.about, lib, asOf]
+  );
+  const metrics = useMemo(() => metricsNeeded(result, lib, asOf), [result, lib, asOf]);
+  const { tables, retry } = useReferenceTables(metrics);
+  const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance), [result, lib, tables, asOf, provenance]);
+
+  const save = async (a: AthleteStore, only?: SourceBody["kind"]) => {
+    const r = await saveRemote(a, sourcesFor(a, imported, selfReport).filter((s) => !only || s.kind === only));
+    if (r.status === "error") setSyncNote(SAVING_COPY.saveFailed);
+    if (r.status === "saved") {
+      setSyncNote(null);
+      if (r.retiredCleared) updateAthlete((x) => ({ ...x, retired_ids: [] }));
+    }
+  };
+
+  // Save after the page's own changes (a new review, new entries); never on a plain visit.
+  const handled = useRef(0);
+  useEffect(() => {
+    if (!saveRequest || saveRequest === handled.current) return;
+    handled.current = saveRequest;
+    onSaveHandled();
+    if (canSave(athlete.consent, athlete.about)) void save(athlete, ownSource);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per request
+  }, [saveRequest]);
+
+  const answer = (choice: "yes" | "no") => {
+    const next = { ...athlete, consent: decide(choice, new Date().toISOString()) };
+    updateAthlete(() => next);
+    setSyncNote(choice === "yes" ? CONSENT_COPY.answeredYes : CONSENT_COPY.answeredNo);
+    if (choice === "yes") void save(next);
+  };
+
+  const showCard = cardNeeded(athlete.consent, athlete.about) || ageGate(athlete.about) === "under_13";
+
+  return (
+    <Results
+      result={result}
+      population={population}
+      provenance={provenance}
+      onRetry={() => population.tables.failed.forEach(retry)}
+      saveNote={saveNote ?? null}
+      syncNote={syncNote}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      top={
+        showCard ? (
+          <ConsentCard
+            about={athlete.about}
+            onAnswer={answer}
+            onAge={(ok) => updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }))}
+          />
+        ) : null
+      }
+      saving={
+        <SavingLine
+          consent={athlete.consent}
+          about={athlete.about}
+          onTurnOn={() => {
+            updateAthlete((a) => ({ ...a, consent: { ...NO_DECISION } }));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onDelete={async () => {
+            if (await deleteRemote(athlete)) {
+              updateAthlete((a) => ({ ...a, consent: decide("no", new Date().toISOString()), retired_ids: [] }));
+              setSyncNote(SAVING_COPY.deleted);
+            } else setSyncNote(SAVING_COPY.deleteFailed);
+          }}
+        />
+      }
+    />
+  );
+}

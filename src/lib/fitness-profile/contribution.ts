@@ -1,4 +1,8 @@
 /**
+ * RETIRED in Phase 2c (docs/how-fit-are-you/data-and-privacy.md): imports now save evidence through
+ * /api/fitness-profile/athlete*. Kept for PLAUSIBLE (reused by athlete/evidence.ts) and its existing tests,
+ * until the migration that drops the fitness_profile_contributions* tables.
+ *
  * Opt-in community storage for imported profiles (phase-3-import-spec.md §7, decision D3).
  *
  * The browser computes the points with the same pure scorer (score/points.ts) and sends only those:

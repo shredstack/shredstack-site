@@ -53,8 +53,8 @@ export interface LadderMovementResult {
   /** Difficulty of the current level (RX = 100); null when there's no current level. */
   readiness: number | null;
   currentStep: { id: string; name: string } | null;
-  /** How the current level was found (D10). */
-  currentBy: "count" | "pr" | null;
+  /** How the current level was found (D10), or "self_report": the athlete told us (Phase 2c, scoring-model.md "Self-reported evidence"). */
+  currentBy: "count" | "pr" | "self_report" | null;
   usable: number;
   excluded: number;
   rxCount: number;

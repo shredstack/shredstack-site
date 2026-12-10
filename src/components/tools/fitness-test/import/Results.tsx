@@ -6,6 +6,9 @@ import { BENCHMARKS_LEAD, ENGINE_LEAD, modelEstimateText } from "@/lib/fitness-p
 import type { LadderMovementResult, LoadedMovementResult, MovementTier, ProfileResult } from "@/lib/fitness-profile/score";
 import { shortDate, monthYear } from "@/lib/fitness-profile/review";
 import { LB_PER_KG } from "@/lib/fitness-profile/score/config";
+import { benchmarkKey, liftSetKey, type Provenance } from "@/lib/fitness-profile/self-report";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { Tag } from "../ui";
 import { BenchmarkCard, ComparisonBlock, PopulationDataLines, ProfileSection } from "./PopulationSections";
 
@@ -20,6 +23,9 @@ const TIER: Record<MovementTier, { label: string; style: string }> = {
 };
 const LOAD_TIER = { building: "Building", close: "Close", rx_ready: "RX-ready" } as const;
 const PREREQ = { met: "✓ Seen", not_met: "Not yet", unknown: "No data" } as const;
+
+/** Manual entry (D-058): the "Add or edit entries" link, and each movement's picker. */
+export const MANUAL_PATH = "/tools/fitness-test/manual";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const load = (lb: number, units: "lb" | "kg") => (units === "kg" ? `${Math.round((lb / LB_PER_KG) * 10) / 10} kg` : `${Math.round(lb * 10) / 10} lb`);
@@ -67,6 +73,7 @@ function LadderTrack({ m }: { m: LadderMovementResult }) {
 
 function MovementCard({ m, estimate }: { m: LadderMovementResult; estimate: PopulationItem | undefined }) {
   const tier = TIER[m.tier];
+  const told = m.currentBy === "self_report";
   return (
     <article className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -75,10 +82,11 @@ function MovementCard({ m, estimate }: { m: LadderMovementResult; estimate: Popu
       </div>
       {m.tier === "not_enough_evidence" ? (
         <p className="mt-2 text-surface-200">
-          Not enough evidence. Tell us your level.{" "}
-          <span className="text-sm text-surface-400">
-            {m.currentStep ? `One result so far, at ${m.currentStep.name}.` : `${m.usable} usable result${m.usable === 1 ? "" : "s"}.`} Manual entry is coming in the next update.
-          </span>
+          Not enough evidence yet.{" "}
+          <Link href={`${MANUAL_PATH}#movement-${m.slug}`} className="font-medium text-accent-400 underline hover:text-accent-300">
+            Tell us your level
+          </Link>{" "}
+          <span className="text-sm text-surface-400">{m.currentStep ? `One result so far, at ${m.currentStep.name}.` : `${m.usable} usable result${m.usable === 1 ? "" : "s"}.`}</span>
         </p>
       ) : (
         <p className="mt-2 text-surface-200">
@@ -96,14 +104,28 @@ function MovementCard({ m, estimate }: { m: LadderMovementResult; estimate: Popu
         </p>
       )}
       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-surface-400">
-        <Tag kind="history">Your history</Tag>
-        <span>
-          {m.usable} usable result{m.usable === 1 ? "" : "s"}
-          {m.excluded > 0 && `, ${m.excluded} left out`}
-          {m.rxCount > 0 && `, ${m.rxCount} RX`}
-          {m.newestDate && ` · newest ${shortDate(m.newestDate)}`}
-          {m.extended && " · looked back 24 months"}
-        </span>
+        {told ? (
+          <>
+            <Tag kind="self_report">You told us</Tag>
+            <span>
+              {m.newestDate && `as of ${monthYear(m.newestDate)} · `}
+              <Link href={`${MANUAL_PATH}#movement-${m.slug}`} className="text-accent-400 underline hover:text-accent-300">
+                Edit
+              </Link>
+            </span>
+          </>
+        ) : (
+          <Tag kind="history">Your history</Tag>
+        )}
+        {!told && (
+          <span>
+            {m.usable} usable result{m.usable === 1 ? "" : "s"}
+            {m.excluded > 0 && `, ${m.excluded} left out`}
+            {m.rxCount > 0 && `, ${m.rxCount} RX`}
+            {m.newestDate && ` · newest ${shortDate(m.newestDate)}`}
+            {m.extended && " · looked back 24 months"}
+          </span>
+        )}
         <Confidence level={m.confidence} />
         {m.stale && <span className="text-amber-300">Stale: nothing in the last 6 months</span>}
       </p>
@@ -197,19 +219,30 @@ function BenchmarkRowNote({ item, date, score }: { item: PopulationItem | undefi
 export function Results({
   result,
   population,
+  provenance,
   onRetry,
   onEdit,
   onDelete,
   saveNote,
   syncNote,
+  top,
+  saving,
 }: {
   result: ProfileResult;
   population: PopulationResult;
+  /** Which results the athlete told us (Phase 2c manual entry): "You told us" badges. */
+  provenance?: Provenance;
   onRetry: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
+  /** Edit the import's review answers (absent without an import). */
+  onEdit?: () => void;
+  /** Delete the imported profile (absent without an import). */
+  onDelete?: () => void;
   saveNote: string | null;
   syncNote: string | null;
+  /** The consent card, before the first save (D-055). */
+  top?: ReactNode;
+  /** "Saving: on/off · Delete my data", in Data & confidence. */
+  saving?: ReactNode;
 }) {
   const units = result.athlete.units;
   const d = result.data;
@@ -223,13 +256,21 @@ export function Results({
     <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-700 bg-surface-800/60 px-4 py-3 text-sm">
         <p className="text-surface-200">
-          {monthYear(result.window.start)} – {monthYear(result.window.end)} · {result.athlete.sex === "female" ? "Women's" : "Men's"} RX loads
+          {monthYear(result.window.start)} – {monthYear(result.window.end)} · {result.athlete.sex === "female" ? "Women's RX loads" : result.athlete.sex === "male" ? "Men's RX loads" : "Add your sex to compare loads with RX"}
           {result.athlete.bodyweight ? ` · ${result.athlete.bodyweight} ${units}` : ""}
         </p>
-        <button type="button" onClick={onEdit} className="font-medium text-accent-400 hover:text-accent-300">
-          Edit answers
-        </button>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          {onEdit && (
+            <button type="button" onClick={onEdit} className="font-medium text-accent-400 hover:text-accent-300">
+              Edit answers
+            </button>
+          )}
+          <Link href={MANUAL_PATH} className="font-medium text-accent-400 hover:text-accent-300">
+            Add or edit entries
+          </Link>
+        </span>
       </div>
+      {top}
       {(saveNote || syncNote) && (
         <div className="space-y-1 text-sm text-surface-300" aria-live="polite">
           {saveNote && <p>{saveNote}</p>}
@@ -254,7 +295,14 @@ export function Results({
                     {l.bodyweightRatio !== null && <span className="text-sm text-surface-300">{l.bodyweightRatio.toFixed(2)} × bodyweight</span>}
                   </p>
                 )}
-                {l.best && (
+                {l.best && provenance?.liftSets.has(liftSetKey(l.lift, l.best.reps, l.best.loadLb, l.best.date)) ? (
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-surface-300">
+                    <Tag kind="self_report">You told us</Tag>
+                    Best: {l.best.reps} × {load(l.best.loadLb, units)} in {monthYear(l.best.date)}
+                    {l.best.source === "strength_part" && " (not a max effort)"}
+                    {l.stale && <span className="text-amber-300"> · stale, worth a retest</span>}
+                  </p>
+                ) : l.best && (
                   <p className="mt-1 text-sm text-surface-300">
                     Best: {l.best.reps} × {load(l.best.loadLb, units)} on {shortDate(l.best.date)}
                     {l.stale && <span className="text-amber-300"> · stale, worth a retest</span>}
@@ -319,7 +367,14 @@ export function Results({
                   {b.canonical === false && <span className="text-surface-400"> · modified version</span>}
                 </span>
                 <span className="flex items-center gap-2 text-surface-400">
-                  {shortDate(b.date)}
+                  {b.slug && provenance?.benchmarks.has(benchmarkKey(b.slug, b.date, b.score)) ? (
+                    <>
+                      <Tag kind="self_report">You told us</Tag>
+                      {monthYear(b.date)}
+                    </>
+                  ) : (
+                    shortDate(b.date)
+                  )}
                   <BenchmarkRowNote item={b.slug ? itemById.get(`benchmark:${b.slug}`) : undefined} date={b.date} score={b.score} />
                 </span>
               </li>
@@ -359,15 +414,18 @@ export function Results({
           <PopulationDataLines population={population} />
           <li>Re-import in about 3 months to see your progress.</li>
         </ul>
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm("Delete your imported profile from this device (and any data points you shared with the community)? This can't be undone.")) onDelete();
-          }}
-          className="text-sm font-medium text-surface-400 hover:text-red-300"
-        >
-          Delete imported profile
-        </button>
+        {saving}
+        {onDelete && (
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Delete your imported profile from this device (and its saved copy, if saving is on)? This can't be undone.")) onDelete();
+            }}
+            className="text-sm font-medium text-surface-400 hover:text-red-300"
+          >
+            Delete imported profile
+          </button>
+        )}
       </Section>
     </div>
   );

@@ -7,9 +7,9 @@
 
 Resolve these when this phase is next picked up. Then rewrite the draft and delete this list.
 
-1. **Manual entry is built first, in 2c, as this spec's "edit table"** (§7.6, D-058). The questionnaire then adds the adaptive one-question-per-screen flow on top of the same `ft.selfReport.v1` store. It doesn't replace manual entry.
+1. **Manual entry is built first, in 2c, as this spec's "edit table"** (§7.6, D-058; built 2026-12-10: `/tools/fitness-test/manual`, store `ft.selfReport.v1`, scoring in `src/lib/fitness-profile/self-report.ts`). The questionnaire then adds the adaptive one-question-per-screen flow on top of the same `ft.selfReport.v1` store. It doesn't replace manual entry.
 2. **Output format.** §6 asks for contract `fitness-profile-1.1`. 2c instead scores self-reports through an in-memory profile with a provenance map, so no contract change is needed for the questionnaire itself. Contract 1.1 is only needed if a questionnaire profile must travel between systems, for example to the MCP. Decide when this is picked up (D-028).
-3. **Consent.** §6 says "community contribution off by default". That's replaced by whatever D-055 decides; all paths share one consent model.
+3. **Consent.** §6 says "community contribution off by default". That's replaced by D-055 (built): one consent card per browser, shared by all paths.
 4. **Uncertainty.** §5 uses `uncertainty[d] = k / (k + evidence_weight[d])` with k = 2. If D-048 is approved, use the domain posterior variance `V_D` instead: the same idea with the researched model.
 5. **Self-report weights.** §2's 0.8 and §4.5's 0.6 / 0.9 stay as precision multipliers (ShredStack judgment), as noted in scoring-model.md. The cap at medium confidence for self-report-only profiles stays.
 6. **Config location.** §8 says `data/questionnaire/`. In this repo, data lives under `src/data/` (for example `src/data/questionnaire/`).

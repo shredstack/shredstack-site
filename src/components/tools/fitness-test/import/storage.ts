@@ -2,7 +2,7 @@
 
 /**
  * Imported profiles live in the browser (local-first, spec §6.3, decision D3):
- *   localStorage["ft.profileImport.v1"] = { profile, overrides, athlete, contribution_id?, imported_at, source }
+ *   localStorage["ft.profileImport.v1"] = { profile, overrides, athlete, imported_at, source }
  * If it doesn't fit, workout excerpts are dropped first; if it still doesn't fit, it's kept in memory for
  * this visit only and the page says so.
  */
@@ -15,10 +15,11 @@ export const IMPORT_KEY = "ft.profileImport.v1";
 export interface StoredImport {
   profile: FitnessProfile;
   overrides: Overrides;
+  /** The review's "About you" answers; the shared copy every path reads is ft.athlete.v1 (D-046, D-056). */
   athlete: AthleteAnswers;
+  /** Before Phase 2c: the community-sharing id and toggle. Retired: moved to ft.athlete.v1 on first load (athlete-client.ts). */
   contribution_id?: string;
-  /** Whether community sharing is on for this import. */
-  contribute: boolean;
+  contribute?: boolean;
   imported_at: string;
   source: "upload" | "link";
 }
@@ -61,7 +62,7 @@ export function loadImport(): StoredImport | null {
     const parsed = JSON.parse(raw) as StoredImport;
     const check = parseProfileFile(parsed?.profile);
     if (!check.ok || !parsed.athlete || typeof parsed.overrides !== "object") return null;
-    return { ...parsed, profile: check.profile, contribute: Boolean(parsed.contribute) };
+    return { profile: check.profile, overrides: parsed.overrides, athlete: parsed.athlete, imported_at: parsed.imported_at, source: parsed.source };
   } catch {
     return null;
   }
@@ -74,15 +75,6 @@ export function clearImport() {
   } catch {
     // ignore
   }
-}
-
-export function newContributionId(): string {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 /** Local calendar date, YYYY-MM-DD: the scorer's asOf. */

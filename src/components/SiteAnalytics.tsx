@@ -1,14 +1,21 @@
 "use client";
 
 import { Analytics } from "@vercel/analytics/next";
+import { usePathname } from "next/navigation";
 import type { BeforeSendEvent } from "@vercel/analytics/next";
 
 // Vercel Web Analytics (cookieless). Rendered only in production builds; see
 // src/app/layout.tsx. This is the only file allowed to import @vercel/analytics
 // (enforced by scripts/check-analytics.sh).
 
-/** Page views under these prefixes are never sent. */
-const PRIVATE_PATH_PREFIXES = ["/admin", "/api"];
+/**
+ * Page views under these prefixes are never sent. "How Fit Are You?" pages handle consumer health data, so no
+ * analytics script is rendered there at all (docs/how-fit-are-you/data-and-privacy.md, D-077); its funnel
+ * uses first-party daily counters instead (D-007).
+ */
+const PRIVATE_PATH_PREFIXES = ["/admin", "/api", "/tools/fitness-test"];
+/** Pages the analytics component isn't rendered on (so its script isn't loaded by them). */
+export const NO_SCRIPT_PREFIXES = ["/tools/fitness-test"];
 
 /** Path segments that are secrets (one-time claim tokens), replaced before sending. */
 const REDACTED_PATHS: [RegExp, string][] = [[/^\/tools\/fitness-test\/import\/[^/]+/, "/tools/fitness-test/import/[token]"]];
@@ -74,5 +81,7 @@ export function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
 }
 
 export function SiteAnalytics() {
+  const pathname = usePathname() ?? "";
+  if (NO_SCRIPT_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null;
   return <Analytics beforeSend={beforeSend} />;
 }

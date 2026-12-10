@@ -370,8 +370,17 @@ export default function MethodologyPage() {
 
           <SectionHeading id="privacy">Privacy</SectionHeading>
           <p className="text-surface-300">
-            Results stay in your browser unless you opt in to the community data or sign in. Opted-in results store sex, age group (and age if you gave it), bodyweight if you gave
-            it, and your results; never a name. Signing in links results to your email so they sync across devices; you can delete everything from the tool at any time.
+            Every result is worked out in your browser. Nothing is saved until you answer a plain yes-or-no question, with neither answer picked for you; &ldquo;No&rdquo; sends
+            nothing. One answer covers this browser on every path (test week, import, typed-in numbers), all saved under one random id that isn&apos;t linked to your name or
+            email. With a yes, ShredStack keeps: sex, age group (and exact age if you gave it), bodyweight if you gave it, your units, and your results: lift sets, benchmark
+            and Open scores, and movement levels, each with the month only. Never your name, email, comments, workout details or ids, gym, exact dates or IP address. Nothing is
+            saved from anyone under 13. &ldquo;Delete my data&rdquo; on any results page deletes everything saved from your browser and turns saving off. An id with no activity
+            for 36 months is deleted. No analytics or advertising scripts run on these pages. Signing in (test week only) links results to your email so they sync across
+            devices.{" "}
+            <Link href="/health-data-privacy" className="text-accent-400 underline hover:text-accent-300">
+              Health data privacy policy
+            </Link>{" "}
+            (a draft under legal review).
           </p>
           <h3 className="mt-6 text-lg font-semibold text-white">Profiles imported from your training history</h3>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-surface-300">
@@ -386,12 +395,15 @@ export default function MethodologyPage() {
               hash of the connector&apos;s per-member pseudonym, a hash of the request signature and the time; no IP address.
             </li>
             <li>
-              <strong className="text-white">Community sharing of an import is off by default.</strong> If you turn it on, only derived data points are stored: each
-              movement&apos;s ladder level, your load level on lifts in workouts (as a share of the common RX load), estimated 1RMs, benchmark and Open scores, each with a month,
-              a confidence and a count; plus sex, age group and a 10 lb (5 kg) bodyweight band. Never your notes, workout details, exact dates, workout ids or the file. A random
-              id kept only in your browser lets you delete them any time (deleting the imported profile deletes them too). They aren&apos;t used for percentiles yet: community
-              percentiles start once enough people have shared. The comparisons on your results come from the published datasets below, downloaded to your browser; nothing
-              about you is sent to get them.
+              <strong className="text-white">An import is saved only with a yes.</strong> What&apos;s kept is what the file says you did, after your review answers: each
+              lift set, benchmark and Open score, and each movement result you counted (its scaling step or load, division and confidence), with the month only. Never your notes,
+              workout descriptions, exact dates, workout ids, pain notes or the file itself. Anything you left out on the review screen isn&apos;t saved. Deleting the imported
+              profile deletes its saved copy too. Saved data isn&apos;t used for percentiles yet: community percentiles start once enough people have saved. The comparisons on
+              your results come from the published datasets below, downloaded to your browser; nothing about you is sent to get them.
+            </li>
+            <li>
+              <strong className="text-white">Numbers you type in</strong> (lifts, benchmarks, movement levels) are labelled &ldquo;You told us&rdquo; and count a little less
+              than logged results. They&apos;re saved, with the month only, under the same yes.
             </li>
           </ul>
 

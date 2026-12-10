@@ -4,8 +4,12 @@
  * the PushPress MCP (so both sides agree), or "ShredStack judgment" when it's ours to tune.
  */
 
-/** alpha.2: the population layer (Phase 2b, src/lib/fitness-profile/population/); Half 1 is unchanged (golden snapshots). */
-export const MODEL_VERSION = "2.0.0-alpha.2";
+/**
+ * alpha.2: the population layer (Phase 2b, src/lib/fitness-profile/population/); Half 1 is unchanged (golden snapshots).
+ * alpha.3: self-reported evidence (Phase 2c, src/lib/fitness-profile/self-report.ts) can change scored output;
+ * imported data scores exactly as before (D-076).
+ */
+export const MODEL_VERSION = "2.0.0-alpha.3";
 
 // ── Recency ───────────────────────────────────────────────────────────────────────────────────
 

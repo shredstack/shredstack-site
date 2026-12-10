@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AGE_GROUPS, EARLY_MIN_N, HARD_LIMITS, MIN_N } from "@/lib/fitness-test/config";
+import { AGE_GROUPS, HARD_LIMITS } from "@/lib/fitness-test/config";
 import { ageGroupFor, kgToLb, lbToKg, parseProfile, type AthleteProfile } from "@/lib/fitness-test/scoring";
 import type { Division, StoredProfile, Units } from "./storage";
-import { Checkbox, NumberField, Segmented, SelectField, inputClass, labelClass } from "./ui";
+import { NumberField, Segmented, SelectField, inputClass, labelClass } from "./ui";
 
 export function ProfileForm({
   initial,
@@ -148,29 +148,11 @@ export function ProfileForm({
   );
 }
 
-/**
- * The community opt-out. On by default, shown before anything is sent (under the profile form on
- * first run) and again under "Save & privacy". Unticking deletes what this browser shared.
- */
-export function ContributeCheckbox({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <Checkbox checked={checked} onChange={onChange}>
-      <strong className="text-white">Add my anonymized results to the community percentiles.</strong>{" "}
-      <span className="text-surface-300">
-        On by default, because every result makes the percentiles better for the next athlete. Stored: sex, age group, bodyweight if you gave it, and your scores. Never
-        your name or email. Untick anytime: your shared results are deleted and stay on this device only. Percentiles show from n = {EARLY_MIN_N} as an early read and
-        are full from n = {MIN_N}.
-      </span>
-    </Checkbox>
-  );
-}
-
 export type SessionState ={ status: "unknown" } | { status: "anonymous" } | { status: "signed-in"; email: string };
 
 export function PrivacyPanel({
   session,
-  contribute,
-  onContribute,
+  savingLine,
   syncNote,
   onSignOut,
   onDeleteAll,
@@ -178,8 +160,8 @@ export function PrivacyPanel({
   hasResults,
 }: {
   session: SessionState;
-  contribute: boolean;
-  onContribute: (v: boolean) => void;
+  /** "Saving: on/off · Delete my data" (D-055), in place of the old opt-out box. */
+  savingLine: React.ReactNode;
   syncNote: string | null;
   onSignOut: () => void;
   onDeleteAll: () => void;
@@ -213,7 +195,7 @@ export function PrivacyPanel({
   return (
     <div className="space-y-5">
       <div className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
-        <ContributeCheckbox checked={contribute} onChange={onContribute} />
+        {savingLine}
         {syncNote && (
           <p className="mt-3 text-sm text-surface-300" aria-live="polite">
             {syncNote}
@@ -271,8 +253,8 @@ export function PrivacyPanel({
       </div>
 
       <p className="text-sm text-surface-400">
-        Imported a profile from your training history? It stays in your browser too. A link import is held encrypted for at most 30 minutes and deleted when you open it, and
-        sharing it with the community is off by default (derived data points only).{" "}
+        Imported a profile from your training history? It stays in your browser too, and it&apos;s saved only with the same yes as here (one answer for this browser). A link
+        import is held encrypted for at most 30 minutes and deleted when you open it.{" "}
         <Link href="/tools/fitness-test/methodology#privacy" className="text-accent-400 underline hover:text-accent-300">
           Details
         </Link>

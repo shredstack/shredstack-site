@@ -2,40 +2,88 @@
 
 What's stored, where, for how long, and with whose consent. Schema: `src/db/schema.ts`. Research and legal notes: [research.md](research.md) §7 (not legal advice).
 
+**The consent card's wording and the Consumer Health Data Privacy Policy page are drafts** for Sarah and a privacy lawyer to review before launch (D-055). They're marked as drafts in the code (`src/lib/fitness-profile/athlete/copy.ts`, `src/app/health-data-privacy/page.tsx`) and on the policy page itself.
+
 ## Principles
 
 - **Scoring never needs the server.** Every result is computed in the browser from what the athlete gave us. The scorer makes no network calls besides fetching static reference tables: plain requests for versioned public files that carry nothing about the athlete, and only for the tables their results need.
+- **Nothing is saved without a yes** (D-055). Saving is a separate purpose from showing someone their result, so it waits for the consent card. "No" sends nothing at all.
 - **The tool never asks for a name or email.** Exceptions:
   - v1's optional sign-in uses the site's existing CrossFit account (`crossfit_users`).
   - The v1 email report sends results to an address and stores nothing.
-- **Never stored server-side:** free text (score comments, workout excerpts, evidence), workout ids, gym names, PushPress ids, IP addresses with entries, raw import files after a claim.
-- **No third-party scripts on tool pages.** Analytics are first-party counters with no identifiers (D-007).
+- **Never stored server-side:** names, emails (outside a v1 account), free text (score comments, workout excerpts, evidence notes, typed benchmark names, gym notes), workout ids, gym names, PushPress ids, pain or struggle signals, exact dates (months only, D-057), IP addresses, raw import files after a claim.
+- **Nothing from anyone under 13** (D-056, COPPA).
+- **No third-party scripts on tool pages.** `/tools/fitness-test/*` renders no analytics script at all (D-077); the tool's funnel uses first-party counters with no identifiers (D-007). Checked against a production build.
+
+## Consent
+
+**Built** (D-055 option B, applied to every path including the v1 test week). Code: `src/lib/fitness-profile/athlete/consent.ts` (the model), `src/components/tools/fitness-test/Consent.tsx` (the card and the saving line), copy in `athlete/copy.ts`.
+
+- **The card** asks "Can we save your answers?" and says what's kept (answers and results, without name or email), why (fairer comparisons for everyone), what isn't kept (comments, exact dates, anything identifying), that it can be deleted any time, and links the policy. Two equal buttons, neither pre-selected.
+- **Where it appears** (D-078): in the test week, above "The five tests" once the profile is saved (the profile form says the question comes next); on the import and manual-entry results, at the top. One answer covers the browser on every path.
+- **Version:** `CONSENT_VERSION`. A new version shows the card again to everyone who said yes; a "no" stays a no.
+- **Under 13:** an exact age under 13 never sees the card and nothing is saved. The u18 age group without an exact age is asked "Are you 13 or older?" first; "No" saves nothing (D-083). The server refuses both cases too.
+- **Earlier sharers are asked again** (D-070): neither v1's pre-ticked box (D-003) nor the import's old toggle (D-018) was this card. Their existing rows stay until they answer. A v1 sharer who answers "No" has their v1 rows deleted.
+- **Signed-in v1 athletes** still sync test-week results to their own account whatever the card says (D-080, Proposed); the card governs anonymous saving.
+- **"Saving: on · Delete my data"** (or "Saving: off · Turn on") sits in "Data & confidence" on the v2 results and in v1's "Save & privacy" (D-079). Delete removes everything saved for the browser's id and sets the answer to "No"; results stay on the device.
 
 ## In the browser (localStorage)
 
 | Key | Holds | Written by |
 |---|---|---|
-| `shredstack:fitness-test:v1` | v1 state: `anonId` (random UUID), units, profile (sex, age, bodyweight, division), `contribute`, results per event | test week |
-| `ft.profileImport.v1` | the imported profile untouched, review overrides, `athlete` (sex, age group, bodyweight, units), `contribution_id` (random UUID), `imported_at`, `source` | import |
+| `ft.athlete.v1` | `athlete_id` (one random UUID per browser, D-056), "About you" (sex, age group, exact age if given, bodyweight, units, the 13-or-older answer; questionnaire fields later), the consent answer (`save`, `version`, `decided_at`), `retired_ids` | every path |
+| `ft.selfReport.v1` | manual entries: lifts (lift, reps 1/3/5, load, unit, month, max effort), benchmarks (slug, Rx/Scaled, score, month), movement levels (step, RX frequency, month); questionnaire answers later | manual entry |
+| `shredstack:fitness-test:v1` | v1 state: `anonId` (= `athlete_id`), units, profile (sex, age, bodyweight, division), `contribute` (follows the consent answer), results per event | test week |
+| `ft.profileImport.v1` | the imported profile untouched, review overrides, the review's `athlete` answers, `imported_at`, `source` | import |
 | `shredstack_exclude_analytics` | set by `?analytics=off`: no funnel counts are sent | site analytics |
-| `ft.athlete.v1`, `ft.selfReport.v1` | Proposed (2c): one athlete id and "About you" for every path; self-reported entries | 2c |
 
-**Deleting:**
-- **Delete imported profile** clears `ft.profileImport.v1` and deletes any shared contribution.
-- Unticking v1's contribute box deletes that browser's shared test-week rows.
+**First load after 2c** (`migrateLocal` in `src/lib/fitness-profile/athlete/local.ts`, run by `athlete-client.ts`):
+- The athlete id is v1's `anonId` if there is one, else the import's old `contribution_id`, else a new random UUID. v1's state is rewritten to carry it.
+- If both ids existed, the `contribution_id` goes into `retired_ids`; its server copy is deleted after the next save, or by Delete (D-069).
+- The import store's `contribution_id` and `contribute` are removed. "About you" comes from the import's athlete block, else v1's profile.
+- Consent starts unanswered (D-070).
 
-## On the server (built)
+**Deleting on the device:**
+- **Delete imported profile** clears `ft.profileImport.v1`; with saving on, its server copy is removed too (D-074).
+- **Clear all entries** (manual entry) empties `ft.selfReport.v1`; with saving on, its server copy is removed too.
+- v1's **Clear my data** clears v1's state and its server rows, but keeps the athlete id, so anything saved can still be deleted.
+
+## On the server
 
 | Table | Holds | Lifetime |
 |---|---|---|
+| `fitness_athletes` | `athlete_id`, sex, age group, exact age, exact bodyweight in lb (D-067), units, questionnaire context (persona, training days, training age: not collected yet), `consent_version`, `consented_at`, `user_id` (accounts, later), `created_at`, `updated_at`, `last_active_at` | until deleted by the athlete; **Planned:** deleted after 36 months with no activity (D-068) |
+| `fitness_athlete_sources` | one row per athlete per path (`import`, `manual`; `test_week` and `questionnaire` reserved): generator label (D-073), contract schema version, model and library versions, window as months | with its athlete |
+| `fitness_athlete_evidence` | the athlete's inputs: kind, key (slug or Open id), step, value, unit, reps, division, **month**, confidence, provenance (`logged`, `self_report`, `tested_now`), quality, `flags` (a closed set of booleans, never text) | with its source |
 | `fitness_test_events` | test-week events (`crossfit-hfay-2026`) | permanent |
-| `fitness_test_submissions` | one per athlete per event: `user_id` or `anon_id`, sex, age, age group, bodyweight, `contribute`, `source` (`user` / `seed:<label>`) | until deleted by the athlete (anonymous: by unticking contribute) |
+| `fitness_test_submissions` | one per athlete per event: `user_id` or `anon_id` (= `athlete_id`), sex, age, age group, bodyweight, `contribute`, `source` (`user` / `seed:<label>`) | until deleted by the athlete |
 | `fitness_test_results` | per test: variant key, validated input (loads in lb), score, components, `flagged` | same as its submission |
 | `fitness_test_daily_counts` | funnel counts per day and event name: no identifiers | permanent |
 | `fitness_profile_imports` | a claim-link import: AES-256-GCM ciphertext under a key derived from the token, `sha256(token)`, `sha256(sender)`, size, library version | deleted on claim, or after 30 minutes (swept on every import and claim, plus a daily cron) |
 | `fitness_profile_import_sends` | `sha256(signature)`, `sha256(sender)`, time: replay detection and rate limits | 24 hours |
-| `fitness_profile_contributions` | opt-in import sharing: `contribution_id`, sex, age group, bodyweight band, model and library versions | until the athlete deletes it |
-| `fitness_profile_contribution_points` | derived points: kind (`movement_level`, `load_lens_b`, `lift_e1rm`, `benchmark`, `open_score`), key, step, value, division, **month**, confidence, evidence count | cascades with its contribution |
+| `fitness_profile_contributions`, `…_contribution_points` | **Retired.** The old opt-in import sharing. Migration `0024` copied every row into the athlete tables (D-071); nothing writes here any more | dropped by a later migration once production is verified |
+
+**What an import saves** (D-081, `evidenceFromImport` in `athlete/evidence.ts`): what counted after the review: lift sets (with their source as `quality` and `made` / `max_effort` flags), benchmark results matched to a library slug, every usable movement exposure (its step or load, division and confidence), and Open scores with a known rep total. Anything left out on the review screen, pain-flagged results, unmatched names and notes are not saved.
+
+**What manual entry saves:** every entry, provenance `self_report`.
+
+**The test week** keeps its own tables and percentile engine. Its rows use the athlete id as `anon_id`, so they join. Mirroring test-week results into the evidence table can come later if analytics need one table.
+
+### Endpoints
+
+Thin routes (`src/app/api/fitness-profile/athlete/`) over pure handlers (`src/lib/fitness-profile/athlete/handlers.ts`), with the Postgres side in `athlete-store.ts`:
+
+| Request | Does |
+|---|---|
+| `POST /api/fitness-profile/athlete` `{ athlete_id, about, consent }` | upserts "About you"; refused unless consent is a current "yes" and the athlete is 13 or older |
+| `POST /api/fitness-profile/athlete/source` `{ athlete_id, kind, versions, window, evidence[] }` | replaces that path's evidence; refused until the athlete row exists. No evidence removes the source (D-074) |
+| `DELETE /api/fitness-profile/athlete` `{ athlete_id }` | deletes the athlete, its sources and evidence, the v1 rows with that `anon_id`, and a retired contribution under that id |
+
+- Ids travel in the body, never the URL. Responses never echo what was sent.
+- Strict schemas, known slugs and steps from the library, plausibility bounds (`PLAUSIBLE` in `src/lib/fitness-profile/contribution.ts`, `HARD_LIMITS` in `src/lib/fitness-test/config.ts`), at most `MAX_EVIDENCE` rows.
+- An in-memory speed bump per serverless instance (`src/lib/fitness-profile/athlete-route.ts`). The IP is only the in-memory key: it's never stored or logged.
+- Anyone holding the random id can write and delete, like v1.
+- The old `/api/fitness-profile/contributions` answers POST with 410; its DELETE still works (and deletes everything under that id) until the drop migration (D-082).
 
 **The import link's security** is summarized here; the details are in the [contract](import-endpoint-contract.md).
 - Server-to-server only (HMAC-signed, D-020), with a sender pseudonym and rate limits (D-017).
@@ -43,46 +91,21 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 - Single use; opening the link doesn't use it up (D-022).
 - `noindex` and `Referrer-Policy: no-referrer`; the token stays out of analytics.
 
-## Consent today
+## Retention
 
-The two paths currently disagree:
+- Saved data stays until the athlete deletes it.
+- **Planned (D-068):** a scheduled job deletes any athlete whose `last_active_at` is more than 36 months old (ShredStack judgment). `last_active_at` is updated on every save; the job isn't built yet ([roadmap.md](roadmap.md)).
 
-| Path | Default | Since |
-|---|---|---|
-| Test week (v1) | **On** (pre-checked, opt-out) | D-003, after the cold start |
-| Import (v2) | the file's `consent.contribute_to_community`, **off** unless turned on | D-018 |
+## Policy page
 
-Sharing an import requires an age group. Shared imports store derived points only. Manual entries aren't built yet.
+`/health-data-privacy` (**draft**, linked from the site footer next to the affiliate disclosure, from the consent card and from the saving line): categories, purposes, processors (Vercel, Neon), rights, retention and the under-13 rule. Written from research.md §7. It isn't in force until Sarah and a lawyer have reviewed it.
 
-## Proposed: one anonymous athlete, saved from every path (Phase 2c)
+## Accounts (later)
 
-Status: **Proposed** (D-055, D-056, D-057). The full plan, with tables, endpoints and migration, is in [plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md).
-
-**Goal (Sarah, 2026-12-10).** Save everything an athlete enters except personal identifiers, keyed to one random anonymous id per browser, for analytics and to build ShredStack's own population data. It covers every path (test week, import, manual entry, questionnaire), with no separate tables per path. Accounts (email, name) come later, and only when someone chooses to create one.
-
-**Proposed design:**
-
-- **One id per browser:** v1's existing `anonId` is reused, so a browser's test-week and profile data join up. The import's separate `contribution_id` is retired.
-- **Saved:**
-  - "About you": sex, age group (and exact age if given), bodyweight, units, and, from the questionnaire, persona, training days and training age;
-  - every lift set, benchmark result, movement exposure or self-reported level, and Open score, with its division, confidence and provenance (logged, self-report, tested now);
-  - which path it came from, and the model and library versions.
-- **Dates are kept as months** (D-057). An exact date plus a score and division can match a member's row on their gym's leaderboard, which shows names.
-- **Never saved:** see Principles above. **Health markers** (Phase 5) need their own separate consent.
-- **Under 13: nothing is saved** (COPPA). The u18 group asks "Are you 13 or older?" before saving.
-- **Consent (D-055, Sarah decides):**
-  - (A) save by default with an opt-out, as asked;
-  - (B) a required yes/no before the first save, nothing pre-selected, saying exactly what's kept and why (**recommended**);
-  - (C) an unticked checkbox.
-
-  Washington's My Health My Data Act and Nevada's SB 370 require opt-in consent *before* collecting consumer health data for anything beyond giving the athlete their own result. They have no small-business exemption, and Washington's allows private lawsuits. Whichever option is chosen applies to v1 too, so the tool is consistent.
-- **Deletion:** "Delete my data" removes everything for the browser's id, on every path, and stops future saving. A choice of "No" saves nothing.
-- **Retention:** proposed: delete an athlete whose last activity is more than 36 months old (ShredStack judgment, open question).
-- **Policy page:** a Consumer Health Data Privacy Policy linked from the site footer: categories, purposes, processors (Vercel, Neon), rights, retention.
-- **Accounts later:** linking an id to an email account asks for consent again.
+Linking an anonymous id to an email account asks for consent again.
 
 ## Rules for changing anything here
 
-- **Any new stored field** updates this doc, the methodology page's privacy section and (once it exists) the privacy policy in the same pull request.
+- **Any new stored field** updates this doc, the methodology page's privacy section and the privacy policy page in the same pull request. A change to what someone agrees to bumps `CONSENT_VERSION`.
 - **Never add** a third-party script, pixel or embed to a tool page.
 - **Community percentiles** built from stored data follow `MIN_N` / `EARLY_MIN_N` and never publish a cell from fewer people.

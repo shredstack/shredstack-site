@@ -5,7 +5,8 @@ import type { AthleteProfile, TestInput } from "@/lib/fitness-test/scoring";
 
 /**
  * Everything the scorer remembers lives in this one localStorage entry. Anonymous athletes'
- * results leave the browser only while "Add my anonymized results" is ticked (on by default).
+ * results leave the browser only after a "Yes" on the consent card (D-055), which lives in
+ * ft.athlete.v1 with the athlete id this state's `anonId` mirrors (D-056, athlete-client.ts).
  */
 const KEY = "shredstack:fitness-test:v1";
 /** Set by ?analytics=off (see SiteAnalytics.tsx); while set, no funnel counts are sent. */
@@ -30,6 +31,13 @@ export interface StoredState {
   units: Units;
   profile?: StoredProfile;
   contribute: boolean;
+  /** The consent answer (its `decided_at`) last applied to `contribute`: a new "Yes" turns sharing on once. */
+  consentAt?: string;
+  /**
+   * Shared under the old pre-ticked box (D-003) and not yet re-confirmed: a "No" on the consent card deletes
+   * those rows (D-070). Set once, on the first load after Phase 2c.
+   */
+  legacyShared?: boolean;
   showEstimate: boolean;
   retestMonths: number;
   /** Results per event slug, per test. */
@@ -47,9 +55,8 @@ function newId(): string {
 }
 
 export function freshState(): StoredState {
-  // Contributing is on by default (opt-out): the box is shown, pre-checked, before anything is
-  // sent, and unticking deletes what this browser shared. Stored states keep their own choice.
-  return { v: 1, anonId: newId(), units: "lb", contribute: true, showEstimate: false, retestMonths: 3, events: {} };
+  // Nothing is shared until the consent card's "Yes" (D-055; it replaced the pre-ticked box of D-003).
+  return { v: 1, anonId: newId(), units: "lb", contribute: false, showEstimate: false, retestMonths: 3, events: {} };
 }
 
 export function loadState(): StoredState {

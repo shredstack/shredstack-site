@@ -157,3 +157,15 @@ export const STANDS_OUT_SE = 1;
 export const NAMED_RESULT_MIN_SHARE = 0.1;
 /** ShredStack judgment: how many "add this next" suggestions to give when the overall range is gated. */
 export const ADD_SUGGESTIONS = 2;
+
+// ── Self-reported evidence (Phase 2c, scoring-model.md "Self-reported evidence") ─────────────
+
+/**
+ * Precision multiplier for a self-reported lift or benchmark: the questionnaire spec's 0.8 for self-report
+ * against 1.0 for logged data (plans/questionnaire.md §2). ShredStack judgment. Manual entry asks for the
+ * month, so recency is already in the drift term and the spec's 0.6 "older / best guess" weight isn't used
+ * on top of it (D-075).
+ */
+export const SELF_REPORT_PRECISION = 0.8;
+/** plans/questionnaire.md §2: a profile built only from self-report is capped at medium confidence. ShredStack judgment. */
+export const SELF_REPORT_MAX_CONFIDENCE = "medium" as const;

@@ -157,7 +157,7 @@ export const tools: Tool[] = [
       },
       {
         q: "Does it send my data anywhere?",
-        a: "Only when you ask Claude to send your fitness profile to ShredStack's \"How Fit Are You?\" tool, and confirm. What's sent is a training profile: your lifts, benchmarks, Open results and movement history, including your score notes as you wrote them. No name, email, gym or PushPress ids. ShredStack keeps it encrypted, gives you a one-time link, and deletes it when you open the link or after 30 minutes, whichever comes first; after that it lives only in your browser. Prefer not to send it? Ask Claude for the file instead and upload it yourself at shredstack.net/tools/fitness-test/import, where it's read in your browser.",
+        a: "Only when you ask Claude to send your fitness profile to ShredStack's \"How Fit Are You?\" tool, and confirm. What's sent is a training profile: your lifts, benchmarks, Open results and movement history, including your score notes as you wrote them. No name, email, gym or PushPress ids. ShredStack keeps it encrypted, gives you a one-time link, and deletes it when you open the link or after 30 minutes, whichever comes first; after that it lives in your browser, and ShredStack keeps an anonymous copy of your results (never your notes or exact dates) only if you say yes to saving. Prefer not to send it? Ask Claude for the file instead and upload it yourself at shredstack.net/tools/fitness-test/import, where it's read in your browser.",
       },
       {
         q: "Does it see or store my password?",
@@ -558,7 +558,7 @@ tools.push(
       },
       {
         q: "Is my data private?",
-        a: "Without signing in, your results stay in your browser. Only if you tick \"Add my anonymized results to the community percentiles\" are they sent: sex, age group, bodyweight if you gave it, and your results, never your name or email. Signing in with an email link is optional and syncs your history across devices. A training profile you import from Claude also stays in your browser; a link import is held encrypted for at most 30 minutes and deleted when you open it. Sharing an imported profile with the community is off by default and stores only derived data points. You can delete everything at any time.",
+        a: "Your results are worked out in your browser. Nothing is saved until you answer a yes-or-no question (neither is picked for you); say no and nothing is sent. With a yes, ShredStack keeps sex, age group, bodyweight if you gave it, and your results with the month only, under a random id: never your name, email, comments or exact dates, and nothing from anyone under 13. The same answer covers a training profile you import or numbers you type in. \"Delete my data\" removes everything at any time. Signing in with an email link is optional and syncs your test-week history across devices.",
       },
       {
         q: "When should I retest?",
