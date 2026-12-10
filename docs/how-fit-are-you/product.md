@@ -9,7 +9,7 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 | `/tools/fitness-test` | Landing, plus the v1 test-week scorer and an entry card for "From my training history" | Built |
 | `/tools/fitness-test/import` | Upload a profile file (drag and drop `.json`) → review → results | Built |
 | `/tools/fitness-test/import/[token]` | Claim a profile the MCP sent ("Load my profile") → review → results. `noindex`, no referrer, `no-store` | Built |
-| `/tools/fitness-test/methodology` | Methodology, privacy, "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built. `#population-model` is planned (2b) |
+| `/tools/fitness-test/methodology` | Methodology, privacy, how imported profiles are compared (`#population-model`), "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built |
 | `/tools/fitness-test/og` | Social image | Built |
 | `/tools/fitness-test/manual` | Enter or edit your numbers | Proposed (2c, D-058) |
 | Questionnaire route | "Answer a few questions" | Draft ([plans/questionnaire.md](plans/questionnaire.md)) |
@@ -76,7 +76,7 @@ Link mode depends on the MCP's side, which isn't built yet ([roadmap.md](roadmap
 3. Layer 1 strict schema: reject with a friendly message and the first issues.
 4. Layer 2 semantic: anything unknown goes to "Couldn't use" (D-023).
 5. Review screen.
-6. Half 1 scorer.
+6. Half 1 scorer, then the population layer once the reference tables it needs have loaded.
 7. Results.
 
 **Review screen: "Here's what we found".** In order:
@@ -96,26 +96,22 @@ Answers are stored as overrides next to the untouched profile. **Delete imported
 
 ## Results page (v2 profile)
 
-**Built sections, in order:**
+**Built** (Phase 2b). Components: `src/components/tools/fitness-test/import/Results.tsx` and `PopulationSections.tsx`. Sections, in order:
 
-1. Your profile: "Population comparisons are coming" until 2b.
-2. Gymnastics & skills: a ladder track per movement, tier, next milestone, prerequisites.
-3. Loads in workouts: lens B tiers and lens C.
-4. Strength: e1RM, BW ratio, stale flag, SEI notes.
-5. Benchmarks: history.
-6. Open history.
-7. Data & confidence: versions, window, counts, stale items, delete.
-
-**Planned order for 2b:**
-
-1. **Your profile:** the population caveat, overall likely range with confidence, "Most room to grow", two radars (skills, energy systems) and a table alternative with "What fed this".
-2. **Strength.**
-3. **Engine** (new): runs get percentiles. Row, ski and bike say "No population data for rowing, ski or bike yet". Interval pieces are history only.
-4. **Gymnastics & skills.**
+1. **Your profile:**
+   - the population caveat (D-059), once;
+   - the overall likely range, labelled Model estimate, with the areas it's built from, or what to add when there isn't enough data yet;
+   - "Most room to grow" (D-053), or "Your areas are close together";
+   - "Add data to see …" for skill areas with no data or low confidence;
+   - two radars (skills, energy systems): low-confidence areas are hollow points, areas with no data are gaps, flexibility and speed are "not measured" (D-060);
+   - a table alternative: each area's percentile, likely range and confidence, then a full-width "What fed this" line (every result with its percentile and share of the evidence).
+2. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
+3. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski and bike say "No population data for rowing, ski or bike yet". Interval pieces are history only.
+4. **Gymnastics & skills:** as before, plus the tier's model-estimate band.
 5. **Loads in workouts.**
-6. **Benchmarks:** the best Rx standard result per benchmark gets its percentile.
+6. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
 7. **Open history.**
-8. **Data & confidence:** adds the reference tables actually loaded (with versions from the manifest), any table that failed to load, per-domain confidence, and an attribution footer generated from the registry.
+8. **Data & confidence:** adds the reference tables used (with versions), any that didn't load, confidence per area, and an attribution line generated from the registry.
 
 Later: Open readiness after "Your profile" (Phase 4), and Health markers before Data & confidence (Phase 5).
 
@@ -123,7 +119,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 
 | Badge | Meaning | Links to |
 |---|---|---|
-| Reference · *population* · n = … | a reference-table percentile | `/tools/fitness-test/methodology#source-<source_id>` |
+| Reference · n = … | a reference-table percentile; the "compared with" line under it names the population | `/tools/fitness-test/methodology#source-<source_id>` |
 | Community · n = … | ShredStack's own data (later) | `#community` |
 | Model estimate | gymnastics bands, e1RM, domain scores, overall range | `#population-model` |
 | Your history | anything from the athlete's own data | none |
@@ -131,9 +127,9 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 
 **Loading.**
 
-- Reference tables are fetched only when a metric needs them. The 485 KB powerlifting table loads only for a squat, deadlift or bench.
-- Half 1 content renders immediately, with "Loading comparison data…" placeholders.
-- A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. A load failure never looks like a low score.
+- Reference tables are fetched only when a result needs them ([reference-data.md](reference-data.md#loading-in-the-browser)). The ~485 KB powerlifting table loads only for a squat, deadlift or bench.
+- Half 1 content renders immediately, with "Loading comparison data…" placeholders. No area, overall or "most room to grow" is shown until every needed table has loaded or failed (D-066).
+- A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. Its results are left out, so a load failure never looks like a low score.
 
 ## Manual entry ("Enter or edit your numbers")
 
@@ -155,7 +151,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
   - "below table". Say "Outside the 2003 table" instead.
   - "weak", except in the methodology explanation of CrossFit's "weakest link".
 
-  A test scans every copy string the population layer can produce.
+  `tests/fitness-profile/population-copy.test.ts` scans every string the population layer can produce, and `results-render.test.ts` scans the rendered page. The benchmark name "Fight Gone Bad" is the one allowed "bad". One Half 1 note ("the data can't show how many unbroken") predates the scan and is queued for rewording ([roadmap.md](roadmap.md)).
 - **Missing-data messages say what to add:** they contain "yet" or "add".
 - **Say who the comparison group is** every time (the "compared with" line).
 - **Mobile-first:** large inputs, numeric keyboards, `mm:ss` time input. Accessible labels on every input, a table alternative to every chart, Lighthouse mobile ≥ 90.

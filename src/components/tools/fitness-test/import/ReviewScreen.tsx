@@ -129,12 +129,13 @@ export function ReviewScreen({
             onChange={(sex) => setAthlete((a) => ({ ...a, sex }))}
           />
           <SelectField
-            label={contribute ? "Age group (needed to share)" : "Age group (only for sharing)"}
+            label={contribute ? "Age group (needed to share)" : "Age group (optional)"}
             value={athlete.age_group ?? ""}
             options={[{ value: "", label: "Choose…" }, ...AGE_GROUPS.map((g) => ({ value: g.key as string, label: g.label }))]}
             onChange={(v) => setAthlete((a) => ({ ...a, age_group: v || null }))}
+            hint="Used to compare you with your age group."
           />
-          <NumberField label="Bodyweight" value={bw} onChange={setBw} suffix={athlete.units} decimal required={false} hint="For strength-to-bodyweight ratios." />
+          <NumberField label="Bodyweight" value={bw} onChange={setBw} suffix={athlete.units} decimal required={false} hint="For strength-to-bodyweight ratios and size-matched comparisons." />
         </div>
       </Card>
 

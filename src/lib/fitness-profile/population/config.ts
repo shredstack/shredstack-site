@@ -1,0 +1,159 @@
+/**
+ * Every judgment constant of the population layer (Phase 2b), in one place. Each one names its source:
+ * a research.md section, a reference table, a study, a decision, or "ShredStack judgment".
+ * Design: docs/how-fit-are-you/scoring-model.md#population-layer-phase-2b.
+ */
+import { DOMAINS } from "@/lib/fitness-test/config";
+import { KAGGLE, MANGINE, OPL, VICKERS } from "@/lib/reference-data/config";
+import type { Level } from "@/lib/reference-data/lookup";
+import type { MovementTier } from "../score/types";
+
+// ── Domains (the radar's axes) ──────────────────────────────────────────────────────────────
+
+/** v1's domain keys and labels (src/lib/fitness-test/config.ts DOMAINS), so both results pages use the same radar. */
+export const DOMAIN_DEFS = DOMAINS.map((d) => ({ key: d.key as DomainKey, label: d.label, group: d.group }));
+export type DomainKey = "strength" | "power" | "stamina" | "cardio" | "coordination" | "gymnastics" | "phosphagen" | "glycolytic" | "oxidative";
+export const SKILL_DOMAINS: readonly DomainKey[] = DOMAIN_DEFS.filter((d) => d.group === "skills").map((d) => d.key);
+export const ENERGY_DOMAINS: readonly DomainKey[] = DOMAIN_DEFS.filter((d) => d.group === "energy").map((d) => d.key);
+export const domainLabel = (k: DomainKey) => DOMAIN_DEFS.find((d) => d.key === k)!.label;
+
+// ── Reference tables (ids come from the reference-data config, never retyped) ──────────────
+
+export const TABLE = {
+  crossfit: KAGGLE.tableId,
+  powerlifting: OPL.tableId,
+  mangine: MANGINE.tableId,
+  runners: VICKERS.tableId,
+} as const;
+export type TableId = (typeof TABLE)[keyof typeof TABLE];
+
+// ── Metric map (D-042 weights, D-044 no proxies, D-047 source choice, D-049 singles) ────────
+
+/** "lift": a 1RM or e1RM. "benchmark": a named workout. "run": a single-effort run. Sets the item variance below. */
+export type MetricClass = "lift" | "benchmark" | "run";
+
+export interface MetricDef {
+  class: MetricClass;
+  /** The table whose percentile counts (D-047). */
+  primary: TableId;
+  /** Used only when the primary table fails to load (D-047: Mangine is a fallback, never a second feed). */
+  fallback?: TableId;
+  /** Shown alongside as "Among …: …", never in a domain (D-047). */
+  context?: readonly TableId[];
+  /** D-049: snatch and clean & jerk compare from made singles only. */
+  singlesOnly?: boolean;
+  /** D-042, ShredStack judgment. */
+  weights: Partial<Record<DomainKey, number>>;
+}
+
+/** D-042 / D-044 / D-047. Every lift and benchmark not listed has no population data yet. */
+export const METRIC_MAP: Record<string, MetricDef> = {
+  "back-squat": { class: "lift", primary: TABLE.crossfit, context: [TABLE.powerlifting], weights: { strength: 1, phosphagen: 1 } },
+  deadlift: { class: "lift", primary: TABLE.crossfit, context: [TABLE.powerlifting], weights: { strength: 1, phosphagen: 1 } },
+  "bench-press": { class: "lift", primary: TABLE.powerlifting, weights: { strength: 1, phosphagen: 1 } },
+  "clean-and-jerk": { class: "lift", primary: TABLE.crossfit, singlesOnly: true, weights: { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 } },
+  snatch: { class: "lift", primary: TABLE.crossfit, singlesOnly: true, weights: { power: 0.5, coordination: 0.4, strength: 0.1, phosphagen: 1 } },
+  fran: { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { stamina: 0.4, power: 0.2, coordination: 0.2, cardio: 0.2, glycolytic: 1 } },
+  grace: { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { power: 0.4, stamina: 0.4, coordination: 0.2, glycolytic: 1 } },
+  helen: { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { cardio: 0.4, stamina: 0.4, coordination: 0.2, glycolytic: 0.4, oxidative: 0.6 } },
+  "filthy-fifty": { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { stamina: 0.5, cardio: 0.5, oxidative: 1 } },
+  "fight-gone-bad": { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { stamina: 0.5, cardio: 0.3, power: 0.2, glycolytic: 0.5, oxidative: 0.5 } },
+  "run-400m": { class: "run", primary: TABLE.crossfit, weights: { cardio: 0.4, stamina: 0.3, power: 0.3, glycolytic: 1 } },
+  "run-5k": { class: "run", primary: TABLE.crossfit, context: [TABLE.runners], weights: { cardio: 1, oxidative: 1 } },
+};
+
+/**
+ * Gymnastics (D-043): the library's Movement.domains mapped onto the radar. Coordination and accuracy share
+ * one axis, balance and agility are the gymnastics axis. Flexibility and speed are dropped (D-042), so
+ * those weights simply don't count; the rest aren't renormalised.
+ */
+export const LIBRARY_DOMAIN_TO_RADAR: Record<string, DomainKey> = {
+  strength: "strength",
+  power: "power",
+  stamina: "stamina",
+  cardio_endurance: "cardio",
+  coordination: "coordination",
+  accuracy: "coordination",
+  balance: "gymnastics",
+  agility: "gymnastics",
+};
+
+// ── Error variance σ² of one result, in z² units (D-048) ──────────────────────────────────────
+
+/**
+ * How well one result stands for its domains: (1 − r)/r with r the median correlation between metrics of
+ * the same kind in the CrossFit 2015 data (research.md §2): lifts r 0.81, named benchmarks 0.65, runs 0.56.
+ */
+export const ITEM_VARIANCE: Record<MetricClass, number> = { lift: 0.25, benchmark: 0.55, run: 0.8 };
+
+/** e1RM conversion error per rep above one, as a share of the load: ~1.2% (Reynolds et al. 2006; research.md §3). */
+export const E1RM_ERROR_PER_REP = 0.012;
+/** SD of ln(load) in the CrossFit 2015 table (median across sex × age rows: 0.19–0.23; research.md §3). */
+export const LIFT_LOG_SD = 0.21;
+
+/** D-050: drift q in z² per year (Glicko-style random walk). An ASSUMPTION until calibrated from repeat imports (research.md §4). */
+export const DRIFT_Z2_PER_YEAR = 0.25;
+/** Mean Gregorian year, for turning days into years. */
+export const DAYS_PER_YEAR = 365.25;
+
+// ── Multipliers on precision ─────────────────────────────────────────────────────────────────
+
+/**
+ * Match level of the bucket a result was looked up in. ShredStack judgment (scoring-model.md): exact or
+ * merged age row 1.0, the nearest age group 0.85, all ages 0.6. A bodyweight band doesn't change it.
+ * Source quality comes from the registry's `quality_weight` (D-038), not from here.
+ */
+export const MATCH_MULTIPLIER: Record<Level, number> = {
+  age_bw: 1,
+  age: 1,
+  nearest_age_bw: 0.85,
+  nearest_age: 0.85,
+  all_ages_bw: 0.6,
+  all_ages: 0.6,
+};
+
+/** Percentiles are clipped to this range before Φ⁻¹, so a table's outermost point can't dominate (scoring-model.md). ShredStack judgment. */
+export const P_CLIP: readonly [number, number] = [0.5, 99.5];
+
+/** The prior is the population itself, N(0, 1): precision 1 (research.md §5). */
+export const PRIOR_PRECISION = 1;
+
+// ── Gymnastics model estimates (D-043) ────────────────────────────────────────────────────────
+
+/** D-043: fixed percentile bands per readiness tier, labelled Model estimate. ShredStack judgment until Phase 4 prevalence data. */
+export const TIER_BANDS: Partial<Record<MovementTier, { band: readonly [number, number]; point: number }>> = {
+  not_started: { band: [5, 25], point: 15 },
+  building: { band: [15, 35], point: 25 },
+  close: { band: [30, 50], point: 40 },
+  rx_sometimes: { band: [45, 65], point: 55 },
+  rx_reliable: { band: [55, 75], point: 65 },
+  beyond_rx: { band: [70, 90], point: 80 },
+};
+/** D-043: each model estimate is as uncertain as the prior itself. */
+export const MODEL_ESTIMATE_VARIANCE = 1.0;
+/** D-043: all model estimates in one domain add at most this precision together (scaled down proportionally). */
+export const MODEL_ESTIMATE_MAX_PRECISION = 1.0;
+
+// ── Confidence, overall range, most room to grow ─────────────────────────────────────────────
+
+/** D-052: confidence from the posterior SD √V. */
+export const CONFIDENCE_HIGH_MAX_SD = 0.35;
+export const CONFIDENCE_MEDIUM_MAX_SD = 0.5;
+
+/** D-051 / D-053: an overall range and "most room to grow" need at least this many skill domains at medium or better. */
+export const OVERALL_MIN_DOMAINS = 3;
+/** D-051: average correlation between domain scores, used to re-norm the mean (median pairwise r 0.49 in the CrossFit data, research.md §2). */
+export const DOMAIN_CORRELATION = 0.5;
+/** D-051: the "likely range" is ±1 standard error, about 68% (research.md §5). */
+export const LIKELY_RANGE_SE = 1;
+/** D-051: the overall range's ends are rounded outward to this step. */
+export const OVERALL_ROUND_TO = 5;
+/** ShredStack judgment: the overall range never reads "0th" or "100th". */
+export const OVERALL_BOUNDS: readonly [number, number] = [1, 99];
+
+/** D-053: an area "stands out" when its gap to the mean of the others exceeds this many standard errors of that gap. */
+export const STANDS_OUT_SE = 1;
+/** scoring-model.md "Most room to grow": the named result carries at least this share of its domain's precision. ShredStack judgment. */
+export const NAMED_RESULT_MIN_SHARE = 0.1;
+/** ShredStack judgment: how many "add this next" suggestions to give when the overall range is gated. */
+export const ADD_SUGGESTIONS = 2;

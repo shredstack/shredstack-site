@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
       // short-lived; it comes after the general rule so its Cache-Control wins.
       { source: "/data/movement-library/:file", headers: [IMMUTABLE, CORS] },
       { source: "/schemas/:file", headers: [IMMUTABLE, CORS] },
+      // Reference tables (docs/how-fit-are-you/reference-data.md): versioned and immutable (D-039), fetched
+      // lazily by the results page. manifest.json sits one level up, so it isn't matched and stays revalidated.
+      { source: "/data/reference/:source/:file", headers: [IMMUTABLE] },
       { source: "/data/movement-library/latest.json", headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
       {
         source: "/data/movement-library/:file(.+\\.sha256)",

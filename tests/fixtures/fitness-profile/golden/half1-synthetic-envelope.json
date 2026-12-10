@@ -1,0 +1,286 @@
+{
+  "asOf": "2026-12-11",
+  "results": {
+    "female-35-39-140lb": {
+      "libraryVersion": "2026.12",
+      "asOf": "2026-12-11",
+      "window": {
+        "start": "2025-12-11",
+        "end": "2026-12-11",
+        "extendedMovements": []
+      },
+      "athlete": {
+        "sex": "female",
+        "age_group": "35-39",
+        "bodyweight": 140,
+        "units": "lb"
+      },
+      "movements": [],
+      "loaded": [
+        {
+          "kind": "loaded",
+          "slug": "thruster",
+          "name": "Thruster",
+          "lensB": 1.018,
+          "tier": "rx_ready",
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-10-01",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 1,
+          "lensC": []
+        }
+      ],
+      "lifts": [
+        {
+          "lift": "deadlift",
+          "name": "Deadlift",
+          "best": {
+            "reps": 1,
+            "loadLb": 220.46226218,
+            "date": "2026-09-14",
+            "source": "lift_record"
+          },
+          "e1rmLb": 220.46226218,
+          "tested1rmLb": 220.46226218,
+          "bodyweightRatio": 1.5747304441428571,
+          "newestDate": "2026-09-14",
+          "stale": false,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 220.46226218,
+              "date": "2026-09-14",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        }
+      ],
+      "benchmarks": [],
+      "open": [],
+      "population": {
+        "percentiles": {
+          "status": "awaiting_reference_data"
+        },
+        "radar": {
+          "status": "awaiting_reference_data"
+        },
+        "overall": {
+          "status": "awaiting_reference_data"
+        },
+        "weakestLink": {
+          "status": "awaiting_reference_data"
+        }
+      },
+      "data": {
+        "exposures": {
+          "total": 1,
+          "used": 1,
+          "excluded": {
+            "left_out": 0,
+            "pain": 0,
+            "needs_review": 0,
+            "couldnt_use": 0,
+            "no_step": 0
+          }
+        },
+        "couldntUse": [],
+        "libraryMismatch": null,
+        "stale": [],
+        "warnings": []
+      }
+    },
+    "male-unknown-age-no-bw": {
+      "libraryVersion": "2026.12",
+      "asOf": "2026-12-11",
+      "window": {
+        "start": "2025-12-11",
+        "end": "2026-12-11",
+        "extendedMovements": []
+      },
+      "athlete": {
+        "sex": "male",
+        "age_group": null,
+        "bodyweight": null,
+        "units": "lb"
+      },
+      "movements": [],
+      "loaded": [
+        {
+          "kind": "loaded",
+          "slug": "thruster",
+          "name": "Thruster",
+          "lensB": 0.696,
+          "tier": "close",
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-10-01",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 1,
+          "lensC": []
+        }
+      ],
+      "lifts": [
+        {
+          "lift": "deadlift",
+          "name": "Deadlift",
+          "best": {
+            "reps": 1,
+            "loadLb": 220.46226218,
+            "date": "2026-09-14",
+            "source": "lift_record"
+          },
+          "e1rmLb": 220.46226218,
+          "tested1rmLb": 220.46226218,
+          "bodyweightRatio": null,
+          "newestDate": "2026-09-14",
+          "stale": false,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 220.46226218,
+              "date": "2026-09-14",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        }
+      ],
+      "benchmarks": [],
+      "open": [],
+      "population": {
+        "percentiles": {
+          "status": "awaiting_reference_data"
+        },
+        "radar": {
+          "status": "awaiting_reference_data"
+        },
+        "overall": {
+          "status": "awaiting_reference_data"
+        },
+        "weakestLink": {
+          "status": "awaiting_reference_data"
+        }
+      },
+      "data": {
+        "exposures": {
+          "total": 1,
+          "used": 1,
+          "excluded": {
+            "left_out": 0,
+            "pain": 0,
+            "needs_review": 0,
+            "couldnt_use": 0,
+            "no_step": 0
+          }
+        },
+        "couldntUse": [],
+        "libraryMismatch": null,
+        "stale": [],
+        "warnings": []
+      }
+    },
+    "sex-null": {
+      "libraryVersion": "2026.12",
+      "asOf": "2026-12-11",
+      "window": {
+        "start": "2025-12-11",
+        "end": "2026-12-11",
+        "extendedMovements": []
+      },
+      "athlete": {
+        "sex": null,
+        "age_group": null,
+        "bodyweight": null,
+        "units": "lb"
+      },
+      "movements": [],
+      "loaded": [
+        {
+          "kind": "loaded",
+          "slug": "thruster",
+          "name": "Thruster",
+          "lensB": null,
+          "tier": null,
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-10-01",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": []
+        }
+      ],
+      "lifts": [
+        {
+          "lift": "deadlift",
+          "name": "Deadlift",
+          "best": {
+            "reps": 1,
+            "loadLb": 220.46226218,
+            "date": "2026-09-14",
+            "source": "lift_record"
+          },
+          "e1rmLb": 220.46226218,
+          "tested1rmLb": 220.46226218,
+          "bodyweightRatio": null,
+          "newestDate": "2026-09-14",
+          "stale": false,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 220.46226218,
+              "date": "2026-09-14",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        }
+      ],
+      "benchmarks": [],
+      "open": [],
+      "population": {
+        "percentiles": {
+          "status": "awaiting_reference_data"
+        },
+        "radar": {
+          "status": "awaiting_reference_data"
+        },
+        "overall": {
+          "status": "awaiting_reference_data"
+        },
+        "weakestLink": {
+          "status": "awaiting_reference_data"
+        }
+      },
+      "data": {
+        "exposures": {
+          "total": 1,
+          "used": 1,
+          "excluded": {
+            "left_out": 0,
+            "pain": 0,
+            "needs_review": 0,
+            "couldnt_use": 0,
+            "no_step": 0
+          }
+        },
+        "couldntUse": [],
+        "libraryMismatch": null,
+        "stale": [],
+        "warnings": [
+          "Add your sex on the review screen so loads can be compared with women's or men's RX."
+        ]
+      }
+    }
+  }
+}

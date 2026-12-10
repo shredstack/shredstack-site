@@ -6,7 +6,7 @@ export const inputClass =
   "w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-3 text-lg text-white placeholder-surface-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30";
 export const labelClass = "block text-sm font-medium text-surface-200";
 
-export type TagKind = "official" | "community" | "ratio" | "estimate" | "design" | "history";
+export type TagKind = "official" | "community" | "ratio" | "estimate" | "design" | "history" | "reference";
 
 const TAG_STYLE: Record<TagKind, string> = {
   history: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
@@ -15,11 +15,23 @@ const TAG_STYLE: Record<TagKind, string> = {
   ratio: "border-surface-500 bg-surface-700/60 text-surface-200",
   estimate: "border-dashed border-rainbow-pink/60 bg-rainbow-pink/10 text-pink-200",
   design: "border-primary-400/40 bg-primary-400/10 text-primary-200",
+  reference: "border-sky-400/40 bg-sky-400/10 text-sky-200",
 };
 
-/** Every number on the page carries one of these (spec §9 acceptance). */
-export function Tag({ kind, children }: { kind: TagKind; children: ReactNode }) {
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${TAG_STYLE[kind]}`}>{children}</span>;
+/**
+ * Every number on the page carries one of these (spec §9 acceptance). With `href` (a "Reference" badge's
+ * link to its source on the methodology page) the badge is a link; without it, the markup is unchanged.
+ */
+export function Tag({ kind, children, href }: { kind: TagKind; children: ReactNode; href?: string }) {
+  const className = `inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${TAG_STYLE[kind]}`;
+  if (href) {
+    return (
+      <a href={href} className={`${className} underline-offset-2 hover:underline`}>
+        {children}
+      </a>
+    );
+  }
+  return <span className={className}>{children}</span>;
 }
 
 export function NumberField({

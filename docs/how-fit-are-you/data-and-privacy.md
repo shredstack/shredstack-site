@@ -4,7 +4,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 
 ## Principles
 
-- **Scoring never needs the server.** Every result is computed in the browser from what the athlete gave us. The scorer makes no network calls besides fetching static reference tables.
+- **Scoring never needs the server.** Every result is computed in the browser from what the athlete gave us. The scorer makes no network calls besides fetching static reference tables: plain requests for versioned public files that carry nothing about the athlete, and only for the tables their results need.
 - **The tool never asks for a name or email.** Exceptions:
   - v1's optional sign-in uses the site's existing CrossFit account (`crossfit_users`).
   - The v1 email report sends results to an address and stores nothing.

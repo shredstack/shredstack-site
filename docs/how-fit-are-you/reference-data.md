@@ -8,7 +8,7 @@
 - tables and manifest: `public/data/reference/`
 - build CLI: `scripts/reference-data/build.ts`
 
-The scorer doesn't use these tables yet; Phase 2b does ([scoring-model.md](scoring-model.md#population-layer-phase-2b)).
+The population layer (Phase 2b) uses them: [scoring-model.md](scoring-model.md#population-layer-phase-2b). The results page loads them in the browser ([below](#loading-in-the-browser)).
 
 ## Sources
 
@@ -102,7 +102,15 @@ Constants are in `src/lib/reference-data/config.ts`. `MIN_N` and the age groups 
 - **A value on a flat run** gets the run's midpoint (ties count half, as in v1).
 - **Outside the stored range:** clamped to the outermost stored percentile and flagged `below_range` / `above_range`. Never extrapolated.
 - **Result:** `{ status: "ok", percentile, n, level, ageGroup, bwBand, clamped?, source_id, table_id, version }` or `{ status: "no_reference" }`. Higher percentile is always better.
-- **Planned (2b, D-047):** a "nearest age group" level when the table has no row for the athlete's group.
+- **Nearest age group (D-047, D-063):** with `nearestAge: true` (the population layer always passes it), a known age group with no row of its own and no merged row containing it uses the table's nearest age group, `nearest_age_bw → nearest_age`, before all ages. Without the option the lookup behaves as above.
+
+## Loading in the browser
+
+`src/lib/reference-data/client.ts`:
+
+- `tablesNeeded(metrics, failed)`: each metric's primary and context tables from `METRIC_MAP` (`src/lib/fitness-profile/population/config.ts`). The ~485 KB powerlifting table is needed only for a squat, deadlift or bench; Mangine only after the CrossFit table failed to load.
+- `loadReferenceTable(id)`: fetches the bundled manifest's latest version of that table from `/data/reference/<path>` once per page, validates it with `TableSchema`, and checks its id and version against the manifest. A failure isn't cached, so Retry fetches again. This is the population layer's only network call.
+- **Cache header** (`next.config.ts`): `/data/reference/:source/:file` is served `Cache-Control: public, max-age=31536000, immutable`, which is safe because a published version never changes (D-039). `manifest.json` isn't matched by that rule; the page uses the manifest bundled at build time anyway.
 
 ## Cleaning
 

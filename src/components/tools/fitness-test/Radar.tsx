@@ -7,6 +7,8 @@ export interface RadarAxis {
   value: number | null;
   /** Not tested by this battery at all (flexibility, speed). */
   unmeasured?: boolean;
+  /** D-060: a low-confidence score is drawn as a hollow point. v1 never sets it. */
+  lowConfidence?: boolean;
 }
 
 const SIZE = 340;
@@ -38,18 +40,52 @@ function splitLabel(label: string): string[] {
   return lines;
 }
 
+/** 1st, 2nd, 3rd, 4th… (v2 only; v1's titles are kept exactly as they were). */
+function ordinal(n: number): string {
+  const mod100 = n % 100;
+  return `${n}${mod100 >= 11 && mod100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th"}`;
+}
+
+const hasData = (a: RadarAxis) => a.value !== null && !a.unmeasured;
+
+/** D-060: the shape drawn wedge by wedge, so an axis without data is a visible gap, not bridged over. */
+function GapShape({ axes, n }: { axes: RadarAxis[]; n: number }) {
+  const wedges: { i: number; j: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    if (n > 1 && hasData(axes[i]) && hasData(axes[j])) wedges.push({ i, j });
+  }
+  return (
+    <g>
+      {wedges.map(({ i, j }) => {
+        const a = point(i, n, (R * axes[i].value!) / 100);
+        const b = point(j, n, (R * axes[j].value!) / 100);
+        return (
+          <g key={`${i}-${j}`}>
+            <polygon points={`${C},${C} ${a.x},${a.y} ${b.x},${b.y}`} fill={STROKE} fillOpacity={0.18} stroke="none" />
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={STROKE} strokeWidth={2} strokeLinecap="round" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 /**
  * A hand-drawn SVG radar (no chart library, so the page stays light on phones). Measured
  * axes with data form the polygon; axes without enough data show a hollow marker at the
  * centre; unmeasured skills get a dashed axis and an italic "not measured" label.
  * The table under each radar is the text alternative.
+ *
+ * The v2 profile (D-060) passes `gaps`: an axis with no data leaves a gap in the shape instead of a
+ * centre marker, and `lowConfidence` points are hollow. v1 passes neither and renders as before.
  */
-export function Radar({ title, axes }: { title: string; axes: RadarAxis[] }) {
+export function Radar({ title, axes, gaps = false, noDataLabel = "not enough data" }: { title: string; axes: RadarAxis[]; gaps?: boolean; noDataLabel?: string }) {
   const n = axes.length;
   const withData = axes.map((a, i) => ({ ...a, i })).filter((a) => a.value !== null && !a.unmeasured);
   const poly = withData.map((a) => point(a.i, n, (R * a.value!) / 100));
   const summary = withData.length
-    ? `${title}: ${withData.map((a) => `${a.label} ${Math.round(a.value!)}`).join(", ")}.`
+    ? `${title}: ${withData.map((a) => `${a.label} ${Math.round(a.value!)}${a.lowConfidence ? " (low confidence)" : ""}`).join(", ")}.`
     : `${title}: no percentiles yet.`;
 
   return (
@@ -85,22 +121,23 @@ export function Radar({ title, axes }: { title: string; axes: RadarAxis[] }) {
                 ))}
                 {(a.unmeasured || a.value === null) && (
                   <tspan x={lab.x} dy={13} fontSize="10.5" fill="#94a3b8">
-                    {a.unmeasured ? "not measured" : "not enough data"}
+                    {a.unmeasured ? "not measured" : noDataLabel}
                   </tspan>
                 )}
               </text>
             </g>
           );
         })}
-        {poly.length >= 3 && <polygon points={poly.map((p) => `${p.x},${p.y}`).join(" ")} fill={STROKE} fillOpacity={0.18} stroke={STROKE} strokeWidth={2} strokeLinejoin="round" />}
-        {poly.length === 2 && <line x1={poly[0].x} y1={poly[0].y} x2={poly[1].x} y2={poly[1].y} stroke={STROKE} strokeWidth={2} />}
+        {!gaps && poly.length >= 3 && <polygon points={poly.map((p) => `${p.x},${p.y}`).join(" ")} fill={STROKE} fillOpacity={0.18} stroke={STROKE} strokeWidth={2} strokeLinejoin="round" />}
+        {!gaps && poly.length === 2 && <line x1={poly[0].x} y1={poly[0].y} x2={poly[1].x} y2={poly[1].y} stroke={STROKE} strokeWidth={2} />}
+        {gaps && <GapShape axes={axes} n={n} />}
         {withData.map((a, j) => (
-          <circle key={a.key} cx={poly[j].x} cy={poly[j].y} r={5} fill={STROKE} stroke={SURFACE} strokeWidth={2}>
-            <title>{`${a.label}: ${Math.round(a.value!)}th percentile`}</title>
+          <circle key={a.key} cx={poly[j].x} cy={poly[j].y} r={5} fill={a.lowConfidence ? SURFACE : STROKE} stroke={a.lowConfidence ? STROKE : SURFACE} strokeWidth={2}>
+            <title>{`${a.label}: ${gaps ? ordinal(Math.round(a.value!)) : `${Math.round(a.value!)}th`} percentile${a.lowConfidence ? ", low confidence" : ""}`}</title>
           </circle>
         ))}
         {axes.map((a, i) =>
-          a.value === null && !a.unmeasured ? (
+          !gaps && a.value === null && !a.unmeasured ? (
             <circle key={`${a.key}-none`} cx={point(i, n, 8).x} cy={point(i, n, 8).y} r={3.5} fill="none" stroke="#64748b" strokeWidth={1.5}>
               <title>{`${a.label}: not enough data yet`}</title>
             </circle>

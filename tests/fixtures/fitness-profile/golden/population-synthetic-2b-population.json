@@ -1,0 +1,3632 @@
+{
+  "asOf": "2026-12-11",
+  "tables": {
+    "crossfit-profiles-2015": "2026.12",
+    "mangine-2018-benchmarks": "2026.12",
+    "opl-raw-sbd": "2026.12",
+    "recreational-5k": "2026.12"
+  },
+  "results": {
+    "female-35-39-140lb": {
+      "status": "ok",
+      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.",
+      "items": [
+        {
+          "id": "lift:back-squat",
+          "kind": "lift",
+          "key": "back-squat",
+          "name": "Back squat",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 185,
+          "valueText": "185 lb",
+          "reps": 1,
+          "date": "2026-11-16",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 45,
+            "n": 755,
+            "level": "age_bw",
+            "ageGroup": "35-39",
+            "bwBand": "140-149lb",
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 755",
+            "matchNotes": [],
+            "headline": "45th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [
+            {
+              "table_id": "opl-raw-sbd",
+              "status": "ok",
+              "comparison": {
+                "percentile": 13.9,
+                "n": 1562,
+                "level": "age_bw",
+                "ageGroup": "35-39",
+                "bwBand": "140-149lb",
+                "clamped": null,
+                "source_id": "openpowerlifting",
+                "table_id": "opl-raw-sbd",
+                "version": "2026.12",
+                "populationLabel": "Raw powerlifters, not CrossFitters",
+                "comparedWith": "women 35–39, 140–149 lb · Raw powerlifters, not CrossFitters · n = 1,562",
+                "matchNotes": [],
+                "headline": "14th percentile"
+              },
+              "text": "Among raw powerlifters, not CrossFitters: 14th percentile"
+            }
+          ],
+          "modelEstimate": null,
+          "z": -0.12566134687610298,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.017111567419575632,
+            "total": 0.26711156741957565
+          },
+          "weights": {
+            "strength": 1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "strength": 3.74375400384369,
+            "phosphagen": 3.74375400384369
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:bench-press",
+          "kind": "lift",
+          "key": "bench-press",
+          "name": "Bench press",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 105,
+          "valueText": "105 lb",
+          "reps": 1,
+          "date": "2026-09-21",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 15.3,
+            "n": 1560,
+            "level": "age_bw",
+            "ageGroup": "35-39",
+            "bwBand": "140-149lb",
+            "clamped": null,
+            "source_id": "openpowerlifting",
+            "table_id": "opl-raw-sbd",
+            "version": "2026.12",
+            "populationLabel": "Raw powerlifters, not CrossFitters",
+            "comparedWith": "women 35–39, 140–149 lb · Raw powerlifters, not CrossFitters · n = 1,560",
+            "matchNotes": [],
+            "headline": "15th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -1.023651312663681,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.055441478439425054,
+            "total": 0.30544147843942504
+          },
+          "weights": {
+            "strength": 1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "strength": 2.2917647058823527,
+            "phosphagen": 2.2917647058823527
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:clean-and-jerk",
+          "kind": "lift",
+          "key": "clean-and-jerk",
+          "name": "Clean and jerk",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 125,
+          "valueText": "125 lb",
+          "reps": 1,
+          "date": "2026-08-24",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 40,
+            "n": 717,
+            "level": "age_bw",
+            "ageGroup": "35-39",
+            "bwBand": "140-149lb",
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 717",
+            "matchNotes": [],
+            "headline": "40th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.2533471028599986,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.07460643394934977,
+            "total": 0.32460643394934974
+          },
+          "weights": {
+            "power": 0.6,
+            "strength": 0.2,
+            "coordination": 0.2,
+            "phosphagen": 1
+          },
+          "precision": {
+            "power": 1.8483921982076965,
+            "strength": 0.6161307327358989,
+            "coordination": 0.6161307327358989,
+            "phosphagen": 3.0806536636794943
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:deadlift",
+          "kind": "lift",
+          "key": "deadlift",
+          "name": "Deadlift",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 236.50000000000003,
+          "valueText": "236.5 lb",
+          "reps": 3,
+          "date": "2026-10-19",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 41.5,
+            "n": 790,
+            "level": "age_bw",
+            "ageGroup": "35-39",
+            "bwBand": "140-149lb",
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 790",
+            "matchNotes": [],
+            "headline": "42nd percentile"
+          },
+          "fallbackFrom": null,
+          "context": [
+            {
+              "table_id": "opl-raw-sbd",
+              "status": "ok",
+              "comparison": {
+                "percentile": 12.3,
+                "n": 1578,
+                "level": "age_bw",
+                "ageGroup": "35-39",
+                "bwBand": "140-149lb",
+                "clamped": null,
+                "source_id": "openpowerlifting",
+                "table_id": "opl-raw-sbd",
+                "version": "2026.12",
+                "populationLabel": "Raw powerlifters, not CrossFitters",
+                "comparedWith": "women 35–39, 140–149 lb · Raw powerlifters, not CrossFitters · n = 1,578",
+                "matchNotes": [],
+                "headline": "12th percentile"
+              },
+              "text": "Among raw powerlifters, not CrossFitters: 12th percentile"
+            }
+          ],
+          "modelEstimate": null,
+          "z": -0.21470156781768962,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0.01306122448979592,
+            "drift": 0.03627652292950034,
+            "total": 0.29933774741929625
+          },
+          "weights": {
+            "strength": 1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "strength": 3.3407079749259077,
+            "phosphagen": 3.3407079749259077
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:front-squat",
+          "kind": "lift",
+          "key": "front-squat",
+          "name": "Front squat",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for this lift yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:power-snatch",
+          "kind": "lift",
+          "key": "power-snatch",
+          "name": "Power snatch",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for this lift yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:snatch",
+          "kind": "lift",
+          "key": "snatch",
+          "name": "Snatch",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 85,
+          "valueText": "85 lb",
+          "reps": 1,
+          "date": "2026-11-02",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 27.5,
+            "n": 666,
+            "level": "age_bw",
+            "ageGroup": "35-39",
+            "bwBand": "140-149lb",
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 666",
+            "matchNotes": [],
+            "headline": "28th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.597760126596373,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.026694045174537988,
+            "total": 0.276694045174538
+          },
+          "weights": {
+            "power": 0.5,
+            "coordination": 0.4,
+            "strength": 0.1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "power": 1.8070500927643784,
+            "coordination": 1.4456400742115028,
+            "strength": 0.3614100185528757,
+            "phosphagen": 3.614100185528757
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:cindy",
+          "kind": "benchmark",
+          "key": "cindy",
+          "name": "Cindy",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for this benchmark yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": [
+            {
+              "date": "2026-03-16",
+              "score": "18+5",
+              "reason": "no_reference"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:fight-gone-bad",
+          "kind": "benchmark",
+          "key": "fight-gone-bad",
+          "name": "Fight Gone Bad",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 245,
+          "valueText": "245 reps",
+          "reps": null,
+          "date": "2026-11-30",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 34.3,
+            "n": 1246,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 1,246",
+            "matchNotes": [],
+            "headline": "34th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.4042892902524558,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.007529089664613279,
+            "total": 0.5575290896646133
+          },
+          "weights": {
+            "stamina": 0.5,
+            "cardio": 0.3,
+            "power": 0.2,
+            "glycolytic": 0.5,
+            "oxidative": 0.5
+          },
+          "precision": {
+            "stamina": 0.8968141918850898,
+            "cardio": 0.5380885151310538,
+            "power": 0.35872567675403594,
+            "glycolytic": 0.8968141918850898,
+            "oxidative": 0.8968141918850898
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:filthy-fifty",
+          "kind": "benchmark",
+          "key": "filthy-fifty",
+          "name": "Filthy Fifty",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 1590,
+          "valueText": "26:30",
+          "reps": null,
+          "date": "2026-05-04",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 61,
+            "n": 863,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 863",
+            "matchNotes": [],
+            "headline": "61st percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": 0.2793190341322942,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.1512662559890486,
+            "total": 0.7012662559890487
+          },
+          "weights": {
+            "stamina": 0.5,
+            "cardio": 0.5,
+            "oxidative": 1
+          },
+          "precision": {
+            "stamina": 0.712995949441218,
+            "cardio": 0.712995949441218,
+            "oxidative": 1.425991898882436
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:fran",
+          "kind": "benchmark",
+          "key": "fran",
+          "name": "Fran",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 305,
+          "valueText": "5:05",
+          "reps": null,
+          "date": "2026-10-12",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 69.7,
+            "n": 2073,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 2,073",
+            "matchNotes": [],
+            "headline": "70th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": 0.515791557590297,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.04106776180698152,
+            "total": 0.5910677618069815
+          },
+          "weights": {
+            "stamina": 0.4,
+            "power": 0.2,
+            "coordination": 0.2,
+            "cardio": 0.2,
+            "glycolytic": 1
+          },
+          "precision": {
+            "stamina": 0.676741358346361,
+            "power": 0.3383706791731805,
+            "coordination": 0.3383706791731805,
+            "cardio": 0.3383706791731805,
+            "glycolytic": 1.6918533958659023
+          },
+          "badge": "reference",
+          "excludedResults": [
+            {
+              "date": "2026-06-01",
+              "score": "4:10",
+              "reason": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:grace",
+          "kind": "benchmark",
+          "key": "grace",
+          "name": "Grace",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 220,
+          "valueText": "3:40",
+          "reps": null,
+          "date": "2026-09-07",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 56.4,
+            "n": 1604,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 1,604",
+            "matchNotes": [],
+            "headline": "56th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": 0.16111858846516983,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.0650239561943874,
+            "total": 0.6150239561943874
+          },
+          "weights": {
+            "power": 0.4,
+            "stamina": 0.4,
+            "coordination": 0.2,
+            "glycolytic": 1
+          },
+          "precision": {
+            "power": 0.6503811696622336,
+            "stamina": 0.6503811696622336,
+            "coordination": 0.3251905848311168,
+            "glycolytic": 1.625952924155584
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:helen",
+          "kind": "benchmark",
+          "key": "helen",
+          "name": "Helen",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 680,
+          "valueText": "11:20",
+          "reps": null,
+          "date": "2026-07-20",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 49.7,
+            "n": 1249,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 1,249",
+            "matchNotes": [],
+            "headline": "50th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.007519955706994535,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.09856262833675565,
+            "total": 0.6485626283367557
+          },
+          "weights": {
+            "cardio": 0.4,
+            "stamina": 0.4,
+            "coordination": 0.2,
+            "glycolytic": 0.4,
+            "oxidative": 0.6
+          },
+          "precision": {
+            "cardio": 0.6167484565458287,
+            "stamina": 0.6167484565458287,
+            "coordination": 0.30837422827291433,
+            "glycolytic": 0.6167484565458287,
+            "oxidative": 0.9251226848187429
+          },
+          "badge": "reference",
+          "excludedResults": [
+            {
+              "date": "2026-10-26",
+              "score": "10:30",
+              "reason": "modified"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:row-2000m",
+          "kind": "benchmark",
+          "key": "row-2000m",
+          "name": "Row 2000 m",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for rowing, ski or bike yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": [
+            {
+              "date": "2026-04-13",
+              "score": "8:05",
+              "reason": "no_reference"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:run-400m",
+          "kind": "benchmark",
+          "key": "run-400m",
+          "name": "Run 400 m",
+          "metricClass": "run",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 92,
+          "valueText": "1:32",
+          "reps": null,
+          "date": "2026-08-03",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 38.6,
+            "n": 798,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 798",
+            "matchNotes": [],
+            "headline": "39th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.28975980490545594,
+          "variance": {
+            "base": 0.8,
+            "e1rm": 0,
+            "drift": 0.08898015058179329,
+            "total": 0.8889801505817934
+          },
+          "weights": {
+            "cardio": 0.4,
+            "stamina": 0.3,
+            "power": 0.3,
+            "glycolytic": 1
+          },
+          "precision": {
+            "cardio": 0.44995380351093317,
+            "stamina": 0.3374653526331998,
+            "power": 0.3374653526331998,
+            "glycolytic": 1.124884508777333
+          },
+          "badge": "reference",
+          "excludedResults": [
+            {
+              "date": "2026-08-10",
+              "score": "1:25",
+              "reason": "interval"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:run-5k",
+          "kind": "benchmark",
+          "key": "run-5k",
+          "name": "Run 5 km",
+          "metricClass": "run",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 1480,
+          "valueText": "24:40",
+          "reps": null,
+          "date": "2026-06-15",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 62.5,
+            "n": 1605,
+            "level": "age",
+            "ageGroup": "35-39",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "women 35–39 · CrossFit Games athletes (2015 profiles) · n = 1,605",
+            "matchNotes": [],
+            "headline": "63rd percentile"
+          },
+          "fallbackFrom": null,
+          "context": [
+            {
+              "table_id": "recreational-5k",
+              "status": "ok",
+              "comparison": {
+                "percentile": 63.9,
+                "n": 94,
+                "level": "age",
+                "ageGroup": "35-39",
+                "bwBand": null,
+                "clamped": null,
+                "source_id": "vickers-vertosick-2016",
+                "table_id": "recreational-5k",
+                "version": "2026.12",
+                "populationLabel": "Recreational runners who race",
+                "comparedWith": "women 35–39 · Recreational runners who race · n = 94",
+                "matchNotes": [],
+                "headline": "64th percentile"
+              },
+              "text": "Among recreational runners who race: 64th percentile"
+            }
+          ],
+          "modelEstimate": null,
+          "z": 0.3186393636454069,
+          "variance": {
+            "base": 0.8,
+            "e1rm": 0,
+            "drift": 0.12251882272416154,
+            "total": 0.9225188227241616
+          },
+          "weights": {
+            "cardio": 1,
+            "oxidative": 1
+          },
+          "precision": {
+            "cardio": 1.083988722362368,
+            "oxidative": 1.083988722362368
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:double-under",
+          "kind": "movement",
+          "key": "double-under",
+          "name": "Double-under",
+          "metricClass": "model_estimate",
+          "status": "not_eligible",
+          "reason": "not_enough_evidence",
+          "message": "Not enough evidence yet. Add more results for this movement.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {
+            "coordination": 0.44999999999999996,
+            "gymnastics": 0.1,
+            "cardio": 0.15,
+            "power": 0.05,
+            "stamina": 0.15
+          },
+          "precision": {},
+          "badge": "history",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:handstand-push-up",
+          "kind": "movement",
+          "key": "handstand-push-up",
+          "name": "Handstand push-up",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-11-09",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "building",
+            "band": [
+              15,
+              35
+            ],
+            "point": 25
+          },
+          "z": -0.6744897502234225,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.30000000000000004,
+            "gymnastics": 0.2,
+            "stamina": 0.15,
+            "strength": 0.35
+          },
+          "precision": {
+            "coordination": 0.19354838709677422,
+            "gymnastics": 0.2,
+            "stamina": 0.15,
+            "strength": 0.21875
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:pull-up",
+          "kind": "movement",
+          "key": "pull-up",
+          "name": "Pull-up",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-12-01",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "rx_reliable",
+            "band": [
+              55,
+              75
+            ],
+            "point": 65
+          },
+          "z": 0.3853204662702544,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.30000000000000004,
+            "power": 0.1,
+            "stamina": 0.25,
+            "strength": 0.35
+          },
+          "precision": {
+            "coordination": 0.19354838709677422,
+            "power": 0.1,
+            "stamina": 0.25,
+            "strength": 0.21875
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:ring-dip",
+          "kind": "movement",
+          "key": "ring-dip",
+          "name": "Ring dip",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2025-06-02",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "building",
+            "band": [
+              15,
+              35
+            ],
+            "point": 25
+          },
+          "z": -0.6744897502234225,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "gymnastics": 0.2,
+            "coordination": 0.1,
+            "stamina": 0.2,
+            "strength": 0.4
+          },
+          "precision": {
+            "gymnastics": 0.2,
+            "coordination": 0.06451612903225806,
+            "stamina": 0.2,
+            "strength": 0.25
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:ring-muscle-up",
+          "kind": "movement",
+          "key": "ring-muscle-up",
+          "name": "Ring muscle-up",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-08-24",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "building",
+            "band": [
+              15,
+              35
+            ],
+            "point": 25
+          },
+          "z": -0.6744897502234225,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.4,
+            "gymnastics": 0.1,
+            "power": 0.2,
+            "strength": 0.3
+          },
+          "precision": {
+            "coordination": 0.25806451612903225,
+            "gymnastics": 0.1,
+            "power": 0.2,
+            "strength": 0.1875
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:toes-to-bar",
+          "kind": "movement",
+          "key": "toes-to-bar",
+          "name": "Toes-to-bar",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-08-03",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "close",
+            "band": [
+              30,
+              50
+            ],
+            "point": 40
+          },
+          "z": -0.2533471028599986,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.44999999999999996,
+            "stamina": 0.2,
+            "strength": 0.2
+          },
+          "precision": {
+            "coordination": 0.29032258064516125,
+            "stamina": 0.2,
+            "strength": 0.125
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        }
+      ],
+      "domains": {
+        "strength": {
+          "key": "strength",
+          "label": "Strength",
+          "group": "skills",
+          "theta": -0.3477330499470514,
+          "variance": 0.08094696659827895,
+          "sd": 0.2845118039700268,
+          "percentile": 36.4020402396363,
+          "range": [
+            26.361338796098483,
+            47.47950937051405
+          ],
+          "confidence": "high",
+          "modelOnly": false,
+          "precision": 11.353767435940725,
+          "contributors": [
+            {
+              "itemId": "lift:back-squat",
+              "name": "Back squat",
+              "precision": 3.74375400384369,
+              "share": 0.3297367173465887,
+              "percentile": 45,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:deadlift",
+              "name": "Deadlift",
+              "precision": 3.3407079749259077,
+              "share": 0.29423783724429536,
+              "percentile": 41.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:bench-press",
+              "name": "Bench press",
+              "precision": 2.2917647058823527,
+              "share": 0.20185059442275488,
+              "percentile": 15.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 0.6161307327358989,
+              "share": 0.05426663318692937,
+              "percentile": 40,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 0.3614100185528757,
+              "share": 0.031831726393198825,
+              "percentile": 27.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.25,
+              "share": 0.022019122851558222,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.21875,
+              "share": 0.01926673249511344,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.21875,
+              "share": 0.01926673249511344,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1875,
+              "share": 0.016514342138668665,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.125,
+              "share": 0.011009561425779111,
+              "percentile": 40,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "power": {
+          "key": "power",
+          "label": "Power",
+          "group": "skills",
+          "theta": -0.2422041449912021,
+          "variance": 0.15059367408973198,
+          "sd": 0.3880640077226075,
+          "percentile": 40.4311043067502,
+          "range": [
+            26.425952038800567,
+            55.798401212806795
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 5.640385169194724,
+          "contributors": [
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 1.8483921982076965,
+              "share": 0.32770673327466937,
+              "percentile": 40,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 1.8070500927643784,
+              "share": 0.32037707329522147,
+              "percentile": 27.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.6503811696622336,
+              "share": 0.11530793556694077,
+              "percentile": 56.4,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.35872567675403594,
+              "share": 0.06359950003294741,
+              "percentile": 34.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.3383706791731805,
+              "share": 0.05999070436203731,
+              "percentile": 69.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.3374653526331998,
+              "share": 0.05983019643344315,
+              "percentile": 38.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.2,
+              "share": 0.03545857135649372,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.1,
+              "share": 0.01772928567824686,
+              "percentile": 65,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "stamina": {
+          "key": "stamina",
+          "label": "Stamina",
+          "group": "skills",
+          "theta": -0.0004226899217038476,
+          "variance": 0.17571152030181436,
+          "sd": 0.4191795800153132,
+          "percentile": 49.98313695543825,
+          "range": [
+            33.7388055501468,
+            66.23030520948497
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.691146478513931,
+          "contributors": [
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.8968141918850898,
+              "share": 0.19117164556524016,
+              "percentile": 34.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.712995949441218,
+              "share": 0.1519875690743901,
+              "percentile": 61,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.676741358346361,
+              "share": 0.14425926827182342,
+              "percentile": 69.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.6503811696622336,
+              "share": 0.1386401325648357,
+              "percentile": 56.4,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.6167484565458287,
+              "share": 0.13147073095470752,
+              "percentile": 49.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.3374653526331998,
+              "share": 0.07193664793432385,
+              "percentile": 38.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.25,
+              "share": 0.053291876760837235,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.04263350140866979,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2,
+              "share": 0.04263350140866979,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.15,
+              "share": 0.03197512605650234,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "cardio": {
+          "key": "cardio",
+          "label": "Cardio endurance",
+          "group": "skills",
+          "theta": 0.07732328819744234,
+          "variance": 0.21096396047375335,
+          "sd": 0.4593081323836465,
+          "percentile": 53.081688515740154,
+          "range": [
+            35.12363593622984,
+            70.42389025838935
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 3.740146126164582,
+          "contributors": [
+            {
+              "itemId": "benchmark:run-5k",
+              "name": "Run 5 km",
+              "precision": 1.083988722362368,
+              "share": 0.28982523297130347,
+              "percentile": 62.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.712995949441218,
+              "share": 0.19063317993203008,
+              "percentile": 61,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.6167484565458287,
+              "share": 0.16489956160570854,
+              "percentile": 49.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.5380885151310538,
+              "share": 0.14386831342411985,
+              "percentile": 34.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.44995380351093317,
+              "share": 0.12030380320256324,
+              "percentile": 38.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.3383706791731805,
+              "share": 0.09046990886427488,
+              "percentile": 69.7,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "coordination": {
+          "key": "coordination",
+          "label": "Coordination & accuracy",
+          "group": "skills",
+          "theta": -0.22701659708180685,
+          "variance": 0.19866077608740085,
+          "sd": 0.4457137826984946,
+          "percentile": 41.0205461317294,
+          "range": [
+            25.055935198237272,
+            58.65569913454627
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.033706299224613,
+          "contributors": [
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 1.4456400742115028,
+              "share": 0.3583900182542774,
+              "percentile": 27.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 0.6161307327358989,
+              "share": 0.15274556128549466,
+              "percentile": 40,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.3383706791731805,
+              "share": 0.08388579982588829,
+              "percentile": 69.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.3251905848311168,
+              "share": 0.08061830998792034,
+              "percentile": 56.4,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.30837422827291433,
+              "share": 0.07644935089403812,
+              "percentile": 49.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.29032258064516125,
+              "share": 0.07197414960553006,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.25806451612903225,
+              "share": 0.06397702187158227,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.19354838709677422,
+              "share": 0.04798276640368671,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.19354838709677422,
+              "share": 0.04798276640368671,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.06451612903225806,
+              "share": 0.01599425546789557,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "gymnastics": {
+          "key": "gymnastics",
+          "label": "Gymnastics (balance, agility)",
+          "group": "skills",
+          "theta": -0.22482991674114083,
+          "variance": 0.6666666666666666,
+          "sd": 0.816496580927726,
+          "percentile": 41.10558375839135,
+          "range": [
+            14.886204675055303,
+            72.29631331473902
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.5,
+          "contributors": [
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.2,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1,
+              "share": 0.2,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "phosphagen": {
+          "key": "phosphagen",
+          "label": "Phosphagen (under ~10 s)",
+          "group": "energy",
+          "theta": -0.3792698381927124,
+          "variance": 0.058578943254987914,
+          "sd": 0.24203087252453542,
+          "percentile": 35.224380465074425,
+          "range": [
+            26.720083809450358,
+            44.54209276202647
+          ],
+          "confidence": "high",
+          "modelOnly": false,
+          "precision": 16.0709805338602,
+          "contributors": [
+            {
+              "itemId": "lift:back-squat",
+              "name": "Back squat",
+              "precision": 3.74375400384369,
+              "share": 0.2329511877608162,
+              "percentile": 45,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 3.614100185528757,
+              "share": 0.22488361415871,
+              "percentile": 27.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:deadlift",
+              "name": "Deadlift",
+              "precision": 3.3407079749259077,
+              "share": 0.20787206903071767,
+              "percentile": 41.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 3.0806536636794943,
+              "share": 0.19169046077735064,
+              "percentile": 40,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:bench-press",
+              "name": "Bench press",
+              "precision": 2.2917647058823527,
+              "share": 0.1426026682724055,
+              "percentile": 15.3,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "glycolytic": {
+          "key": "glycolytic",
+          "label": "Glycolytic (up to a few min)",
+          "group": "energy",
+          "theta": 0.0634620819609714,
+          "variance": 0.14375554359445805,
+          "sd": 0.37915108280797255,
+          "percentile": 52.53007934035397,
+          "range": [
+            37.61193570094266,
+            67.09771903171364
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 5.956253477229738,
+          "contributors": [
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 1.6918533958659023,
+              "share": 0.28404657429938424,
+              "percentile": 69.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 1.625952924155584,
+              "share": 0.27298249316814116,
+              "percentile": 56.4,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 1.124884508777333,
+              "share": 0.18885772962444813,
+              "percentile": 38.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.8968141918850898,
+              "share": 0.15056682784128245,
+              "percentile": 34.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.6167484565458287,
+              "share": 0.10354637506674401,
+              "percentile": 49.7,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "oxidative": {
+          "key": "oxidative",
+          "label": "Oxidative (several min+)",
+          "group": "energy",
+          "theta": 0.07017717396671913,
+          "variance": 0.18754978868010105,
+          "sd": 0.43307018909190814,
+          "percentile": 52.79737481972211,
+          "range": [
+            35.8342464468105,
+            69.2604818731741
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.331917497948637,
+          "contributors": [
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 1.425991898882436,
+              "share": 0.32918260783076064,
+              "percentile": 61,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-5k",
+              "name": "Run 5 km",
+              "precision": 1.083988722362368,
+              "share": 0.25023300256195713,
+              "percentile": 62.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.9251226848187429,
+              "share": 0.21355962694507255,
+              "percentile": 49.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.8968141918850898,
+              "share": 0.2070247626622097,
+              "percentile": 34.3,
+              "modelEstimate": false
+            }
+          ]
+        }
+      },
+      "overall": {
+        "status": "ok",
+        "low": 30,
+        "high": 55,
+        "domains": [
+          "strength",
+          "power",
+          "stamina",
+          "cardio",
+          "coordination"
+        ],
+        "text": "About the 30th–55th percentile of women 35–39 in the groups we compare you with."
+      },
+      "roomToGrow": {
+        "status": "close_together",
+        "domain": "strength",
+        "label": "Strength",
+        "percentile": 36,
+        "heading": "Your areas are close together.",
+        "text": "The lowest right now is Strength (~36th)."
+      },
+      "addData": null,
+      "tables": {
+        "used": [
+          {
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "source_id": "kaggle-crossfit-athletes"
+          },
+          {
+            "table_id": "opl-raw-sbd",
+            "version": "2026.12",
+            "source_id": "openpowerlifting"
+          },
+          {
+            "table_id": "recreational-5k",
+            "version": "2026.12",
+            "source_id": "vickers-vertosick-2016"
+          }
+        ],
+        "failed": [],
+        "pending": []
+      }
+    },
+    "male-60plus-no-bw": {
+      "status": "ok",
+      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.",
+      "items": [
+        {
+          "id": "lift:back-squat",
+          "kind": "lift",
+          "key": "back-squat",
+          "name": "Back squat",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 185,
+          "valueText": "185 lb",
+          "reps": 1,
+          "date": "2026-11-16",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 5,
+            "n": 191,
+            "level": "age",
+            "ageGroup": "55+",
+            "bwBand": null,
+            "clamped": "below_range",
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55 and over · CrossFit Games athletes (2015 profiles) · n = 191",
+            "matchNotes": [
+              "Compared with men 55 and over: this dataset has too few men 60 and over for their own group.",
+              "Add your bodyweight to compare with people your size."
+            ],
+            "headline": "Ahead of fewer than 5%"
+          },
+          "fallbackFrom": null,
+          "context": [
+            {
+              "table_id": "opl-raw-sbd",
+              "status": "ok",
+              "comparison": {
+                "percentile": 10.7,
+                "n": 5160,
+                "level": "age",
+                "ageGroup": "60+",
+                "bwBand": null,
+                "clamped": null,
+                "source_id": "openpowerlifting",
+                "table_id": "opl-raw-sbd",
+                "version": "2026.12",
+                "populationLabel": "Raw powerlifters, not CrossFitters",
+                "comparedWith": "men 60 and over · Raw powerlifters, not CrossFitters · n = 5,160",
+                "matchNotes": [
+                  "Add your bodyweight to compare with people your size."
+                ],
+                "headline": "11th percentile"
+              },
+              "text": "Among raw powerlifters, not CrossFitters: 11th percentile"
+            }
+          ],
+          "modelEstimate": null,
+          "z": -1.6448536251336814,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.017111567419575632,
+            "total": 0.26711156741957565
+          },
+          "weights": {
+            "strength": 1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "strength": 3.74375400384369,
+            "phosphagen": 3.74375400384369
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:bench-press",
+          "kind": "lift",
+          "key": "bench-press",
+          "name": "Bench press",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 105,
+          "valueText": "105 lb",
+          "reps": 1,
+          "date": "2026-09-21",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 2,
+            "n": 5163,
+            "level": "age",
+            "ageGroup": "60+",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "openpowerlifting",
+            "table_id": "opl-raw-sbd",
+            "version": "2026.12",
+            "populationLabel": "Raw powerlifters, not CrossFitters",
+            "comparedWith": "men 60 and over · Raw powerlifters, not CrossFitters · n = 5,163",
+            "matchNotes": [
+              "Add your bodyweight to compare with people your size."
+            ],
+            "headline": "2nd percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -2.0537489090030348,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.055441478439425054,
+            "total": 0.30544147843942504
+          },
+          "weights": {
+            "strength": 1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "strength": 2.2917647058823527,
+            "phosphagen": 2.2917647058823527
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:clean-and-jerk",
+          "kind": "lift",
+          "key": "clean-and-jerk",
+          "name": "Clean and jerk",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 125,
+          "valueText": "125 lb",
+          "reps": 1,
+          "date": "2026-08-24",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 5,
+            "n": 166,
+            "level": "age",
+            "ageGroup": "55+",
+            "bwBand": null,
+            "clamped": "below_range",
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55 and over · CrossFit Games athletes (2015 profiles) · n = 166",
+            "matchNotes": [
+              "Compared with men 55 and over: this dataset has too few men 60 and over for their own group.",
+              "Add your bodyweight to compare with people your size."
+            ],
+            "headline": "Ahead of fewer than 5%"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -1.6448536251336814,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.07460643394934977,
+            "total": 0.32460643394934974
+          },
+          "weights": {
+            "power": 0.6,
+            "strength": 0.2,
+            "coordination": 0.2,
+            "phosphagen": 1
+          },
+          "precision": {
+            "power": 1.8483921982076965,
+            "strength": 0.6161307327358989,
+            "coordination": 0.6161307327358989,
+            "phosphagen": 3.0806536636794943
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:deadlift",
+          "kind": "lift",
+          "key": "deadlift",
+          "name": "Deadlift",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 236.50000000000003,
+          "valueText": "236.5 lb",
+          "reps": 3,
+          "date": "2026-10-19",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 5,
+            "n": 199,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": "below_range",
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 199",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you.",
+              "Add your bodyweight to compare with people your size."
+            ],
+            "headline": "Ahead of fewer than 5%"
+          },
+          "fallbackFrom": null,
+          "context": [
+            {
+              "table_id": "opl-raw-sbd",
+              "status": "ok",
+              "comparison": {
+                "percentile": 6.4,
+                "n": 5162,
+                "level": "age",
+                "ageGroup": "60+",
+                "bwBand": null,
+                "clamped": null,
+                "source_id": "openpowerlifting",
+                "table_id": "opl-raw-sbd",
+                "version": "2026.12",
+                "populationLabel": "Raw powerlifters, not CrossFitters",
+                "comparedWith": "men 60 and over · Raw powerlifters, not CrossFitters · n = 5,162",
+                "matchNotes": [
+                  "Add your bodyweight to compare with people your size."
+                ],
+                "headline": "6th percentile"
+              },
+              "text": "Among raw powerlifters, not CrossFitters: 6th percentile"
+            }
+          ],
+          "modelEstimate": null,
+          "z": -1.6448536251336814,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0.01306122448979592,
+            "drift": 0.03627652292950034,
+            "total": 0.29933774741929625
+          },
+          "weights": {
+            "strength": 1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "strength": 2.8396017786870216,
+            "phosphagen": 2.8396017786870216
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:front-squat",
+          "kind": "lift",
+          "key": "front-squat",
+          "name": "Front squat",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for this lift yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:power-snatch",
+          "kind": "lift",
+          "key": "power-snatch",
+          "name": "Power snatch",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for this lift yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": []
+        },
+        {
+          "id": "lift:snatch",
+          "kind": "lift",
+          "key": "snatch",
+          "name": "Snatch",
+          "metricClass": "lift",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 85,
+          "valueText": "85 lb",
+          "reps": 1,
+          "date": "2026-11-02",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 5,
+            "n": 152,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": "below_range",
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 152",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you.",
+              "Add your bodyweight to compare with people your size."
+            ],
+            "headline": "Ahead of fewer than 5%"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -1.6448536251336814,
+          "variance": {
+            "base": 0.25,
+            "e1rm": 0,
+            "drift": 0.026694045174537988,
+            "total": 0.276694045174538
+          },
+          "weights": {
+            "power": 0.5,
+            "coordination": 0.4,
+            "strength": 0.1,
+            "phosphagen": 1
+          },
+          "precision": {
+            "power": 1.5359925788497217,
+            "coordination": 1.2287940630797773,
+            "strength": 0.30719851576994434,
+            "phosphagen": 3.0719851576994435
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:cindy",
+          "kind": "benchmark",
+          "key": "cindy",
+          "name": "Cindy",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for this benchmark yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": [
+            {
+              "date": "2026-03-16",
+              "score": "18+5",
+              "reason": "no_reference"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:fight-gone-bad",
+          "kind": "benchmark",
+          "key": "fight-gone-bad",
+          "name": "Fight Gone Bad",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 245,
+          "valueText": "245 reps",
+          "reps": null,
+          "date": "2026-11-30",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 33.9,
+            "n": 77,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 77",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "34th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.41519385079035487,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.007529089664613279,
+            "total": 0.5575290896646133
+          },
+          "weights": {
+            "stamina": 0.5,
+            "cardio": 0.3,
+            "power": 0.2,
+            "glycolytic": 0.5,
+            "oxidative": 0.5
+          },
+          "precision": {
+            "stamina": 0.7622920631023263,
+            "cardio": 0.45737523786139583,
+            "power": 0.30491682524093056,
+            "glycolytic": 0.7622920631023263,
+            "oxidative": 0.7622920631023263
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:filthy-fifty",
+          "kind": "benchmark",
+          "key": "filthy-fifty",
+          "name": "Filthy Fifty",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 1590,
+          "valueText": "26:30",
+          "reps": null,
+          "date": "2026-05-04",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 71.9,
+            "n": 46,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 46",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "72nd percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": 0.5798733930321686,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.1512662559890486,
+            "total": 0.7012662559890487
+          },
+          "weights": {
+            "stamina": 0.5,
+            "cardio": 0.5,
+            "oxidative": 1
+          },
+          "precision": {
+            "stamina": 0.6060465570250353,
+            "cardio": 0.6060465570250353,
+            "oxidative": 1.2120931140500706
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:fran",
+          "kind": "benchmark",
+          "key": "fran",
+          "name": "Fran",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 305,
+          "valueText": "5:05",
+          "reps": null,
+          "date": "2026-10-12",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 78.8,
+            "n": 100,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 100",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "79th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": 0.799500942231979,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.04106776180698152,
+            "total": 0.5910677618069815
+          },
+          "weights": {
+            "stamina": 0.4,
+            "power": 0.2,
+            "coordination": 0.2,
+            "cardio": 0.2,
+            "glycolytic": 1
+          },
+          "precision": {
+            "stamina": 0.5752301545944069,
+            "power": 0.2876150772972034,
+            "coordination": 0.2876150772972034,
+            "cardio": 0.2876150772972034,
+            "glycolytic": 1.438075386486017
+          },
+          "badge": "reference",
+          "excludedResults": [
+            {
+              "date": "2026-06-01",
+              "score": "4:10",
+              "reason": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:grace",
+          "kind": "benchmark",
+          "key": "grace",
+          "name": "Grace",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 220,
+          "valueText": "3:40",
+          "reps": null,
+          "date": "2026-09-07",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 67.6,
+            "n": 73,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 73",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "68th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": 0.4565423840903469,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.0650239561943874,
+            "total": 0.6150239561943874
+          },
+          "weights": {
+            "power": 0.4,
+            "stamina": 0.4,
+            "coordination": 0.2,
+            "glycolytic": 1
+          },
+          "precision": {
+            "power": 0.5528239942128986,
+            "stamina": 0.5528239942128986,
+            "coordination": 0.2764119971064493,
+            "glycolytic": 1.3820599855322464
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "benchmark:helen",
+          "kind": "benchmark",
+          "key": "helen",
+          "name": "Helen",
+          "metricClass": "benchmark",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 680,
+          "valueText": "11:20",
+          "reps": null,
+          "date": "2026-07-20",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 39,
+            "n": 74,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 74",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "39th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.2793190341322942,
+          "variance": {
+            "base": 0.55,
+            "e1rm": 0,
+            "drift": 0.09856262833675565,
+            "total": 0.6485626283367557
+          },
+          "weights": {
+            "cardio": 0.4,
+            "stamina": 0.4,
+            "coordination": 0.2,
+            "glycolytic": 0.4,
+            "oxidative": 0.6
+          },
+          "precision": {
+            "cardio": 0.5242361880639544,
+            "stamina": 0.5242361880639544,
+            "coordination": 0.2621180940319772,
+            "glycolytic": 0.5242361880639544,
+            "oxidative": 0.7863542820959315
+          },
+          "badge": "reference",
+          "excludedResults": [
+            {
+              "date": "2026-10-26",
+              "score": "10:30",
+              "reason": "modified"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:row-2000m",
+          "kind": "benchmark",
+          "key": "row-2000m",
+          "name": "Row 2000 m",
+          "metricClass": null,
+          "status": "not_eligible",
+          "reason": "no_reference",
+          "message": "No population data for rowing, ski or bike yet.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {},
+          "precision": {},
+          "badge": "history",
+          "excludedResults": [
+            {
+              "date": "2026-04-13",
+              "score": "8:05",
+              "reason": "no_reference"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:run-400m",
+          "kind": "benchmark",
+          "key": "run-400m",
+          "name": "Run 400 m",
+          "metricClass": "run",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 92,
+          "valueText": "1:32",
+          "reps": null,
+          "date": "2026-08-03",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 18.6,
+            "n": 56,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 56",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "19th percentile"
+          },
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": -0.8927333238874923,
+          "variance": {
+            "base": 0.8,
+            "e1rm": 0,
+            "drift": 0.08898015058179329,
+            "total": 0.8889801505817934
+          },
+          "weights": {
+            "cardio": 0.4,
+            "stamina": 0.3,
+            "power": 0.3,
+            "glycolytic": 1
+          },
+          "precision": {
+            "cardio": 0.3824607329842932,
+            "stamina": 0.28684554973821985,
+            "power": 0.28684554973821985,
+            "glycolytic": 0.9561518324607329
+          },
+          "badge": "reference",
+          "excludedResults": [
+            {
+              "date": "2026-08-10",
+              "score": "1:25",
+              "reason": "interval"
+            }
+          ]
+        },
+        {
+          "id": "benchmark:run-5k",
+          "kind": "benchmark",
+          "key": "run-5k",
+          "name": "Run 5 km",
+          "metricClass": "run",
+          "status": "ok",
+          "reason": null,
+          "message": null,
+          "value": 1480,
+          "valueText": "24:40",
+          "reps": null,
+          "date": "2026-06-15",
+          "lowerBound": false,
+          "comparison": {
+            "percentile": 51.7,
+            "n": 81,
+            "level": "nearest_age",
+            "ageGroup": "55-59",
+            "bwBand": null,
+            "clamped": null,
+            "source_id": "kaggle-crossfit-athletes",
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "populationLabel": "CrossFit Games athletes (2015 profiles)",
+            "comparedWith": "men 55–59 · CrossFit Games athletes (2015 profiles) · n = 81",
+            "matchNotes": [
+              "Compared with men 55–59, the oldest group in this dataset: it has no row for men 60 and over. That group is a little younger, so if anything this understates you."
+            ],
+            "headline": "52nd percentile"
+          },
+          "fallbackFrom": null,
+          "context": [
+            {
+              "table_id": "recreational-5k",
+              "status": "ok",
+              "comparison": {
+                "percentile": 58.4,
+                "n": 33,
+                "level": "age",
+                "ageGroup": "60+",
+                "bwBand": null,
+                "clamped": null,
+                "source_id": "vickers-vertosick-2016",
+                "table_id": "recreational-5k",
+                "version": "2026.12",
+                "populationLabel": "Recreational runners who race",
+                "comparedWith": "men 60 and over · Recreational runners who race · n = 33",
+                "matchNotes": [],
+                "headline": "58th percentile"
+              },
+              "text": "Among recreational runners who race: 58th percentile"
+            }
+          ],
+          "modelEstimate": null,
+          "z": 0.04262558521956053,
+          "variance": {
+            "base": 0.8,
+            "e1rm": 0,
+            "drift": 0.12251882272416154,
+            "total": 0.9225188227241616
+          },
+          "weights": {
+            "cardio": 1,
+            "oxidative": 1
+          },
+          "precision": {
+            "cardio": 0.9213904140080129,
+            "oxidative": 0.9213904140080129
+          },
+          "badge": "reference",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:double-under",
+          "kind": "movement",
+          "key": "double-under",
+          "name": "Double-under",
+          "metricClass": "model_estimate",
+          "status": "not_eligible",
+          "reason": "not_enough_evidence",
+          "message": "Not enough evidence yet. Add more results for this movement.",
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": null,
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": null,
+          "z": null,
+          "variance": null,
+          "weights": {
+            "coordination": 0.44999999999999996,
+            "gymnastics": 0.1,
+            "cardio": 0.15,
+            "power": 0.05,
+            "stamina": 0.15
+          },
+          "precision": {},
+          "badge": "history",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:handstand-push-up",
+          "kind": "movement",
+          "key": "handstand-push-up",
+          "name": "Handstand push-up",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-11-09",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "building",
+            "band": [
+              15,
+              35
+            ],
+            "point": 25
+          },
+          "z": -0.6744897502234225,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.30000000000000004,
+            "gymnastics": 0.2,
+            "stamina": 0.15,
+            "strength": 0.35
+          },
+          "precision": {
+            "coordination": 0.19354838709677422,
+            "gymnastics": 0.2,
+            "stamina": 0.15,
+            "strength": 0.21875
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:pull-up",
+          "kind": "movement",
+          "key": "pull-up",
+          "name": "Pull-up",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-12-01",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "rx_reliable",
+            "band": [
+              55,
+              75
+            ],
+            "point": 65
+          },
+          "z": 0.3853204662702544,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.30000000000000004,
+            "power": 0.1,
+            "stamina": 0.25,
+            "strength": 0.35
+          },
+          "precision": {
+            "coordination": 0.19354838709677422,
+            "power": 0.1,
+            "stamina": 0.25,
+            "strength": 0.21875
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:ring-dip",
+          "kind": "movement",
+          "key": "ring-dip",
+          "name": "Ring dip",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2025-06-02",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "building",
+            "band": [
+              15,
+              35
+            ],
+            "point": 25
+          },
+          "z": -0.6744897502234225,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "gymnastics": 0.2,
+            "coordination": 0.1,
+            "stamina": 0.2,
+            "strength": 0.4
+          },
+          "precision": {
+            "gymnastics": 0.2,
+            "coordination": 0.06451612903225806,
+            "stamina": 0.2,
+            "strength": 0.25
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:ring-muscle-up",
+          "kind": "movement",
+          "key": "ring-muscle-up",
+          "name": "Ring muscle-up",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-08-24",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "building",
+            "band": [
+              15,
+              35
+            ],
+            "point": 25
+          },
+          "z": -0.6744897502234225,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.4,
+            "gymnastics": 0.1,
+            "power": 0.2,
+            "strength": 0.3
+          },
+          "precision": {
+            "coordination": 0.25806451612903225,
+            "gymnastics": 0.1,
+            "power": 0.2,
+            "strength": 0.1875
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        },
+        {
+          "id": "movement:toes-to-bar",
+          "kind": "movement",
+          "key": "toes-to-bar",
+          "name": "Toes-to-bar",
+          "metricClass": "model_estimate",
+          "status": "estimate",
+          "reason": null,
+          "message": null,
+          "value": null,
+          "valueText": null,
+          "reps": null,
+          "date": "2026-08-03",
+          "lowerBound": false,
+          "comparison": null,
+          "fallbackFrom": null,
+          "context": [],
+          "modelEstimate": {
+            "tier": "close",
+            "band": [
+              30,
+              50
+            ],
+            "point": 40
+          },
+          "z": -0.2533471028599986,
+          "variance": {
+            "base": 1,
+            "e1rm": 0,
+            "drift": 0,
+            "total": 1
+          },
+          "weights": {
+            "coordination": 0.44999999999999996,
+            "stamina": 0.2,
+            "strength": 0.2
+          },
+          "precision": {
+            "coordination": 0.29032258064516125,
+            "stamina": 0.2,
+            "strength": 0.125
+          },
+          "badge": "estimate",
+          "excludedResults": []
+        }
+      ],
+      "domains": {
+        "strength": {
+          "key": "strength",
+          "label": "Strength",
+          "group": "skills",
+          "theta": -1.47850956471805,
+          "variance": 0.08475689792285743,
+          "sd": 0.291130379594534,
+          "percentile": 6.963575516997561,
+          "range": [
+            3.8393523861090517,
+            11.753910642739196
+          ],
+          "confidence": "high",
+          "modelOnly": false,
+          "precision": 10.798449736918908,
+          "contributors": [
+            {
+              "itemId": "lift:back-squat",
+              "name": "Back squat",
+              "precision": 3.74375400384369,
+              "share": 0.34669365464971685,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:deadlift",
+              "name": "Deadlift",
+              "precision": 2.8396017786870216,
+              "share": 0.26296383720513916,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:bench-press",
+              "name": "Bench press",
+              "precision": 2.2917647058823527,
+              "share": 0.21223089996400313,
+              "percentile": 2,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 0.6161307327358989,
+              "share": 0.057057332093643456,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 0.30719851576994434,
+              "share": 0.028448390579590404,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.25,
+              "share": 0.02315147137697673,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.21875,
+              "share": 0.02025753745485464,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.21875,
+              "share": 0.02025753745485464,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1875,
+              "share": 0.017363603532732547,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.125,
+              "share": 0.011575735688488365,
+              "percentile": 40,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "power": {
+          "key": "power",
+          "label": "Power",
+          "group": "skills",
+          "theta": -0.9095798427059473,
+          "variance": 0.16348988855096286,
+          "sd": 0.4043388288934948,
+          "percentile": 18.152204092006663,
+          "range": [
+            9.443685416191839,
+            30.669477920225003
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 5.116586223546671,
+          "contributors": [
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 1.8483921982076965,
+              "share": 0.3612549691240118,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 1.5359925788497217,
+              "share": 0.30019870901051987,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.5528239942128986,
+              "share": 0.10804547603806369,
+              "percentile": 67.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.30491682524093056,
+              "share": 0.059593801788718995,
+              "percentile": 33.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2876150772972034,
+              "share": 0.05621229951595283,
+              "percentile": 78.8,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.28684554973821985,
+              "share": 0.056061900885818895,
+              "percentile": 18.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.2,
+              "share": 0.0390885624246093,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.1,
+              "share": 0.01954428121230465,
+              "percentile": 65,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "stamina": {
+          "key": "stamina",
+          "label": "Stamina",
+          "group": "skills",
+          "theta": 0.030210525299041415,
+          "variance": 0.19579148142217526,
+          "sd": 0.4424833120267648,
+          "percentile": 51.20504762313261,
+          "range": [
+            34.00697902219112,
+            68.1784174725054
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.107474506736842,
+          "contributors": [
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.7622920631023263,
+              "share": 0.18558655978316094,
+              "percentile": 33.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.6060465570250353,
+              "share": 0.14754724734895686,
+              "percentile": 71.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.5752301545944069,
+              "share": 0.1400447291032355,
+              "percentile": 78.8,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.5528239942128986,
+              "share": 0.13458975662689782,
+              "percentile": 67.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.5242361880639544,
+              "share": 0.1276298093157079,
+              "percentile": 39,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.28684554973821985,
+              "share": 0.0698350164481246,
+              "percentile": 18.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.25,
+              "share": 0.06086465042934886,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.048691720343479086,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2,
+              "share": 0.048691720343479086,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.15,
+              "share": 0.03651879025760931,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "cardio": {
+          "key": "cardio",
+          "label": "Cardio endurance",
+          "group": "skills",
+          "theta": -0.013665630951104709,
+          "variance": 0.239284584618855,
+          "sd": 0.48916723583949795,
+          "percentile": 49.45483416878891,
+          "range": [
+            30.754088892688735,
+            68.27852434051775
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 3.1791242072398953,
+          "contributors": [
+            {
+              "itemId": "benchmark:run-5k",
+              "name": "Run 5 km",
+              "precision": 0.9213904140080129,
+              "share": 0.2898252329713034,
+              "percentile": 51.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.6060465570250353,
+              "share": 0.19063317993203002,
+              "percentile": 71.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.5242361880639544,
+              "share": 0.16489956160570854,
+              "percentile": 39,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.45737523786139583,
+              "share": 0.14386831342411985,
+              "percentile": 33.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.3824607329842932,
+              "share": 0.12030380320256322,
+              "percentile": 18.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2876150772972034,
+              "share": 0.09046990886427488,
+              "percentile": 78.8,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "coordination": {
+          "key": "coordination",
+          "label": "Coordination & accuracy",
+          "group": "skills",
+          "theta": -0.6634029225865902,
+          "variance": 0.21408371265110845,
+          "sd": 0.46269181173985396,
+          "percentile": 25.353620246080943,
+          "range": [
+            13.006276252552261,
+            42.046226100415254
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 3.6710699642513056,
+          "contributors": [
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 1.2287940630797773,
+              "share": 0.3347236841154519,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 0.6161307327358989,
+              "share": 0.16783410251936057,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.29032258064516125,
+              "share": 0.07908391381049883,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2876150772972034,
+              "share": 0.0783463894989702,
+              "percentile": 78.8,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.2764119971064493,
+              "share": 0.07529466880177589,
+              "percentile": 67.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.2621180940319772,
+              "share": 0.07140100749494561,
+              "percentile": 39,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.25806451612903225,
+              "share": 0.07029681227599896,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.19354838709677422,
+              "share": 0.05272260920699923,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.19354838709677422,
+              "share": 0.05272260920699923,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.06451612903225806,
+              "share": 0.01757420306899974,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "gymnastics": {
+          "key": "gymnastics",
+          "label": "Gymnastics (balance, agility)",
+          "group": "skills",
+          "theta": -0.22482991674114083,
+          "variance": 0.6666666666666666,
+          "sd": 0.816496580927726,
+          "percentile": 41.10558375839135,
+          "range": [
+            14.886204675055303,
+            72.29631331473902
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.5,
+          "contributors": [
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.2,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1,
+              "share": 0.2,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "phosphagen": {
+          "key": "phosphagen",
+          "label": "Phosphagen (under ~10 s)",
+          "group": "energy",
+          "theta": -1.6006951229076247,
+          "variance": 0.062391753000000424,
+          "sd": 0.2497834121794328,
+          "percentile": 5.472223034666312,
+          "range": [
+            3.212224403384345,
+            8.836192108635776
+          ],
+          "confidence": "high",
+          "modelOnly": false,
+          "precision": 15.027759309792003,
+          "contributors": [
+            {
+              "itemId": "lift:back-squat",
+              "name": "Back squat",
+              "precision": 3.74375400384369,
+              "share": 0.2491225688851884,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:clean-and-jerk",
+              "name": "Clean and jerk",
+              "precision": 3.0806536636794943,
+              "share": 0.20499753823393738,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:snatch",
+              "name": "Snatch",
+              "precision": 3.0719851576994435,
+              "share": 0.2044207053341449,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:deadlift",
+              "name": "Deadlift",
+              "precision": 2.8396017786870216,
+              "share": 0.18895709733897276,
+              "percentile": 5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "lift:bench-press",
+              "name": "Bench press",
+              "precision": 2.2917647058823527,
+              "share": 0.1525020902077565,
+              "percentile": 2,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "glycolytic": {
+          "key": "glycolytic",
+          "label": "Glycolytic (up to a few min)",
+          "group": "energy",
+          "theta": 0.0765642405406449,
+          "variance": 0.16493987114004416,
+          "sd": 0.4061278999773891,
+          "percentile": 53.051496423466446,
+          "range": [
+            37.08649109158786,
+            68.53428197970348
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 5.062815455645277,
+          "contributors": [
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 1.438075386486017,
+              "share": 0.28404657429938424,
+              "percentile": 78.8,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 1.3820599855322464,
+              "share": 0.2729824931681412,
+              "percentile": 67.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.9561518324607329,
+              "share": 0.18885772962444813,
+              "percentile": 18.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.7622920631023263,
+              "share": 0.15056682784128245,
+              "percentile": 33.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.5242361880639544,
+              "share": 0.10354637506674404,
+              "percentile": 39,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "oxidative": {
+          "key": "oxidative",
+          "label": "Oxidative (several min+)",
+          "group": "energy",
+          "theta": 0.04399550252489125,
+          "variance": 0.21357801408112523,
+          "sd": 0.4621450141255721,
+          "percentile": 51.75460700154695,
+          "range": [
+            33.79189447862536,
+            69.36210001111809
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 3.6821298732563412,
+          "contributors": [
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 1.2120931140500706,
+              "share": 0.32918260783076064,
+              "percentile": 71.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-5k",
+              "name": "Run 5 km",
+              "precision": 0.9213904140080129,
+              "share": 0.25023300256195713,
+              "percentile": 51.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.7863542820959315,
+              "share": 0.21355962694507255,
+              "percentile": 39,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.7622920631023263,
+              "share": 0.2070247626622097,
+              "percentile": 33.9,
+              "modelEstimate": false
+            }
+          ]
+        }
+      },
+      "overall": {
+        "status": "ok",
+        "low": 15,
+        "high": 30,
+        "domains": [
+          "strength",
+          "power",
+          "stamina",
+          "cardio",
+          "coordination"
+        ],
+        "text": "About the 15th–30th percentile of men 60 and over in the groups we compare you with."
+      },
+      "roomToGrow": {
+        "status": "stands_out",
+        "domain": "strength",
+        "label": "Strength",
+        "percentile": 7,
+        "namedItemId": "lift:bench-press",
+        "heading": "Most room to grow: Strength",
+        "text": "(~7th). Your bench press (105 lb) is the lowest result in it. That's where focused work will move your profile most."
+      },
+      "addData": null,
+      "tables": {
+        "used": [
+          {
+            "table_id": "crossfit-profiles-2015",
+            "version": "2026.12",
+            "source_id": "kaggle-crossfit-athletes"
+          },
+          {
+            "table_id": "opl-raw-sbd",
+            "version": "2026.12",
+            "source_id": "openpowerlifting"
+          },
+          {
+            "table_id": "recreational-5k",
+            "version": "2026.12",
+            "source_id": "vickers-vertosick-2016"
+          }
+        ],
+        "failed": [],
+        "pending": []
+      }
+    }
+  }
+}

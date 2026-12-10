@@ -1,9 +1,10 @@
 # Plan: Phase 2b, population layer
 
-**Status:** Waiting for decisions (2026-12-10).
+**Status:** Done (2026-12-10). What's true now is in the topic docs ([scoring-model.md](../scoring-model.md#population-layer-phase-2b), [product.md](../product.md#results-page-v2-profile), [reference-data.md](../reference-data.md#loading-in-the-browser)); this plan stays as the record of how it was built.
 
-- **Decided:** D-042 to D-046.
-- **Proposed, waiting for Sarah:** D-047 to D-054, D-059, D-060.
+- **Decided:** D-042 to D-046; D-047 to D-054, D-059 and D-060 (approved by Sarah on 2026-12-10).
+- **Proposed while building:** D-062 to D-066 (implementation details, built as the more conservative option).
+- **Out of scope (Phase 2c, still Proposed):** D-055 to D-058.
 - **Design:** [scoring-model.md § Population layer](../scoring-model.md#population-layer-phase-2b) (model) and [product.md § Results page](../product.md#results-page-v2-profile) (UI). This plan covers only scope, build order, tests and checks; the design isn't repeated here.
 
 ## Scope
@@ -123,6 +124,14 @@ All pure, under `tests/fitness-profile/` and `tests/reference-data/`. Tables are
 9. **Half 1 invariance:** step 0's golden files.
 10. **Purity:** the existing scan for clocks, `fetch` and `node:` extends to `population/`. Same inputs give the same output.
 11. **Lazy loading:** `tablesNeeded`.
+
+## How it went
+
+- Every step ran in order, with `npm test`, `npx tsc --noEmit` and `npm run lint` green after each.
+- Step 0's Half 1 goldens are unchanged by every later step.
+- The worked examples reproduce to 0.1 against one-decimal values; scoring-model.md now shows those (it had whole percentiles). research.md §3's "0.048 at 5 reps" was an arithmetic slip for 0.052 (corrected; no percentile changes).
+- Browser checks (step 7) ran headless in Chrome at 1280 px and 375 px, plus a check that the v1 test-week page's DOM is identical to `main`'s.
+- Extra tests beyond the list above: the v1 Radar/Tag markup snapshot, a server render of the results page, the methodology section, and a drift test for the two tables scoring-model.md repeats from the code.
 
 ## Open questions in this phase
 

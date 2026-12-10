@@ -4,8 +4,8 @@ What's next, in order, and what each phase needs. Status per phase is in the [RE
 
 ## Next
 
-1. **Phase 2b: population layer.** Waiting for decisions D-047 to D-054, D-059 and D-060. Plan: [plans/phase-2b-population-layer.md](plans/phase-2b-population-layer.md). Pure code with no database changes.
-2. **Phase 2c: anonymous athlete data and manual entry.** Waiting for decisions D-055 to D-058 (consent above all). Plan: [plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md). Needs a migration. 2c can go before 2b if saving data is the priority: they don't depend on each other.
+1. **Confirm the 2b implementation details** D-062 to D-066 (built as Proposed). Also: Half 1's prerequisite note "the data can't show how many unbroken" breaks the copy word list; rewording it is a deliberate Half 1 change (regenerate the Half 1 goldens in the same change).
+2. **Phase 2c: anonymous athlete data and manual entry.** Waiting for decisions D-055 to D-058 (consent above all). Plan: [plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md). Needs a migration.
 3. **Community percentiles.** Once stored data reaches `MIN_N` in some buckets:
    - a nightly aggregate in the reference-table format (source `shredstack-community`, quantile rows, n ≥ 10 for early reads, n ≥ 30 for full percentiles);
    - served as a cached, versioned static-shaped response;

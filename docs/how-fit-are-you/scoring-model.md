@@ -1,11 +1,11 @@
 # Scoring model
 
-**Status:** Half 1 **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). Population layer (Phase 2b) **waiting for decisions**: sections marked *Proposed* link to their entry in [decisions.md](decisions.md), and the evidence is in [research.md](research.md). v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
+**Status:** Half 1 and the population layer (Phase 2b) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md). v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
 
 ## Rules every part follows
 
 - **Pure and deterministic.** `score(profile, overrides, athlete, library, asOf)`: no `Date.now()`, no I/O, same input → same output. It runs in the browser. A purity test scans the module for clocks, `fetch` and `node:` imports.
-- **Every judgment constant lives in one config file**, labelled with its source or "ShredStack judgment": `score/config.ts` for Half 1, and `population/config.ts` (planned) for the population layer.
+- **Every judgment constant lives in one config file**, labelled with its source or "ShredStack judgment": `score/config.ts` for Half 1, and `population/config.ts` for the population layer (both under `src/lib/fitness-profile/`).
 - **Versioned.** `model_version`, `library_version` and the reference-table versions used are shown in "Data & confidence".
 - **What the model must never claim:**
   - "you can't do X" from missing data;
@@ -51,19 +51,23 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
    - Below by `SEI_BELOW_EXPECTED`: "strength fades under fatigue".
    - *Example (synthetic):* 5 × 12 back squats at 150 lb with a logged 1RM of 190 lb is 79% for 12 reps, against 71% expected for 12 reps fresh. That's 8 points above in whole percents (`SEI_COMPARE_WHOLE_PERCENT`), so the "retest" message shows.
 7. **Benchmarks and Open history:** history lists. An Rx, standard-version result is marked eligible for population comparison. Scaled is never compared with Rx.
-8. **Population outputs** are typed but `status: "awaiting_reference_data"` inside `score()`. They stay that way: the population layer is a separate function (below).
+8. **Population outputs** are typed but `status: "awaiting_reference_data"` inside `score()`. They stay that way: the population layer is a separate function (below). Golden snapshots in `tests/fixtures/fitness-profile/golden/half1-*.json`, taken before any 2b code, prove `score()` didn't change.
 
 ---
 
 ## Population layer (Phase 2b)
 
-`scoreProfile(…, tables) = { ...score(…), population: scorePopulation(…) }`. `score()` itself never changes behavior; golden snapshots taken before 2b prove it (see the [2b plan](plans/phase-2b-population-layer.md)).
+**Built.** Code: `src/lib/fitness-profile/population/` (`config.ts` constants, `items.ts` extraction and source choice, `model.ts` domain math, `copy.ts` every string, `index.ts`). Tests: `tests/fitness-profile/population-*.test.ts` and `golden-population.test.ts`.
+
+    scoreProfile(profile, overrides, athlete, library, asOf, tables) = { ...score(…), population: scorePopulation(score(…), library, tables, asOf) }
+
+`score()` itself never changes behavior. The tables arrive already loaded (see [reference-data.md](reference-data.md#loading-in-the-browser)); while one the profile needs is still loading, `population.status` is `"loading"` and no domain is scored (D-066). The output records the table ids and versions it used.
 
 ### Metric map
 
-*Decided (D-042, D-044).* Domain weights are ShredStack judgment.
+*Decided (D-042, D-044).* `METRIC_MAP` and `LIBRARY_DOMAIN_TO_RADAR` in `population/config.ts`. Domain weights are ShredStack judgment. `tests/fitness-profile/scoring-model-doc.test.ts` checks this table against the code.
 
-**Lifts** (the value looked up is Half 1's `e1rmLb`, the number on the card):
+**Lifts.** The value looked up is Half 1's `e1rmLb`, the number on the card, except snatch and clean & jerk, which use the best made single (D-049).
 
 | Library lift | Reference (primary → context) | Domain weights |
 |---|---|---|
@@ -72,9 +76,12 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 | `bench-press` | raw powerlifters (only source) | strength 1 · phosphagen 1 |
 | `clean-and-jerk` | CrossFit 2015 (singles only, D-049) | power 0.6 · strength 0.2 · coordination 0.2 · phosphagen 1 |
 | `snatch` (squat/full snatch) | CrossFit 2015 (singles only, D-049) | power 0.5 · coordination 0.4 · strength 0.1 · phosphagen 1 |
-| other 15 lifts, including `power-snatch`, `clean`, `squat-clean`, `power-clean`, `front-squat`, `strict-press`, `thruster` | none: "No population data yet" (no proxies, D-044) | none |
+| other 15 lifts, including `power-snatch`, `clean`, `squat-clean`, `power-clean`, `front-squat`, `strict-press`, `thruster` | none: "No population data for this lift yet" (no proxies, D-044) | none |
 
-**Named benchmarks and runs:** a result is eligible when it's Rx, the standard version, a single effort (not an interval piece) and its score can be read. The best eligible result per benchmark is used.
+- A made set of more than 1 rep from a class strength part (`source: "strength_part"`) isn't a max effort. Its e1RM is a floor: the card says "At least the …th percentile", and it enters the domains at its own percentile, so it can only understate (D-062).
+- A lift with no made set of 5 reps or fewer, or a snatch or C&J with no made single, says what to add.
+
+**Named benchmarks and runs:** a result is eligible when it's Rx, the standard version (`canonical` not false), a single effort (`format` not `interval`), and its score reads as the metric's unit (a time, or reps for Fight Gone Bad). The best eligible result per benchmark is used; the others stay listed with their reason.
 
 | Benchmark | Reference (primary → context) | Value | Domain weights |
 |---|---|---|---|
@@ -92,63 +99,62 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 - strength → strength; power → power; stamina → stamina; cardio_endurance → cardio
 - coordination and accuracy → "Coordination & accuracy"
 - balance and agility → "Gymnastics (balance, agility)"
-- flexibility and speed are dropped (they stay "Not measured")
+- flexibility and speed are dropped (they stay "Not measured"); the remaining weights aren't renormalised
 
 **Not used for population scores:** lens B (D-054), lens C / SEI, Open history, test week, Scaled results.
 
 ### Choosing the source
 
-*Proposed (D-047).*
+*Decided (D-047; details D-063).* `items.ts` and the lookup's `nearestAge` option (`src/lib/reference-data/lookup.ts`).
 
 1. Use the CrossFit 2015 table, with the athlete's own age group or a merged row containing it (`55+`, `50+`, `35+`).
-2. If the table has no row for the athlete's group, use its **nearest age group**, labelled "the oldest group in this dataset". It's a little younger, so the result errs low.
+2. If the table has no row for the athlete's group, use its **nearest age group** (smallest gap in years, then the narrower row, then the younger). For a 60+ woman's squat that's 55–59, labelled "the oldest group in this dataset"; it's a little younger, so the result errs low.
 3. Use all-ages only when the athlete hasn't given an age.
-4. Use raw powerlifters as the primary source only for bench press. For squat and deadlift they're a context line ("Among raw powerlifters: …"), never in domain scores.
+4. Raw powerlifters are the primary source only for bench press. For squat and deadlift they're a context line ("Among raw powerlifters, not CrossFitters: …"), never in domain scores.
 5. The recreational-runner 5 km is a context line. Mangine is used only if the CrossFit table fails to load.
 6. Never blend tables: a blend describes a population that doesn't exist.
 
 ### Buckets and what a card says
 
-*Planned (2b).*
+*Built.* Strings: `population/copy.ts`.
 
-- **Bucket:** sex × age group × 10-lb bodyweight band (lifts only), with the lookup fallback `age_bw → age → all_ages_bw → all_ages` (D-040).
-- **Required inputs:** sex is required for any comparison. Age group and bodyweight are optional, and each card says what adding them would improve.
-- **"Compared with" line** under every percentile, built from the lookup result and never typed by hand: `women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 790`.
-- **Coarser match:** say so plainly. Examples: "Compared with women 50 and over: this dataset has too few women 55–59 for their own group." "Compared with women of all ages. Add your age group for a closer comparison."
+- **Bucket:** sex × age group × 10-lb bodyweight band (lifts only), with the lookup fallback `age_bw → age → nearest_age_bw → nearest_age → all_ages_bw → all_ages` (D-040, D-047). A kg bodyweight is converted before banding.
+- **Required inputs:** sex is required for any comparison ("Add your sex on the review screen…"). Age group and bodyweight are optional, and each card says what adding them would improve.
+- **"Compared with" line** under every percentile, built from the lookup result and never typed by hand: `women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 755`.
+- **Coarser match:** said plainly, for example "Compared with men 55 and over: this dataset has too few men 60 and over for their own group." or "Compared with women of all ages. Add your age group for a closer comparison."
 - **Clamped** (beyond the stored range): written as a bound, "Top 1%" / "Ahead of fewer than 20%". Never "bottom".
 - **No reference:** "No population data for this lift yet", with the Your history badge only. Never shown as low, and never in a domain.
-- **Population caveat** (*Proposed*, D-059), shown once at the top of the profile.
+- **Population caveat** (D-059), shown once at the top of the profile: `POPULATION_CAVEAT`.
 
 ### Domain scores
 
-*Proposed (D-048–D-052); the bands are decided (D-043).*
+*Decided (D-048 to D-052); the bands are decided (D-043).* `model.ts`.
 
 For each domain D and each contributing result i:
 
-    z_i  = Φ⁻¹(p_i / 100)                        p clipped to 0.5–99.5
+    z_i  = Φ⁻¹(p_i / 100)                        p clipped to P_CLIP
     π_iD = map_iD × source_i × match_i / σ_i²   (precision)
     θ̂_D  = Σ π_iD·z_i / (Σ π_iD + 1)              prior: the population, N(0, 1)
     V_D  = 1 / (Σ π_iD + 1)
-    domain percentile = 100·Φ(θ̂_D)
+    domain percentile = 100·Φ(θ̂_D), likely range 100·Φ(θ̂_D ± √V_D)
 
-**Error variance σ_i²** (z² units) is the sum of the terms below:
+**Error variance σ_i²** (z² units) is the sum of (`itemVariance` in `items.ts`):
 
-| Term | Value | Basis |
+| Term | Constant | Basis |
 |---|---|---|
-| How well the metric stands for its domain | lift 0.25 · named benchmark 0.55 · run 0.8 | CrossFit 2015 correlations: (1 − r)/r with median r 0.81 / 0.65 / 0.56 (research.md §2) |
-| e1RM conversion | `(0.012 × (reps − 1) / 0.21)²`: 0.003 at 2 reps, 0.048 at 5 | ~1.2% per rep (Reynolds 2006), lift spread SD ≈ 0.21 (research.md §3) |
-| Drift since the result | `0.25 × age_in_years` | Glicko-style random walk. The rate is an **assumption** until calibrated (research.md §4) |
-| Strength-part set that wasn't a rep max (> 1 rep) | used as a lower bound only (shown as "at least") | research.md §3 |
+| How well the metric stands for its domain (lift / named benchmark / run) | `ITEM_VARIANCE` | CrossFit 2015 correlations: (1 − r)/r with median r per kind (research.md §2) |
+| e1RM conversion, `(E1RM_ERROR_PER_REP × (reps − 1) / LIFT_LOG_SD)²` | `E1RM_ERROR_PER_REP`, `LIFT_LOG_SD` | ~1.2% per rep (Reynolds 2006), lift spread (research.md §3) |
+| Drift since the result, `DRIFT_Z2_PER_YEAR × age_in_years` | `DRIFT_Z2_PER_YEAR` | Glicko-style random walk. The rate is an **assumption** until calibrated (research.md §4) |
 
 **Multipliers on precision:**
 
-| Multiplier | Values | Basis |
+| Multiplier | Where | Basis |
 |---|---|---|
-| Source quality | CrossFit 1.0; powerlifters 0.7 (bench only, as primary) | D-038 |
-| Match level | exact or merged row 1.0; nearest age group 0.85; all ages 0.6 | ShredStack judgment |
-| Map weight | from the metric map | D-042 |
+| Source quality | the registry's `quality_weight` (`src/data/reference-data/sources.ts`) | D-038 |
+| Match level (own or merged row / nearest age group / all ages) | `MATCH_MULTIPLIER` | ShredStack judgment |
+| Map weight | `METRIC_MAP` | D-042 |
 
-**Gymnastics model estimates (D-043):**
+**Gymnastics model estimates (D-043):** `TIER_BANDS`, `MODEL_ESTIMATE_VARIANCE`, `MODEL_ESTIMATE_MAX_PRECISION`. The bands (checked against the code by the doc test):
 
 | Tier | Band | Point used |
 |---|---|---|
@@ -159,55 +165,44 @@ For each domain D and each contributing result i:
 | RX reliable | 55–75 | 65 |
 | Beyond RX | 70–90 | 80 |
 
-- Each estimate has σ² = 1.0 (as uncertain as the prior itself).
-- All estimates in one domain together add at most precision 1.0, scaled down proportionally.
+- Each estimate is as uncertain as the prior itself.
+- All estimates in one domain together add at most `MODEL_ESTIMATE_MAX_PRECISION`, scaled down proportionally.
 - Labelled **Model estimate**. Phase 4 prevalence data replaces the bands.
 
-**Confidence** (D-052), from the posterior SD √V:
+**Confidence** (D-052), from the posterior SD √V: high up to `CONFIDENCE_HIGH_MAX_SD`, medium up to `CONFIDENCE_MEDIUM_MAX_SD`, otherwise low; none ("No data yet") with no items. A domain fed only by model estimates is always low. A domain with no items is `null`: never 50, and left out of the overall and "most room to grow".
 
-| Confidence | Rule |
-|---|---|
-| high | √V ≤ 0.35 |
-| medium | √V ≤ 0.5 |
-| low | otherwise |
-| none ("No data yet") | no items |
+**Worked examples** (synthetic). Percentile in the CrossFit table; reproduced to 0.1 by `tests/fitness-profile/population-model.test.ts`:
 
-A domain fed only by model estimates is always low. A domain with no items is `null`. It's never 50, and it's left out of the overall and "most room to grow".
-
-**Effect, compared with the first draft (k = 2, 90-day half-life).** Computed with the formulas above. Percentile in the CrossFit table:
-
-| Evidence in the strength domain | Proposed score (likely range) | First draft |
+| Evidence in the strength domain | Score (likely range), confidence | First draft (k = 2, 90-day half-life) |
 |---|---|---|
-| one fresh tested 1RM at the 8th | 13th (6th–25th), medium | 36th |
-| one fresh 5RM e1RM at the 8th | 14th, medium | 37.5th |
-| the same 5RM, 6 months old | 16th, low | 46th |
-| fresh squat at the 45th + deadlift at the 41.5th | 44th, high | 46.6th |
-| one fresh 5 km at the 54th (cardio) | 52nd, low | 51.3rd |
+| one fresh tested 1RM at the 8th | 13.0 (5.8–24.9), medium | 36th |
+| one fresh 5RM e1RM at the 8th | 14.0, medium | 37.5th |
+| the same 5RM, 6 months old | 16.2, low | 46th |
+| fresh squat at the 45th + deadlift at the 41.5th | 44.0, high | 46.6th |
+| one fresh 5 km at the 54th (cardio) | 52.2, low | 51.3rd |
 
-The proposed model believes a measured result much more, because one lift really does say a lot about strength (r = 0.81). Thin evidence still pulls toward the middle, and the likely range and confidence pill show how thin it is.
+The model believes a measured result much more than the first draft did, because one lift really does say a lot about strength (r = 0.81). Thin evidence still pulls toward the middle, and the likely range and confidence pill show how thin it is.
 
 ### Overall likely range
 
-*Proposed (D-051).*
+*Decided (D-051; details D-065).* `overall()` and `overallRange()` in `model.ts`.
 
 - **Domains:** the six skill domains only. The energy systems re-slice the same results, so including them would count each result twice.
-- **Gate:** at least **3** skill domains at medium confidence or better. Otherwise: "Not enough data for an overall range yet", plus the two most useful things to add.
+- **Gate:** at least `OVERALL_MIN_DOMAINS` skill domains at medium confidence or better (a model-only gymnastics domain never counts). Otherwise: "Not enough data for an overall range yet", plus the two most useful things to add, or "Add your sex…" when sex is missing.
 - **Centre:** C = the mean of those domains' θ̂.
-- **Spread:** SE_C = √(Σ V_d) / m. Both are divided by S = √((1 + (m−1)·0.5) / m).
-- **Shown as** the 68% "likely range" `100·Φ((C ± SE_C)/S)`, ends rounded outward to the nearest 5, for example "about the 40th–55th percentile of women 35–39 in the groups we compare you with". Never one number.
+- **Spread:** SE_C = √(Σ V_d) / m. Both are divided by S = √((1 + (m−1)·r̄) / m), r̄ = `DOMAIN_CORRELATION`.
+- **Shown as** the 68% "likely range" `100·Φ((C ± SE_C)/S)`, ends rounded outward to `OVERALL_ROUND_TO` and kept within `OVERALL_BOUNDS`: "About the 30th–55th percentile of women 35–39 in the groups we compare you with". Never one number.
 
 ### Most room to grow
 
-*Proposed (D-053).*
+*Decided (D-053; details D-064).* `roomToGrow()` in `model.ts`.
 
-- **Candidates:** the skill domains at medium confidence or better, with the same ≥ 3 gate.
-- **Choice:** the lowest θ̂. Inside it, name its lowest-percentile result that carries at least 10% of the domain's precision.
-- **Stands out** when the gap to the mean of the others exceeds one standard error of that difference:
+- **Candidates:** the skill domains at medium confidence or better, with the same gate. Gymnastics can't be chosen while it's model-estimate only.
+- **Choice:** the lowest θ̂. Inside it, name its lowest-percentile measured result (never a model estimate) carrying at least `NAMED_RESULT_MIN_SHARE` of the domain's item precision.
+- **Stands out** when the gap to the mean of the others exceeds `STANDS_OUT_SE` standard errors of that gap, SE² = V_low + Σ V_others / (m − 1)²:
   - "**Most room to grow: Power** (~30th). Your snatch (85 lb) is the lowest result in it. That's where focused work will move your profile most."
-- **Otherwise:**
-  - "**Your areas are close together.** The lowest right now is Strength (~45th)."
-- **Gymnastics** can't be chosen while it's model-estimate only.
-- **Missing or low-confidence domains** are listed under "Add data to see …", never as a weakness.
+- **Otherwise:** "**Your areas are close together.** The lowest right now is Strength (~45th)."
+- **Missing or low-confidence skill domains** are listed under "Add data to see …", never as a weakness (a model-only gymnastics domain isn't listed: more data can't raise it yet).
 
 ### Self-reported evidence
 
@@ -220,9 +215,10 @@ The proposed model believes a measured result much more, because one lift really
 
 ### Versioning
 
-- `MODEL_VERSION` becomes `2.0.0-alpha.2` when the population layer ships.
-- Half 1's output for every committed fixture must match golden snapshots taken **before** any 2b code change, except `modelVersion`.
-- The population output records the table ids and versions it loaded.
+- `MODEL_VERSION` is `2.0.0-alpha.2` since the population layer shipped.
+- Half 1's output for every committed fixture matches the golden snapshots taken **before** any 2b change, except `modelVersion` (`tests/fitness-profile/golden-half1.test.ts`).
+- The population output for fixtures A (`synthetic-full`) and B (`synthetic-2b-population`) is pinned in `golden/population-*.json`; regenerate with `npx tsx scripts/fitness-profile-golden.ts --population` and review the diff.
+- The population output records the table ids and versions it used.
 
 ---
 

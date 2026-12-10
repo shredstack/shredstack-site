@@ -64,7 +64,7 @@ What this means:
 
 - Conversion error ≈ 1.2% per rep above one. That's consistent with, or slightly more cautious than, Reynolds' 4–6% at 5RM.
 - Converted to z units, it's divided by the lift's spread in the population. In the CrossFit table, the SD of ln(load) is about 0.19–0.23 (median across sex × age rows: back squat 0.225, deadlift 0.191, C&J 0.191, snatch 0.223), so we use 0.21.
-- That gives conversion variance of 0.003 (2 reps) to 0.048 (5 reps). Next to a lift's 0.25 base error, a 5-rep estimate keeps 0.84 of a single's weight. The first draft's flat 0.85 was a guess that happens to land in the same place, but now it's derived.
+- That gives conversion variance of 0.003 (2 reps) to 0.052 (5 reps). Next to a lift's 0.25 base error, a 5-rep estimate keeps 0.83 of a single's weight. The first draft's flat 0.85 was a guess that happens to land in the same place, but now it's derived. (Corrected 2026-12-10 while building 2b: this line first said 0.048 and 0.84, an arithmetic slip; the formula and every percentile in scoring-model.md are unchanged.)
 
 ## 4. How fast old results lose relevance (D-050)
 
