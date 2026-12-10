@@ -15,7 +15,9 @@
     "db:push": "dotenv -e .env.local -- drizzle-kit push",
     "db:studio": "dotenv -e .env.local -- drizzle-kit studio",
     "movement-library:build": "tsx scripts/build-movement-library.ts",
-    "movement-library:check": "tsx scripts/build-movement-library.ts --check"
+    "movement-library:check": "tsx scripts/build-movement-library.ts --check",
+    "reference-data:build": "tsx scripts/reference-data/build.ts",
+    "reference-data:check": "tsx scripts/reference-data/build.ts --check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",

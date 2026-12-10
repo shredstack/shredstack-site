@@ -33,6 +33,7 @@ import {
   type VariantDef,
 } from "@/lib/fitness-test/config";
 import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
+import { DataSources } from "@/components/tools/fitness-test/DataSources";
 
 const tool = getTool("fitness-test")!;
 const PATH = `${toolPath(tool)}/methodology`;
@@ -351,6 +352,14 @@ export default function MethodologyPage() {
               calendar file.
             </li>
           </ul>
+
+          <SectionHeading id="data-sources">Data sources &amp; licenses</SectionHeading>
+          <p className="mb-4 text-surface-300">
+            Population comparisons for profiles imported from your training history will use these published datasets. They aren&apos;t used for any number on this tool yet;
+            that comes with the population comparisons in the next phase. Only aggregate tables are kept: percentiles per group, never anyone&apos;s individual result, and only
+            for groups of at least {MIN_N} people. This list and its build dates are generated from the data files themselves.
+          </p>
+          <DataSources />
 
           <SectionHeading id="privacy">Privacy</SectionHeading>
           <p className="text-surface-300">

@@ -1,0 +1,120 @@
+/**
+ * Reference data sources registry (Phase 2a spec §3.3): the ONLY place attribution lives. The
+ * methodology page's "Data sources & licenses" section is generated from this list joined with
+ * public/data/reference/manifest.json (build date and table version), never written by hand.
+ * Every source_id in a committed table must be here (tests/reference-data/registry.test.ts).
+ *
+ * Sources considered and left out (Strength Level: terms forbid it; Concept2: needs written consent;
+ * FRIEND: deferred to Phase 5) are documented in the spec, not here.
+ */
+
+export interface ReferenceSource {
+  source_id: string;
+  name: string;
+  publisher: string;
+  url: string;
+  /** The source's own version or year that the tables use. */
+  source_version: string;
+  license: { name: string; url: string | null; quote: string };
+  /** When the license/terms were last read. */
+  terms_checked: string;
+  /** What ShredStack uses it for, in plain words. */
+  uses: string;
+  /** Who the numbers describe: shown next to every percentile from this source. */
+  population_label: string;
+  /** Design spec §6.2: CrossFit population 1.0, lifters (and other non-CrossFit populations) 0.7. */
+  quality_weight: number;
+  /** The attribution the source asks for, or our citation. */
+  attribution: string;
+  caveats: string[];
+}
+
+export const REFERENCE_SOURCES: ReferenceSource[] = [
+  {
+    source_id: "kaggle-crossfit-athletes",
+    name: "CrossFit Athletes (Kaggle)",
+    publisher: "Ulrik Thyge Pedersen (Kaggle upload, 2023); data collected by Sam Swift from CrossFit Games athlete profiles",
+    url: "https://www.kaggle.com/datasets/ulrikthygepedersen/crossfit-athletes",
+    source_version: "Kaggle version 1 (2023-03-02); profiles scraped March 2015",
+    license: {
+      name: "CC BY 4.0 (as labelled on Kaggle)",
+      url: "https://creativecommons.org/licenses/by/4.0/",
+      quote:
+        "Kaggle lists the dataset under “Attribution 4.0 International (CC BY 4.0)”. The original collector asks: “If you use the data I've collected for something public, please just reference this post.”",
+    },
+    terms_checked: "2026-12-10",
+    uses: "Back squat, deadlift, clean and jerk and snatch percentiles by sex, age group and bodyweight; Fran, Grace, Helen, Filthy Fifty, Fight Gone Bad, 400 m and 5 km percentiles by sex and age group.",
+    population_label: "CrossFit Games athletes (2015 profiles)",
+    quality_weight: 1.0,
+    attribution:
+      "Sam Swift, “CrossFit Games data 2012–2015” (swift.pw/crossfit-games-data-2012-2015), via the Kaggle dataset “Crossfit Athletes” by Ulrik Thyge Pedersen. Original data: CrossFit Games athlete profiles.",
+    caveats: [
+      "Self-reported and unverified.",
+      "Open entrants with a profile in 2012–2015: more competitive than a typical gym member.",
+      "Benchmarks aren't marked Rx or scaled.",
+    ],
+  },
+  {
+    source_id: "openpowerlifting",
+    name: "OpenPowerlifting",
+    publisher: "The OpenPowerlifting project",
+    url: "https://www.openpowerlifting.org",
+    source_version: "Bulk CSV revision 80016dd6 (2026-12-04)",
+    license: {
+      name: "Public domain",
+      url: "https://openpowerlifting.gitlab.io/opl-csv/introduction.html",
+      quote: "“All competition data available on this website are contributed to the Public Domain.”",
+    },
+    terms_checked: "2026-12-10",
+    uses: "Back squat, bench press and deadlift percentiles for raw powerlifters, by sex, age group and bodyweight.",
+    population_label: "Raw powerlifters, not CrossFitters",
+    quality_weight: 0.7,
+    attribution:
+      "This page uses data from the OpenPowerlifting project, https://www.openpowerlifting.org. You may download a copy of the data at https://gitlab.com/openpowerlifting/opl-data.",
+    caveats: ["Competitive lifters are much stronger at these lifts than a typical CrossFit population.", "Competition singles: judged depth, paused bench, sumo or conventional deadlift."],
+  },
+  {
+    source_id: "mangine-2018",
+    name: "Normative Values for Self-Reported Benchmark Workout Scores in CrossFit® Practitioners",
+    publisher: "Mangine GT, Cebulla B, Feito Y. Sports Medicine – Open 4:39",
+    url: "https://doi.org/10.1186/s40798-018-0156-x",
+    source_version: "2018 (Table 2)",
+    license: {
+      name: "CC BY 4.0",
+      url: "https://creativecommons.org/licenses/by/4.0/",
+      quote: "“This article is distributed under the terms of the Creative Commons Attribution 4.0 International License.”",
+    },
+    terms_checked: "2026-12-10",
+    uses: "A cross-check (and fallback) for the Fran, Grace, Helen, Filthy Fifty and Fight Gone Bad percentiles, by sex for teens, 18–34 and 35+.",
+    population_label: "CrossFit Games athletes (2017 profiles)",
+    quality_weight: 1.0,
+    attribution: "Mangine GT, Cebulla B, Feito Y. Normative Values for Self-Reported Benchmark Workout Scores in CrossFit® Practitioners. Sports Med Open. 2018;4:39.",
+    caveats: [
+      "Published deciles come from a normal curve, so the extremes are unreliable.",
+      "Helen is recomputed from the paper's reported means and SDs, because its table rows are misaligned.",
+    ],
+  },
+  {
+    source_id: "vickers-vertosick-2016",
+    name: "An empirical study of race times in recreational endurance runners",
+    publisher: "Vickers AJ, Vertosick EA. BMC Sports Science, Medicine and Rehabilitation 8:26",
+    url: "https://doi.org/10.1186/s13102-016-0052-y",
+    source_version: "2016 (Additional file 2)",
+    license: {
+      name: "Data: CC0 (article: CC BY 4.0)",
+      url: "https://creativecommons.org/publicdomain/zero/1.0/",
+      quote:
+        "“The Creative Commons Public Domain Dedication waiver (http://creativecommons.org/publicdomain/zero/1.0/) applies to the data made available in this article, unless otherwise stated.”",
+    },
+    terms_checked: "2026-12-10",
+    uses: "5 km run percentiles for recreational runners, by sex and age group.",
+    population_label: "Recreational runners who race",
+    quality_weight: 0.7,
+    attribution: "Vickers AJ, Vertosick EA. An empirical study of race times in recreational endurance runners. BMC Sports Sci Med Rehabil. 2016;8:26.",
+    caveats: ["Self-reported race times from a reader survey: faster than the general population.", "Older age groups are pooled (35+ for women over 50)."],
+  },
+];
+
+export function referenceSource(sourceId: string): ReferenceSource | undefined {
+  return REFERENCE_SOURCES.find((s) => s.source_id === sourceId);
+}

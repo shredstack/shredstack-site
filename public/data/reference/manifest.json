@@ -1,0 +1,83 @@
+{
+  "format": "shredstack.reference-manifest",
+  "tables": [
+    {
+      "table_id": "crossfit-profiles-2015",
+      "version": "2026.12",
+      "path": "kaggle-crossfit-athletes/crossfit-profiles-2015-2026.12.json",
+      "sha256": "16e5ced70beec1984b95f9d49fdb7350cf13dfca575f2a8137267f3f988d132c",
+      "source_id": "kaggle-crossfit-athletes",
+      "kind": "empirical_quantiles",
+      "built": "2026-12-10",
+      "metrics": [
+        "back-squat",
+        "clean-and-jerk",
+        "deadlift",
+        "fight-gone-bad",
+        "filthy-fifty",
+        "fran",
+        "grace",
+        "helen",
+        "run-400m",
+        "run-5k",
+        "snatch"
+      ],
+      "rows": 871,
+      "min_n": 30
+    },
+    {
+      "table_id": "mangine-2018-benchmarks",
+      "version": "2026.12",
+      "path": "mangine-2018/mangine-2018-benchmarks-2026.12.json",
+      "sha256": "11aec0a87937abbf5a1cceb172124c2833c6fbe93eefdea97081990d410e8956",
+      "source_id": "mangine-2018",
+      "kind": "published_percentiles",
+      "built": "2026-12-10",
+      "metrics": [
+        "fight-gone-bad",
+        "filthy-fifty",
+        "fran",
+        "grace",
+        "helen"
+      ],
+      "rows": 30,
+      "min_n": 30
+    },
+    {
+      "table_id": "opl-raw-sbd",
+      "version": "2026.12",
+      "path": "openpowerlifting/opl-raw-sbd-2026.12.json",
+      "sha256": "8e17d2995b16a61328596adb1ddbc5bef17545613d2550a3a2db7ff2e5f0ce58",
+      "source_id": "openpowerlifting",
+      "kind": "empirical_quantiles",
+      "built": "2026-12-10",
+      "metrics": [
+        "back-squat",
+        "bench-press",
+        "deadlift"
+      ],
+      "rows": 1275,
+      "min_n": 30
+    },
+    {
+      "table_id": "recreational-5k",
+      "version": "2026.12",
+      "path": "vickers-vertosick-2016/recreational-5k-2026.12.json",
+      "sha256": "ac8eac4757741a29d5916e25b610cc458bfa72dff134722cc666896047ceca8d",
+      "source_id": "vickers-vertosick-2016",
+      "kind": "empirical_quantiles",
+      "built": "2026-12-10",
+      "metrics": [
+        "run-5k"
+      ],
+      "rows": 14,
+      "min_n": 30
+    }
+  ],
+  "latest": {
+    "crossfit-profiles-2015": "2026.12",
+    "mangine-2018-benchmarks": "2026.12",
+    "opl-raw-sbd": "2026.12",
+    "recreational-5k": "2026.12"
+  }
+}
