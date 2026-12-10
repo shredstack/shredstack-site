@@ -1,0 +1,126 @@
+# Reference data
+
+**Status:** **Built** (Phase 2a, tables version 2026.12, built 2026-12-10).
+
+**Where things are:**
+- code: `src/lib/reference-data/`
+- source registry: `src/data/reference-data/sources.ts` (the only place attribution lives, D-014)
+- tables and manifest: `public/data/reference/`
+- build CLI: `scripts/reference-data/build.ts`
+
+The scorer doesn't use these tables yet; Phase 2b does ([scoring-model.md](scoring-model.md#population-layer-phase-2b)).
+
+## Sources
+
+| Source (`source_id`) | Population label | Quality | Feeds (library slugs) | License |
+|---|---|---|---|---|
+| Kaggle "CrossFit Athletes" (`kaggle-crossfit-athletes`) | CrossFit Games athletes (2015 profiles) | 1.0 | back-squat, deadlift, clean-and-jerk, snatch (with 10-lb bodyweight bands); fran, grace, helen, filthy-fifty, fight-gone-bad, run-400m, run-5k | CC BY 4.0 per Kaggle. The origin is Sam Swift's March 2015 scrape of Games profiles; he asks to be referenced (D-030) |
+| OpenPowerlifting (`openpowerlifting`) | Raw powerlifters, not CrossFitters | 0.7 | back-squat, bench-press, deadlift (with bodyweight bands) | Public domain; attribution requested |
+| Mangine et al. 2018 (`mangine-2018`) | CrossFit Games athletes (2017 profiles) | 1.0 | fran, grace, helen (recomputed, D-033), filthy-fifty, fight-gone-bad; age groups u18 / 18–34 / 35+ only | CC BY 4.0 |
+| Vickers & Vertosick 2016 (`vickers-vertosick-2016`) | Recreational runners who race | 0.7 | run-5k | Data CC0 (article CC BY 4.0) |
+
+Licence quotes, URLs, versions and the date terms were checked are in the registry rows. The methodology page's "Data sources & licenses" section is generated from the registry joined with the manifest.
+
+### Built tables
+
+From `public/data/reference/manifest.json`:
+
+| `table_id` | Source | Kind / interpolation | Rows | Size | Notes |
+|---|---|---|---|---|---|
+| `crossfit-profiles-2015` | Kaggle | empirical quantiles, linear | 871 | ~314 KB | 423,006 rows read, 331,054 with sex; 11 metrics |
+| `opl-raw-sbd` | OpenPowerlifting | empirical, linear | 1,275 | ~485 KB (~70 KB gzipped) | 4,086,070 rows read; 1,216,351 raw full-power |
+| `mangine-2018-benchmarks` | Mangine | published percentiles, `z_linear` | 30 | ~11 KB | deciles from a normal model |
+| `recreational-5k` | Vickers | empirical, linear | 14 | ~8 KB | 1,335 runners |
+
+### Not used, and why
+
+| Source | Why |
+|---|---|
+| Concept2 online rankings | Its terms forbid commercial use of Logbook data without prior written consent. ShredStack runs affiliate links, so treat any use as commercial. Consent has been asked for and nothing is fetched until it arrives (D-031). Their ranking pages already print n and p25/p50/p75/p90, so a Concept2 table would be `published_percentiles` with `z_log` interpolation. |
+| FRIEND VO2max norms | Deferred to Phase 5 (D-032). The 2015 tables are publisher copyright; the 2022 update's tables couldn't be accessed. |
+| Strength Level | Its terms forbid automated access and derived standards (D-035). |
+| parkrun, Running Level, RunRepeat, military tests | parkrun's and Running Level's terms prohibit this kind of reuse. RunRepeat gives only averages by sex, and the military tests are point scales, not percentiles. |
+
+Excluded sources aren't listed on the site (D-037).
+
+### Known caveats (say them in copy where they matter)
+
+- **CrossFit 2015 is a keen population:** people who entered an Open from 2012 to 2015 and kept a profile. Every value is self-reported, and a lift may predate 2015. Benchmarks aren't marked Rx; Games profiles imply it.
+- **The file's quirks:** it uses sentinel values 8,388,607 and 2,147,483,647 for "no value". 299 of the 426 400 m values over 300 s are mm:ss read as hh:mm (the plausibility ceiling removes them).
+- **Powerlifters are 20–36% stronger** than CrossFitters at the same age ([research.md](research.md) §1). Their values are meet singles after a peak, with judged depth and a paused bench.
+- **Mangine's deciles are normal-curve values:** mean ± z·SD, which gets the tails of skewed times wrong. Table 2's Helen rows are misaligned in the paper, so Helen is recomputed from the text. The printed 80th and 20th percentiles sit about 0.05 SD nearer the mean than exact normal quantiles.
+- **Vickers' runners** are self-selected race-goers, faster than the general population. Women 50+ are served by a `35+` row.
+- **No reference source** covers rowing, ski or bike; 15 of the 20 library lifts; 12 named benchmarks; or the mile ([roadmap.md](roadmap.md#what-the-tool-still-cant-show)).
+
+## Table format
+
+The zod schema is `src/lib/reference-data/format.ts`. Every object is strict, so an unknown key such as a name fails validation.
+
+- **Path:** `public/data/reference/<source_id>/<table_id>-<version>.json`, plus `manifest.json` (sorted, written by the build).
+- **Version:** `YYYY.MM` of the build, with `.N` for a second build in a month.
+- **Immutable once on `origin/main`** (D-039). `npm run reference-data:check` fails if a published file changes. Rebuild as a new version instead.
+- **Header fields:**
+  - `format`, `format_version`, `table_id`, `version`, `source_id`, `kind`, `interp`;
+  - `built`, `builder`, `builder_version`;
+  - `raw[]`: file, sha256, url, source version, fetched date, how it was obtained;
+  - `filters`: every constant used;
+  - `cleaning[]`: rule, metric, dropped, of;
+  - `min_n`, `tail_k`;
+  - `metrics`: unit, direction, bodyweight, measure;
+  - `notes`.
+- **Rows:** `source_id, metric, sex, age_group, age_min, age_max, bw_band, n, q`.
+  - `q` holds `[percentile, value]` pairs of the **value** distribution, ascending. The lookup applies direction: for times, faster is a higher percentile.
+- **Units:** loads in lb, times in seconds, reps as counts. Values are rounded to 0.1.
+- **Never in a table:** names, athlete ids, profile URLs, affiliates, teams, regions, free text, meet names, or single-person rows. Identity columns are dropped as each raw row is read. The leak test checks every committed table's keys and strings.
+
+## Buckets, minimum n and the tail rule
+
+Constants are in `src/lib/reference-data/config.ts`. `MIN_N` and the age groups are imported from `src/lib/fitness-test/config.ts`, never copied.
+
+- **Sex:** female / male (OPL's `Mx`, 202 rows, is dropped).
+- **Age groups:** v1's `AGE_GROUPS`: u18, 18–34, 35–39, 40–44, 45–49, 50–54, 55–59, 60+.
+- **`MIN_N` = 30:** a bucket below 30 is never written. Reference tables have no early reads (D-038).
+- **Build-time merges** (ShredStack judgment), applied when a group is under 30:
+  1. 55–59 + 60+ → `55+`;
+  2. then 50–54 + `55+` → `50+`;
+  3. then 35–39 … 60+ → `35+`.
+
+  u18 and 18–34 never merge, and merges never cross sex.
+- **Bodyweight:** 10-lb bands (`"150-159lb"`). A band under 30 is dropped (the lookup falls back to all bodyweights). Every (metric, sex) also gets an all-ages row and all-ages × band rows.
+- **One value per person per bucket:** OPL keeps a lifter's best raw single in that age group; Kaggle keeps one row per athlete.
+- **Quantiles:** Hyndman–Fan type 7 on the grid 1, 2.5, 5, 10, 15, …, 90, 95, 97.5, 99.
+- **Tail rule:** a point is stored only if `n × min(p, 100 − p) / 100 ≥ TAIL_K` (5). So every stored value has at least 5 people beyond it: an n = 30 bucket stores p20–p80, and n ≥ 500 stores the full grid.
+
+## Lookup
+
+`src/lib/reference-data/lookup.ts`: `percentileOf(table, { metric, sex, ageGroup, bodyweightLb }, value)`.
+
+- **Fallback** (D-040): `age_bw → age → all_ages_bw → all_ages → no_reference`.
+  - The `age` level can be a merged row containing the athlete's group. The result's `ageGroup` then differs from theirs.
+  - An unknown age skips to all-ages.
+- **Between stored points:** linear for empirical tables; in probit space for published ones (`z_linear`, or `z_log` for a log value).
+- **A value on a flat run** gets the run's midpoint (ties count half, as in v1).
+- **Outside the stored range:** clamped to the outermost stored percentile and flagged `below_range` / `above_range`. Never extrapolated.
+- **Result:** `{ status: "ok", percentile, n, level, ageGroup, bwBand, clamped?, source_id, table_id, version }` or `{ status: "no_reference" }`. Higher percentile is always better.
+- **Planned (2b, D-047):** a "nearest age group" level when the table has no row for the athlete's group.
+
+## Cleaning
+
+Each rule is a named, labelled constant in `config.ts` (`OPL_*`, `KAGGLE`, `MANGINE`, `VICKERS`):
+
+- Values ≤ 0, non-numeric values or sentinels count as missing.
+- There is **no statistical trimming** (it would move the tails we're measuring), only plausibility bounds.
+- A rule that drops more than 5% of a metric fails the build unless it's marked as expected.
+- OPL: Raw only, full-power (SBD) meets only, no DQ/DD/NS, tested and untested, all years (D-034). Age comes from `AgeClass` where it maps exactly onto a v1 group, otherwise from the integer age.
+- Kaggle: sex values `Female` / `Male`; age 14–90; bodyweight 60–500 lb; per-lift bounds and bodyweight-ratio caps (which catch lb typed into a kg profile); snatch > clean and jerk → drop both; time and rep bounds.
+- Vickers: races the runner called "very fast" or "very difficult" are excluded, as the authors did.
+
+## Building and checking
+
+    npm run reference-data:build -- --source <source_id> --built YYYY-MM-DD [--version 2026.12]
+    npm run reference-data:check     # schema, manifest sha256, immutability, tail rule, min n; no raw data needed
+
+- **Raw input:** `test_data/reference/<source_id>/` (gitignored), with a `RECEIPT.json` (url, fetched date, source version, how it was obtained, sha256 of every file). The build refuses a file whose sha256 doesn't match its receipt. `.xlsx` inputs are converted with `scripts/reference-data/xlsx_to_csv.py`.
+- **Determinism:** no clock, randomness or locale. `built` is an argument; rows and keys are sorted; output doesn't depend on input row order.
+- **Tests** (`tests/reference-data/`: `aggregate`, `builders`, `committed`, `csv`, `lookup`; synthetic fixtures only): determinism, leak, minimum n and merges, registry ↔ methodology anchors, lookup, and spot checks against published numbers.
+- **Analysis scripts** (read-only; print aggregates only): `scripts/reference-data/metric-correlations.ts` (correlations between metrics) and `scripts/reference-data/age-vs-population.mjs` (medians by age row).

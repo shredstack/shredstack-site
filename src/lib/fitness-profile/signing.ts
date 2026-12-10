@@ -5,7 +5,7 @@
  *   signature     = "v1=" + lowercase_hex(HMAC-SHA256(key = UTF-8 bytes of the shared secret, msg = signing_input))
  *
  * The bytes signed are the bytes sent: the body is never re-serialized before verifying. The MCP-facing
- * description (and a worked example a test recomputes) lives in import-endpoint-contract.md.
+ * description (and a worked example a test recomputes) lives in docs/how-fit-are-you/import-endpoint-contract.md.
  * Server only (node:crypto).
  */
 import { createHmac, timingSafeEqual } from "node:crypto";

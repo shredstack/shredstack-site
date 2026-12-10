@@ -1,6 +1,6 @@
 /**
- * Zod schemas for the ShredStack Movement Library (spec: claude_instructions/how_fit_are_you_tool/
- * movement_library_spec.md §4). These are the single source of truth: the TypeScript types below are
+ * Zod schemas for the ShredStack Movement Library (docs: docs/how-fit-are-you/movement-library.md).
+ * These are the single source of truth: the TypeScript types below are
  * inferred from them, and the published JSON Schema (public/schemas/movement-library-<version>.json)
  * is generated from them by build.ts, so the two can't drift.
  *

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST /api/fitness-profile/imports: server-to-server import from the ShredStack PushPress MCP.
- * Contract: claude_instructions/how_fit_are_you_tool/import-endpoint-contract.md. All logic is in
+ * Contract: docs/how-fit-are-you/import-endpoint-contract.md. All logic is in
  * src/lib/fitness-profile/import-handler.ts; this only adapts the request.
  */
 export async function POST(request: Request) {

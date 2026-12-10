@@ -1,7 +1,7 @@
 /**
  * Phase 2a reference data: every constant the builders and the lookup use, each labelled with where it
  * comes from (a source's own documentation, v1's config, or "ShredStack judgment").
- * Spec: claude_instructions/how_fit_are_you_tool/phase-2a-reference-data-spec.md §3–§5.
+ * Docs: docs/how-fit-are-you/reference-data.md.
  */
 import { AGE_GROUPS, HARD_LIMITS, LB_PER_KG, MIN_N, type AgeGroup } from "@/lib/fitness-test/config";
 

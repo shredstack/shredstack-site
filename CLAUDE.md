@@ -3,20 +3,34 @@
 ## Project Directory Structure
 
 - **`src/`** — Application source code (Next.js app, components, lib, db)
+- **`docs/`** — **Living docs (committed): the source of truth** for how a feature works, why, and what's planned. See "Living docs" below.
 - **`scripts/`** — Utility scripts (Python, shell) committed to the repo. Put reusable data processing, migration helpers, and dev tools here.
 - **`test_data/`** — Test/sample data files (CSV exports, fixtures). **Gitignored** — never commit real user data. Full PushPress exports and sample subsets live here.
-- **`claude_instructions/`** — Spec documents, feature plans, and reference material for Claude. Not application code.
+- **`claude_instructions/`** — **Gitignored local scratch**: rough drafts, screenshots, raw notes. Older features' specs still live here until they move to `docs/`. Nothing in it is authoritative once a `docs/` page exists for that feature.
 - **`drizzle/`** — Generated SQL migration files (committed to git, but don't edit manually).
 
 ### Where to put things
 
 | What | Where |
 |------|-------|
-| Spec docs, feature plans | `claude_instructions/` |
+| Decided design, decisions, build plans for a feature | `docs/<feature>/` (committed) |
+| Rough drafts, screenshots, scratch notes | `claude_instructions/` (gitignored) |
 | Python/shell utility scripts | `scripts/` |
 | CSV exports, test fixtures, sample data | `test_data/` (gitignored) |
 | Application code | `src/` |
 | SQL migrations | `drizzle/` (auto-generated) |
+
+## Living docs
+
+Docs are as important as code: they're checked in, reviewed, and changed **in the same change as the code they describe**. Full rules: `docs/README.md`.
+
+- **Before working on a feature that has a `docs/<feature>/` folder, read its `README.md`.** Then read the topic docs and `decisions.md` entries your change touches. "How Fit Are You?" (`/tools/fitness-test`, the movement library, reference data, the PushPress import) lives in `docs/how-fit-are-you/`.
+- **When a change alters behavior, update the topic doc in the same change.** When a decision is made or reversed (by Sarah, or proposed by you), add a numbered entry to `decisions.md`. Never rewrite an old entry; supersede it.
+- **New feature work starts as a plan** in `docs/<feature>/plans/` with a status line. Open questions go in `decisions.md` as *Proposed*. When the work is done, fold what's now true into the topic docs and mark the plan `Done`.
+- **Don't copy constants out of code into docs.** Name the constant and its file. Label every number as sourced (with a link) or "ShredStack judgment".
+- **The repo is public.** Docs never include real user data, Sarah's own training data, secrets, env values or database branch and endpoint ids. Use synthetic examples.
+- **Keep links working.** When a doc moves, update every reference (`grep -rn "old/path" src tests scripts docs CLAUDE.md`). A test reads `docs/how-fit-are-you/import-endpoint-contract.md`.
+- **In commit and PR messages,** list the docs changed alongside the code.
 
 ## Commit and PR Messages
 

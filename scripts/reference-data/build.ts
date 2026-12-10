@@ -1,6 +1,6 @@
 #!/usr/bin/env -S npx tsx
 /**
- * Phase 2a reference data (claude_instructions/how_fit_are_you_tool/phase-2a-reference-data-spec.md).
+ * Phase 2a reference data (docs/how-fit-are-you/reference-data.md).
  *
  *   npm run reference-data:build -- --source <source_id> --built YYYY-MM-DD [--version 2026.12]
  *       Reads test_data/reference/<source_id>/ (gitignored; RECEIPT.json names the input and its sha256),

@@ -41,12 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# instructions for claude code that don't need to be checked in
+# Local scratch notes and drafts for Claude Code. Specs that are decided belong in docs/ (committed);
+# see docs/README.md.
 claude_instructions/*
-# Except the MCP-facing import contract: it's a contract, and tests/fitness-profile/contract-doc.test.ts reads it.
-!claude_instructions/how_fit_are_you_tool/
-claude_instructions/how_fit_are_you_tool/*
-!claude_instructions/how_fit_are_you_tool/import-endpoint-contract.md
 .env*.local
 
 # test data

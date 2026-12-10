@@ -1,0 +1,161 @@
+# Product: paths, screens and copy
+
+What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and storage in [data-and-privacy.md](data-and-privacy.md).
+
+## Routes
+
+| Route | What | Status |
+|---|---|---|
+| `/tools/fitness-test` | Landing, plus the v1 test-week scorer and an entry card for "From my training history" | Built |
+| `/tools/fitness-test/import` | Upload a profile file (drag and drop `.json`) → review → results | Built |
+| `/tools/fitness-test/import/[token]` | Claim a profile the MCP sent ("Load my profile") → review → results. `noindex`, no referrer, `no-store` | Built |
+| `/tools/fitness-test/methodology` | Methodology, privacy, "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built. `#population-model` is planned (2b) |
+| `/tools/fitness-test/og` | Social image | Built |
+| `/tools/fitness-test/manual` | Enter or edit your numbers | Proposed (2c, D-058) |
+| Questionnaire route | "Answer a few questions" | Draft ([plans/questionnaire.md](plans/questionnaire.md)) |
+| `/tools/crossfit-movements`, `/[slug]` | Browsable movement library | Planned (Phase C, [movement-library.md](movement-library.md)) |
+| `/admin/fitness-test` | Seed import and flagged results (v1) | Built |
+
+## Landing
+
+Retitled "How Fit Are You?". There are two cards today:
+
+- **From my training history** (recommended): links to the import page.
+- **I did the test week**: the v1 flow.
+
+Planned:
+
+- Manual entry is added under the history card (2c).
+- The questionnaire adds a third path. A single first question ("Do you log workouts in PushPress?") recommends import or questionnaire, and all paths stay visible.
+
+## Test week (v1)
+
+**Built.** Code is in `src/lib/fitness-test/`, with constants in `config.ts`. Checks run with `node scripts/check-fitness-test.mjs`.
+
+**The battery.** The five CrossFit "How Fit Are You?" tests as programmed in December 2026, plus their masters 55+ versions. Each scalable movement records a `variant_key` (for example `t5|thr=55|pu=pullup|run=800`).
+
+**Layers per test, each shown only when it applies:**
+
+- **A. Original points (2003 table).** Only when the result is comparable to that table (D-001, D-002). Labelled "calibrated to elite men; no women's standards exist". The total is shown only if all 5 tests are comparable.
+- **B. Bodyweight ratios.** Raw ratios only.
+- **C. Community percentile.** Bucket test × sex × age group × variant, with an all-ages fallback.
+  - n ≥ 30 for a full percentile; 10–29 gives an "Early read" (D-004).
+  - Mid-rank ties; the bench, Tabata squat and deadlift components are pooled across variants (D-005).
+  - Seed rows are allowed (D-006).
+- **D. Sex-adjusted estimate.** Off by default, women only, load thresholds only (`WOMEN_LOAD_FACTOR`), always badged "Estimate".
+
+**Summary.**
+
+- Radar: six skill domains and three energy systems. Flexibility and speed show as "Not measured".
+- The area with the most room to grow.
+- A balance note: multiplied scores punish imbalance.
+- Overall = the median of the test percentiles; shown only with at least 4 of 5 valid.
+- A retest reminder (`.ics`).
+
+**Saving.**
+
+- Anonymous use: results are kept in localStorage.
+- Optional sign-in with the existing ShredStack CrossFit account syncs history across devices.
+- Contributing to community percentiles is on by default (D-003; under review by D-055).
+- Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` 1.0. Don't confuse the two.
+
+## Import from PushPress (path A1)
+
+**Built** (D-012). The steps on the import page:
+
+1. **Connect** the ShredStack PushPress connector.
+2. **Copy a prompt** into Claude: "Use the ShredStack PushPress connector to export my fitness profile for ShredStack. Ask me about anything it marks as needs-review."
+3. **Open the link** Claude returns (single use, expires 30 minutes after it's made). Or upload the file.
+
+Link mode depends on the MCP's side, which isn't built yet ([roadmap.md](roadmap.md)). File mode works today.
+
+**Pipeline** (shared by upload and claim):
+
+1. Read the file (≤ 2 MiB).
+2. Unwrap the envelope (D-024).
+3. Layer 1 strict schema: reject with a friendly message and the first issues.
+4. Layer 2 semantic: anything unknown goes to "Couldn't use" (D-023).
+5. Review screen.
+6. Half 1 scorer.
+7. Results.
+
+**Review screen: "Here's what we found".** In order:
+
+- **Chips:** lifts, benchmarks, movements, Open workouts, and the window.
+- **About you:**
+  - sex, required: it picks RX loads and comparisons;
+  - age group, optional: it's used to compare you with your age group (D-045);
+  - bodyweight, optional: it's used for ratios and size-matched comparisons.
+- **Needs your eyes:** low-confidence, needs-review and unknown-scaling exposures, grouped by movement. Each has a ladder picker plus **Leave it out** (the default), and "apply to all similar".
+- **Left out for safety:** pain-flagged items only, each with "Count it anyway" (D-026).
+- **From the export:** warnings, movements with too little evidence, movements not in the library.
+- **Couldn't use**, then **Open history** found.
+- **Community sharing** toggle (see D-055 for the consent change being proposed).
+
+Answers are stored as overrides next to the untouched profile. **Delete imported profile** also deletes any shared data.
+
+## Results page (v2 profile)
+
+**Built sections, in order:**
+
+1. Your profile: "Population comparisons are coming" until 2b.
+2. Gymnastics & skills: a ladder track per movement, tier, next milestone, prerequisites.
+3. Loads in workouts: lens B tiers and lens C.
+4. Strength: e1RM, BW ratio, stale flag, SEI notes.
+5. Benchmarks: history.
+6. Open history.
+7. Data & confidence: versions, window, counts, stale items, delete.
+
+**Planned order for 2b:**
+
+1. **Your profile:** the population caveat, overall likely range with confidence, "Most room to grow", two radars (skills, energy systems) and a table alternative with "What fed this".
+2. **Strength.**
+3. **Engine** (new): runs get percentiles. Row, ski and bike say "No population data for rowing, ski or bike yet". Interval pieces are history only.
+4. **Gymnastics & skills.**
+5. **Loads in workouts.**
+6. **Benchmarks:** the best Rx standard result per benchmark gets its percentile.
+7. **Open history.**
+8. **Data & confidence:** adds the reference tables actually loaded (with versions from the manifest), any table that failed to load, per-domain confidence, and an attribution footer generated from the registry.
+
+Later: Open readiness after "Your profile" (Phase 4), and Health markers before Data & confidence (Phase 5).
+
+**Source badges:**
+
+| Badge | Meaning | Links to |
+|---|---|---|
+| Reference · *population* · n = … | a reference-table percentile | `/tools/fitness-test/methodology#source-<source_id>` |
+| Community · n = … | ShredStack's own data (later) | `#community` |
+| Model estimate | gymnastics bands, e1RM, domain scores, overall range | `#population-model` |
+| Your history | anything from the athlete's own data | none |
+| You told us | a self-reported entry (2c) | none |
+
+**Loading.**
+
+- Reference tables are fetched only when a metric needs them. The 485 KB powerlifting table loads only for a squat, deadlift or bench.
+- Half 1 content renders immediately, with "Loading comparison data…" placeholders.
+- A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. A load failure never looks like a low score.
+
+## Manual entry ("Enter or edit your numbers")
+
+**Proposed** for 2c (D-058). The same answer store the questionnaire will use later; this page becomes its "edit all answers" table.
+
+- **About you:** shared with the import (one set of answers, D-046).
+- **Lifts:** lift → reps (1 / 3 / 5) → load and unit → date (month is enough) → "Was this a max effort?".
+  - Lifts with population data are marked.
+  - Snatch and clean & jerk compare from singles only (D-049).
+- **Benchmarks:** benchmark → Rx / Scaled → score in that benchmark's score type → date. Help text: "Only Rx results of the workout as written get a percentile. Scaled results are kept as history."
+- **Movements:** a ladder picker per movement ("Where are you today?"), RX ringed, plus **I don't know** (the default). Picking the RX step asks: "How often do you do it as written? Sometimes / Most of the time".
+- **Precedence:** imported evidence beats a self-reported level, and self-reports fill gaps (D-046). Cards show **You told us** next to **Your history**.
+
+## Copy rules (all paths)
+
+- **Lead with the plain-language verdict**, then the detail. For example: "Top 35% of women 35–39 doing ring muscle-ups (n = 84)".
+- **Never use:**
+  - "can't", "cannot", "failed", "bad", "poor", "worst", "bottom", "behind", "lacking";
+  - "below table". Say "Outside the 2003 table" instead.
+  - "weak", except in the methodology explanation of CrossFit's "weakest link".
+
+  A test scans every copy string the population layer can produce.
+- **Missing-data messages say what to add:** they contain "yet" or "add".
+- **Say who the comparison group is** every time (the "compared with" line).
+- **Mobile-first:** large inputs, numeric keyboards, `mm:ss` time input. Accessible labels on every input, a table alternative to every chart, Lighthouse mobile ≥ 90.
