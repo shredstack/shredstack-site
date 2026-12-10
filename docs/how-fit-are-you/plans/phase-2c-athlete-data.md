@@ -1,6 +1,6 @@
 # Plan: Phase 2c, anonymous athlete data and manual entry
 
-**Status:** Proposed (2026-12-10), waiting for decisions D-055 to D-058. **Nothing here is built.**
+**Status:** Done (2026-12-10). D-055 to D-058, D-067 and D-068 are Decided (approved by Sarah, 2026-12-10); details settled while building are Proposed (D-069 to D-084). What's true now lives in [data-and-privacy.md](../data-and-privacy.md), [product.md](../product.md) and [scoring-model.md](../scoring-model.md#self-reported-evidence); this plan is the record of how it was built.
 
 The current state and principles are in [data-and-privacy.md](../data-and-privacy.md). This plan covers how to get from today's two inconsistent consent models (v1 opt-out, import opt-in) and per-path ids to one anonymous athlete, saved from every path.
 
@@ -20,8 +20,8 @@ Sarah, 2026-12-10:
 | D-056 | One id per browser, every path saves to the same tables; health markers get separate consent; nothing from under-13s | Yes |
 | D-057 | Months, not days, for stored dates | Yes |
 | D-058 | Manual entry is built here, as the questionnaire's edit table | Yes |
-| new | Exact bodyweight, or a 10-lb band? | Exact (Sarah asked for it, and v1 already stores it). Bands are derived when aggregating. |
-| new | Retention for inactive ids | Delete after 36 months with no activity |
+| D-067 | Exact bodyweight, or a 10-lb band? | Exact (Sarah asked for it, and v1 already stores it). Bands are derived when aggregating. |
+| D-068 | Retention for inactive ids | Delete after 36 months with no activity (the job is deferred) |
 | new | Order: 2c before 2b? | Either works; they're independent. Do 2c first if collecting data sooner matters more than showing percentiles sooner. |
 
 ## Design
@@ -168,3 +168,22 @@ Run `npm test`, `npx tsc --noEmit` and `npm run lint` after each step.
 - Back up production. Migrations run on deploy (`vercel-build`).
 - Sarah confirms the consent copy and the policy page, ideally after a lawyer's review.
 - Check that no third-party script loads on tool pages.
+
+## How it went
+
+- **Order.** Every build step ran in order, with `npm test`, `npx tsc --noEmit` and `npm run lint` after each: tests went from 208 to 235 passing, tsc stayed clean, and lint stayed at its 37 pre-existing warnings (none new).
+- **Goldens.** Regenerated before step 1 and again after the self-report work: the Half 1 and population goldens are byte-identical. `MODEL_VERSION` moved to `2.0.0-alpha.3` (D-076); its assertion is the only edit to an existing test.
+- **Migration.** `0023_add-fitness-athletes` (generated; the two foreign keys are named explicitly because the generated names exceed Postgres's 63-character limit) and `0024_copy-fitness-contributions` (a drizzle custom migration, D-072). Both are additive. The copy was tested on a local Postgres 15: run twice, a deleted athlete stays deleted. Applied to the **dev branch only** after confirming `.env.local` targets it; dev had 0 contributions, so nothing was copied there.
+- **Ids and consent.** One id per browser: v1's `anonId`, else the import's old id, else new (D-069). Everyone is asked again, including earlier sharers (D-070).
+- **Not in the plan, added:** the analytics script is kept off tool pages (the docs and the code disagreed, D-077). The old contributions route keeps DELETE until the drop migration (D-082). A source with no evidence removes itself (D-074), so the plan's three endpoints were enough.
+- **Browser checks (step 7)** ran in headless Chrome over the DevTools protocol, at 1280 px and 375 px, against the dev server on the dev branch:
+  - each path (test week, import, manual) showed the card once and saved once after "Yes", with rows checked by read-only queries;
+  - "No" sent nothing to `/api/fitness-profile/athlete*` on any path;
+  - delete cleared the athlete, its sources, its evidence and the matching v1 rows;
+  - the u18 question appeared, and "No" stored nothing;
+  - the local migration worked;
+  - manual entries showed "You told us", "Add or edit entries" and the "Not enough evidence" deep link worked;
+  - the v1 page's DOM differed from `main`'s only in the intended places (the consent wording and card, the saving line, the manual-entry link and the privacy FAQ).
+  The synthetic rows were then deleted through the app's own endpoint.
+- **Left for later:** the drop migration, the retention job, accounts, the questionnaire, the lawyer's review, community percentiles, and one copy string (D-084). See [roadmap.md](../roadmap.md).
+

@@ -6,21 +6,20 @@ import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import { checkUpload, parseProfileFile } from "@/lib/fitness-profile/pipeline";
 import { buildReview } from "@/lib/fitness-profile/review";
-import { metricsNeeded, scorePopulation } from "@/lib/fitness-profile/population";
-import { score, type ProfileResult } from "@/lib/fitness-profile/score";
-import { buildContribution } from "@/lib/fitness-profile/score/points";
+import { canSave, emptySourceBody, mergeAbout, type About, type AthleteStore } from "@/lib/fitness-profile/athlete";
+import { LB_PER_KG } from "@/lib/fitness-profile/score/config";
 import type { SchemaIssue } from "@/lib/fitness-profile/validate";
+import { loadSelfReport, saveRemote, useAthlete } from "../athlete-client";
+import { ProfileResults } from "./ProfileResults";
 import { ReviewScreen, type ReviewAnswers } from "./ReviewScreen";
-import { Results } from "./Results";
-import { clearImport, loadImport, newContributionId, saveImport, todayIso, type SaveOutcome, type StoredImport } from "./storage";
-import { useReferenceTables } from "./useReferenceTables";
+import { clearImport, loadImport, saveImport, type SaveOutcome, type StoredImport } from "./storage";
 
 type Stage =
   | { kind: "start" }
   | { kind: "claiming" }
   | { kind: "claim_error"; message: string }
   | { kind: "invalid"; jsonError: boolean; issues: SchemaIssue[]; truncated: boolean }
-  | { kind: "review"; profile: FitnessProfile; envelopeNote: string | null; source: "upload" | "link"; answers: ReviewAnswers; previous?: StoredImport; contributionId?: string }
+  | { kind: "review"; profile: FitnessProfile; envelopeNote: string | null; source: "upload" | "link"; answers: ReviewAnswers; previous?: StoredImport }
   | { kind: "results"; stored: StoredImport };
 
 const SAVE_NOTES: Record<SaveOutcome, string | null> = {
@@ -29,21 +28,19 @@ const SAVE_NOTES: Record<SaveOutcome, string | null> = {
   memory_only: "Your profile is too big for this browser's storage, so it's only kept until you close or reload this page.",
 };
 
-function initialAnswers(profile: FitnessProfile, previous?: StoredImport | null): ReviewAnswers {
+/** Review answers to start from: the shared "About you" (D-046) fills what the file doesn't say. */
+function initialAnswers(profile: FitnessProfile, about: About | null, previous?: StoredImport | null): ReviewAnswers {
+  const units = profile.athlete.units;
+  const aboutBw = about?.bodyweight == null ? null : about.units === units ? about.bodyweight : units === "kg" ? Math.round((about.bodyweight / LB_PER_KG) * 10) / 10 : Math.round(about.bodyweight * LB_PER_KG);
   return {
     overrides: previous?.overrides ?? {},
-    athlete: previous?.athlete ?? {
-      sex: profile.athlete.sex,
-      age_group: null,
-      bodyweight: profile.athlete.bodyweight,
-      units: profile.athlete.units,
+    athlete: {
+      sex: about?.sex ?? previous?.athlete.sex ?? profile.athlete.sex,
+      age_group: about?.age_group ?? previous?.athlete.age_group ?? null,
+      bodyweight: aboutBw ?? previous?.athlete.bodyweight ?? profile.athlete.bodyweight,
+      units,
     },
-    contribute: previous ? previous.contribute : profile.consent.contribute_to_community,
   };
-}
-
-async function postJson(url: string, method: "POST" | "DELETE", body: unknown) {
-  return fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
 
 export function ImportFlow({ token }: { token?: string }) {
@@ -54,6 +51,8 @@ export function ImportFlow({ token }: { token?: string }) {
   const [dragging, setDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [athlete, updateAthlete] = useAthlete();
+  const [saveRequest, setSaveRequest] = useState(0);
 
   // The upload page reopens a stored import; a claim link always claims first.
   useEffect(() => {
@@ -72,9 +71,9 @@ export function ImportFlow({ token }: { token?: string }) {
       const envelopeNote =
         parsed.envelope?.unansweredItems ? `Claude still had ${parsed.envelope.unansweredItems} question${parsed.envelope.unansweredItems === 1 ? "" : "s"} for you; they're below under “Needs your eyes”.` : null;
       // A new file replaces the stored one; keep its community id so new points replace the old ones.
-      setStage({ kind: "review", profile: parsed.profile, envelopeNote, source, answers: initialAnswers(parsed.profile, null), contributionId: loadImport()?.contribution_id });
+      setStage({ kind: "review", profile: parsed.profile, envelopeNote, source, answers: initialAnswers(parsed.profile, athlete?.about ?? null, null) });
     },
-    []
+    [athlete]
   );
 
   const onFile = async (file: File | undefined) => {
@@ -89,7 +88,7 @@ export function ImportFlow({ token }: { token?: string }) {
     if (!token) return;
     setStage({ kind: "claiming" });
     try {
-      const res = await postJson("/api/fitness-profile/imports/claim", "POST", { token });
+      const res = await fetch("/api/fitness-profile/imports/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         // The link is used up now; drop it from the address bar too.
@@ -103,74 +102,34 @@ export function ImportFlow({ token }: { token?: string }) {
     }
   };
 
-  /** Share or withdraw community data points to match the toggle. Returns the contribution id to keep. */
-  const syncContribution = async (result: ProfileResult, contribute: boolean, existingId: string | undefined): Promise<string | undefined> => {
-    if (!contribute) {
-      if (!existingId) return undefined;
-      try {
-        const res = await postJson("/api/fitness-profile/contributions", "DELETE", { contribution_id: existingId });
-        setSyncNote(res.ok ? "Removed your data points from the community data." : "Couldn't remove your shared data points right now; try again from this page.");
-        return res.ok ? undefined : existingId;
-      } catch {
-        setSyncNote("Couldn't reach ShredStack to remove your shared data points; try again from this page.");
-        return existingId;
-      }
-    }
-    const id = existingId ?? newContributionId();
-    const body = buildContribution(result, id);
-    if (!body) return existingId;
-    try {
-      const res = await postJson("/api/fitness-profile/contributions", "POST", body);
-      setSyncNote(res.ok ? `Shared ${body.points.length} anonymized data points with the community.` : "Couldn't share your data points right now. Your profile is still saved on this device.");
-      return res.ok ? id : existingId;
-    } catch {
-      setSyncNote("Couldn't reach ShredStack to share your data points. Your profile is still saved on this device.");
-      return existingId;
-    }
-  };
-
-  const submitReview = async (profile: FitnessProfile, source: "upload" | "link", answers: ReviewAnswers, previous?: StoredImport, carriedId?: string) => {
+  const submitReview = (profile: FitnessProfile, source: "upload" | "link", answers: ReviewAnswers, previous?: StoredImport) => {
     const stored: StoredImport = {
       profile,
       overrides: answers.overrides,
       athlete: answers.athlete,
-      contribute: answers.contribute,
-      contribution_id: previous?.contribution_id ?? carriedId,
       imported_at: previous?.imported_at ?? new Date().toISOString(),
       source,
     };
     setSaveNote(SAVE_NOTES[saveImport(stored)]);
-    setSyncNote(null);
+    // One shared "About you" for every path (D-046, D-056).
+    const { sex, age_group, bodyweight, units } = answers.athlete;
+    updateAthlete((a) => ({ ...a, about: mergeAbout(a.about, { sex, age_group: age_group as About["age_group"], bodyweight, units }) }));
     setStage({ kind: "results", stored });
+    setSaveRequest((n) => n + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    const result = score(profile, answers.overrides, answers.athlete, library, todayIso());
-    const id = await syncContribution(result, answers.contribute, stored.contribution_id);
-    if (id !== stored.contribution_id) {
-      const next = { ...stored, contribution_id: id };
-      saveImport(next);
-      setStage((s) => (s.kind === "results" ? { kind: "results", stored: next } : s));
-    }
   };
 
-  const deleteAll = async (stored: StoredImport) => {
-    if (stored.contribution_id) {
-      await postJson("/api/fitness-profile/contributions", "DELETE", { contribution_id: stored.contribution_id }).catch(() => null);
-    }
+  /** Clears the import from this device; with saving on, its server copy is removed too (D-074). */
+  const deleteImport = async (a: AthleteStore) => {
     clearImport();
     setSaveNote(null);
-    setSyncNote("Deleted your imported profile from this device" + (stored.contribution_id ? " and your data points from the community data." : "."));
+    let removed = false;
+    if (canSave(a.consent, a.about)) removed = (await saveRemote(a, [emptySourceBody(a, "import", library)])).status === "saved";
+    setSyncNote("Deleted your imported profile from this device" + (removed ? " and its saved copy." : "."));
     setStage({ kind: "start" });
   };
 
-  const asOf = useMemo(() => todayIso(), []);
-  const result = useMemo(
-    () => (stage.kind === "results" ? score(stage.stored.profile, stage.stored.overrides, stage.stored.athlete, library, asOf) : null),
-    [stage, library, asOf]
-  );
-  // Population layer (Phase 2b): Half 1 renders at once; reference tables load lazily, only the ones needed.
-  const metrics = useMemo(() => (result ? metricsNeeded(result, library, asOf) : []), [result, library, asOf]);
-  const { tables, retry } = useReferenceTables(metrics);
-  const population = useMemo(() => (result ? scorePopulation(result, library, tables, asOf) : null), [result, library, tables, asOf]);
+  const selfReport = useMemo(() => (stage.kind === "results" ? loadSelfReport() : null), [stage]);
 
   // ── Render ──────────────────────────────────────────────────────────────────────────────────
 
@@ -181,31 +140,34 @@ export function ImportFlow({ token }: { token?: string }) {
         model={buildReview(stage.profile, library)}
         initial={stage.answers}
         envelopeNote={stage.envelopeNote}
-        onSubmit={(answers) => submitReview(stage.profile, stage.source, answers, stage.previous, stage.contributionId)}
+        onSubmit={(answers) => submitReview(stage.profile, stage.source, answers, stage.previous)}
       />
     );
   }
 
-  if (stage.kind === "results" && result && population) {
+  if (stage.kind === "results" && athlete) {
     return (
       <div className="space-y-4">
-        <Results
-          result={result}
-          population={population}
-          onRetry={() => population.tables.failed.forEach(retry)}
+        <ProfileResults
+          athlete={athlete}
+          updateAthlete={updateAthlete}
+          imported={stage.stored}
+          selfReport={selfReport}
+          saveRequest={saveRequest}
+          onSaveHandled={() => setSaveRequest(0)}
+          ownSource="import"
           saveNote={saveNote}
-          syncNote={syncNote}
           onEdit={() =>
             setStage({
               kind: "review",
               profile: stage.stored.profile,
               envelopeNote: null,
               source: stage.stored.source,
-              answers: initialAnswers(stage.stored.profile, stage.stored),
+              answers: initialAnswers(stage.stored.profile, athlete.about, stage.stored),
               previous: stage.stored,
             })
           }
-          onDelete={() => deleteAll(stage.stored)}
+          onDelete={() => deleteImport(athlete)}
         />
         {!token && (
           <p className="text-sm text-surface-400">
@@ -221,6 +183,10 @@ export function ImportFlow({ token }: { token?: string }) {
   }
 
   const panel = "rounded-2xl border border-surface-700 bg-surface-800/60 p-5 md:p-6";
+
+  if (stage.kind === "results") {
+    return <div className="h-64 animate-pulse rounded-2xl border border-surface-700 bg-surface-800/40" aria-label="Loading your profile" />;
+  }
 
   if (stage.kind === "invalid") {
     return (
@@ -280,7 +246,7 @@ export function ImportFlow({ token }: { token?: string }) {
           Load my profile
         </button>
         <p className="mt-3 text-xs text-surface-400">
-          Loading moves your profile into this browser and deletes ShredStack&apos;s copy. Nothing is shared unless you turn on community sharing on the next screen.
+          Loading moves your profile into this browser and deletes ShredStack&apos;s copy. Nothing is saved unless you say yes after your results.
         </p>
       </div>
     );

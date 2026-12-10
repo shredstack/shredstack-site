@@ -56,7 +56,6 @@ function ItemHeader({ item }: { item: ReviewItem }) {
 export interface ReviewAnswers {
   overrides: Overrides;
   athlete: AthleteAnswers;
-  contribute: boolean;
 }
 
 export function ReviewScreen({
@@ -73,7 +72,6 @@ export function ReviewScreen({
   const [overrides, setOverrides] = useState<Overrides>(initial.overrides);
   const [athlete, setAthlete] = useState<AthleteAnswers>(initial.athlete);
   const [bw, setBw] = useState(initial.athlete.bodyweight ? String(initial.athlete.bodyweight) : "");
-  const [contribute, setContribute] = useState(initial.contribute);
   const [errors, setErrors] = useState<string[]>([]);
 
   const set = (id: string, v: string | undefined) =>
@@ -87,13 +85,12 @@ export function ReviewScreen({
   const submit = () => {
     const problems: string[] = [];
     if (!athlete.sex) problems.push("Choose women's or men's RX loads (needed to compare your loads with RX).");
-    if (contribute && !athlete.age_group) problems.push("Choose your age group to share with the community, or turn sharing off.");
     const bodyweight = bw.trim() ? Number(bw) : null;
     if (bodyweight !== null && (!Number.isFinite(bodyweight) || bodyweight < 50 || bodyweight > (athlete.units === "kg" ? 230 : 500)))
       problems.push(`Check your bodyweight (${athlete.units}).`);
     setErrors(problems);
     if (problems.length) return;
-    onSubmit({ overrides, athlete: { ...athlete, bodyweight }, contribute });
+    onSubmit({ overrides, athlete: { ...athlete, bodyweight } });
   };
 
   const c = model.chips;
@@ -129,7 +126,7 @@ export function ReviewScreen({
             onChange={(sex) => setAthlete((a) => ({ ...a, sex }))}
           />
           <SelectField
-            label={contribute ? "Age group (needed to share)" : "Age group (optional)"}
+            label="Age group (optional)"
             value={athlete.age_group ?? ""}
             options={[{ value: "", label: "Choose…" }, ...AGE_GROUPS.map((g) => ({ value: g.key as string, label: g.label }))]}
             onChange={(v) => setAthlete((a) => ({ ...a, age_group: v || null }))}
@@ -219,17 +216,6 @@ export function ReviewScreen({
         )}
       </Card>
 
-      <Card title="Community sharing">
-        <Checkbox checked={contribute} onChange={setContribute}>
-          <strong className="text-white">Add my anonymized data points to the community data.</strong>{" "}
-          <span className="text-surface-300">
-            Off unless you turn it on. Stored: sex, age group, a 10 lb (5 kg) bodyweight band if you gave one, and derived numbers only: each movement&apos;s level, your load
-            level on lifts in workouts, estimated maxes, benchmark and Open scores, each with a month. Never your notes, workout details, exact dates or file. Delete it any
-            time.
-          </span>
-        </Checkbox>
-      </Card>
-
       {errors.length > 0 && (
         <ul role="alert" className="space-y-1 rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
           {errors.map((e) => (
@@ -240,7 +226,7 @@ export function ReviewScreen({
       <button type="button" onClick={submit} className="btn-primary">
         See my profile
       </button>
-      <p className="text-xs text-surface-400">Nothing is sent anywhere until you press this, and only if community sharing is on.</p>
+      <p className="text-xs text-surface-400">Nothing is sent anywhere until you press this, and then only if you say yes to saving on the next screen.</p>
     </div>
   );
 }

@@ -11,16 +11,23 @@ import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import type { LibraryView } from "../library";
 import { score } from "../score";
 import type { AthleteAnswers, Overrides, ProfileResult } from "../score/types";
+import type { Provenance } from "../self-report";
+import { SELF_REPORT_MAX_CONFIDENCE } from "./config";
 import { POPULATION_CAVEAT } from "./copy";
 import { extractItems } from "./items";
 import { addData, domainScores, overall, roomToGrow } from "./model";
-import type { PopulationResult, ReferenceTables, ScoredProfile } from "./types";
+import type { DomainKey, DomainScore, PopulationResult, ReferenceTables, ScoredProfile } from "./types";
 
 export * from "./types";
 export { metricsNeeded, tablePopulationLabel } from "./items";
 
-export function scorePopulation(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string): PopulationResult {
-  const raw = extractItems(result, lib, tables, asOf);
+/**
+ * `provenance` (Phase 2c, optional) marks self-reported results: they weigh SELF_REPORT_PRECISION, and a
+ * profile built only from self-report is capped at SELF_REPORT_MAX_CONFIDENCE. Without it, output is
+ * exactly as in 2b (the population goldens).
+ */
+export function scorePopulation(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string, provenance?: Provenance): PopulationResult {
+  const raw = extractItems(result, lib, tables, asOf, provenance);
   const used = new Map<string, { table_id: string; version: string; source_id: string }>();
   for (const i of raw) {
     for (const c of [i.comparison, ...i.context.map((x) => x.comparison)]) if (c) used.set(`${c.table_id}@${c.version}`, { table_id: c.table_id, version: c.version, source_id: c.source_id });
@@ -40,7 +47,9 @@ export function scorePopulation(result: ProfileResult, lib: LibraryView, tables:
   if (raw.some((i) => i.status === "loading")) {
     return { status: "loading", caveat: POPULATION_CAVEAT, items: raw, domains: null, overall: null, roomToGrow: null, addData: null, tables: tablesOut };
   }
-  const { domains, items } = domainScores(raw);
+  const scored = domainScores(raw);
+  const items = scored.items;
+  const domains = provenance?.selfReportOnly ? capConfidence(scored.domains) : scored.domains;
   return {
     status: "ok",
     caveat: POPULATION_CAVEAT,
@@ -51,6 +60,16 @@ export function scorePopulation(result: ProfileResult, lib: LibraryView, tables:
     addData: addData(domains),
     tables: tablesOut,
   };
+}
+
+/** Self-report only: no domain is more confident than SELF_REPORT_MAX_CONFIDENCE (scoring-model.md "Self-reported evidence"). */
+function capConfidence(domains: Record<DomainKey, DomainScore | null>): Record<DomainKey, DomainScore | null> {
+  const out = { ...domains };
+  for (const k of Object.keys(out) as DomainKey[]) {
+    const d = out[k];
+    if (d && d.confidence === "high") out[k] = { ...d, confidence: SELF_REPORT_MAX_CONFIDENCE };
+  }
+  return out;
 }
 
 export function scoreProfile(profile: FitnessProfile, overrides: Overrides, athlete: AthleteAnswers, lib: LibraryView, asOf: string, tables: ReferenceTables): ScoredProfile {

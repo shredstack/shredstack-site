@@ -162,6 +162,20 @@
       "when": 1796911528277,
       "tag": "0022_fitness-profile-imports",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796941754619,
+      "tag": "0023_add-fitness-athletes",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796941771810,
+      "tag": "0024_copy-fitness-contributions",
+      "breakpoints": true
     }
   ]
 }

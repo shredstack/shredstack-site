@@ -63,6 +63,9 @@ export function Footer() {
               <Link href="/disclosure" className="text-sm hover:text-accent-400 transition-colors">
                 Affiliate Disclosure
               </Link>
+              <Link href="/health-data-privacy" className="text-sm hover:text-accent-400 transition-colors">
+                Health Data Privacy
+              </Link>
               <a href="/blog/rss.xml" className="text-sm hover:text-accent-400 transition-colors">
                 RSS Feed
               </a>

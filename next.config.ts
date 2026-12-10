@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
         source: "/tools/fitness-test/import/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "no-store" }, ...NOINDEX],
       },
+      // Manual entry (Phase 2c) shows the athlete's own numbers: never indexed or leaked through a Referer.
+      { source: "/tools/fitness-test/manual", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, ...NOINDEX] },
       // Movement library + contracts (movement_library_spec.md §5). Versioned files never change
       // (a change ships as a new version), so they cache forever. latest.json is only a pointer, so it's
       // short-lived; it comes after the general rule so its Cache-Control wins.
