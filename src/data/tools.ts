@@ -117,14 +117,14 @@ export const tools: Tool[] = [
     emoji: "🏋️‍♀️",
     tagline:
       "Connect Claude or ChatGPT to your PushPress account and ask about your WODs, scores, lift PRs and scaling. Coaches get class-by-class athlete reports.",
-    metaTitle: "Connect PushPress to Claude or ChatGPT: Ask About Your Workouts & PRs",
+    metaTitle: "PushPress MCP Server for Claude & ChatGPT: Ask About Your Workouts",
     metaDescription:
-      "A free, read-only connector that lets Claude or ChatGPT read your PushPress workouts, scores and lift PRs. Ask for goal times, scaling plans and 1RMs. Coaches get athlete reports for their classes.",
+      "A free, read-only PushPress MCP server (custom connector) for Claude and ChatGPT. Ask about your WODs, scores and lift PRs, get goal times and scaling plans. Coaches get athlete reports.",
     quickAnswer:
-      "Add one URL as a custom connector in Claude (free plan works) or ChatGPT (paid plan), sign in with your PushPress email and password, and ask questions like \"What should my goal time be for tomorrow's WOD?\" or \"What's my back squat 1RM?\" It's free and read-only: it can't book classes or log scores.",
+      "This is a free, read-only PushPress MCP server. Add its URL as a custom connector in Claude (free plan works) or ChatGPT (paid plan), sign in with your PushPress email and password, and ask questions like \"What should my goal time be for tomorrow's WOD?\" or \"What's my back squat 1RM?\" It can't book classes or log scores.",
     access: "connector",
     appHref: "/tools/pushpress-ai-connector#setup",
-    lastModified: "2026-11-30",
+    lastModified: "2026-12-10",
     applicationCategory: "SportsApplication",
     whyIBuiltIt: [
       "My first PushPress tools made you export a CSV and upload it. That works, but the data goes stale the day after you export it, and a dashboard can only answer the questions I thought to build charts for. What I actually wanted was to ask, the night before class, \"What's the WOD tomorrow, and what should I aim for based on the last time we did something like it?\"",
@@ -143,6 +143,10 @@ export const tools: Tool[] = [
       "What it doesn't know: anything you didn't log. A Scaled score with no comment is still a guess, and for coaches, athletes who never log scores only show up if their result is readable on a whiteboard photo the gym posted.",
     ],
     faq: [
+      {
+        q: "Is there a PushPress MCP server for Claude?",
+        a: "Yes, this one. It's a remote MCP server you add to Claude (or ChatGPT) as a custom connector: paste the URL, sign in with your PushPress account, and Claude can read your workouts, scores and lift history. Nothing to install and no API key. I built it as a gym member; it isn't made by PushPress.",
+      },
       {
         q: "Is it free?",
         a: "Yes. The connector is free. Claude's free plan can use it (the free plan allows one custom connector). ChatGPT needs a paid plan to add custom connectors.",
