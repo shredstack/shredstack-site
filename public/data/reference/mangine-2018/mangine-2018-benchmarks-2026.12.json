@@ -1,0 +1,181 @@
+{
+  "format": "shredstack.reference-table",
+  "format_version": 1,
+  "table_id": "mangine-2018-benchmarks",
+  "version": "2026.12",
+  "source_id": "mangine-2018",
+  "kind": "published_percentiles",
+  "interp": "z_linear",
+  "built": "2026-12-10",
+  "builder": "scripts/reference-data/build.ts --source mangine-2018",
+  "builder_version": 1,
+  "raw": [
+    {
+      "file": "PMC6102159.html",
+      "sha256": "05e328c1745196c60d11f5ece5857be6fdfe331a1e76d3f28cc4d7c5817a718c",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6102159/",
+      "source_version": "Sports Med Open 2018;4:39 (PMC6102159)",
+      "fetched": "2026-12-10",
+      "obtained": "PMC article page fetched once by Claude (generic user agent, robots.txt allows /articles/)"
+    }
+  ],
+  "filters": {
+    "table": "Table 2: Percentile ranking scores for competitive age classifications and sex in common benchmark workouts",
+    "sections": {
+      "Fight Gone Bad (repetitions)": {
+        "slug": "fight-gone-bad",
+        "unit": "reps"
+      },
+      "Fran (seconds)": {
+        "slug": "fran",
+        "unit": "seconds"
+      },
+      "Grace (seconds)": {
+        "slug": "grace",
+        "unit": "seconds"
+      },
+      "Helen (minutes)": {
+        "slug": "helen",
+        "unit": "minutes"
+      },
+      "Filthy 50 (minutes)": {
+        "slug": "filthy-fifty",
+        "unit": "minutes"
+      }
+    },
+    "groups": {
+      "Individual men": {
+        "sex": "male",
+        "ageGroup": "18-34"
+      },
+      "Individual women": {
+        "sex": "female",
+        "ageGroup": "18-34"
+      },
+      "Masters’ men": {
+        "sex": "male",
+        "ageGroup": "35+"
+      },
+      "Masters’ women": {
+        "sex": "female",
+        "ageGroup": "35+"
+      },
+      "Teen boys": {
+        "sex": "male",
+        "ageGroup": "u18"
+      },
+      "Teen girls": {
+        "sex": "female",
+        "ageGroup": "u18"
+      }
+    },
+    "n": {
+      "Individual men": 4397,
+      "Individual women": 1628,
+      "Masters’ men": 2955,
+      "Masters’ women": 918,
+      "Teen boys": 69,
+      "Teen girls": 33
+    },
+    "helen_recomputed_from_text": {
+      "Individual men": [
+        9.51,
+        1.87
+      ],
+      "Individual women": [
+        11.08,
+        2.41
+      ],
+      "Masters’ men": [
+        10.21,
+        1.97
+      ],
+      "Masters’ women": [
+        11.52,
+        2.28
+      ],
+      "Teen boys": [
+        9.4,
+        1.6
+      ],
+      "Teen girls": [
+        12.66,
+        1.91
+      ]
+    },
+    "minutes_to_seconds": 60
+  },
+  "cleaning": [],
+  "min_n": 30,
+  "tail_k": null,
+  "metrics": {
+    "fight-gone-bad": {
+      "unit": "reps",
+      "direction": "higher_is_better",
+      "bodyweight": false,
+      "measure": "Self-reported Fight Gone Bad total (reps)"
+    },
+    "filthy-fifty": {
+      "unit": "s",
+      "direction": "lower_is_better",
+      "bodyweight": false,
+      "measure": "Self-reported filthy-fifty time (s)"
+    },
+    "fran": {
+      "unit": "s",
+      "direction": "lower_is_better",
+      "bodyweight": false,
+      "measure": "Self-reported fran time (s)"
+    },
+    "grace": {
+      "unit": "s",
+      "direction": "lower_is_better",
+      "bodyweight": false,
+      "measure": "Self-reported grace time (s)"
+    },
+    "helen": {
+      "unit": "s",
+      "direction": "lower_is_better",
+      "bodyweight": false,
+      "measure": "Self-reported helen time (s)"
+    }
+  },
+  "notes": [
+    "Published deciles (10th–90th) from a 2017 scrape of CrossFit Games athlete profiles; a random 10,000 of 39,884 valid profiles.",
+    "The paper's deciles are mean ± z·SD from a normal curve, not empirical; the tails are unreliable for skewed times (individual women's 90th-percentile Fran is 98 s).",
+    "Helen recomputed from the Results text's means and SDs with the paper's method, because Table 2's Helen rows are misaligned; the recomputation reproduces the one correct row (Teen girls).",
+    "n is the profiles in each group, an upper bound for each benchmark (per-workout n isn't reported). Masters are one group (35+)."
+  ],
+  "rows": [
+    {"source_id":"mangine-2018","metric":"fight-gone-bad","sex":"female","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":33,"q":[[10,193],[20,210],[30,219],[40,229],[50,238],[60,246],[70,256],[80,265],[90,282]]},
+    {"source_id":"mangine-2018","metric":"fight-gone-bad","sex":"female","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":1628,"q":[[10,213],[20,243],[30,260],[40,276],[50,292],[60,308],[70,324],[80,341],[90,371]]},
+    {"source_id":"mangine-2018","metric":"fight-gone-bad","sex":"female","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":918,"q":[[10,210],[20,237],[30,251],[40,266],[50,280],[60,293],[70,308],[80,323],[90,349]]},
+    {"source_id":"mangine-2018","metric":"fight-gone-bad","sex":"male","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":69,"q":[[10,223],[20,245],[30,257],[40,268],[50,279],[60,290],[70,302],[80,314],[90,335]]},
+    {"source_id":"mangine-2018","metric":"fight-gone-bad","sex":"male","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":4397,"q":[[10,252],[20,284],[30,301],[40,319],[50,335],[60,352],[70,369],[80,387],[90,418]]},
+    {"source_id":"mangine-2018","metric":"fight-gone-bad","sex":"male","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":2955,"q":[[10,235],[20,264],[30,280],[40,296],[50,311],[60,326],[70,342],[80,358],[90,387]]},
+    {"source_id":"mangine-2018","metric":"filthy-fifty","sex":"female","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":33,"q":[[10,1072.8],[20,1311],[30,1443.6],[40,1573.8],[50,1698],[60,1822.2],[70,1952.4],[80,2085],[90,2323.2]]},
+    {"source_id":"mangine-2018","metric":"filthy-fifty","sex":"female","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":1628,"q":[[10,1109.4],[20,1311.6],[30,1423.8],[40,1534.2],[50,1639.8],[60,1744.8],[70,1855.2],[80,1967.4],[90,2170.2]]},
+    {"source_id":"mangine-2018","metric":"filthy-fifty","sex":"female","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":918,"q":[[10,1225.8],[20,1402.8],[30,1501.2],[40,1597.8],[50,1690.2],[60,1782],[70,1879.2],[80,1977],[90,2154.6]]},
+    {"source_id":"mangine-2018","metric":"filthy-fifty","sex":"male","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":69,"q":[[10,939],[20,1172.4],[30,1302.6],[40,1430.4],[50,1551.6],[60,1673.4],[70,1801.2],[80,1930.8],[90,2164.8]]},
+    {"source_id":"mangine-2018","metric":"filthy-fifty","sex":"male","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":4397,"q":[[10,1005.6],[20,1179.6],[30,1276.2],[40,1371.6],[50,1462.2],[60,1552.8],[70,1648.2],[80,1744.8],[90,1918.8]]},
+    {"source_id":"mangine-2018","metric":"filthy-fifty","sex":"male","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":2955,"q":[[10,1128],[20,1308.6],[30,1409.4],[40,1507.8],[50,1602],[60,1696.2],[70,1794.6],[80,1894.8],[90,2076]]},
+    {"source_id":"mangine-2018","metric":"fran","sex":"female","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":33,"q":[[10,179],[20,238],[30,271],[40,303],[50,334],[60,364],[70,397],[80,429],[90,488]]},
+    {"source_id":"mangine-2018","metric":"fran","sex":"female","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":1628,"q":[[10,98],[20,187],[30,236],[40,284],[50,331],[60,377],[70,425],[80,474],[90,563]]},
+    {"source_id":"mangine-2018","metric":"fran","sex":"female","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":918,"q":[[10,191],[20,259],[30,296],[40,333],[50,368],[60,403],[70,440],[80,477],[90,545]]},
+    {"source_id":"mangine-2018","metric":"fran","sex":"male","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":69,"q":[[10,140],[20,207],[30,244],[40,281],[50,316],[60,350],[70,387],[80,424],[90,491]]},
+    {"source_id":"mangine-2018","metric":"fran","sex":"male","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":4397,"q":[[10,114],[20,166],[30,195],[40,223],[50,250],[60,277],[70,306],[80,334],[90,386]]},
+    {"source_id":"mangine-2018","metric":"fran","sex":"male","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":2955,"q":[[10,134],[20,201],[30,239],[40,276],[50,311],[60,346],[70,383],[80,421],[90,488]]},
+    {"source_id":"mangine-2018","metric":"grace","sex":"female","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":33,"q":[[10,134],[20,168],[30,186],[40,205],[50,223],[60,240],[70,259],[80,277],[90,311]]},
+    {"source_id":"mangine-2018","metric":"grace","sex":"female","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":1628,"q":[[10,89],[20,136],[30,163],[40,188],[50,213],[60,238],[70,263],[80,290],[90,337]]},
+    {"source_id":"mangine-2018","metric":"grace","sex":"female","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":918,"q":[[10,109],[20,158],[30,185],[40,212],[50,238],[60,264],[70,291],[80,318],[90,367]]},
+    {"source_id":"mangine-2018","metric":"grace","sex":"male","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":69,"q":[[10,147],[20,178],[30,195],[40,212],[50,228],[60,244],[70,261],[80,279],[90,310]]},
+    {"source_id":"mangine-2018","metric":"grace","sex":"male","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":4397,"q":[[10,64],[20,108],[30,133],[40,157],[50,180],[60,203],[70,227],[80,252],[90,296]]},
+    {"source_id":"mangine-2018","metric":"grace","sex":"male","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":2955,"q":[[10,93],[20,139],[30,164],[40,189],[50,213],[60,237],[70,261],[80,287],[90,332]]},
+    {"source_id":"mangine-2018","metric":"helen","sex":"female","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":33,"q":[[10,612.7],[20,663.2],[30,699.5],[40,730.6],[50,759.6],[60,788.6],[70,819.7],[80,856],[90,906.5]]},
+    {"source_id":"mangine-2018","metric":"helen","sex":"female","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":1628,"q":[[10,479.5],[20,543.1],[30,589],[40,628.2],[50,664.8],[60,701.4],[70,740.6],[80,786.5],[90,850.1]]},
+    {"source_id":"mangine-2018","metric":"helen","sex":"female","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":918,"q":[[10,515.9],[20,576.1],[30,619.5],[40,656.5],[50,691.2],[60,725.9],[70,762.9],[80,806.3],[90,866.5]]},
+    {"source_id":"mangine-2018","metric":"helen","sex":"male","age_group":"u18","age_min":0,"age_max":17,"bw_band":null,"n":69,"q":[[10,441],[20,483.2],[30,513.7],[40,539.7],[50,564],[60,588.3],[70,614.3],[80,644.8],[90,687]]},
+    {"source_id":"mangine-2018","metric":"helen","sex":"male","age_group":"18-34","age_min":18,"age_max":34,"bw_band":null,"n":4397,"q":[[10,426.8],[20,476.2],[30,511.8],[40,542.2],[50,570.6],[60,599],[70,629.4],[80,665],[90,714.4]]},
+    {"source_id":"mangine-2018","metric":"helen","sex":"male","age_group":"35+","age_min":35,"age_max":200,"bw_band":null,"n":2955,"q":[[10,461.1],[20,513.1],[30,550.6],[40,582.7],[50,612.6],[60,642.5],[70,674.6],[80,712.1],[90,764.1]]}
+  ]
+}
