@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AGE_GROUPS, MIN_N, TESTS, type Sex, type TestId } from "@/lib/fitness-test/config";
+import { AGE_GROUPS, EARLY_MIN_N, MIN_N, TESTS, type Sex, type TestId } from "@/lib/fitness-test/config";
 import { testPercentiles, type PercentileResult } from "@/lib/fitness-test/percentile";
 import type { Components } from "@/lib/fitness-test/scoring";
-import { fetchBucketRows, getRequester } from "@/lib/fitness-test/server";
+import { fetchTestRows, getRequester } from "@/lib/fitness-test/server";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 const limiter = createRateLimiter({ limit: 120, windowMs: 10 * 60 * 1000 });
@@ -10,7 +10,7 @@ const VARIANT_KEY_RE = /^t[1-5]\|[a-z0-9_=|]{1,90}$/;
 
 function legacyShape(r: PercentileResult) {
   return r.status === "ok"
-    ? { percentile: r.percentile, n: r.n, bucket_used: r.bucket }
+    ? { percentile: r.percentile, n: r.n, bucket_used: r.bucket, early: Boolean(r.early) }
     : { percentile: null, n: r.n, n_all_ages: r.nAllAges, bucket_used: null };
 }
 
@@ -19,7 +19,8 @@ function legacyShape(r: PercentileResult) {
  *
  * Returns { percentile, n, bucket_used, status, components } (spec §8). Only opted-in,
  * unflagged results count, and the requester's own rows are excluded (session cookie or
- * the x-ft-anon header). Below MIN_N in the age bucket it falls back to all ages.
+ * the x-ft-anon header). Below MIN_N in the age bucket it falls back to all ages; an all-ages
+ * bucket with EARLY_MIN_N to MIN_N - 1 results returns an early read (early: true).
  */
 export async function GET(request: NextRequest) {
   const limit = limiter.check(clientIp(request));
@@ -46,10 +47,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const who = await getRequester(request);
-    const rows = await fetchBucketRows(test, sex, variantKey, who);
-    const p = testPercentiles(rows, { ageGroup, score, components, lowerIsBetter: TESTS[test].lowerIsBetter }, MIN_N);
+    const rows = await fetchTestRows(test, sex, who);
+    const p = testPercentiles(rows, { test, variantKey, ageGroup, score, components, lowerIsBetter: TESTS[test].lowerIsBetter }, MIN_N, EARLY_MIN_N);
     return NextResponse.json(
-      { ...legacyShape(p.score), status: p.score.status, minN: MIN_N, score: p.score, components: p.components },
+      { ...legacyShape(p.score), status: p.score.status, minN: MIN_N, earlyMinN: EARLY_MIN_N, score: p.score, components: p.components },
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { DOMAINS, MIN_N, ORIGINAL_TOTAL_QUOTE, RETEST_MONTHS, TEST_IDS, TESTS, UNMEASURED_SKILLS, type TestId } from "@/lib/fitness-test/config";
-import { noData, type TestPercentiles } from "@/lib/fitness-test/percentile";
+import { DOMAINS, EARLY_MIN_N, MIN_N, ORIGINAL_TOTAL_QUOTE, RETEST_MONTHS, TEST_IDS, TESTS, UNMEASURED_SKILLS, type TestId } from "@/lib/fitness-test/config";
+import { anyEarly, noData, type TestPercentiles } from "@/lib/fitness-test/percentile";
 import { addMonths, balanceNotes, componentPoints, domainScores, overallPercentile, retestIcs, weakestLink } from "@/lib/fitness-test/profile";
 import { estimateTotal, layerA, originalTotal, scoreFormula, type TestInput } from "@/lib/fitness-test/scoring";
 import { Radar } from "./Radar";
@@ -73,6 +73,7 @@ export function Summary({
   const total = originalTotal(inputs);
   const estimate = showEstimate && profile.sex === "female" ? estimateTotal(inputs, profile.sex) : null;
   const anyData = domains.some((d) => d.value !== null);
+  const early = anyEarly(percentiles);
 
   const skills = [
     ...domains.filter((d) => d.group === "skills").map((d) => ({ key: d.key, label: d.label.replace(" (balance, agility)", ""), value: d.value })),
@@ -111,11 +112,12 @@ export function Summary({
             )}
             <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-surface-400">
               <Tag kind="community">Community</Tag> Percentiles against {peopleWord(profile.sex)} doing your exact variants.
+              {early && ` Some are early reads (fewer than ${MIN_N} results), so this can change as more athletes add theirs.`}
             </p>
           </>
         ) : (
           <p className="mt-1 text-surface-200">
-            Your weakest link appears once at least two parts of your tests have community percentiles (each needs {MIN_N} comparable results). Until then, use the 2003 points and
+            Your weakest link appears once at least two parts of your tests have community percentiles (an early read needs {EARLY_MIN_N} comparable results). Until then, use the 2003 points and
             bodyweight ratios on each test, and{" "}
             <a href="#ft-privacy" className="text-accent-400 underline hover:text-accent-300">
               add your results
@@ -239,7 +241,7 @@ export function Summary({
                 <tr key={id}>
                   <th scope="row" className="py-2 pr-3 font-medium text-surface-100">{TESTS[id].short}</th>
                   <td className="py-2 pr-3 text-surface-200">{scoreFormula(input, units)}</td>
-                  <td className="py-2 pr-3 text-surface-200">{p.status === "ok" ? `${ordinal(p.percentile)} (n = ${p.n})` : <span className="text-surface-400">n = {p.n}, not enough yet</span>}</td>
+                  <td className="py-2 pr-3 text-surface-200">{p.status === "ok" ? `${ordinal(p.percentile)} (${p.early ? "early, " : ""}n = ${p.n})` : <span className="text-surface-400">n = {p.nAllAges}, not enough yet</span>}</td>
                   <td className="py-2 text-surface-200">{a.comparable ? (a.outsideTable ? "Outside table" : `${a.points}`) : <span className="text-surface-400">Not comparable</span>}</td>
                 </tr>
               );

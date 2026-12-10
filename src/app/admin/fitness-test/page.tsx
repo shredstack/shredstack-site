@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MIN_N, TESTS, type TestId } from "@/lib/fitness-test/config";
+import { EARLY_MIN_N, MIN_N, TESTS, type TestId } from "@/lib/fitness-test/config";
 import { adminHeaders, signOutAndReload } from "@/lib/admin-client";
 
 interface Stats {
@@ -25,6 +25,7 @@ export default function FitnessTestAdmin() {
   const [csv, setCsv] = useState("");
   const [importResult, setImportResult] = useState<string>("");
   const [busy, setBusy] = useState(false);
+  const [replace, setReplace] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -45,14 +46,14 @@ export default function FitnessTestAdmin() {
     const res = await fetch("/api/admin/fitness-test/seed", {
       method: "POST",
       headers: adminHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ label, csv, dryRun }),
+      body: JSON.stringify({ label, csv, dryRun, replace }),
     });
     const data = await res.json();
     setBusy(false);
     if (!res.ok) return setImportResult(`Error: ${data.error}`);
     const errs = (data.errors ?? []) as { line: number; message: string }[];
     setImportResult(
-      `${dryRun ? "Dry run" : "Imported"}: ${data.athletes} athletes, ${data.results} results${data.flagged ? `, ${data.flagged} flagged` : ""}.` +
+      `${dryRun ? "Dry run" : "Imported"}: ${data.athletes} athletes, ${data.results} results${data.flagged ? `, ${data.flagged} flagged` : ""}${data.replaced ? ` (replaced ${data.replaced} earlier athletes)` : ""}.` +
         (errs.length ? `\n${errs.length} rows skipped:\n${errs.map((e) => `  line ${e.line}: ${e.message}`).join("\n")}` : "")
     );
     if (!dryRun) load();
@@ -77,7 +78,7 @@ export default function FitnessTestAdmin() {
     <div className="section-container space-y-10 py-10">
       <div>
         <h1 className="text-3xl font-bold text-white">“How Fit Are You?” scorer</h1>
-        <p className="mt-1 text-surface-400">Aggregates only. Seed rows are counted in n and marked here. A bucket needs n ≥ {MIN_N} to show percentiles.</p>
+        <p className="mt-1 text-surface-400">Aggregates only. Seed rows are counted in n and marked here. A bucket shows an early read from n ≥ {EARLY_MIN_N} (all ages) and a full percentile from n ≥ {MIN_N}. Bench, deadlift and Tabata squat percentiles pool every variant of their test.</p>
         {error && <p className="mt-3 text-red-400">{error}</p>}
       </div>
 
@@ -139,7 +140,7 @@ export default function FitnessTestAdmin() {
                       <td className="pr-4">{TESTS[b.testId as TestId]?.short ?? b.testId}</td>
                       <td className="pr-4 font-mono text-xs">{b.variantKey}</td>
                       <td className="pr-4">{b.sex}</td>
-                      <td className={`pr-4 text-right ${b.n >= MIN_N ? "text-green-300" : ""}`}>{b.n}</td>
+                      <td className={`pr-4 text-right ${b.n >= MIN_N ? "text-green-300" : b.n >= EARLY_MIN_N ? "text-yellow-200" : ""}`}>{b.n}</td>
                       <td className="pr-4 text-right text-yellow-200">{b.seedN || ""}</td>
                       <td className="text-right text-surface-400">{b.total}</td>
                     </tr>
@@ -195,7 +196,7 @@ export default function FitnessTestAdmin() {
         <h2 className="text-xl font-semibold text-white">Import seed CSV</h2>
         <p className="mt-1 text-sm text-surface-400">
           Only anonymized results you have consent to use (e.g. a gym leaderboard). One row per test result; rows with the same <code>athlete</code> are one athlete. Columns:
-          athlete, sex, age or age_group, bodyweight_lb, test, variant, load_lb, reps, squat_lowest, pullups, dips, press_lb, breaks, time (mm:ss), run_m, thruster_lb. Full
+          athlete, sex, age or age_group (or &ldquo;unknown&rdquo;), bodyweight_lb, test, division, variant, load_lb, reps, squat_lowest, pullups, dips, press_lb, breaks, time (mm:ss), run_m, thruster_lb. Full
           column notes in src/lib/fitness-test/seed-csv.ts.
         </p>
         <label className="mt-4 block text-sm text-surface-300">
@@ -205,6 +206,10 @@ export default function FitnessTestAdmin() {
         <label className="mt-3 block text-sm text-surface-300">
           CSV
           <textarea value={csv} onChange={(e) => setCsv(e.target.value)} rows={10} placeholder={SAMPLE} className="mt-1 w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2 font-mono text-xs text-white" />
+        </label>
+        <label className="mt-3 flex items-center gap-2 text-sm text-surface-300">
+          <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+          Replace the existing batch with this label (use when re-importing an updated CSV)
         </label>
         <div className="mt-3 flex gap-3">
           <button type="button" disabled={busy} onClick={() => seed(true)} className="btn-secondary">

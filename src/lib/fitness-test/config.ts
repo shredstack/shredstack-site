@@ -82,8 +82,33 @@ export type AgeGroup = (typeof AGE_GROUPS)[number]["key"];
 
 // ── Layer C: community percentiles ─────────────────────────────────────────────────────────
 
-/** Smallest bucket that gets a percentile. Below it: "Not enough data yet". */
+/** Smallest bucket that gets a full percentile. */
 export const MIN_N = 30;
+
+/**
+ * Cold start: from this many results up to MIN_N, the scorer shows an "Early read" (always
+ * labeled, always with n) instead of "Not enough data yet". Early reads use the all-ages
+ * bucket, the biggest one that still matches test × sex × variant. Below this: no percentile.
+ */
+export const EARLY_MIN_N = 10;
+
+/**
+ * Seed rows whose source never stated an age (e.g. a public comment saying only "F, 140 lb").
+ * They never match anyone's age group, so they count only in the all-ages bucket.
+ */
+export const UNKNOWN_AGE_GROUP = "unknown";
+
+/**
+ * Components measured before the scaled movement starts, so the variant can't change them.
+ * Their percentiles pool every variant of that test (still split by sex and age group):
+ * your bench 1RM is ranked against everyone's bench, whatever pull-up style they did after.
+ * The test score and the other component still use the exact variant key.
+ */
+export const POOLED_COMPONENTS: Partial<Record<TestId, { metrics: readonly ("load" | "load_bw" | "squat")[]; what: string; across: string }>> = {
+  1: { metrics: ["load", "load_bw"], what: "bench", across: "every pull-up style" },
+  3: { metrics: ["squat"], what: "Tabata squats", across: "every muscle-up variation" },
+  4: { metrics: ["load", "load_bw"], what: "deadlift", across: "every handstand push-up variation" },
+};
 
 // ── Tests and variants (spec §3) ───────────────────────────────────────────────────────────
 

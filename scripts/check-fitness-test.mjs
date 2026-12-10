@@ -5,7 +5,9 @@
 // Run: node --import ./scripts/lib/register-ts.mjs scripts/check-fitness-test.mjs
 import assert from "node:assert/strict";
 import {
+  EARLY_MIN_N,
   MIN_N,
+  UNKNOWN_AGE_GROUP,
   ORIGINAL_MIN_SCORE,
   ORIGINAL_T5_20PT_UNDER_SECONDS,
   ORIGINAL_T5_MAX_SECONDS,
@@ -30,7 +32,7 @@ import {
   validateTest,
   variantKey,
 } from "@/lib/fitness-test/scoring";
-import { bucketPercentile, midRankPercentile, testPercentiles } from "@/lib/fitness-test/percentile";
+import { anyEarly, bucketPercentile, midRankPercentile, testPercentiles } from "@/lib/fitness-test/percentile";
 import { addMonths, ordinal, balanceNotes, componentPoints, domainScores, overallPercentile, retestIcs, weakestLink } from "@/lib/fitness-test/profile";
 import { parseCsv, parseSeedCsv } from "@/lib/fitness-test/seed-csv";
 import { buildSummary } from "@/lib/fitness-test/summary";
@@ -199,18 +201,51 @@ check("mid-rank percentile with ties", () => {
   assert.equal(midRankPercentile([300, 320, 340, 360], 330, true), 50); // time: lower is better
 });
 
-check("n < 30 falls back to all ages, then says not enough data", () => {
+check("n < 30 falls back to all ages, then an early read, then says not enough data", () => {
   const mk = (n, ageGroup) => Array.from({ length: n }, (_, i) => ({ ageGroup, score: i, components: { load: i } }));
   // 30 in the age group: use it.
   let r = bucketPercentile([...mk(30, "35-39"), ...mk(10, "40-44")], { ageGroup: "35-39", metric: "score", value: 15 });
-  assert.deepEqual([r.status, r.bucket, r.n], ["ok", "age", 30]);
+  assert.deepEqual([r.status, r.bucket, r.n, r.early], ["ok", "age", 30, undefined]);
   // 12 in the age group, 40 overall: fall back.
   r = bucketPercentile([...mk(12, "35-39"), ...mk(28, "18-34")], { ageGroup: "35-39", metric: "score", value: 15 });
-  assert.deepEqual([r.status, r.bucket, r.n], ["ok", "all_ages", 40]);
-  // 12 + 10: not enough anywhere.
+  assert.deepEqual([r.status, r.bucket, r.n, r.early], ["ok", "all_ages", 40, undefined]);
+  // 12 + 10 = 22 overall: under 30, so an early read on all ages.
   r = bucketPercentile([...mk(12, "35-39"), ...mk(10, "18-34")], { ageGroup: "35-39", metric: "score", value: 15 });
-  assert.deepEqual(r, { status: "insufficient", n: 12, nAllAges: 22 });
+  assert.deepEqual([r.status, r.bucket, r.n, r.early], ["ok", "all_ages", 22, true]);
+  // 5 + 4 = 9: under the early threshold, not enough anywhere.
+  r = bucketPercentile([...mk(5, "35-39"), ...mk(4, "18-34")], { ageGroup: "35-39", metric: "score", value: 15 });
+  assert.deepEqual(r, { status: "insufficient", n: 5, nAllAges: 9 });
   assert.equal(MIN_N, 30);
+  assert.equal(EARLY_MIN_N, 10);
+});
+
+check("seed rows with an unknown age count only in all ages", () => {
+  const mk = (n, ageGroup) => Array.from({ length: n }, (_, i) => ({ ageGroup, score: i, components: {} }));
+  // An athlete whose age group is literally "unknown" still never gets the unknown rows as "their" bucket.
+  const r = bucketPercentile([...mk(40, UNKNOWN_AGE_GROUP)], { ageGroup: UNKNOWN_AGE_GROUP, metric: "score", value: 15 });
+  assert.equal(r.bucket, "all_ages");
+  const s = bucketPercentile([...mk(25, UNKNOWN_AGE_GROUP), ...mk(5, "35-39")], { ageGroup: "35-39", metric: "score", value: 3 });
+  assert.deepEqual([s.status, s.bucket, s.n], ["ok", "all_ages", 30]);
+});
+
+check("bench, deadlift and Tabata squats pool every variant; scores and the other half don't", () => {
+  const kip = variantKey({ ...t1, variant: "kipping_or_butterfly" });
+  const banded = variantKey({ ...t1, variant: "banded" });
+  const rows = [
+    ...Array.from({ length: 6 }, (_, i) => ({ ageGroup: "35-39", variantKey: kip, score: (100 + i * 10) * 10, components: { load: 100 + i * 10, reps: 10 } })),
+    ...Array.from({ length: 6 }, (_, i) => ({ ageGroup: "35-39", variantKey: banded, score: (80 + i * 10) * 8, components: { load: 80 + i * 10, reps: 8 } })),
+  ];
+  const p = testPercentiles(rows, { test: 1, variantKey: banded, ageGroup: "35-39", score: 105 * 14, components: { load: 105, reps: 14 }, lowerIsBetter: false });
+  // Bench: 12 rows across both pull-up styles → early read, pooled.
+  assert.deepEqual([p.components.load.status, p.components.load.n, p.components.load.pooled, p.components.load.early], ["ok", 12, true, true]);
+  // Pull-ups and the score: only the 6 banded rows → not enough.
+  assert.deepEqual([p.components.reps.status, p.components.reps.nAllAges], ["insufficient", 6]);
+  assert.deepEqual([p.score.status, p.score.nAllAges], ["insufficient", 6]);
+  assert.equal(anyEarly({ 1: p }), true);
+  // T2 has nothing pooled: its load is its score.
+  const t2rows = rows.map((r) => ({ ...r, variantKey: r.variantKey === kip ? "t2|style=unbroken" : "t2|style=broken" }));
+  const q = testPercentiles(t2rows, { test: 2, variantKey: "t2|style=broken", ageGroup: "35-39", score: 85, components: { load: 85 }, lowerIsBetter: false });
+  assert.equal(q.components.load.status, "insufficient");
 });
 
 check("component percentiles come from the same bucket", () => {
@@ -334,6 +369,22 @@ check("seed CSV", () => {
   assert.equal(r.athletes[0].results.length, 2);
   assert.equal(r.athletes[0].profile.ageGroup, "35-39");
   assert.equal(r.errors.length, 3);
+
+  const r2 = parseSeedCsv(
+    [
+      "athlete,sex,age,age_group,test,division,variant,load_lb,reps",
+      "c1,F,,unknown,1,rx,,105,14", // no stated age: kept, all-ages only
+      "c2,M,,,1,rx,,185,20", // no age and not marked unknown: rejected
+      "c3,M,40,,1,scaled,,135,12", // scaled with a blank variant would import as RX: rejected
+      "c4,M,40,,1,scaled,banded,135,12",
+    ].join("\n")
+  );
+  assert.deepEqual(r2.athletes.map((a) => [a.key, a.profile.ageGroup, a.results[0].variant]), [
+    ["c1", UNKNOWN_AGE_GROUP, "kipping_or_butterfly"],
+    ["c4", "40-44", "banded"],
+  ]);
+  assert.equal(r2.errors.length, 2);
+  assert.match(r2.errors[1].message, /scaled row needs its variant/);
 });
 
 check("summary puts every layer together", () => {
@@ -350,6 +401,71 @@ check("summary puts every layer together", () => {
   assert.equal(s.tests[1].layerA.comparable, false);
   assert.equal(s.original.total, null);
   assert.deepEqual(s.profileShape.unmeasured, ["Flexibility", "Speed"]);
+});
+
+// ── "Email me my results" report ────────────────────────────────────────────────────────
+
+const { buildResultsEmail, esc } = await import("@/lib/fitness-test/email");
+const emailBase = {
+  profile: { sex: "female", ageGroup: "35-39", bodyweightLb: 140 },
+  division: "rx",
+  units: "lb",
+  showEstimate: false,
+  today: "2026-12-09",
+  retestDate: "2027-03-09",
+  icsAttached: true,
+  links: { tool: "https://example.test/tool", methodology: "https://example.test/m", allTools: "https://example.test/tools", home: "https://example.test/" },
+  moreTools: [{ emoji: "🔥", name: "Readiness <b>", tagline: "A & B", url: "https://example.test/r" }],
+};
+const okP = (percentile, n = 40, extra = {}) => ({ status: "ok", percentile, n, bucket: "age", ...extra });
+
+check("email: partial report before the profile unlocks", () => {
+  const e = buildResultsEmail({ ...emailBase, inputs: { 1: t1, 2: t2 }, percentiles: {} });
+  assert.equal(e.subject, "Your “How Fit Are You?” results (2 of 5 tests)");
+  assert.match(e.html, /Log 1 more test to unlock your profile/);
+  assert.doesNotMatch(e.html, /Your weakest link/);
+  assert.match(e.html, /105 × 14 = 1,470/);
+  assert.match(e.text, /Not enough data yet \(n = 0\)/);
+  assert.match(e.html, /Outside the 2003 elite men&#39;s table/);
+  assert.match(e.text, /Bench ÷ bodyweight: 0\.75×/);
+  assert.match(e.html, /retest-how-fit-are-you\.ics/);
+  assert.match(e.text, /March 9, 2027/);
+});
+
+check("email: full profile with weakest link, early reads and pooled components", () => {
+  const e = buildResultsEmail({
+    ...emailBase,
+    showEstimate: true,
+    inputs: { 1: t1, 2: t2, 4: t4, 5: t5 },
+    percentiles: {
+      1: { score: okP(30), components: { load: okP(20, 50, { pooled: true }), reps: okP(70) } },
+      2: { score: okP(55, 12, { bucket: "all_ages", early: true }), components: {} },
+      4: { score: okP(60), components: { load: okP(65), reps: okP(40) } },
+      5: { score: okP(45), components: {} },
+    },
+  });
+  assert.equal(e.subject, "Your “How Fit Are You?” results (4 of 5 tests)");
+  assert.match(e.html, /Your weakest link/);
+  assert.match(e.preheader, /Pressing strength is your limiter/);
+  assert.match(e.text, /Early read: only 12 comparable results so far/);
+  assert.match(e.text, /Ranked across every pull-up style/);
+  assert.match(e.text, /Overall percentile: 50th/); // median of 30, 55, 60, 45 → 50
+  assert.match(e.text, /Estimate \(not a CrossFit standard\)/);
+  assert.match(e.text, /Not measured by this test/);
+});
+
+check("email: escapes everything it puts in HTML", () => {
+  assert.equal(esc(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
+  const e = buildResultsEmail({ ...emailBase, inputs: { 1: t1 }, percentiles: {} });
+  assert.match(e.html, /Readiness &lt;b&gt;/);
+  assert.match(e.html, /A &amp; B/);
+  assert.doesNotMatch(e.html, /Readiness <b>/);
+});
+
+check("email: says so when the community data was unreachable", () => {
+  const e = buildResultsEmail({ ...emailBase, inputs: { 2: t2 }, percentiles: {}, percentilesUnavailable: true });
+  assert.match(e.text, /Community percentiles were unavailable when this was sent/);
+  assert.doesNotMatch(e.text, /Not enough data yet/);
 });
 
 console.log(`\ncheck-fitness-test: ${passed} checks passed`);

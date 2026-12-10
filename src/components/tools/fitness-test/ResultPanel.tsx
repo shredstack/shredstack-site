@@ -1,6 +1,6 @@
 "use client";
 
-import { MIN_N, ORIGINAL_MIN_SCORE, ORIGINAL_T5_MAX_SECONDS, WOMEN_LOAD_FACTOR } from "@/lib/fitness-test/config";
+import { EARLY_MIN_N, MIN_N, ORIGINAL_MIN_SCORE, ORIGINAL_T5_MAX_SECONDS, POOLED_COMPONENTS, WOMEN_LOAD_FACTOR } from "@/lib/fitness-test/config";
 import { ordinal } from "@/lib/fitness-test/profile";
 import { ageGroupLabel, percentileHeadline, type PercentileResult, type TestPercentiles } from "@/lib/fitness-test/percentile";
 import {
@@ -37,6 +37,22 @@ export function CommunityVerdict({ input, profile, state, contribute }: { input:
   if (state.status === "error")
     return <p className="text-surface-300">Community percentiles are unavailable right now. Your other results below don&apos;t need them.</p>;
   const r = state.data.score;
+  if (r.status === "ok" && r.early) {
+    return (
+      <div>
+        <p className="text-lg font-semibold text-white">
+          Early read: {percentileHeadline(r.percentile)} of the first {formatNumber(r.n)} {peopleWord(profile.sex)} doing {variantPhrase(input)}
+        </p>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-surface-300">
+          <Tag kind="community">Community · early read · n = {formatNumber(r.n)}</Tag>
+          <span>
+            {ordinal(r.percentile)} percentile, all ages. With this few results it can move a lot; it becomes a full percentile at n = {MIN_N}.
+            {!contribute && " Share yours under “Save & privacy” to help it firm up."}
+          </span>
+        </p>
+      </div>
+    );
+  }
   if (r.status === "ok") {
     return (
       <div>
@@ -60,22 +76,26 @@ export function CommunityVerdict({ input, profile, state, contribute }: { input:
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-surface-300">
         <Tag kind="community">Community · n = {r.n}</Tag>
         <span>
-          A percentile needs {MIN_N} {groupPhrase(profile, "age")} doing {variantPhrase(input)}; all ages has {r.nAllAges}.
-          {!contribute && " Opt in under “Save & privacy” to add yours."}
+          An early read starts at {EARLY_MIN_N} {peopleWord(profile.sex)} doing {variantPhrase(input)} (any age); so far there {r.nAllAges === 1 ? "is" : "are"} {r.nAllAges}.
+          {!contribute && " Share yours under “Save & privacy” to add to it."}
         </span>
       </p>
     </div>
   );
 }
 
-function ComponentRow({ label, result }: { label: string; result: PercentileResult | undefined }) {
+function ComponentRow({ label, result, across }: { label: string; result: PercentileResult | undefined; across?: string }) {
   if (!result) return null;
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-      <span className="text-surface-200">{label}</span>
+      <span className="text-surface-200">
+        {label}
+        {result.status === "ok" && result.pooled && across && <span className="block text-xs text-surface-400">Ranked across {across}: done before it, so it doesn&apos;t change this.</span>}
+      </span>
       {result.status === "ok" ? (
         <span className="flex items-center gap-2 text-surface-100">
-          {ordinal(result.percentile)} percentile <Tag kind="community">n = {formatNumber(result.n)}</Tag>
+          {result.early ? "early read: " : ""}
+          {ordinal(result.percentile)} percentile <Tag kind="community">{result.early ? "early · " : ""}n = {formatNumber(result.n)}</Tag>
         </span>
       ) : (
         <span className="flex items-center gap-2 text-surface-400">
@@ -118,10 +138,10 @@ export function ResultPanel({
 
       {componentKeys.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-surface-400">Each half, ranked in the same bucket</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-surface-400">Each half, ranked on its own</p>
           <ul className="mt-1 divide-y divide-surface-700 text-sm">
             {componentKeys.map((k) => (
-              <ComponentRow key={k} label={componentLabel(input, k as "load" | "reps" | "squat")} result={comps[k]} />
+              <ComponentRow key={k} label={componentLabel(input, k as "load" | "reps" | "squat")} result={comps[k]} across={POOLED_COMPONENTS[input.test]?.across} />
             ))}
           </ul>
         </div>
@@ -153,7 +173,8 @@ export function ResultPanel({
           </span>
           {comps.load_bw?.status === "ok" && (
             <span className="text-surface-300">
-              · {ordinal(comps.load_bw.percentile)} percentile of {peopleWord(profile.sex)} <Tag kind="community">n = {comps.load_bw.n}</Tag>
+              · {comps.load_bw.early ? "early read: " : ""}
+              {ordinal(comps.load_bw.percentile)} percentile of {peopleWord(profile.sex)} <Tag kind="community">{comps.load_bw.early ? "early · " : ""}n = {comps.load_bw.n}</Tag>
             </span>
           )}
         </div>

@@ -5,7 +5,7 @@ import type { AthleteProfile, TestInput } from "@/lib/fitness-test/scoring";
 
 /**
  * Everything the scorer remembers lives in this one localStorage entry. Anonymous athletes'
- * results never leave the browser unless they opt in to community percentiles.
+ * results leave the browser only while "Add my anonymized results" is ticked (on by default).
  */
 const KEY = "shredstack:fitness-test:v1";
 /** Set by ?analytics=off (see SiteAnalytics.tsx); while set, no funnel counts are sent. */
@@ -47,7 +47,9 @@ function newId(): string {
 }
 
 export function freshState(): StoredState {
-  return { v: 1, anonId: newId(), units: "lb", contribute: false, showEstimate: false, retestMonths: 3, events: {} };
+  // Contributing is on by default (opt-out): the box is shown, pre-checked, before anything is
+  // sent, and unticking deletes what this browser shared. Stored states keep their own choice.
+  return { v: 1, anonId: newId(), units: "lb", contribute: true, showEstimate: false, retestMonths: 3, events: {} };
 }
 
 export function loadState(): StoredState {
