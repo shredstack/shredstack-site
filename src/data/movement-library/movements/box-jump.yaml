@@ -1,0 +1,51 @@
+# Ladder order: CrossFit "The Box Jump" + Open 26.1 (box jump-overs; Scaled may step up).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: box-jump
+prefix: bj
+name: Box jump
+status: published
+category: plyometric
+aliases: [box jump]
+abbreviations: []
+domains: { power: 0.35, coordination: 0.2, agility: 0.15, stamina: 0.15, accuracy: 0.1, balance: 0.05 }
+rx:
+  step_id: bj.standard
+  standard: >-
+    Jump with both feet from the floor onto a 24-in (men) / 20-in (women) box and stand with the
+    hips and knees fully open on top. Stepping down is allowed.
+ladder:
+  - id: bj.step-up
+    name: Box step-up
+    difficulty: 40
+    is_rx: false
+    aliases: [step up, box step up]
+    ambiguous_with: [pis.reverse-lunge]
+    open_division_equivalent: scaled
+    cue: Whole foot on the box, then stand all the way up.
+  - id: bj.lower-box
+    name: Box jump to a lower box
+    difficulty: 75
+    is_rx: false
+    aliases: [lower box jump, low box jump, smaller box jump]
+    cue: Same jump and landing, to a box you can land softly every rep.
+  - id: bj.standard
+    name: Box jump (24/20 in)
+    difficulty: 100
+    is_rx: true
+    aliases: [full height box jump, rx box jump]
+    open_division_equivalent: rx
+    cue: Swing the arms, land softly with the whole foot, and open the hips on top.
+  - id: bj.over
+    name: Box jump-over
+    difficulty: 105
+    is_rx: false
+    beyond_rx: true
+    aliases: [box jump over, box jumpover, bjo]
+    cue: Jump on or over; both feet leave the floor together, and you finish on the far side.
+prerequisites: []
+drills:
+  - name: Step-down practice
+    note: Step down instead of rebounding to protect the Achilles in high-volume work.
+  - name: Broad jumps
+    note: Practice a two-foot take-off and soft landing.
+sources: [crossfit-box-jump, games-open-2026]

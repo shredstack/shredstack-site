@@ -1,0 +1,55 @@
+# Ladder order: CrossFit "Foot-Assisted Ring Dip Scaling Tips" + "Ring Dip Modification".
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: ring-dip
+prefix: rd
+name: Ring dip
+status: published
+category: push
+aliases: [ring dip, dip]
+abbreviations: []
+domains: { strength: 0.4, stamina: 0.2, balance: 0.2, coordination: 0.1, flexibility: 0.1 }
+rx:
+  step_id: rd.full
+  standard: >-
+    From support on the rings with the arms locked out, lower until the shoulders are below the
+    elbows, then press back to full lockout. Kipping is allowed unless the workout says strict.
+ladder:
+  - id: rd.box-foot-assisted
+    name: Box / foot-assisted dip
+    difficulty: 30
+    is_rx: false
+    aliases: [box dip, bench dip, foot assisted ring dip, feet assisted ring dip, foot assisted dip, ring dip with feet]
+    cue: Lower the rings, keep the feet on the floor or a box, and use the legs only as needed.
+  - id: rd.jumping
+    name: Jumping ring dip
+    difficulty: 40
+    is_rx: false
+    aliases: [jumping ring dip, jumping dip]
+    cue: Jump to support, then lower slowly to the bottom.
+  - id: rd.banded
+    name: Banded ring dip
+    difficulty: 55
+    is_rx: false
+    aliases: [banded ring dip, band ring dip, banded dip, band assisted ring dip]
+    cue: Band across the rings under the knees; full depth and full lockout.
+  - id: rd.full
+    name: Ring dip (full range)
+    difficulty: 100
+    is_rx: true
+    aliases: [full ring dip, full range ring dip, kipping ring dip]
+    open_division_equivalent: rx
+    cue: Rings close to the body, shoulders below the elbows, then press to lockout.
+  - id: rd.strict-tempo
+    name: Strict, slow-tempo ring dip
+    difficulty: 110
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict ring dip, tempo ring dip, slow ring dip, strict dip]
+    cue: No kip and a slow lower; pause at the bottom.
+prerequisites: []
+drills:
+  - name: Ring support hold
+    note: Arms locked, rings turned out slightly, body still.
+  - name: Slow negatives
+    note: Lower from support to the bottom in 3–5 seconds.
+sources: [crossfit-foot-assisted-ring-dip, crossfit-modified-ring-dip]

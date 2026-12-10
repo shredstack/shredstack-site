@@ -1,0 +1,9 @@
+# Comment signals (spec §4.2; export spec §2(C)5). Phrases are written normalized (lowercase, no
+# apostrophes, hyphens as spaces) and match whole words; a trailing * matches any word that starts
+# with it. A pain signal sets exclude_from_competency on that exposure.
+note: >-
+  Normalize the comment (bundle.normalization), then look for these phrases as whole words.
+  A trailing * matches a word prefix (injur* matches injury, injured).
+pr: [pr, prs, new pr, unbroken pr, personal best, personal record, pb, first, first time, finally, new record]
+struggle: [failed, fail, no rep, no reps, couldnt, could not, partial, partials, missed]
+pain: [hurt, hurts, tweak*, injur*, sore shoulder, pain, painful, strain*]

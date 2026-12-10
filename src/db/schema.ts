@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, text, boolean, timestamp, integer, real, uniqueIndex, index, date, doublePrecision, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, serial, varchar, text, boolean, timestamp, integer, real, uniqueIndex, index, date, doublePrecision, jsonb, customType, uuid, foreignKey } from 'drizzle-orm/pg-core';
 
 export const blogPosts = pgTable('blog_posts', {
   id: serial('id').primaryKey(),
@@ -471,7 +471,86 @@ export const fitnessTestDailyCounts = pgTable('fitness_test_daily_counts', {
   uniqueIndex('fitness_test_daily_counts_day_event_idx').on(table.day, table.event),
 ]);
 
+// ============================================================
+// "HOW FIT ARE YOU?" v2: FITNESS-PROFILE IMPORTS (phase-3-import-spec.md §3.5, §7)
+// ============================================================
+// Imports are held encrypted for at most 30 minutes and deleted on claim. The key is derived from
+// the claim token, and only sha256(token) is stored, so these rows can't be read without the link.
+
+/** Postgres bytea as a Node Buffer (drizzle has no built-in bytea column). */
+const bytea = customType<{ data: Buffer; driverData: string | Buffer | Uint8Array }>({
+  dataType: () => 'bytea',
+  toDriver: (value) => `\\x${value.toString('hex')}`,
+  fromDriver: (value) =>
+    typeof value === 'string' ? Buffer.from(value.replace(/^\\x/, ''), 'hex') : Buffer.from(value),
+});
+
+export const fitnessProfileImports = pgTable('fitness_profile_imports', {
+  tokenHash: varchar('token_hash', { length: 64 }).primaryKey(), // sha256 hex of the claim token
+  ciphertext: bytea('ciphertext').notNull(), // AES-256-GCM of the raw body
+  iv: bytea('iv').notNull(), // 12 bytes, fresh per row
+  authTag: bytea('auth_tag').notNull(), // 16 bytes
+  senderHash: varchar('sender_hash', { length: 64 }).notNull(), // sha256 of X-ShredStack-Sender
+  sizeBytes: integer('size_bytes').notNull(),
+  libraryVersion: varchar('library_version', { length: 20 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(), // created_at + 30 min
+}, (table) => [
+  index('fitness_profile_imports_expires_idx').on(table.expiresAt),
+]);
+
+// Replay detection and rate limits. No payload, no IP. Swept after 24 h.
+export const fitnessProfileImportSends = pgTable('fitness_profile_import_sends', {
+  signatureHash: varchar('signature_hash', { length: 64 }).primaryKey(), // sha256 of the signature header
+  senderHash: varchar('sender_hash', { length: 64 }).notNull(),
+  // false for a 429'd request: recorded so it can't be replayed, but not counted toward the limit.
+  counted: boolean('counted').default(true).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+}, (table) => [
+  index('fitness_profile_import_sends_sender_created_idx').on(table.senderHash, table.createdAt),
+  index('fitness_profile_import_sends_created_idx').on(table.createdAt),
+]);
+
+// Opt-in community data from imported profiles: derived points only. Never comments, excerpts,
+// evidence text, workout ids, exact dates, generator details or raw files. contribution_id is a
+// random UUID that lives only in the athlete's localStorage (like v1's anon_id).
+export const fitnessProfileContributions = pgTable('fitness_profile_contributions', {
+  id: serial('id').primaryKey(),
+  contributionId: uuid('contribution_id').unique().notNull(),
+  sex: varchar('sex', { length: 10 }).notNull(), // 'female' | 'male'
+  ageGroup: varchar('age_group', { length: 10 }).notNull(), // AGE_GROUPS in src/lib/fitness-test/config.ts
+  bodyweightBand: varchar('bodyweight_band', { length: 16 }), // e.g. '150-159lb' or '70-74kg'
+  modelVersion: varchar('model_version', { length: 32 }).notNull(),
+  libraryVersion: varchar('library_version', { length: 20 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const fitnessProfileContributionPoints = pgTable('fitness_profile_contribution_points', {
+  id: serial('id').primaryKey(),
+  contributionId: uuid('contribution_id').notNull(),
+  kind: varchar('kind', { length: 20 }).notNull(), // movement_level | load_lens_b | lift_e1rm | benchmark | open_score
+  key: varchar('key', { length: 100 }).notNull(), // movement / lift / benchmark slug, or open id
+  stepId: varchar('step_id', { length: 100 }),
+  value: doublePrecision('value').notNull(),
+  division: varchar('division', { length: 12 }),
+  month: date('month').notNull(), // first day of the month
+  confidence: varchar('confidence', { length: 8 }).notNull(), // high | medium | low
+  evidenceCount: integer('evidence_count').notNull(),
+}, (table) => [
+  // Named explicitly: the generated name is longer than Postgres's 63-character limit.
+  foreignKey({
+    name: 'fitness_profile_points_contribution_fk',
+    columns: [table.contributionId],
+    foreignColumns: [fitnessProfileContributions.contributionId],
+  }).onDelete('cascade'),
+  index('fitness_profile_contribution_points_contribution_idx').on(table.contributionId),
+  index('fitness_profile_contribution_points_kind_key_idx').on(table.kind, table.key),
+]);
+
 // Type exports for use in application code
+export type FitnessProfileImport = typeof fitnessProfileImports.$inferSelect;
+export type FitnessProfileContribution = typeof fitnessProfileContributions.$inferSelect;
 export type FitnessTestEvent = typeof fitnessTestEvents.$inferSelect;
 export type FitnessTestSubmission = typeof fitnessTestSubmissions.$inferSelect;
 export type FitnessTestResult = typeof fitnessTestResults.$inferSelect;

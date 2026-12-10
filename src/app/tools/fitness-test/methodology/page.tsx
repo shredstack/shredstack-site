@@ -36,7 +36,7 @@ import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 
 const tool = getTool("fitness-test")!;
 const PATH = `${toolPath(tool)}/methodology`;
-const LAST_UPDATED = "2026-12-09";
+const LAST_UPDATED = "2026-12-10";
 
 export const metadata: Metadata = buildMetadata({
   title: "How Fit Are You? Scorer: Methodology & Sources",
@@ -357,6 +357,26 @@ export default function MethodologyPage() {
             Results stay in your browser unless you opt in to the community data or sign in. Opted-in results store sex, age group (and age if you gave it), bodyweight if you gave
             it, and your results; never a name. Signing in links results to your email so they sync across devices; you can delete everything from the tool at any time.
           </p>
+          <h3 className="mt-6 text-lg font-semibold text-white">Profiles imported from your training history</h3>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-surface-300">
+            <li>
+              <strong className="text-white">An imported profile stays in your browser.</strong> An uploaded file is read on your device and never sent to ShredStack. &ldquo;Delete
+              imported profile&rdquo; removes it.
+            </li>
+            <li>
+              <strong className="text-white">Link imports are held for at most 30 minutes.</strong> When you ask Claude to send your profile, ShredStack stores it encrypted with a key
+              that only your one-time link can recreate (the database keeps a hash of the link, not the link), and deletes it the moment you press &ldquo;Load my profile&rdquo; or
+              after 30 minutes, whichever comes first. Opening the link alone doesn&apos;t use it up. To limit and replay-protect sends, ShredStack also keeps, for 24 hours, a
+              hash of the connector&apos;s per-member pseudonym, a hash of the request signature and the time; no IP address.
+            </li>
+            <li>
+              <strong className="text-white">Community sharing of an import is off by default.</strong> If you turn it on, only derived data points are stored: each
+              movement&apos;s ladder level, your load level on lifts in workouts (as a share of the common RX load), estimated 1RMs, benchmark and Open scores, each with a month,
+              a confidence and a count; plus sex, age group and a 10 lb (5 kg) bodyweight band. Never your notes, workout details, exact dates, workout ids or the file. A random
+              id kept only in your browser lets you delete them any time (deleting the imported profile deletes them too). They aren&apos;t used for percentiles yet; that comes
+              with the population comparisons in the next phase.
+            </li>
+          </ul>
 
           <p className="mt-10">
             <Link href={toolPath(tool)} className="btn-primary">

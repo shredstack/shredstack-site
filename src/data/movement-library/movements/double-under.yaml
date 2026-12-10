@@ -1,0 +1,91 @@
+# Ladder order: CrossFit Games "Master Double-Unders" (2026) + CAP Open Training Plan (Double-Under).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: double-under
+prefix: du
+name: Double-under
+status: published
+category: jump-rope
+aliases: [double under]
+abbreviations: [du]
+domains: { coordination: 0.3, accuracy: 0.15, cardio_endurance: 0.15, stamina: 0.15, speed: 0.1, agility: 0.1, power: 0.05 }
+rx:
+  step_id: du.consecutive
+  standard: >-
+    The rope passes under the feet twice in a single jump. Each successful double-under counts as
+    one rep. RX here means you can link them in a workout, not only hit single reps.
+ladder:
+  - id: du.single
+    name: Single-unders
+    difficulty: 20
+    is_rx: false
+    aliases: [single under, singles, single rope, triple singles]
+    cue: Small, quick jumps with the wrists doing the turning.
+  - id: du.attempts
+    name: Timed double-under attempts
+    difficulty: 40
+    is_rx: false
+    aliases: [du attempts, double under attempts, du practice, double under practice]
+    cue: Spend the time practicing; count only the clean doubles.
+  - id: du.ssd
+    name: Single-single-double
+    difficulty: 55
+    is_rx: false
+    aliases: [single single double, ssd]
+    cue: Two singles to set the rhythm, then one faster turn for the double.
+  - id: du.sd-alternating
+    name: Single-double alternating
+    difficulty: 70
+    is_rx: false
+    aliases: [single double, single double alternating, alternating singles and doubles]
+    cue: Alternate one single and one double without stopping the rope.
+  - id: du.small-sets
+    name: Small consecutive sets
+    difficulty: 85
+    is_rx: false
+    aliases: [small sets of double unders, broken double unders, double unders in small sets]
+    cue: Link 2–5 doubles at a time and reset calmly after a trip.
+  - id: du.consecutive
+    name: Consecutive double-unders
+    difficulty: 100
+    is_rx: true
+    aliases: [consecutive double unders, linked double unders]
+    open_division_equivalent: rx
+    cue: Stay tall with a slight hollow, hands by the hips, and a steady jump height.
+  - id: du.unbroken-50
+    name: 50+ unbroken double-unders
+    difficulty: 110
+    is_rx: false
+    beyond_rx: true
+    aliases: [50 unbroken double unders, unbroken double unders]
+    cue: Relax the shoulders and breathe; the wrists set the pace.
+  - id: du.crossover
+    name: Crossover double-unders
+    difficulty: 125
+    is_rx: false
+    beyond_rx: true
+    aliases: [crossover, crossover double under, criss cross double under]
+    cue: Cross the arms wide at the hips so the rope loop stays open.
+  - id: du.triple
+    name: Triple-unders
+    difficulty: 135
+    is_rx: false
+    beyond_rx: true
+    aliases: [triple under]
+    cue: A higher jump and the fastest wrist turn you have.
+prerequisites:
+  - label: Unbroken jumps off the balls of the feet
+    target: 20+
+    evidence: guideline
+    source_id: cap-open-plan-double-under
+  - label: Unbroken single-unders
+    target: 20+
+    evidence: guideline
+    source_id: cap-open-plan-double-under
+drills:
+  - name: Single-unders with a steady rhythm
+    note: Build the relaxed bounce before adding speed.
+  - name: Single-single-double
+    note: Teaches the faster turn inside a steady rhythm.
+  - name: Timed attempts
+    note: Short practice blocks (e.g. 30–60 s) where only clean doubles count.
+sources: [games-master-double-unders-2026, cap-open-plan-double-under, crossfit-double-under]

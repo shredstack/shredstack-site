@@ -1,0 +1,284 @@
+# Named-benchmark catalog (spec §8, v1 stub). Each entry is a canonical description signature:
+# movements + reps + loads by sex + format. The MCP compares a logged workout's description with
+# this to set `canonical: true|false`; ShredStack only compares canonical Rx results to norms.
+# Definitions and loads come from CrossFit.com's own posts of each workout (source_id).
+
+# ── The Girls ─────────────────────────────────────────────────────────────────────────────────
+- slug: fran
+  name: Fran
+  aliases: [fran]
+  kind: girl
+  format: for-time
+  score_type: time
+  rep_scheme: [21, 15, 9]
+  movements:
+    - { movement: thruster, load_lb: { female: 65, male: 95 } }
+    - { movement: pull-up }
+  source_id: crossfit-wod-261005-fran
+- slug: grace
+  name: Grace
+  aliases: [grace]
+  kind: girl
+  format: for-time
+  score_type: time
+  movements:
+    - { movement: clean-and-jerk, reps: 30, load_lb: { female: 95, male: 135 } }
+  source_id: crossfit-wod-260921-grace
+- slug: isabel
+  name: Isabel
+  aliases: [isabel]
+  kind: girl
+  format: for-time
+  score_type: time
+  movements:
+    - { movement: snatch, reps: 30, load_lb: { female: 95, male: 135 } }
+  source_id: crossfit-wod-251223-isabel
+- slug: diane
+  name: Diane
+  aliases: [diane]
+  kind: girl
+  format: for-time
+  score_type: time
+  rep_scheme: [21, 15, 9]
+  movements:
+    - { movement: deadlift, load_lb: { female: 155, male: 225 } }
+    - { movement: handstand-push-up }
+  source_id: crossfit-wod-261023-diane
+- slug: elizabeth
+  name: Elizabeth
+  aliases: [elizabeth]
+  kind: girl
+  format: for-time
+  score_type: time
+  rep_scheme: [21, 15, 9]
+  movements:
+    - { movement: clean, load_lb: { female: 95, male: 135 }, note: Squat or power cleans are both fine. }
+    - { movement: ring-dip }
+  source_id: crossfit-wod-250530-elizabeth
+- slug: helen
+  name: Helen
+  aliases: [helen]
+  kind: girl
+  format: for-time
+  score_type: time
+  rounds: 3
+  movements:
+    - { movement: run, distance_m: 400 }
+    - { movement: kettlebell-swing, reps: 21, load_lb: { female: 35, male: 53 } }
+    - { movement: pull-up, reps: 12 }
+  source_id: crossfit-wod-261109-helen
+- slug: cindy
+  name: Cindy
+  aliases: [cindy]
+  kind: girl
+  format: amrap
+  score_type: rounds_reps
+  duration_s: 1200
+  movements:
+    - { movement: pull-up, reps: 5 }
+    - { movement: push-up, reps: 10 }
+    - { movement: air-squat, reps: 15 }
+  source_id: crossfit-wod-260509-cindy
+- slug: mary
+  name: Mary
+  aliases: [mary]
+  kind: girl
+  format: amrap
+  score_type: rounds_reps
+  duration_s: 1200
+  movements:
+    - { movement: handstand-push-up, reps: 5 }
+    - { movement: pistol, reps: 10, note: Alternating single-leg squats. }
+    - { movement: pull-up, reps: 15 }
+  source_id: crossfit-wod-251209-mary
+- slug: annie
+  name: Annie
+  aliases: [annie]
+  kind: girl
+  format: for-time
+  score_type: time
+  rep_scheme: [50, 40, 30, 20, 10]
+  movements:
+    - { movement: double-under }
+    - { movement: sit-up, note: AbMat sit-ups. }
+  source_id: crossfit-wod-260317-annie
+- slug: karen
+  name: Karen
+  aliases: [karen]
+  kind: girl
+  format: for-time
+  score_type: time
+  movements:
+    - { movement: wall-ball, reps: 150, load_lb: { female: 14, male: 20 }, target_ft: { female: 9, male: 10 } }
+  source_id: crossfit-wod-250423-karen
+- slug: jackie
+  name: Jackie
+  aliases: [jackie]
+  kind: girl
+  format: for-time
+  score_type: time
+  movements:
+    - { movement: row, distance_m: 1000 }
+    - { movement: thruster, reps: 50, load_lb: { female: 35, male: 45 } }
+    - { movement: pull-up, reps: 30 }
+  source_id: crossfit-wod-240913-jackie
+- slug: nancy
+  name: Nancy
+  aliases: [nancy]
+  kind: girl
+  format: for-time
+  score_type: time
+  rounds: 5
+  movements:
+    - { movement: run, distance_m: 400 }
+    - { movement: overhead-squat, reps: 15, load_lb: { female: 65, male: 95 } }
+  source_id: crossfit-wod-261016-nancy
+- slug: kelly
+  name: Kelly
+  aliases: [kelly]
+  kind: girl
+  format: for-time
+  score_type: time
+  rounds: 5
+  movements:
+    - { movement: run, distance_m: 400 }
+    - { movement: box-jump, reps: 30, height_in: { female: 20, male: 24 } }
+    - { movement: wall-ball, reps: 30, load_lb: { female: 14, male: 20 }, target_ft: { female: 9, male: 10 } }
+  source_id: crossfit-wod-260410-kelly
+
+# ── Classics and Heroes ───────────────────────────────────────────────────────────────────────
+- slug: fight-gone-bad
+  name: Fight Gone Bad
+  aliases: [fight gone bad, fgb]
+  kind: classic
+  format: intervals
+  score_type: reps
+  rounds: 3
+  notes: One minute at each station for max reps, then one minute of rest. Score is total reps (row calories count as reps).
+  movements:
+    - { movement: wall-ball, load_lb: { female: 14, male: 20 }, target_ft: { female: 9, male: 10 } }
+    - { movement: sumo-deadlift-high-pull, load_lb: { female: 55, male: 75 } }
+    - { movement: box-jump, height_in: { female: 20, male: 20 } }
+    - { movement: push-press, load_lb: { female: 55, male: 75 } }
+    - { movement: row, note: Calories. }
+  source_id: crossfit-wod-261106-fight-gone-bad
+- slug: filthy-fifty
+  name: Filthy Fifty
+  aliases: [filthy fifty, filthy 50]
+  kind: classic
+  format: for-time
+  score_type: time
+  notes: >-
+    Loads are from CrossFit's 2024 post. The original 2005 post listed one set of loads
+    (24-in box, 1-pood kettlebell, 45-lb push press, 20-lb ball) with no women's version.
+  movements:
+    - { movement: box-jump, reps: 50, height_in: { female: 20, male: 24 } }
+    - { movement: jumping-pull-up, reps: 50 }
+    - { movement: kettlebell-swing, reps: 50, load_lb: { female: 26, male: 35 } }
+    - { movement: walking-lunge, reps: 50, note: Steps. }
+    - { movement: knees-to-elbows, reps: 50 }
+    - { movement: push-press, reps: 50, load_lb: { female: 35, male: 45 } }
+    - { movement: back-extension, reps: 50, note: Back or hip extensions. }
+    - { movement: wall-ball, reps: 50, load_lb: { female: 14, male: 20 } }
+    - { movement: burpee, reps: 50 }
+    - { movement: double-under, reps: 50 }
+  source_id: crossfit-wod-240715-filthy-fifty
+- slug: murph
+  name: Murph
+  aliases: [murph]
+  kind: hero
+  format: for-time
+  score_type: time
+  notes: >-
+    Partition the pull-ups, push-ups and squats as needed. CrossFit's post says to wear a 14/20-lb
+    vest or body armor if you have one; it doesn't label the weights by sex.
+  movements:
+    - { movement: run, distance_m: 1609 }
+    - { movement: pull-up, reps: 100 }
+    - { movement: push-up, reps: 200 }
+    - { movement: air-squat, reps: 300 }
+    - { movement: run, distance_m: 1609 }
+  source_id: crossfit-wod-260525-murph
+- slug: dt
+  name: DT
+  aliases: [dt]
+  kind: hero
+  format: for-time
+  score_type: time
+  rounds: 5
+  movements:
+    - { movement: deadlift, reps: 12, load_lb: { female: 105, male: 155 } }
+    - { movement: hang-power-clean, reps: 9, load_lb: { female: 105, male: 155 } }
+    - { movement: push-jerk, reps: 6, load_lb: { female: 105, male: 155 } }
+  source_id: crossfit-wod-240221-dt
+
+# ── "How Fit Are You?" test week (the five tests the current tool scores) ────────────────────
+- slug: hfay-test-1
+  name: How Fit Are You? Test 1 (bench press + pull-ups)
+  aliases: [how fit are you test 1, hfay test 1, test 1]
+  kind: test-week
+  format: max-load
+  score_type: product
+  notes: Bench press 1RM, then within 30 seconds one max set of pull-ups. Score = 1RM (lb) × pull-up reps.
+  movements:
+    - { movement: bench-press, reps: 1 }
+    - { movement: pull-up }
+  source_id: crossfit-how-fit-are-you
+- slug: hfay-test-2
+  name: How Fit Are You? Test 2 (clean and jerk × 15)
+  aliases: [how fit are you test 2, hfay test 2, test 2]
+  kind: test-week
+  format: max-load
+  score_type: load
+  notes: Max load for 15 touch-and-go clean and jerks; the bar can't rest on the floor.
+  movements:
+    - { movement: clean-and-jerk, reps: 15 }
+  source_id: crossfit-how-fit-are-you
+- slug: hfay-test-3
+  name: How Fit Are You? Test 3 (Tabata squat + muscle-ups)
+  aliases: [how fit are you test 3, hfay test 3, test 3]
+  kind: test-week
+  format: intervals
+  score_type: product
+  notes: 8 rounds of 20 s air squats / 10 s rest, 10 s more rest, then max muscle-ups in 4:00. Score = lowest squat round × muscle-ups.
+  movements:
+    - { movement: air-squat }
+    - { movement: ring-muscle-up }
+  source_id: crossfit-how-fit-are-you
+- slug: hfay-test-4
+  name: How Fit Are You? Test 4 (deadlift + handstand push-ups)
+  aliases: [how fit are you test 4, hfay test 4, test 4]
+  kind: test-week
+  format: max-load
+  score_type: product
+  notes: Deadlift 1RM, then within 30 seconds one max set of handstand push-ups. Score = 1RM (lb) × HSPU reps.
+  movements:
+    - { movement: deadlift, reps: 1 }
+    - { movement: handstand-push-up }
+  source_id: crossfit-how-fit-are-you
+- slug: hfay-test-5
+  name: How Fit Are You? Test 5 (run, thrusters, L pull-ups)
+  aliases: [how fit are you test 5, hfay test 5, test 5]
+  kind: test-week
+  format: for-time
+  score_type: time
+  notes: The 2008 article used a 75-lb thruster; the current test-week programming is 55/75 lb.
+  movements:
+    - { movement: run, distance_m: 800 }
+    - { movement: thruster, reps: 21, load_lb: { female: 55, male: 75 } }
+    - { movement: l-pull-up, reps: 21 }
+  source_id: crossfit-how-fit-are-you
+
+# ── Monostructural (definitions only; any clean single effort or the first interval) ─────────
+- { slug: row-500m, name: Row 500 m, aliases: [row 500m, row 500 m, 500m row, 500 m row, row_500m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: row, distance_m: 500 }], source_id: shredstack-methodology }
+- { slug: row-1000m, name: Row 1000 m, aliases: [row 1000m, row 1000 m, 1000m row, 1000 m row, 1k row, row 1k, row_1000m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: row, distance_m: 1000 }], source_id: shredstack-methodology }
+- { slug: row-2000m, name: Row 2000 m, aliases: [row 2000m, row 2000 m, 2000m row, 2000 m row, 2k row, row 2k, row_2000m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: row, distance_m: 2000 }], source_id: shredstack-methodology }
+- { slug: row-5000m, name: Row 5000 m, aliases: [row 5000m, row 5000 m, 5000m row, 5000 m row, 5k row, row 5k, row_5000m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: row, distance_m: 5000 }], source_id: shredstack-methodology }
+- { slug: ski-500m, name: Ski 500 m, aliases: [ski 500m, ski 500 m, 500m ski, 500 m ski, ski_500m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: ski, distance_m: 500 }], source_id: shredstack-methodology }
+- { slug: ski-1000m, name: Ski 1000 m, aliases: [ski 1000m, ski 1000 m, 1000m ski, 1000 m ski, 1k ski, ski 1k, ski_1000m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: ski, distance_m: 1000 }], source_id: shredstack-methodology }
+- { slug: ski-2000m, name: Ski 2000 m, aliases: [ski 2000m, ski 2000 m, 2000m ski, 2000 m ski, 2k ski, ski 2k, ski_2000m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: ski, distance_m: 2000 }], source_id: shredstack-methodology }
+- { slug: run-400m, name: Run 400 m, aliases: [run 400m, run 400 m, 400m run, 400 m run, run_400m], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: run, distance_m: 400 }], source_id: shredstack-methodology }
+- { slug: run-1-mile, name: Run 1 mile, aliases: [run 1 mile, 1 mile run, mile run, run mile, run_1mile], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: run, distance_m: 1609 }], source_id: shredstack-methodology }
+- { slug: run-5k, name: Run 5 km, aliases: [run 5k, run 5 km, 5k run, 5 km run, run 5000m, run_5km], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: run, distance_m: 5000 }], source_id: shredstack-methodology }
+- { slug: bike-max-cal-1min, name: Bike max calories in 1 minute, aliases: [1 min max cal bike, max cal bike 1 min, bike_cal_60s], kind: monostructural, format: max-reps, score_type: calories, duration_s: 60, movements: [{ movement: bike }], notes: Any bike erg (Echo / Assault / BikeErg); record which in the comment., source_id: shredstack-methodology }
+- { slug: bike-50-cal, name: Bike 50 calories for time, aliases: [50 cal bike, bike 50 cal, bike_50cal], kind: monostructural, format: for-time, score_type: time, movements: [{ movement: bike, calories: 50 }], notes: Any bike erg (Echo / Assault / BikeErg); record which in the comment., source_id: shredstack-methodology }

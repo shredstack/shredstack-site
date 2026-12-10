@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AGE_GROUPS, EARLY_MIN_N, HARD_LIMITS, MIN_N } from "@/lib/fitness-test/config";
 import { ageGroupFor, kgToLb, lbToKg, parseProfile, type AthleteProfile } from "@/lib/fitness-test/scoring";
@@ -268,6 +269,14 @@ export function PrivacyPanel({
           </form>
         )}
       </div>
+
+      <p className="text-sm text-surface-400">
+        Imported a profile from your training history? It stays in your browser too. A link import is held encrypted for at most 30 minutes and deleted when you open it, and
+        sharing it with the community is off by default (derived data points only).{" "}
+        <Link href="/tools/fitness-test/methodology#privacy" className="text-accent-400 underline hover:text-accent-300">
+          Details
+        </Link>
+      </p>
 
       <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
         {hasResults && (

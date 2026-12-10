@@ -1,0 +1,93 @@
+# Ladder order: CrossFit "How To Muscle-Up", "Ring Training" Parts 2–3, and the Ring Muscle-Up Rx plan.
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: ring-muscle-up
+prefix: rmu
+name: Ring muscle-up
+status: published
+category: pull
+aliases: [ring muscle up, muscle up, ring mu]
+abbreviations: [rmu, mu]
+domains: { strength: 0.3, coordination: 0.3, power: 0.2, balance: 0.1, accuracy: 0.1 }
+rx:
+  step_id: rmu.kipping
+  standard: >-
+    Start from a hang below the rings, then pull and turn over into a dip, finishing in support
+    above the rings with the arms locked out. Kipping is allowed and a false grip is optional.
+ladder:
+  - id: rmu.support-row
+    name: Ring row + ring support hold
+    difficulty: 15
+    is_rx: false
+    aliases: [ring row and support hold, ring support hold, ring support, support hold]
+    cue: Rows for the pull, plus a locked-out support hold with the rings close to the body.
+  - id: rmu.low-ring-transition
+    name: Low-ring transition
+    difficulty: 30
+    is_rx: false
+    aliases: [low ring transition, transition drill, low ring muscle up, low ring mu]
+    ambiguous_with: [rmu.jumping]
+    cue: With the feet on the floor and rings low, practice rolling from the pull into the dip.
+  - id: rmu.banded
+    name: Banded ring muscle-up
+    difficulty: 40
+    is_rx: false
+    aliases: [banded muscle up, band muscle up, banded mu, banded ring muscle up, band assisted muscle up]
+    cue: The band helps through the transition; still finish locked out on top.
+  - id: rmu.box
+    name: Box / toe-assisted ring muscle-up
+    difficulty: 50
+    is_rx: false
+    aliases: [box muscle up, box mu, box ring muscle up, toe assisted muscle up, toe assisted mu, feet assisted muscle up, feet assisted mu, foot assisted mu]
+    cue: Feet on a box in front, use the legs only as much as needed to get through the transition.
+  - id: rmu.jumping
+    name: Jumping / low-ring muscle-up
+    difficulty: 55
+    is_rx: false
+    aliases: [jumping muscle up, jumping mu, jumping ring muscle up, low ring muscle up, low ring mu]
+    ambiguous_with: [rmu.low-ring-transition]
+    cue: Rings at about chest height; jump, pull the rings to the hips, and turn over fast.
+  - id: rmu.negative
+    name: Ring muscle-up negative
+    difficulty: 60
+    is_rx: false
+    aliases: [negative muscle up, muscle up negative, mu negative, negative mu, eccentric muscle up]
+    cue: Lower from support through the transition to a hang as slowly as you can.
+  - id: rmu.kipping
+    name: Kipping ring muscle-up
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping muscle up, kipping ring muscle up, kipping mu]
+    open_division_equivalent: rx
+    cue: Big hollow-to-arch kip, hips to the rings, then sit up fast over the rings.
+  - id: rmu.strict
+    name: Strict ring muscle-up
+    difficulty: 130
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict muscle up, strict ring muscle up, strict mu]
+    cue: False grip, no kip; pull to the chest and lean over into the dip.
+prerequisites:
+  - label: Good pull-ups (Glassman, 2002; "decent guidelines but not absolute prerequisites")
+    target: "15"
+    evidence: guideline
+    source_id: crossfit-how-to-muscle-up
+  - label: Good dips (Glassman, 2002; "decent guidelines but not absolute prerequisites")
+    target: "15"
+    evidence: guideline
+    source_id: crossfit-how-to-muscle-up
+  - label: Basic strength floor before ring work (Daniel Vadnal, quoted by CrossFit)
+    target: About 5 strict pull-ups, 5 dips and 10 push-ups
+    evidence: coach-consensus
+    source_id: crossfit-ring-training-3
+  - label: Strict ring dips with control ("one of the clearest predictors of muscle-up readiness")
+    target: Strict ring dips before attempting muscle-ups
+    evidence: coach-consensus
+    source_id: crossfit-ring-training-2
+drills:
+  - name: False-grip hangs and rows
+    note: Gets the wrists used to the grip that makes the transition shorter.
+  - name: Low-ring transitions
+    note: Practice the turnover with the feet on the floor.
+  - name: Strict ring dips
+    note: The finish of every muscle-up.
+sources: [crossfit-how-to-muscle-up, crossfit-ring-training-2, crossfit-ring-training-3, crossfit-ring-muscle-up-rx-plan]

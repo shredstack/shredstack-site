@@ -153,7 +153,11 @@ export const tools: Tool[] = [
       },
       {
         q: "Can it change anything in PushPress?",
-        a: "No. It's read-only: it can't book or cancel classes, log scores or edit anything. It only sends read requests to PushPress.",
+        a: "No. It's read-only: it can't book or cancel classes, log scores or edit anything. It only sends read requests to PushPress. (The one thing it can send anywhere else is your fitness profile, to ShredStack, and only when you ask; see the next question.)",
+      },
+      {
+        q: "Does it send my data anywhere?",
+        a: "Only when you ask Claude to send your fitness profile to ShredStack's \"How Fit Are You?\" tool, and confirm. What's sent is a training profile: your lifts, benchmarks, Open results and movement history, including your score notes as you wrote them. No name, email, gym or PushPress ids. ShredStack keeps it encrypted, gives you a one-time link, and deletes it when you open the link or after 30 minutes, whichever comes first; after that it lives only in your browser. Prefer not to send it? Ask Claude for the file instead and upload it yourself at shredstack.net/tools/fitness-test/import, where it's read in your browser.",
       },
       {
         q: "Does it see or store my password?",
@@ -161,7 +165,7 @@ export const tools: Tool[] = [
       },
       {
         q: "What does it store?",
-        a: "To answer quickly, the server keeps a copy of your workouts, scores, comments, lift history and the leaderboards you've asked about, in a separate file per member that only your sign-in can open. It's deleted 90 days after your last sign-in, or right away if you ask Claude or ChatGPT to \"Delete my PushPress data.\" Your chats themselves stay in Claude or ChatGPT; the connector doesn't keep them.",
+        a: "To answer quickly, the server keeps a copy of your workouts, scores, comments, lift history and the leaderboards you've asked about, in a separate file per member that only your sign-in can open. It's deleted 90 days after your last sign-in, or right away if you ask Claude or ChatGPT to \"Delete my PushPress data.\" Your chats themselves stay in Claude or ChatGPT; the connector doesn't keep them. A fitness profile you export for ShredStack isn't kept by the connector once it's handed over.",
       },
       {
         q: "Can other members see my data?",
@@ -514,7 +518,7 @@ tools.push(
     appHref: "/tools/fitness-test",
     embedded: true,
     customPage: true,
-    lastModified: "2026-12-09",
+    lastModified: "2026-12-10",
     applicationCategory: "SportsApplication",
     whyIBuiltIt: [
       "My gym is running CrossFit's “How Fit Are You?” tests this week. The article's scoring table is the only yardstick it gives you, it was built for elite men, and most of us don't land in any of its zones. I have a hard time believing we're all just “not fit”.",
@@ -554,7 +558,7 @@ tools.push(
       },
       {
         q: "Is my data private?",
-        a: "Without signing in, your results stay in your browser. Only if you tick \"Add my anonymized results to the community percentiles\" are they sent: sex, age group, bodyweight if you gave it, and your results, never your name or email. Signing in with an email link is optional and syncs your history across devices. You can delete everything at any time.",
+        a: "Without signing in, your results stay in your browser. Only if you tick \"Add my anonymized results to the community percentiles\" are they sent: sex, age group, bodyweight if you gave it, and your results, never your name or email. Signing in with an email link is optional and syncs your history across devices. A training profile you import from Claude also stays in your browser; a link import is held encrypted for at most 30 minutes and deleted when you open it. Sharing an imported profile with the community is off by default and stores only derived data points. You can delete everything at any time.",
       },
       {
         q: "When should I retest?",

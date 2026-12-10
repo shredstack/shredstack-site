@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const NOINDEX = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+const IMMUTABLE = { key: "Cache-Control", value: "public, max-age=31536000, immutable" };
+const CORS = { key: "Access-Control-Allow-Origin", value: "*" };
 
 const nextConfig: NextConfig = {
   env: {
@@ -30,6 +32,23 @@ const nextConfig: NextConfig = {
       { source: "/playground/cfd-dashboard.html", headers: NOINDEX },
       { source: "/playground/smart-cfd/share/:slug", headers: NOINDEX },
       { source: "/playground/mobility/admin", headers: NOINDEX },
+      // Fitness-profile import (phase-3-import-spec.md §4): /import/<token> is a one-time capability
+      // link, so it must never leak through a Referer, be indexed or be cached. The upload page shares
+      // the prefix and gets the same treatment (it can show an imported profile).
+      {
+        source: "/tools/fitness-test/import/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "no-store" }, ...NOINDEX],
+      },
+      // Movement library + contracts (movement_library_spec.md §5). Versioned files never change
+      // (a change ships as a new version), so they cache forever. latest.json is only a pointer, so it's
+      // short-lived; it comes after the general rule so its Cache-Control wins.
+      { source: "/data/movement-library/:file", headers: [IMMUTABLE, CORS] },
+      { source: "/schemas/:file", headers: [IMMUTABLE, CORS] },
+      { source: "/data/movement-library/latest.json", headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
+      {
+        source: "/data/movement-library/:file(.+\\.sha256)",
+        headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+      },
     ];
   },
 };

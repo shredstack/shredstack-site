@@ -1,0 +1,36 @@
+# Abbreviations shared with the PushPress MCP (export spec §3.4). A target is optional: an entry with
+# no target only expands the text (e.g. "db" → dumbbell). Plurals ("dus", "hspus") come from the index build.
+- { abbr: t2b, expands_to: toes-to-bar, movement_slug: toes-to-bar }
+- { abbr: ttb, expands_to: toes-to-bar, movement_slug: toes-to-bar }
+- { abbr: c2b, expands_to: chest-to-bar pull-up, movement_slug: chest-to-bar-pull-up }
+- { abbr: ctb, expands_to: chest-to-bar pull-up, movement_slug: chest-to-bar-pull-up }
+- { abbr: k2e, expands_to: knees-to-elbows, movement_slug: knees-to-elbows }
+- { abbr: kte, expands_to: knees-to-elbows, movement_slug: knees-to-elbows }
+- { abbr: k2c, expands_to: knees-to-chest }
+- { abbr: hspu, expands_to: handstand push-up, movement_slug: handstand-push-up }
+- { abbr: shspu, expands_to: strict handstand push-up, movement_slug: strict-handstand-push-up }
+- { abbr: mu, expands_to: ring muscle-up, movement_slug: ring-muscle-up }
+- { abbr: rmu, expands_to: ring muscle-up, movement_slug: ring-muscle-up }
+- { abbr: bmu, expands_to: bar muscle-up, movement_slug: bar-muscle-up }
+- { abbr: jmu, expands_to: jumping muscle-up, movement_slug: ring-muscle-up, step_id: rmu.jumping }
+- { abbr: du, expands_to: double-under, movement_slug: double-under }
+- { abbr: su, expands_to: single-under, movement_slug: double-under, step_id: du.single }
+- { abbr: ghd, expands_to: GHD sit-up, movement_slug: ghd-sit-up }
+- { abbr: hsw, expands_to: handstand walk, movement_slug: handstand-walk }
+- { abbr: hs walk, expands_to: handstand walk, movement_slug: handstand-walk }
+- { abbr: rc, expands_to: rope climb, movement_slug: rope-climb }
+- { abbr: stp, expands_to: step-up, movement_slug: box-jump, step_id: bj.step-up }
+- { abbr: bjo, expands_to: box jump-over, movement_slug: box-jump, step_id: bj.over }
+- { abbr: bfb, expands_to: bar-facing burpee, movement_slug: burpee, step_id: bur.bar-facing }
+- { abbr: hrpu, expands_to: hand-release push-up, movement_slug: push-up, step_id: pup.hand-release }
+- { abbr: ohs, expands_to: overhead squat, loaded_slug: overhead-squat, lift_slug: overhead-squat }
+- { abbr: wb, expands_to: wall ball, loaded_slug: wall-ball }
+- { abbr: kbs, expands_to: kettlebell swing, loaded_slug: kettlebell-swing }
+- { abbr: pp, expands_to: push press, loaded_slug: push-press, lift_slug: push-press }
+- { abbr: pj, expands_to: push jerk, lift_slug: push-jerk }
+- { abbr: c&j, expands_to: clean and jerk, lift_slug: clean-and-jerk }
+- { abbr: hpc, expands_to: hang power clean, lift_slug: hang-power-clean }
+- { abbr: hps, expands_to: hang power snatch, lift_slug: hang-power-snatch }
+- { abbr: sdhp, expands_to: sumo deadlift high pull }
+- { abbr: db, expands_to: dumbbell }
+- { abbr: kb, expands_to: kettlebell }

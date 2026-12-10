@@ -17,6 +17,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The movement-library immutability check compares public/ against what's already on main.
+      - name: Fetch main for the immutability check
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -28,6 +32,12 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Movement library is valid, built and unchanged where published
+        run: npm run movement-library:check
+
+      - name: Tests
+        run: npm test
 
       - name: Build (production analytics path)
         run: npx next build

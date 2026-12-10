@@ -1,0 +1,8946 @@
+{
+ "generated_by": "scripts/generate-mcp-parity-fixture.py (PushPress MCP fitness_profile._current_step / _decayed_median)",
+ "library_version": "2026.12",
+ "today": "2026-12-11",
+ "current_step": [
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bmu.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bmu.strict"
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bmu.kipping"
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.c2b",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bmu.jumping"
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.c2b",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.c2b",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bmu.banded"
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.c2b",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "bmu.banded"
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.banded",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.c2b",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bmu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bmu.kipping"
+  },
+  {
+   "slug": "bar-muscle-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bj.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.standard"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.over",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.standard",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.over"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.lower-box"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.standard",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "bj.step-up"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.standard",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.over"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.over",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.over"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.lower-box",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.lower-box"
+  },
+  {
+   "slug": "box-jump",
+   "exposures": [
+    {
+     "performed_step": "bj.over",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.standard",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.step-up",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bj.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bj.over",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bj.over"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.step-back"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.up-down"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.up-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.standard"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.bar-facing",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "burpee",
+   "exposures": [
+    {
+     "performed_step": "bur.step-back",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "bur.over-bar",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "bur.over-bar"
+  },
+  {
+   "slug": "burpee",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.strict",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.pull-up"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.pull-up"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.strict",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.butterfly"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.kipping"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.butterfly"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.jumping"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.butterfly",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.strict",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.butterfly"
+  },
+  {
+   "slug": "chest-to-bar-pull-up",
+   "exposures": [
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "c2b.pull-up",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "c2b.jumping"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.sd-alternating",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.crossover",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": "du.unbroken-50"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.consecutive",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "du.crossover",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.crossover",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.single",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "du.single"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.ssd",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.single",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.triple",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.sd-alternating",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.sd-alternating",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "du.unbroken-50"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.ssd",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.small-sets",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.small-sets",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "du.ssd"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.triple",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.single",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "du.single",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.crossover",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "du.crossover",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "du.crossover"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.small-sets",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.unbroken-50",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "du.unbroken-50"
+  },
+  {
+   "slug": "double-under",
+   "exposures": [
+    {
+     "performed_step": "du.single",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.single",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.single",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "du.attempts",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": "du.single"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.partial"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.partial"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.full",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.full",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.full"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.partial"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.full",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.full",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.full"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.full"
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ghd-sit-up",
+   "exposures": [
+    {
+     "performed_step": "ghd.abmat",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.full",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ghd.partial",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ghd.full"
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.strict",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.kipping"
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.wall-facing",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.wall-facing",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.wall-facing"
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.pike-box-knees"
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-one-foot",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.wall-facing",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-one-foot",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.pike-box-one-foot"
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.strict",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-floor",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.pike-floor"
+  },
+  {
+   "slug": "handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.strict-deficit",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-one-foot",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.strict-deficit"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.wall-shoulder-taps",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.segments",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.wall-shoulder-taps"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.bear-crawl",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.bear-crawl",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.bear-crawl"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.bear-crawl",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.segments",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.wall-walk",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.segments"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.box-walk",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.wall-shoulder-taps",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.box-walk",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.box-walk"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.segments",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hsw.wall-walk",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.wall-walk",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.segments",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.wall-shoulder-taps",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.segments"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.wall-walk",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hsw.wall-shoulder-taps",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.box-walk",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.segments",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.wall-walk",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.box-walk"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "hsw.25ft"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.wall-walk",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "hsw.wall-walk"
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hsw.25ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "handstand-walk",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "k2e.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knees-to-chest",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "k2e.knees-to-chest"
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.knees-to-chest",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "k2e.knee-raise-strict"
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "k2e.knee-raise-kipping"
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.knee-raise-kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.knee-raise-kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knees-to-chest",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "k2e.knee-raise-kipping"
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "k2e.knee-raise-strict",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "k2e.knee-raise-strict"
+  },
+  {
+   "slug": "knees-to-elbows",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.full",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.tuck"
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.one-leg",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.one-leg",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.one-leg"
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.one-leg",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.one-leg"
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.one-leg",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.tuck"
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.tuck"
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.one-leg",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "ls.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.full",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.full"
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "l-sit",
+   "exposures": [
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ls.full",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ls.tuck",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ls.tuck"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.rope-climb"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.15ft"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "lrc.partial-legless"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.partial-legless"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.rope-climb"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.partial-legless"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.partial-legless"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "lrc.15ft"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.15ft"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.15ft",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "lrc.partial-legless",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "lrc.15ft"
+  },
+  {
+   "slug": "legless-rope-climb",
+   "exposures": [
+    {
+     "performed_step": "lrc.rope-climb",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.box-target",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.heel-wrapped",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.assisted",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.reverse-lunge",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "pis.assisted"
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.assisted",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.reverse-lunge",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.reverse-lunge",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.unassisted",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.unassisted",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.reverse-lunge",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pis.unassisted"
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.unassisted",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.unassisted",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.box-target",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.heel-wrapped",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.assisted",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.reverse-lunge",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.assisted",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pis.unassisted"
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.heel-wrapped",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.box-target",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.assisted",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pis.box-target"
+  },
+  {
+   "slug": "pistol",
+   "exposures": [
+    {
+     "performed_step": "pis.box-target",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.box-target",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pis.heel-wrapped",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pis.box-target"
+  },
+  {
+   "slug": "pistol",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "pistol",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.butterfly",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.kipping"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.strict-1",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.band-heavy"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.strict-3-5",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.negative",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.negative"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.band-light",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "pu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "pu.negative",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.negative"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.strict-10",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.ring-row-feet-back",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.strict-1",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.strict-1",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.strict-1"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.hang",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.hang"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.ring-row-feet-back",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.ring-row-feet-back"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.ring-row-feet-back",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.ring-row-feet-under",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.ring-row-feet-under"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-light",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.negative",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.negative"
+  },
+  {
+   "slug": "pull-up",
+   "exposures": [
+    {
+     "performed_step": "pu.butterfly",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.band-heavy",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pu.kipping",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pu.kipping"
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": "pup.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.knees",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.negative",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "pup.knees"
+  },
+  {
+   "slug": "push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "pup.elevated",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.knees",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pup.elevated"
+  },
+  {
+   "slug": "push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": "pup.elevated",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "pup.negative",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.negative",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pup.negative"
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": "pup.knees",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.negative",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.hand-release",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.full",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "pup.elevated",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "pup.negative",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pup.negative"
+  },
+  {
+   "slug": "push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "push-up",
+   "exposures": [
+    {
+     "performed_step": "pup.hand-release",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.elevated",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.elevated",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.knees",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "pup.negative",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "pup.negative"
+  },
+  {
+   "slug": "push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "push-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.banded",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.jumping"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.banded",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rd.full",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.banded"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.banded",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.jumping"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.strict-tempo"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.box-foot-assisted"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.full",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.jumping"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.full",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "rd.jumping"
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rd.banded",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rd.jumping",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.box-foot-assisted",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rd.strict-tempo",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-dip",
+   "exposures": [
+    {
+     "performed_step": "rd.banded",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.low-ring-transition",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.jumping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.kipping",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.low-ring-transition",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.jumping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rmu.kipping"
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.support-row",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.banded",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.negative",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.support-row",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rmu.box",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rmu.box"
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.banded",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rmu.banded"
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.strict",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.low-ring-transition",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "rmu.strict",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.strict",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rmu.strict"
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": "rmu.jumping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rmu.negative",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rmu.kipping",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "ring-muscle-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.support-row",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rmu.banded",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "rmu.banded"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.pull-to-stand",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.partial-legless",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.15ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.15ft"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.12ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.15ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "rc.pull-to-stand",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.partial-legless",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.partial-legless",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.partial-legless"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.pull-to-stand",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.seated-reduced",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.15ft",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.seated-reduced"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.seated-reduced",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.seated-reduced"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.partial-legless",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.partial-legless",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.partial-legless"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.15ft",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.12ft",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.pull-to-stand",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.12ft"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [
+    {
+     "performed_step": "rc.seated-reduced",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.pull-to-stand",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.12ft",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "rc.partial-legless",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "rc.12ft"
+  },
+  {
+   "slug": "rope-climb",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.wall-facing",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "shspu.wall-facing"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.strict",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "hspu.kipping"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "shspu.wall-facing",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.wall-facing",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "shspu.wall-facing"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-floor",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.pike-floor"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-floor",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.triceps-pushup"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.wall-facing",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-one-foot",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.pike-box-feet"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.wall-facing",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "hspu.pike-box-feet"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-one-foot",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "shspu.strict-deficit",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "shspu.strict-deficit"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.negative",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.negative"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.kipping",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.negative",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.kipping"
+  },
+  {
+   "slug": "strict-handstand-push-up",
+   "exposures": [
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": true
+    },
+    {
+     "performed_step": "hspu.pike-box-feet",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.negative",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.pike-box-knees",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "hspu.triceps-pushup",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "hspu.pike-box-feet"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.kipping",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.snap-down",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.situp",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "t2b.snap-down"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.situp",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.situp",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.kipping",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.knees-to-chest",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "t2b.situp",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.alternating",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "t2b.alternating"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.knee-raise-strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.knee-raise-kipping",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "t2b.knee-raise-strict"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.knee-raise-kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.knee-raise-kipping",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.situp",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "t2b.knee-raise-kipping"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.knee-raise-strict",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.snap-down",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "t2b.knee-raise-strict"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.alternating",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.strict",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.snap-down",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.alternating",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "t2b.knee-raise-strict",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "t2b.snap-down"
+  },
+  {
+   "slug": "toes-to-bar",
+   "exposures": [
+    {
+     "performed_step": "t2b.alternating",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [],
+   "expected": null
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.standard",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.partial",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ww.standard"
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.inchworm",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.bear-crawl",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ww.inchworm"
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.open-scaled",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ww.partial"
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.bear-crawl",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.bear-crawl",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ww.inchworm",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.partial",
+     "confidence": "medium",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    }
+   ],
+   "expected": "ww.inchworm"
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.partial",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ww.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.standard",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": "ww.standard"
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.inchworm",
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.inchworm",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.partial",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": "ww.inchworm",
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "low",
+     "pr_signal": false,
+     "excluded": true
+    },
+    {
+     "performed_step": "ww.bear-crawl",
+     "confidence": "high",
+     "pr_signal": false,
+     "excluded": true
+    }
+   ],
+   "expected": "ww.inchworm"
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.standard",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.partial",
+     "confidence": "medium",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "slug": "wall-walk",
+   "exposures": [
+    {
+     "performed_step": "ww.standard",
+     "confidence": "low",
+     "pr_signal": true,
+     "excluded": false
+    },
+    {
+     "performed_step": null,
+     "confidence": "high",
+     "pr_signal": true,
+     "excluded": false
+    }
+   ],
+   "expected": null
+  }
+ ],
+ "decayed_median": [
+  {
+   "points": [
+    [
+     "2025-05-06",
+     0.0015
+    ],
+    [
+     "2025-09-15",
+     0.6512894500367281
+    ],
+    [
+     "2026-02-27",
+     0.8611178127107495
+    ],
+    [
+     "2025-10-24",
+     0.3125
+    ],
+    [
+     "2026-07-19",
+     0.3125
+    ],
+    [
+     "2025-09-01",
+     0.0015
+    ]
+   ],
+   "expected": 0.312
+  },
+  {
+   "points": [
+    [
+     "2025-10-04",
+     0.0625
+    ],
+    [
+     "2025-02-05",
+     0.6005676566238602
+    ],
+    [
+     "2025-03-14",
+     2.0
+    ],
+    [
+     "2025-01-17",
+     1.4109287336108673
+    ],
+    [
+     "2025-09-15",
+     0.0625
+    ],
+    [
+     "2026-01-11",
+     0.10509080803811753
+    ],
+    [
+     "2025-09-17",
+     1.5132563963527377
+    ]
+   ],
+   "expected": 0.105
+  },
+  {
+   "points": [
+    [
+     "2026-05-20",
+     0.846
+    ],
+    [
+     "2026-06-25",
+     0.6
+    ],
+    [
+     "2025-09-26",
+     0.0005
+    ],
+    [
+     "2026-06-03",
+     0.2787382257818841
+    ],
+    [
+     "2026-03-27",
+     0.5
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2025-05-20",
+     0.9
+    ],
+    [
+     "2025-10-26",
+     0.1875
+    ],
+    [
+     "2026-11-09",
+     0.009556296452228885
+    ],
+    [
+     "2025-09-27",
+     0.75
+    ],
+    [
+     "2026-01-30",
+     0.846
+    ],
+    [
+     "2025-09-03",
+     2.0
+    ],
+    [
+     "2026-08-27",
+     0.6
+    ]
+   ],
+   "expected": 0.01
+  },
+  {
+   "points": [
+    [
+     "2026-12-04",
+     0.0015
+    ],
+    [
+     "2025-09-25",
+     0.846
+    ],
+    [
+     "2025-03-21",
+     0.1639206226408838
+    ],
+    [
+     "2026-06-04",
+     0.3125
+    ],
+    [
+     "2025-02-15",
+     1.4096829876142056
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2026-03-16",
+     0.0034608561706205524
+    ],
+    [
+     "2026-07-02",
+     0.9839572214500276
+    ]
+   ],
+   "expected": 0.984
+  },
+  {
+   "points": [
+    [
+     "2026-12-10",
+     0.31657183359709795
+    ],
+    [
+     "2026-07-18",
+     0.11138006251009092
+    ],
+    [
+     "2026-06-24",
+     0.3125
+    ],
+    [
+     "2025-09-28",
+     0.4831119764784722
+    ]
+   ],
+   "expected": 0.317
+  },
+  {
+   "points": [
+    [
+     "2025-01-19",
+     0.9375167018927935
+    ],
+    [
+     "2026-02-16",
+     0.75
+    ],
+    [
+     "2025-05-05",
+     1.179742066212224
+    ],
+    [
+     "2025-09-20",
+     0.5
+    ],
+    [
+     "2025-12-10",
+     0.0005
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2025-12-26",
+     0.75
+    ],
+    [
+     "2026-10-17",
+     0.0005
+    ],
+    [
+     "2026-03-13",
+     0.07833469518192988
+    ]
+   ],
+   "expected": 0.001
+  },
+  {
+   "points": [
+    [
+     "2026-10-07",
+     0.0625
+    ],
+    [
+     "2025-04-12",
+     0.0015
+    ],
+    [
+     "2026-07-07",
+     0.3010793053918308
+    ],
+    [
+     "2025-07-17",
+     1.0
+    ],
+    [
+     "2026-07-31",
+     1.3982161394159351
+    ]
+   ],
+   "expected": 0.301
+  },
+  {
+   "points": [
+    [
+     "2026-09-02",
+     0.846
+    ],
+    [
+     "2026-04-21",
+     0.0015
+    ],
+    [
+     "2026-12-08",
+     0.0005
+    ],
+    [
+     "2025-03-06",
+     1.2548918349467069
+    ],
+    [
+     "2026-05-02",
+     0.75
+    ],
+    [
+     "2025-03-05",
+     0.4807684697866577
+    ],
+    [
+     "2025-06-28",
+     0.835080222094134
+    ],
+    [
+     "2026-03-31",
+     0.044695817952730366
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2025-03-15",
+     0.702994956982696
+    ],
+    [
+     "2026-10-17",
+     0.9176355084947803
+    ],
+    [
+     "2026-07-13",
+     0.6
+    ],
+    [
+     "2026-07-01",
+     0.0015
+    ]
+   ],
+   "expected": 0.918
+  },
+  {
+   "points": [
+    [
+     "2025-03-15",
+     0.846
+    ],
+    [
+     "2026-12-05",
+     0.3125
+    ],
+    [
+     "2025-11-12",
+     1.484928283545312
+    ],
+    [
+     "2025-06-04",
+     0.5646935718917648
+    ]
+   ],
+   "expected": 0.312
+  },
+  {
+   "points": [
+    [
+     "2026-09-16",
+     1.0
+    ],
+    [
+     "2025-07-29",
+     1.0
+    ],
+    [
+     "2026-11-22",
+     1.4380961118681046
+    ],
+    [
+     "2025-02-09",
+     1.5931093350160828
+    ],
+    [
+     "2025-10-05",
+     0.35640846301290097
+    ]
+   ],
+   "expected": 1.438
+  },
+  {
+   "points": [
+    [
+     "2026-02-25",
+     1.25
+    ],
+    [
+     "2026-11-16",
+     1.071655512571003
+    ],
+    [
+     "2026-06-23",
+     0.1875
+    ],
+    [
+     "2025-11-09",
+     0.4375
+    ]
+   ],
+   "expected": 1.072
+  },
+  {
+   "points": [
+    [
+     "2026-06-04",
+     0.0015
+    ],
+    [
+     "2026-03-03",
+     0.5
+    ],
+    [
+     "2025-03-15",
+     0.7779701077976138
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2025-07-08",
+     0.0015
+    ],
+    [
+     "2025-02-14",
+     0.6
+    ],
+    [
+     "2026-01-27",
+     1.228620003049866
+    ],
+    [
+     "2025-10-18",
+     0.0005
+    ],
+    [
+     "2026-05-13",
+     1.0
+    ],
+    [
+     "2026-04-03",
+     1.0
+    ],
+    [
+     "2025-07-23",
+     1.0
+    ],
+    [
+     "2026-06-02",
+     0.0015
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2025-07-24",
+     1.0
+    ],
+    [
+     "2026-09-17",
+     0.75
+    ],
+    [
+     "2025-10-10",
+     0.7801673376866614
+    ],
+    [
+     "2026-08-21",
+     1.1234807141364487
+    ],
+    [
+     "2026-11-27",
+     0.0015
+    ],
+    [
+     "2025-12-30",
+     0.0015
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2026-09-16",
+     1.5275778629958185
+    ],
+    [
+     "2026-08-03",
+     0.0005
+    ]
+   ],
+   "expected": 1.528
+  },
+  {
+   "points": [
+    [
+     "2025-09-27",
+     2.0
+    ],
+    [
+     "2026-12-08",
+     0.0005
+    ],
+    [
+     "2026-09-07",
+     1.3444362741039075
+    ]
+   ],
+   "expected": 0.001
+  },
+  {
+   "points": [
+    [
+     "2026-05-22",
+     0.3198978964123141
+    ],
+    [
+     "2026-11-18",
+     1.0
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2025-02-17",
+     0.1875
+    ],
+    [
+     "2025-08-12",
+     1.0
+    ],
+    [
+     "2026-03-19",
+     0.4002933995088485
+    ],
+    [
+     "2025-07-06",
+     1.263772373134928
+    ],
+    [
+     "2026-11-11",
+     1.5778418954050064
+    ],
+    [
+     "2025-07-07",
+     0.0625
+    ],
+    [
+     "2026-06-03",
+     1.422610034945162
+    ],
+    [
+     "2025-10-24",
+     0.7980594356919266
+    ]
+   ],
+   "expected": 1.578
+  },
+  {
+   "points": [
+    [
+     "2026-09-01",
+     0.5773403140707839
+    ],
+    [
+     "2026-01-23",
+     1.3491674707740469
+    ],
+    [
+     "2026-10-31",
+     1.3729033201511753
+    ],
+    [
+     "2025-12-10",
+     0.4375
+    ],
+    [
+     "2025-07-03",
+     1.306330172228092
+    ],
+    [
+     "2025-01-22",
+     0.11204247579318523
+    ],
+    [
+     "2025-01-27",
+     1.0
+    ]
+   ],
+   "expected": 1.373
+  },
+  {
+   "points": [
+    [
+     "2026-04-24",
+     0.6
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2025-03-22",
+     0.5109274143502843
+    ],
+    [
+     "2025-02-06",
+     0.1875
+    ],
+    [
+     "2026-08-08",
+     0.25892614306088024
+    ]
+   ],
+   "expected": 0.259
+  },
+  {
+   "points": [
+    [
+     "2026-08-21",
+     0.046503382142971006
+    ],
+    [
+     "2025-09-10",
+     1.0
+    ],
+    [
+     "2025-08-25",
+     1.25
+    ],
+    [
+     "2026-02-21",
+     0.0005
+    ],
+    [
+     "2026-02-04",
+     1.0
+    ],
+    [
+     "2025-04-12",
+     0.6026214522582539
+    ],
+    [
+     "2025-05-11",
+     0.5502595002937565
+    ]
+   ],
+   "expected": 0.047
+  },
+  {
+   "points": [
+    [
+     "2026-05-26",
+     1.230141902256105
+    ],
+    [
+     "2026-03-05",
+     0.75
+    ],
+    [
+     "2026-05-14",
+     1.0107983830602547
+    ]
+   ],
+   "expected": 1.011
+  },
+  {
+   "points": [
+    [
+     "2025-11-14",
+     0.5
+    ],
+    [
+     "2025-08-02",
+     1.0
+    ],
+    [
+     "2026-11-09",
+     0.40636796071515136
+    ],
+    [
+     "2025-11-09",
+     0.5
+    ],
+    [
+     "2025-05-21",
+     0.3125
+    ],
+    [
+     "2025-01-13",
+     1.0950093029770924
+    ],
+    [
+     "2025-04-28",
+     0.5220556894463076
+    ]
+   ],
+   "expected": 0.406
+  },
+  {
+   "points": [
+    [
+     "2026-08-30",
+     1.0
+    ],
+    [
+     "2026-06-30",
+     0.8954639662340087
+    ],
+    [
+     "2026-01-02",
+     1.360517951550374
+    ],
+    [
+     "2026-01-30",
+     0.68577430074197
+    ],
+    [
+     "2025-01-30",
+     0.846
+    ],
+    [
+     "2025-05-11",
+     0.9
+    ],
+    [
+     "2025-11-26",
+     1.448923040754696
+    ],
+    [
+     "2025-03-22",
+     0.11394955336110879
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2026-04-20",
+     0.4321064483386525
+    ],
+    [
+     "2025-10-17",
+     0.1875
+    ],
+    [
+     "2025-05-05",
+     0.0005
+    ],
+    [
+     "2026-07-18",
+     0.8595858803436247
+    ]
+   ],
+   "expected": 0.86
+  },
+  {
+   "points": [
+    [
+     "2025-04-16",
+     1.25
+    ],
+    [
+     "2025-04-18",
+     0.0005
+    ],
+    [
+     "2025-08-15",
+     0.3223405407987828
+    ],
+    [
+     "2025-03-08",
+     0.7217330263649541
+    ],
+    [
+     "2025-01-16",
+     2.0
+    ],
+    [
+     "2026-10-27",
+     1.0
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2026-12-09",
+     1.25
+    ],
+    [
+     "2025-08-03",
+     0.5130575429054485
+    ],
+    [
+     "2025-06-30",
+     0.06069720171186291
+    ],
+    [
+     "2025-11-15",
+     0.0625
+    ],
+    [
+     "2026-09-03",
+     0.6
+    ]
+   ],
+   "expected": 1.25
+  },
+  {
+   "points": [
+    [
+     "2025-04-09",
+     0.1875
+    ],
+    [
+     "2025-12-23",
+     0.020247257482946604
+    ],
+    [
+     "2025-06-17",
+     0.6818768109920947
+    ],
+    [
+     "2026-10-08",
+     0.4185353384950952
+    ]
+   ],
+   "expected": 0.419
+  },
+  {
+   "points": [
+    [
+     "2026-10-30",
+     0.4375
+    ],
+    [
+     "2025-07-15",
+     1.0551393632903503
+    ],
+    [
+     "2026-04-23",
+     1.0
+    ],
+    [
+     "2026-04-06",
+     0.3397700106748731
+    ]
+   ],
+   "expected": 0.438
+  },
+  {
+   "points": [
+    [
+     "2026-05-22",
+     0.6
+    ],
+    [
+     "2026-08-07",
+     1.0
+    ],
+    [
+     "2025-09-25",
+     1.1774033383871199
+    ],
+    [
+     "2025-11-01",
+     1.391540872885824
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2026-06-11",
+     2.0
+    ],
+    [
+     "2025-06-03",
+     0.43268794807267813
+    ],
+    [
+     "2026-08-19",
+     2.0
+    ],
+    [
+     "2026-12-02",
+     0.2110141527809269
+    ],
+    [
+     "2026-11-10",
+     1.24273808703187
+    ],
+    [
+     "2025-08-26",
+     0.846
+    ],
+    [
+     "2025-06-12",
+     0.846
+    ]
+   ],
+   "expected": 1.243
+  },
+  {
+   "points": [
+    [
+     "2026-03-05",
+     0.4215676609545835
+    ],
+    [
+     "2026-06-05",
+     1.1493981996364084
+    ]
+   ],
+   "expected": 1.149
+  },
+  {
+   "points": [
+    [
+     "2025-08-11",
+     0.9
+    ],
+    [
+     "2026-10-30",
+     0.727558743282733
+    ],
+    [
+     "2025-05-11",
+     1.070432907924141
+    ],
+    [
+     "2026-09-19",
+     0.9440002454465308
+    ]
+   ],
+   "expected": 0.728
+  },
+  {
+   "points": [
+    [
+     "2025-12-11",
+     0.75
+    ],
+    [
+     "2025-04-24",
+     0.0625
+    ],
+    [
+     "2025-10-15",
+     1.0
+    ],
+    [
+     "2026-09-30",
+     1.531994246384074
+    ],
+    [
+     "2026-03-13",
+     0.5721475902436435
+    ],
+    [
+     "2025-02-05",
+     0.0015
+    ]
+   ],
+   "expected": 1.532
+  },
+  {
+   "points": [
+    [
+     "2025-04-18",
+     1.25
+    ],
+    [
+     "2026-10-27",
+     0.3125
+    ],
+    [
+     "2025-06-09",
+     0.5271883703810406
+    ],
+    [
+     "2026-10-19",
+     0.1875
+    ],
+    [
+     "2026-10-02",
+     1.1920960010249209
+    ],
+    [
+     "2025-08-06",
+     0.8868280416010089
+    ],
+    [
+     "2026-06-03",
+     0.0005
+    ]
+   ],
+   "expected": 0.312
+  },
+  {
+   "points": [
+    [
+     "2026-11-22",
+     0.7823185354293305
+    ]
+   ],
+   "expected": 0.782
+  },
+  {
+   "points": [
+    [
+     "2026-07-20",
+     0.1875
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2025-11-23",
+     0.1875
+    ],
+    [
+     "2025-08-04",
+     0.4668199897221779
+    ],
+    [
+     "2026-01-03",
+     0.15578941645882305
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2026-02-16",
+     0.6130282827288053
+    ],
+    [
+     "2025-01-27",
+     0.5
+    ]
+   ],
+   "expected": 0.613
+  },
+  {
+   "points": [
+    [
+     "2026-05-12",
+     0.7870762536677897
+    ],
+    [
+     "2026-08-04",
+     0.9037633883600981
+    ],
+    [
+     "2026-04-15",
+     0.0419856898690929
+    ],
+    [
+     "2025-04-02",
+     0.973569979283505
+    ],
+    [
+     "2025-04-17",
+     0.7249400469002968
+    ],
+    [
+     "2026-04-14",
+     1.0
+    ],
+    [
+     "2025-11-28",
+     1.25
+    ],
+    [
+     "2025-04-03",
+     1.0
+    ]
+   ],
+   "expected": 0.904
+  },
+  {
+   "points": [
+    [
+     "2026-09-25",
+     1.0
+    ],
+    [
+     "2026-08-26",
+     0.5
+    ],
+    [
+     "2025-05-07",
+     0.659837020348112
+    ],
+    [
+     "2025-03-20",
+     1.5128931165991937
+    ],
+    [
+     "2026-08-09",
+     0.19759248089005155
+    ]
+   ],
+   "expected": 0.5
+  },
+  {
+   "points": [
+    [
+     "2025-07-08",
+     0.7355532176561973
+    ],
+    [
+     "2025-11-14",
+     0.5
+    ],
+    [
+     "2025-07-10",
+     0.44947168298237944
+    ],
+    [
+     "2026-01-01",
+     0.36757001533606337
+    ],
+    [
+     "2026-08-11",
+     1.5750338724672135
+    ],
+    [
+     "2025-07-06",
+     0.0005
+    ]
+   ],
+   "expected": 1.575
+  },
+  {
+   "points": [
+    [
+     "2025-08-30",
+     1.0
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2025-04-03",
+     0.75
+    ],
+    [
+     "2026-06-12",
+     1.0
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2026-01-20",
+     0.3125
+    ],
+    [
+     "2025-06-15",
+     0.4375
+    ],
+    [
+     "2026-02-23",
+     0.1875
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2025-12-19",
+     1.25
+    ],
+    [
+     "2026-09-07",
+     1.0
+    ],
+    [
+     "2025-11-10",
+     0.4375
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2026-03-26",
+     0.5
+    ],
+    [
+     "2026-05-16",
+     1.1340096694383863
+    ],
+    [
+     "2025-09-27",
+     0.0015
+    ],
+    [
+     "2026-04-03",
+     1.5653139983370774
+    ],
+    [
+     "2025-01-22",
+     1.2744561821860416
+    ]
+   ],
+   "expected": 1.134
+  },
+  {
+   "points": [
+    [
+     "2026-05-27",
+     0.5012333089030261
+    ],
+    [
+     "2026-04-22",
+     1.0
+    ],
+    [
+     "2025-08-31",
+     0.04963562104671393
+    ]
+   ],
+   "expected": 0.501
+  },
+  {
+   "points": [
+    [
+     "2025-12-31",
+     1.0
+    ],
+    [
+     "2026-10-12",
+     0.1875
+    ],
+    [
+     "2026-06-16",
+     1.0920433841378878
+    ],
+    [
+     "2026-01-09",
+     0.0005
+    ],
+    [
+     "2025-03-09",
+     0.0005
+    ],
+    [
+     "2026-03-04",
+     0.3125
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2026-02-01",
+     2.0
+    ],
+    [
+     "2025-02-10",
+     0.13412811508412936
+    ],
+    [
+     "2025-11-08",
+     0.1875
+    ],
+    [
+     "2026-10-05",
+     1.1749553710091554
+    ],
+    [
+     "2026-09-08",
+     0.846
+    ],
+    [
+     "2026-07-01",
+     0.749096375329537
+    ],
+    [
+     "2025-11-07",
+     0.5
+    ]
+   ],
+   "expected": 0.846
+  },
+  {
+   "points": [
+    [
+     "2025-08-29",
+     0.0015
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2026-05-28",
+     0.10005305464169006
+    ],
+    [
+     "2026-04-08",
+     0.1875
+    ],
+    [
+     "2025-07-10",
+     1.0
+    ],
+    [
+     "2025-04-13",
+     0.75
+    ],
+    [
+     "2025-12-17",
+     1.4278931248728426
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2026-05-02",
+     0.0015
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2026-01-22",
+     0.75
+    ],
+    [
+     "2025-04-05",
+     1.0
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2026-02-25",
+     0.1875
+    ],
+    [
+     "2026-06-17",
+     0.5
+    ],
+    [
+     "2025-12-13",
+     1.0
+    ],
+    [
+     "2025-05-26",
+     1.3280980444183514
+    ]
+   ],
+   "expected": 0.5
+  },
+  {
+   "points": [
+    [
+     "2026-03-24",
+     1.2161146743890454
+    ],
+    [
+     "2026-02-28",
+     1.0
+    ],
+    [
+     "2026-11-27",
+     1.4643137625083575
+    ],
+    [
+     "2025-03-18",
+     0.4577962154754005
+    ],
+    [
+     "2025-12-28",
+     0.8590999987539988
+    ],
+    [
+     "2026-05-05",
+     0.6406846819877651
+    ],
+    [
+     "2026-07-10",
+     0.6331530458427409
+    ],
+    [
+     "2026-06-04",
+     1.0922214995421802
+    ]
+   ],
+   "expected": 1.216
+  },
+  {
+   "points": [
+    [
+     "2026-11-14",
+     2.0
+    ],
+    [
+     "2026-10-24",
+     1.0
+    ],
+    [
+     "2025-05-16",
+     0.34920829447523727
+    ],
+    [
+     "2025-06-08",
+     1.0731896121346434
+    ],
+    [
+     "2026-07-16",
+     1.0
+    ],
+    [
+     "2025-07-05",
+     0.0015
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2026-10-13",
+     0.6821415867406802
+    ],
+    [
+     "2025-03-22",
+     0.7832663650224607
+    ],
+    [
+     "2026-08-08",
+     1.0588176265657132
+    ]
+   ],
+   "expected": 0.682
+  },
+  {
+   "points": [
+    [
+     "2025-07-08",
+     0.75
+    ],
+    [
+     "2026-09-03",
+     0.6
+    ],
+    [
+     "2025-06-11",
+     0.8900403074189184
+    ],
+    [
+     "2025-10-14",
+     0.9033404610551568
+    ],
+    [
+     "2026-04-30",
+     0.7668690390500918
+    ],
+    [
+     "2026-01-05",
+     0.0015
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2026-11-18",
+     1.270581518762117
+    ],
+    [
+     "2025-04-18",
+     1.4755740857060353
+    ],
+    [
+     "2025-03-06",
+     0.1875
+    ],
+    [
+     "2026-08-08",
+     0.19709797284359676
+    ],
+    [
+     "2025-08-25",
+     0.846
+    ],
+    [
+     "2025-06-03",
+     1.5467347171977206
+    ],
+    [
+     "2026-04-18",
+     1.25
+    ],
+    [
+     "2026-09-26",
+     1.091165537292138
+    ]
+   ],
+   "expected": 1.25
+  },
+  {
+   "points": [
+    [
+     "2025-12-16",
+     0.8274075498787307
+    ],
+    [
+     "2026-04-16",
+     1.1578786659847435
+    ],
+    [
+     "2026-12-04",
+     0.846
+    ],
+    [
+     "2025-06-04",
+     1.390091277629468
+    ]
+   ],
+   "expected": 0.846
+  },
+  {
+   "points": [
+    [
+     "2026-11-12",
+     1.071375230065123
+    ],
+    [
+     "2025-01-12",
+     0.0625
+    ]
+   ],
+   "expected": 1.071
+  },
+  {
+   "points": [
+    [
+     "2026-04-18",
+     1.5898033153364544
+    ],
+    [
+     "2026-01-06",
+     1.0
+    ],
+    [
+     "2026-02-28",
+     2.0
+    ],
+    [
+     "2026-04-22",
+     0.9
+    ],
+    [
+     "2025-11-20",
+     0.40754406394703013
+    ],
+    [
+     "2025-03-13",
+     0.4375
+    ]
+   ],
+   "expected": 1.0
+  },
+  {
+   "points": [
+    [
+     "2025-01-16",
+     0.846
+    ],
+    [
+     "2026-08-02",
+     0.6
+    ],
+    [
+     "2025-12-22",
+     0.4375
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2026-10-12",
+     1.4105039797382994
+    ],
+    [
+     "2025-08-14",
+     0.8486125990864365
+    ],
+    [
+     "2026-05-04",
+     0.6
+    ],
+    [
+     "2026-10-08",
+     0.6895603151246128
+    ]
+   ],
+   "expected": 0.69
+  },
+  {
+   "points": [
+    [
+     "2025-06-22",
+     0.2939024161104575
+    ],
+    [
+     "2025-04-08",
+     1.1939934271452297
+    ],
+    [
+     "2026-07-03",
+     0.1430276040214137
+    ],
+    [
+     "2025-05-18",
+     0.32196725399062953
+    ]
+   ],
+   "expected": 0.143
+  },
+  {
+   "points": [
+    [
+     "2026-11-19",
+     0.8091297652609448
+    ],
+    [
+     "2025-06-06",
+     2.0
+    ],
+    [
+     "2025-04-02",
+     0.8785397894270466
+    ],
+    [
+     "2025-09-25",
+     0.15037878628716828
+    ],
+    [
+     "2026-09-16",
+     0.5
+    ],
+    [
+     "2026-03-09",
+     1.2940767141697815
+    ]
+   ],
+   "expected": 0.809
+  },
+  {
+   "points": [
+    [
+     "2026-02-13",
+     0.3125
+    ],
+    [
+     "2026-09-29",
+     0.4375
+    ],
+    [
+     "2026-05-30",
+     0.2489951637471009
+    ]
+   ],
+   "expected": 0.438
+  },
+  {
+   "points": [
+    [
+     "2025-06-14",
+     1.10562423936904
+    ],
+    [
+     "2025-06-19",
+     0.75
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2025-08-01",
+     0.4375
+    ],
+    [
+     "2026-08-06",
+     0.23382020302960865
+    ],
+    [
+     "2026-05-12",
+     0.846
+    ],
+    [
+     "2025-07-26",
+     1.03788299650146
+    ],
+    [
+     "2026-10-23",
+     0.0015
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2026-09-23",
+     0.5
+    ],
+    [
+     "2025-03-13",
+     0.6
+    ],
+    [
+     "2026-08-27",
+     1.2913827983983772
+    ]
+   ],
+   "expected": 0.5
+  },
+  {
+   "points": [
+    [
+     "2025-10-17",
+     0.3125
+    ],
+    [
+     "2025-01-20",
+     0.75
+    ],
+    [
+     "2026-09-01",
+     0.4532637152893079
+    ],
+    [
+     "2026-08-24",
+     1.0822547402187457
+    ],
+    [
+     "2025-05-06",
+     1.0
+    ],
+    [
+     "2025-05-24",
+     0.0015
+    ],
+    [
+     "2025-05-20",
+     0.9008391294913691
+    ],
+    [
+     "2026-12-09",
+     0.9469023638186894
+    ]
+   ],
+   "expected": 0.947
+  },
+  {
+   "points": [
+    [
+     "2026-09-17",
+     0.9807507876087576
+    ],
+    [
+     "2025-11-13",
+     0.7875297229074232
+    ],
+    [
+     "2025-01-30",
+     0.9
+    ]
+   ],
+   "expected": 0.981
+  },
+  {
+   "points": [
+    [
+     "2026-01-24",
+     0.891253805633724
+    ],
+    [
+     "2025-06-02",
+     0.75
+    ],
+    [
+     "2026-08-02",
+     0.09558519830222388
+    ],
+    [
+     "2025-06-04",
+     0.9
+    ],
+    [
+     "2025-09-12",
+     0.0015
+    ]
+   ],
+   "expected": 0.096
+  },
+  {
+   "points": [
+    [
+     "2026-07-09",
+     0.3559904504279365
+    ],
+    [
+     "2025-06-21",
+     1.0
+    ],
+    [
+     "2025-07-05",
+     1.25
+    ],
+    [
+     "2026-10-20",
+     0.19987886921636575
+    ],
+    [
+     "2025-12-22",
+     0.3549584502703764
+    ],
+    [
+     "2025-06-19",
+     2.0
+    ],
+    [
+     "2025-10-11",
+     0.48694754664307927
+    ],
+    [
+     "2026-09-07",
+     1.0
+    ]
+   ],
+   "expected": 0.356
+  },
+  {
+   "points": [
+    [
+     "2025-04-27",
+     1.0
+    ],
+    [
+     "2025-09-28",
+     0.4375
+    ],
+    [
+     "2025-11-23",
+     1.2454969991662173
+    ],
+    [
+     "2026-08-10",
+     2.0
+    ],
+    [
+     "2025-05-21",
+     0.05445234087124362
+    ],
+    [
+     "2025-02-10",
+     1.335081627889846
+    ]
+   ],
+   "expected": 2.0
+  },
+  {
+   "points": [
+    [
+     "2026-11-18",
+     0.9
+    ],
+    [
+     "2026-04-09",
+     0.4375
+    ],
+    [
+     "2025-05-28",
+     0.5031010153197965
+    ],
+    [
+     "2025-02-21",
+     0.9186616852838247
+    ],
+    [
+     "2026-08-02",
+     0.8886019610463891
+    ],
+    [
+     "2026-04-22",
+     1.1987101199257972
+    ]
+   ],
+   "expected": 0.9
+  },
+  {
+   "points": [
+    [
+     "2026-04-18",
+     0.027784989419436815
+    ],
+    [
+     "2025-05-05",
+     0.3365668769337747
+    ],
+    [
+     "2026-04-19",
+     0.846
+    ],
+    [
+     "2025-11-13",
+     1.0
+    ],
+    [
+     "2025-11-29",
+     0.9
+    ],
+    [
+     "2026-03-05",
+     0.0005
+    ],
+    [
+     "2026-12-02",
+     0.0005
+    ],
+    [
+     "2025-01-16",
+     0.6
+    ]
+   ],
+   "expected": 0.001
+  },
+  {
+   "points": [
+    [
+     "2025-05-08",
+     1.0
+    ],
+    [
+     "2025-04-25",
+     0.1875
+    ],
+    [
+     "2025-06-08",
+     0.0924757464154185
+    ],
+    [
+     "2026-02-06",
+     0.5728423722385719
+    ],
+    [
+     "2026-08-07",
+     1.0
+    ],
+    [
+     "2026-11-22",
+     1.5205577537222579
+    ],
+    [
+     "2026-06-19",
+     0.9
+    ],
+    [
+     "2025-09-22",
+     0.0015
+    ]
+   ],
+   "expected": 1.521
+  },
+  {
+   "points": [
+    [
+     "2026-06-10",
+     1.5067002104359815
+    ],
+    [
+     "2025-11-23",
+     1.3396383200129156
+    ],
+    [
+     "2025-02-23",
+     1.0476934920220715
+    ],
+    [
+     "2025-07-14",
+     0.2527586312615254
+    ]
+   ],
+   "expected": 1.507
+  },
+  {
+   "points": [
+    [
+     "2025-01-16",
+     0.4375
+    ],
+    [
+     "2026-04-26",
+     0.3125
+    ]
+   ],
+   "expected": 0.312
+  },
+  {
+   "points": [
+    [
+     "2026-11-14",
+     1.0666392250665069
+    ]
+   ],
+   "expected": 1.067
+  },
+  {
+   "points": [
+    [
+     "2025-10-09",
+     1.0
+    ],
+    [
+     "2026-12-04",
+     0.4375
+    ]
+   ],
+   "expected": 0.438
+  },
+  {
+   "points": [
+    [
+     "2026-01-17",
+     0.43105060208963253
+    ]
+   ],
+   "expected": 0.431
+  },
+  {
+   "points": [
+    [
+     "2026-01-24",
+     0.4742278641707756
+    ],
+    [
+     "2025-10-29",
+     0.9
+    ],
+    [
+     "2026-01-04",
+     0.5628745608864787
+    ]
+   ],
+   "expected": 0.563
+  },
+  {
+   "points": [
+    [
+     "2026-02-10",
+     1.0917852925606313
+    ],
+    [
+     "2026-01-24",
+     0.07103357400719049
+    ],
+    [
+     "2026-05-28",
+     0.1875
+    ],
+    [
+     "2025-03-16",
+     0.9
+    ],
+    [
+     "2026-09-18",
+     1.25
+    ]
+   ],
+   "expected": 1.25
+  },
+  {
+   "points": [
+    [
+     "2026-04-01",
+     1.4023722369989224
+    ]
+   ],
+   "expected": 1.402
+  },
+  {
+   "points": [
+    [
+     "2025-05-22",
+     1.5928425780801647
+    ]
+   ],
+   "expected": 1.593
+  },
+  {
+   "points": [
+    [
+     "2025-03-02",
+     0.846
+    ],
+    [
+     "2025-06-06",
+     0.0878582787418905
+    ],
+    [
+     "2025-02-15",
+     0.1875
+    ],
+    [
+     "2026-05-24",
+     0.0005
+    ],
+    [
+     "2025-08-18",
+     0.75
+    ],
+    [
+     "2026-09-06",
+     0.12318218718572621
+    ]
+   ],
+   "expected": 0.123
+  },
+  {
+   "points": [
+    [
+     "2026-10-25",
+     0.10516762558491166
+    ],
+    [
+     "2025-05-21",
+     0.3281504141370487
+    ],
+    [
+     "2025-05-23",
+     0.5
+    ],
+    [
+     "2026-12-03",
+     0.9465711095960654
+    ],
+    [
+     "2025-06-05",
+     2.0
+    ]
+   ],
+   "expected": 0.947
+  },
+  {
+   "points": [
+    [
+     "2026-11-12",
+     0.0015
+    ],
+    [
+     "2026-11-13",
+     0.3125
+    ],
+    [
+     "2026-12-16",
+     1.4323711802523438
+    ]
+   ],
+   "expected": 0.312
+  },
+  {
+   "points": [
+    [
+     "2026-05-06",
+     0.9143300669218356
+    ],
+    [
+     "2026-04-01",
+     2.0
+    ],
+    [
+     "2025-07-30",
+     2.0
+    ],
+    [
+     "2026-04-09",
+     0.9
+    ],
+    [
+     "2026-12-09",
+     0.0005
+    ],
+    [
+     "2026-07-12",
+     0.4375
+    ]
+   ],
+   "expected": 0.001
+  },
+  {
+   "points": [
+    [
+     "2026-01-08",
+     0.9
+    ],
+    [
+     "2026-10-04",
+     0.846
+    ],
+    [
+     "2026-04-24",
+     0.3125
+    ],
+    [
+     "2025-09-29",
+     1.0
+    ],
+    [
+     "2026-12-15",
+     0.22630394607124915
+    ],
+    [
+     "2025-11-03",
+     0.3125
+    ],
+    [
+     "2025-09-05",
+     0.1875
+    ]
+   ],
+   "expected": 0.226
+  },
+  {
+   "points": [
+    [
+     "2026-04-13",
+     0.15383488057550743
+    ],
+    [
+     "2026-03-08",
+     0.0625
+    ]
+   ],
+   "expected": 0.154
+  },
+  {
+   "points": [
+    [
+     "2026-05-27",
+     0.7622440959170078
+    ]
+   ],
+   "expected": 0.762
+  },
+  {
+   "points": [
+    [
+     "2026-05-01",
+     0.0015
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2025-09-20",
+     0.846
+    ],
+    [
+     "2026-09-20",
+     0.0015
+    ],
+    [
+     "2026-03-16",
+     0.6
+    ],
+    [
+     "2025-03-04",
+     0.2713587282496809
+    ],
+    [
+     "2025-09-09",
+     0.1875
+    ],
+    [
+     "2025-05-30",
+     1.25
+    ]
+   ],
+   "expected": 0.002
+  },
+  {
+   "points": [
+    [
+     "2025-07-28",
+     0.9
+    ],
+    [
+     "2025-11-14",
+     0.9
+    ],
+    [
+     "2026-04-08",
+     1.4545820334498627
+    ],
+    [
+     "2025-05-18",
+     0.4375
+    ],
+    [
+     "2025-02-09",
+     0.7601190777381324
+    ],
+    [
+     "2026-03-12",
+     0.0005
+    ],
+    [
+     "2025-11-21",
+     1.4262127189353395
+    ],
+    [
+     "2026-09-22",
+     0.8392180574566335
+    ]
+   ],
+   "expected": 0.839
+  },
+  {
+   "points": [
+    [
+     "2025-02-16",
+     0.8505931051780751
+    ]
+   ],
+   "expected": 0.851
+  },
+  {
+   "points": [
+    [
+     "2026-03-08",
+     0.5723713610010197
+    ],
+    [
+     "2025-08-28",
+     2.0
+    ],
+    [
+     "2026-03-18",
+     0.3125
+    ],
+    [
+     "2025-05-25",
+     0.0625
+    ]
+   ],
+   "expected": 0.572
+  },
+  {
+   "points": [
+    [
+     "2025-05-11",
+     0.0625
+    ],
+    [
+     "2026-08-26",
+     1.4364836931624576
+    ],
+    [
+     "2025-05-01",
+     0.24902090641465585
+    ],
+    [
+     "2025-10-02",
+     1.4152104686517144
+    ],
+    [
+     "2025-04-28",
+     1.4551171426350404
+    ],
+    [
+     "2026-01-05",
+     0.5349953871177497
+    ]
+   ],
+   "expected": 1.436
+  },
+  {
+   "points": [
+    [
+     "2026-09-20",
+     0.32033229851780176
+    ],
+    [
+     "2026-05-16",
+     0.0625
+    ],
+    [
+     "2025-10-02",
+     0.4375
+    ],
+    [
+     "2026-11-04",
+     1.4454966728887513
+    ],
+    [
+     "2026-03-10",
+     0.0005
+    ],
+    [
+     "2026-12-01",
+     0.7787013196413217
+    ],
+    [
+     "2025-06-30",
+     1.5976350716367893
+    ]
+   ],
+   "expected": 0.779
+  },
+  {
+   "points": [
+    [
+     "2025-06-05",
+     0.6213821623593555
+    ],
+    [
+     "2026-04-06",
+     1.5704442246160482
+    ],
+    [
+     "2026-08-15",
+     1.0
+    ],
+    [
+     "2025-08-06",
+     1.0
+    ],
+    [
+     "2026-10-28",
+     0.1875
+    ],
+    [
+     "2025-06-03",
+     1.0069802602107225
+    ],
+    [
+     "2026-02-15",
+     0.971580444872493
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2026-11-27",
+     0.0005
+    ],
+    [
+     "2025-04-14",
+     0.846
+    ],
+    [
+     "2026-12-13",
+     0.45829100636885906
+    ]
+   ],
+   "expected": 0.458
+  },
+  {
+   "points": [
+    [
+     "2026-06-23",
+     0.6
+    ],
+    [
+     "2026-03-23",
+     0.9
+    ],
+    [
+     "2025-02-18",
+     1.0
+    ],
+    [
+     "2025-10-16",
+     0.5
+    ],
+    [
+     "2026-06-12",
+     0.4375
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2025-06-04",
+     1.4986724364272606
+    ],
+    [
+     "2025-08-27",
+     1.0
+    ],
+    [
+     "2025-02-02",
+     0.5353339020806193
+    ],
+    [
+     "2026-10-05",
+     0.09262032680646826
+    ],
+    [
+     "2025-08-30",
+     1.0
+    ]
+   ],
+   "expected": 0.093
+  },
+  {
+   "points": [
+    [
+     "2026-06-11",
+     0.75
+    ],
+    [
+     "2026-01-22",
+     0.9
+    ],
+    [
+     "2025-03-03",
+     0.0005
+    ],
+    [
+     "2025-03-16",
+     0.9627126254873704
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2025-12-25",
+     1.00591850884099
+    ]
+   ],
+   "expected": 1.006
+  },
+  {
+   "points": [
+    [
+     "2026-12-04",
+     0.1875
+    ],
+    [
+     "2025-03-25",
+     0.9
+    ],
+    [
+     "2025-08-23",
+     0.4375
+    ],
+    [
+     "2026-06-21",
+     0.3540181286882502
+    ],
+    [
+     "2025-05-02",
+     0.9817448685865209
+    ]
+   ],
+   "expected": 0.188
+  },
+  {
+   "points": [
+    [
+     "2025-09-27",
+     0.6
+    ],
+    [
+     "2026-09-06",
+     0.15794736930884243
+    ],
+    [
+     "2026-07-16",
+     1.0
+    ],
+    [
+     "2025-10-25",
+     1.1598559449044563
+    ]
+   ],
+   "expected": 0.158
+  },
+  {
+   "points": [
+    [
+     "2025-08-12",
+     1.5065170864075041
+    ],
+    [
+     "2026-02-25",
+     0.7064398776276812
+    ],
+    [
+     "2026-10-25",
+     0.75
+    ],
+    [
+     "2025-10-27",
+     0.0005
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2026-06-19",
+     1.25
+    ],
+    [
+     "2025-11-22",
+     0.9617340784559618
+    ],
+    [
+     "2026-03-25",
+     1.25
+    ],
+    [
+     "2026-07-19",
+     0.6
+    ],
+    [
+     "2025-03-21",
+     0.9464786089372623
+    ],
+    [
+     "2025-03-08",
+     0.4375
+    ],
+    [
+     "2026-12-10",
+     0.4803959999349795
+    ]
+   ],
+   "expected": 0.48
+  },
+  {
+   "points": [
+    [
+     "2025-06-12",
+     0.7202666427905839
+    ],
+    [
+     "2025-12-16",
+     0.04106024881198476
+    ],
+    [
+     "2026-11-25",
+     0.5
+    ],
+    [
+     "2025-02-13",
+     2.0
+    ],
+    [
+     "2025-09-19",
+     1.2404888312859033
+    ]
+   ],
+   "expected": 0.5
+  },
+  {
+   "points": [
+    [
+     "2025-05-19",
+     1.4342119022448978
+    ],
+    [
+     "2025-04-14",
+     0.0005
+    ],
+    [
+     "2025-05-24",
+     0.32353713077247
+    ],
+    [
+     "2025-05-25",
+     0.0015
+    ],
+    [
+     "2026-09-25",
+     0.75
+    ],
+    [
+     "2025-06-15",
+     0.9394174356270661
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2025-09-29",
+     1.1191779356069305
+    ],
+    [
+     "2026-01-16",
+     1.0
+    ],
+    [
+     "2025-06-25",
+     0.9
+    ],
+    [
+     "2026-05-31",
+     0.9
+    ],
+    [
+     "2025-08-23",
+     0.9527544870480824
+    ],
+    [
+     "2025-04-17",
+     0.34935859494900207
+    ]
+   ],
+   "expected": 0.9
+  },
+  {
+   "points": [
+    [
+     "2026-03-01",
+     0.75
+    ],
+    [
+     "2025-08-01",
+     0.2805943247623066
+    ],
+    [
+     "2026-07-11",
+     0.38799195279297277
+    ],
+    [
+     "2026-11-22",
+     1.3341034194790762
+    ],
+    [
+     "2026-02-24",
+     1.1476205463875624
+    ],
+    [
+     "2026-04-05",
+     0.0625
+    ],
+    [
+     "2025-01-20",
+     2.0
+    ]
+   ],
+   "expected": 1.334
+  },
+  {
+   "points": [
+    [
+     "2026-04-18",
+     1.437774212118993
+    ],
+    [
+     "2025-10-28",
+     1.0
+    ],
+    [
+     "2025-06-24",
+     0.9
+    ],
+    [
+     "2026-09-16",
+     1.25
+    ]
+   ],
+   "expected": 1.25
+  },
+  {
+   "points": [
+    [
+     "2026-10-08",
+     1.0043110500353867
+    ],
+    [
+     "2025-09-02",
+     0.75
+    ],
+    [
+     "2025-11-19",
+     1.2843832629019802
+    ],
+    [
+     "2025-01-26",
+     1.3867817346276252
+    ],
+    [
+     "2025-01-16",
+     0.0625
+    ],
+    [
+     "2025-08-14",
+     0.0015
+    ]
+   ],
+   "expected": 1.004
+  },
+  {
+   "points": [
+    [
+     "2026-05-06",
+     0.5
+    ],
+    [
+     "2026-06-04",
+     2.0
+    ],
+    [
+     "2025-02-06",
+     1.0
+    ]
+   ],
+   "expected": 2.0
+  },
+  {
+   "points": [
+    [
+     "2025-11-18",
+     0.0625
+    ],
+    [
+     "2025-03-02",
+     0.75
+    ]
+   ],
+   "expected": 0.062
+  },
+  {
+   "points": [
+    [
+     "2026-09-18",
+     0.6
+    ],
+    [
+     "2026-06-30",
+     0.5528497961961785
+    ],
+    [
+     "2025-12-17",
+     0.5
+    ],
+    [
+     "2025-12-09",
+     1.4286500221582799
+    ],
+    [
+     "2025-01-11",
+     0.7018401319988503
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2026-07-22",
+     0.0625
+    ],
+    [
+     "2025-05-30",
+     0.9
+    ]
+   ],
+   "expected": 0.062
+  },
+  {
+   "points": [
+    [
+     "2026-02-16",
+     0.5
+    ],
+    [
+     "2026-02-08",
+     0.1876947170504522
+    ],
+    [
+     "2026-11-27",
+     0.0625
+    ]
+   ],
+   "expected": 0.062
+  },
+  {
+   "points": [
+    [
+     "2025-09-02",
+     0.1875
+    ],
+    [
+     "2025-09-18",
+     1.0
+    ],
+    [
+     "2025-02-21",
+     0.0005
+    ],
+    [
+     "2026-08-05",
+     1.1402111445704894
+    ],
+    [
+     "2025-10-18",
+     0.4375
+    ],
+    [
+     "2025-05-17",
+     0.5334160023002644
+    ],
+    [
+     "2025-06-08",
+     0.30661240574831033
+    ],
+    [
+     "2025-06-05",
+     0.5527027803463137
+    ]
+   ],
+   "expected": 1.14
+  },
+  {
+   "points": [
+    [
+     "2026-02-24",
+     0.6
+    ],
+    [
+     "2026-06-15",
+     0.4375
+    ]
+   ],
+   "expected": 0.438
+  },
+  {
+   "points": [
+    [
+     "2025-03-15",
+     0.5
+    ]
+   ],
+   "expected": 0.5
+  },
+  {
+   "points": [
+    [
+     "2025-01-28",
+     0.12326494037406342
+    ],
+    [
+     "2025-04-16",
+     0.3125
+    ],
+    [
+     "2026-01-08",
+     0.9205859191088541
+    ],
+    [
+     "2026-01-22",
+     0.3125
+    ],
+    [
+     "2025-05-01",
+     0.9514982312460925
+    ]
+   ],
+   "expected": 0.312
+  },
+  {
+   "points": [
+    [
+     "2026-11-22",
+     0.5931096588752564
+    ],
+    [
+     "2025-07-24",
+     0.1875
+    ],
+    [
+     "2025-05-23",
+     0.40402091640235993
+    ],
+    [
+     "2025-08-25",
+     0.846
+    ],
+    [
+     "2025-02-11",
+     2.0
+    ],
+    [
+     "2026-01-06",
+     1.25
+    ],
+    [
+     "2025-07-18",
+     0.5
+    ],
+    [
+     "2025-09-03",
+     0.0015
+    ]
+   ],
+   "expected": 0.593
+  },
+  {
+   "points": [
+    [
+     "2025-04-05",
+     1.2542366144524155
+    ],
+    [
+     "2025-05-12",
+     0.0015
+    ],
+    [
+     "2026-01-21",
+     0.846
+    ],
+    [
+     "2026-01-20",
+     1.146890896510673
+    ],
+    [
+     "2026-09-11",
+     0.75
+    ],
+    [
+     "2026-05-03",
+     0.1875
+    ],
+    [
+     "2025-03-17",
+     0.5553548117321748
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2025-05-08",
+     1.4198328828797875
+    ],
+    [
+     "2026-07-12",
+     0.4375
+    ],
+    [
+     "2026-09-11",
+     0.75
+    ],
+    [
+     "2026-03-06",
+     1.0
+    ],
+    [
+     "2025-12-11",
+     1.0
+    ],
+    [
+     "2025-01-17",
+     0.3125
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2025-01-22",
+     0.20873033996503043
+    ],
+    [
+     "2025-04-21",
+     1.4394069629707535
+    ]
+   ],
+   "expected": 1.439
+  },
+  {
+   "points": [
+    [
+     "2025-04-07",
+     1.0
+    ],
+    [
+     "2026-12-02",
+     0.75
+    ],
+    [
+     "2025-05-11",
+     2.0
+    ],
+    [
+     "2026-04-04",
+     0.3125
+    ],
+    [
+     "2025-07-03",
+     0.3125
+    ],
+    [
+     "2026-12-02",
+     1.5827076068457
+    ]
+   ],
+   "expected": 0.75
+  },
+  {
+   "points": [
+    [
+     "2026-04-02",
+     0.8773422442822112
+    ]
+   ],
+   "expected": 0.877
+  },
+  {
+   "points": [
+    [
+     "2026-02-22",
+     0.5
+    ],
+    [
+     "2026-05-01",
+     0.04196810587568489
+    ],
+    [
+     "2025-09-24",
+     0.07024582883235607
+    ],
+    [
+     "2026-08-29",
+     1.2087745508436891
+    ],
+    [
+     "2025-02-26",
+     0.6979406323152422
+    ],
+    [
+     "2026-06-20",
+     0.25704566011428476
+    ]
+   ],
+   "expected": 0.5
+  },
+  {
+   "points": [
+    [
+     "2025-08-31",
+     1.5390793048412226
+    ],
+    [
+     "2025-07-18",
+     0.3125
+    ]
+   ],
+   "expected": 1.539
+  },
+  {
+   "points": [
+    [
+     "2026-04-07",
+     0.0625
+    ],
+    [
+     "2025-04-20",
+     0.0015
+    ],
+    [
+     "2026-05-19",
+     0.9278540197708003
+    ],
+    [
+     "2026-06-28",
+     0.4375
+    ]
+   ],
+   "expected": 0.438
+  },
+  {
+   "points": [
+    [
+     "2026-07-23",
+     1.2865098158255703
+    ],
+    [
+     "2026-04-21",
+     0.0625
+    ],
+    [
+     "2026-10-18",
+     0.5573976330156647
+    ]
+   ],
+   "expected": 0.557
+  },
+  {
+   "points": [
+    [
+     "2025-05-12",
+     0.962404612968631
+    ],
+    [
+     "2025-06-16",
+     0.7479082003609187
+    ],
+    [
+     "2025-06-18",
+     1.0
+    ],
+    [
+     "2026-10-23",
+     1.3447236973876833
+    ]
+   ],
+   "expected": 1.345
+  },
+  {
+   "points": [
+    [
+     "2026-03-12",
+     0.30488980952029865
+    ],
+    [
+     "2026-05-18",
+     0.6
+    ],
+    [
+     "2025-09-10",
+     0.3125
+    ],
+    [
+     "2025-04-27",
+     0.4375
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2025-12-20",
+     1.4737399513693468
+    ],
+    [
+     "2026-06-02",
+     0.5
+    ],
+    [
+     "2026-03-12",
+     0.9008289556341338
+    ],
+    [
+     "2026-07-27",
+     0.6
+    ],
+    [
+     "2025-04-26",
+     0.6336649032718619
+    ],
+    [
+     "2026-06-12",
+     1.0
+    ],
+    [
+     "2026-05-27",
+     0.2110320840773616
+    ],
+    [
+     "2026-02-17",
+     0.75
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2025-10-06",
+     1.371748865007575
+    ],
+    [
+     "2026-08-12",
+     1.060385494201036
+    ],
+    [
+     "2026-07-26",
+     1.2509197966647865
+    ],
+    [
+     "2026-07-15",
+     0.0002338078717379233
+    ],
+    [
+     "2025-04-10",
+     0.75
+    ],
+    [
+     "2026-09-19",
+     1.5352052459156542
+    ],
+    [
+     "2025-07-12",
+     0.22922710103509125
+    ]
+   ],
+   "expected": 1.251
+  },
+  {
+   "points": [
+    [
+     "2026-08-02",
+     0.6
+    ],
+    [
+     "2025-02-09",
+     0.5951776061319801
+    ],
+    [
+     "2026-11-12",
+     0.18256273857588656
+    ],
+    [
+     "2025-07-04",
+     1.570044637259704
+    ],
+    [
+     "2025-05-12",
+     0.2791064244785943
+    ],
+    [
+     "2026-10-31",
+     0.9077715599836437
+    ]
+   ],
+   "expected": 0.6
+  },
+  {
+   "points": [
+    [
+     "2026-11-23",
+     0.35606904111524057
+    ],
+    [
+     "2026-06-23",
+     1.2035205683175245
+    ],
+    [
+     "2025-03-10",
+     0.46529737306077107
+    ],
+    [
+     "2026-11-25",
+     0.12679467552577925
+    ],
+    [
+     "2026-03-02",
+     0.24452076314811713
+    ]
+   ],
+   "expected": 0.356
+  },
+  {
+   "points": [
+    [
+     "2026-04-23",
+     1.0
+    ],
+    [
+     "2026-01-19",
+     0.0015
+    ],
+    [
+     "2026-02-24",
+     0.0625
+    ],
+    [
+     "2025-03-16",
+     0.6182555225304123
+    ],
+    [
+     "2026-12-11",
+     0.0625
+    ],
+    [
+     "2025-06-22",
+     0.16900323057059038
+    ],
+    [
+     "2026-10-15",
+     0.67322292122542
+    ]
+   ],
+   "expected": 0.062
+  },
+  {
+   "points": [
+    [
+     "2026-08-06",
+     0.4998693200850888
+    ],
+    [
+     "2025-02-16",
+     1.25
+    ],
+    [
+     "2025-09-25",
+     0.846
+    ],
+    [
+     "2025-10-30",
+     1.1116022023599368
+    ]
+   ],
+   "expected": 0.5
+  }
+ ]
+}

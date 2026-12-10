@@ -6,9 +6,10 @@ export const inputClass =
   "w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-3 text-lg text-white placeholder-surface-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30";
 export const labelClass = "block text-sm font-medium text-surface-200";
 
-export type TagKind = "official" | "community" | "ratio" | "estimate" | "design";
+export type TagKind = "official" | "community" | "ratio" | "estimate" | "design" | "history";
 
 const TAG_STYLE: Record<TagKind, string> = {
+  history: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
   official: "border-amber-400/40 bg-amber-400/10 text-amber-200",
   community: "border-accent-400/40 bg-accent-400/10 text-accent-200",
   ratio: "border-surface-500 bg-surface-700/60 text-surface-200",

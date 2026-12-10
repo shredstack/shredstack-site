@@ -1,0 +1,318 @@
+# Sources registry (spec §4.4). Movement pages and the methodology page render citations from here.
+# Every URL below was fetched and checked on the accessed date.
+- id: crossfit-what-is-fitness
+  title: What Is Fitness? (The CrossFit Journal, October 2002)
+  publisher: CrossFit (Greg Glassman)
+  url: https://library.crossfit.com/free/pdf/CFJ-trial.pdf
+  accessed: 2026-12-10
+- id: crossfit-how-fit-are-you
+  title: How Fit Are You? (The CrossFit Journal, 2008)
+  publisher: CrossFit
+  url: https://library.crossfit.com/free/pdf/08_03_How_Fit_Are_You.pdf
+  accessed: 2026-12-10
+- id: shredstack-methodology
+  title: How Fit Are You? methodology (ShredStack defaults and judgment)
+  publisher: ShredStack
+  url: https://www.shredstack.net/tools/fitness-test/methodology
+  accessed: 2026-12-10
+
+# ── Pulling ───────────────────────────────────────────────────────────────────────────────────
+- id: crossfit-scaling-pull-ups
+  title: Scaling Pull-ups for Beginners
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/scaling-pull-ups-for-beginners
+  accessed: 2026-12-10
+- id: crossfit-kipping-pull-up
+  title: The Kipping Pull-Up
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-kipping-pull-up
+  accessed: 2026-12-10
+- id: crossfit-chest-to-bar
+  title: The Kipping Chest-to-Bar Pull-Up
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-kipping-chest-to-bar-pull-up
+  accessed: 2026-12-10
+- id: crossfit-how-to-muscle-up
+  title: How To Muscle-Up
+  publisher: CrossFit (Matthieu Dubreucq)
+  url: https://www.crossfit.com/pro-coach/developing-a-muscle-up
+  accessed: 2026-12-10
+- id: crossfit-ring-training-2
+  title: "Ring Training Part 2: The Ring Positions You Need to Own"
+  publisher: CrossFit (Stephane Rochet)
+  url: https://www.crossfit.com/essentials/crossfit-ring-training-part-2
+  accessed: 2026-12-10
+- id: crossfit-ring-training-3
+  title: "Ring Training Part 3: Building Toward the Muscle-Up"
+  publisher: CrossFit (Stephane Rochet)
+  url: https://www.crossfit.com/essentials/crossfit-ring-training-part-3
+  accessed: 2026-12-10
+- id: crossfit-ring-muscle-up-rx-plan
+  title: "How to Get Your First Ring Muscle-Up: Strength, Progressions, and Drills"
+  publisher: CrossFit (Pamela Gagnon)
+  url: https://www.crossfit.com/essentials/crossfit-ring-muscle-up-rx-plan
+  accessed: 2026-12-10
+- id: crossfit-bar-muscle-up
+  title: The Kipping Bar Muscle-Up
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-kipping-bar-muscle-up
+  accessed: 2026-12-10
+- id: crossfit-bar-muscle-up-rx
+  title: "Stop Wishing, Start Training: How to Finally Get Your Bar Muscle-Up"
+  publisher: CrossFit (Pamela Gagnon)
+  url: https://www.crossfit.com/essentials/crossfit-bar-muscle-up-rx
+  accessed: 2026-12-10
+- id: games-open-analysis-19-4
+  title: 19.4 Workout Analysis
+  publisher: CrossFit Games (Jonathan Kinnick, CrossFit btwb)
+  url: https://games.crossfit.com/article/194-workout-analysis
+  accessed: 2026-12-10
+
+# ── CAP Open Training Plans (2025) ────────────────────────────────────────────────────────────
+- id: cap-open-plans-landing
+  title: Get Ready for the 2026 Open With CrossFit's Training Plans
+  publisher: CrossFit
+  url: https://www.crossfit.com/sport/get-ready-for-the-2026-open-with-crossfits-training-plans
+  accessed: 2026-12-10
+- id: cap-open-plan-pull-up
+  title: "Train For the Open With CrossFit Affiliate Programming: Pull-Up"
+  publisher: CrossFit (CrossFit Affiliate Programming)
+  url: https://www.crossfit.com/wp-content/uploads/2025/10/30140653/CAP_Open_Training_Plans_02_PullUp_20251027_R1-1.pdf
+  accessed: 2026-12-10
+- id: cap-open-plan-toes-to-bar
+  title: "Train For the Open With CrossFit Affiliate Programming: Toes-To-Bar"
+  publisher: CrossFit (CrossFit Affiliate Programming)
+  url: https://www.crossfit.com/wp-content/uploads/2025/10/30140034/CAP_Open_Training_Plans_05_ToesToBar_20251027_R1.pdf
+  accessed: 2026-12-10
+- id: cap-open-plan-hspu
+  title: "Train For the Open With CrossFit Affiliate Programming: Handstand Push-Up"
+  publisher: CrossFit (CrossFit Affiliate Programming)
+  url: https://www.crossfit.com/wp-content/uploads/2025/10/30140241/CAP_Open_Training_Plans_06_HSPU_20251027_R1.pdf
+  accessed: 2026-12-10
+- id: cap-open-plan-double-under
+  title: "Train For the Open With CrossFit Affiliate Programming: Double-Unders"
+  publisher: CrossFit (CrossFit Affiliate Programming)
+  url: https://www.crossfit.com/wp-content/uploads/2025/10/30140358/CAP_Open_Training_Plans_07_DoubleUnder_20251027_R1.pdf
+  accessed: 2026-12-10
+
+# ── Core, jump rope ───────────────────────────────────────────────────────────────────────────
+- id: crossfit-t2b-rx-plan
+  title: "Toes-to-Bar Made Simple: The Ultimate Guide to Mastering This Key CrossFit Skill"
+  publisher: CrossFit (Pamela Gagnon)
+  url: https://www.crossfit.com/essentials/crossfit-toes-to-bar-rx-plan
+  accessed: 2026-12-10
+- id: crossfit-knees-to-elbows
+  title: The Strict Knees-to-Elbows
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-strict-knees-to-elbow
+  accessed: 2026-12-10
+- id: crossfit-l-sit
+  title: The L-Sit
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-l-sit
+  accessed: 2026-12-10
+- id: crossfit-ghd-sit-up
+  title: The GHD Sit-Up
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-ghd-sit-up
+  accessed: 2026-12-10
+- id: games-master-double-unders-2026
+  title: Master Double-Unders for the 2026 Open
+  publisher: CrossFit Games
+  url: https://games.crossfit.com/video/master-double-unders-2026-open
+  accessed: 2026-12-10
+- id: crossfit-double-under
+  title: The Double-Under
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-double-under
+  accessed: 2026-12-10
+
+# ── Inverted, pushing ─────────────────────────────────────────────────────────────────────────
+- id: crossfit-strict-before-kipping
+  title: Strict Before Kipping?
+  publisher: CrossFit
+  url: https://www.crossfit.com/pro-coach/strict-before-kipping
+  accessed: 2026-12-10
+- id: crossfit-hspu-and-you
+  title: "HSPU and You: Master the Movement"
+  publisher: CrossFit (Zachary Long and Pamela Gagnon with Jeff Tucker)
+  url: https://www.crossfit.com/essentials/hspu-and-you-master-the-movement
+  accessed: 2026-12-10
+- id: crossfit-hspu-variations
+  title: Handstand Push-Up Variations
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/handstand-push-up-variations
+  accessed: 2026-12-10
+- id: crossfit-wall-walk
+  title: The Wall Walk
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-wall-walk
+  accessed: 2026-12-10
+- id: crossfit-handstand-walk-rx-plan
+  title: "Mastering the Handstand Walk: Drills, Scaling Options, and Progressions for CrossFit Athletes"
+  publisher: CrossFit (Pamela Gagnon)
+  url: https://www.crossfit.com/essentials/crossfit-handstand-walking-rx-plan
+  accessed: 2026-12-10
+- id: crossfit-foot-assisted-ring-dip
+  title: Foot-Assisted Ring Dip Scaling Tips (video)
+  publisher: CrossFit
+  url: https://www.youtube.com/watch?v=PAVMpZI6AeE
+  accessed: 2026-12-10
+- id: crossfit-modified-ring-dip
+  title: Ring Dip Modification
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/modified-ring-dip
+  accessed: 2026-12-10
+- id: crossfit-push-up
+  title: The Push-Up
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-push-up
+  accessed: 2026-12-10
+
+# ── Climbing, legs, plyometric, full body ─────────────────────────────────────────────────────
+- id: crossfit-modified-rope-climb
+  title: Modified Rope Climb
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-modified-rope-climb
+  accessed: 2026-12-10
+- id: crossfit-pull-to-stand-video
+  title: "The Modified Rope Climb: Pull to Stand (video)"
+  publisher: CrossFit
+  url: https://www.youtube.com/watch?v=BsDRv1fiXIY
+  accessed: 2026-12-10
+- id: crossfit-legless-rope-climb
+  title: The Legless Rope Climb
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-legless-rope-climb
+  accessed: 2026-12-10
+- id: crossfit-single-leg-squat-scaling
+  title: Single-Leg Squat | Scaling Tips (video)
+  publisher: CrossFit
+  url: https://www.youtube.com/watch?v=mdivFgpqgK4
+  accessed: 2026-12-10
+- id: crossfit-single-leg-squat
+  title: The Single-Leg Squat
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-single-leg-squat
+  accessed: 2026-12-10
+- id: crossfit-box-jump
+  title: The Box Jump
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-box-jump
+  accessed: 2026-12-10
+- id: crossfit-burpee
+  title: The Burpee
+  publisher: CrossFit
+  url: https://www.crossfit.com/essentials/the-burpee
+  accessed: 2026-12-10
+- id: crossfit-wod-111026-up-downs
+  title: CrossFit WOD 111026 ("For the up-downs, thighs touch the ground then stand up fully.")
+  publisher: CrossFit
+  url: https://www.crossfit.com/workout/2011/10/26
+  accessed: 2026-12-10
+
+# ── CrossFit Games Open ───────────────────────────────────────────────────────────────────────
+- id: games-open-2025
+  title: 2025 CrossFit Games Open workouts (25.1–25.3)
+  publisher: CrossFit Games
+  url: https://games.crossfit.com/workouts/open/2025
+  accessed: 2026-12-10
+- id: games-open-2026
+  title: 2026 CrossFit Games Open workouts (26.1–26.3)
+  publisher: CrossFit Games
+  url: https://games.crossfit.com/workouts/open/2026
+  accessed: 2026-12-10
+
+# ── Equipment ─────────────────────────────────────────────────────────────────────────────────
+- id: rogue-monster-bands
+  title: Rogue Monster Bands
+  publisher: Rogue Fitness
+  url: https://www.roguefitness.com/rogue-monster-bands
+  accessed: 2026-12-10
+
+# ── Benchmark workouts (CrossFit.com daily WOD posts) ─────────────────────────────────────────
+- id: crossfit-wod-261005-fran
+  title: CrossFit WOD 261005 (Fran)
+  publisher: CrossFit
+  url: https://www.crossfit.com/261005
+  accessed: 2026-12-10
+- id: crossfit-wod-260921-grace
+  title: CrossFit WOD 260921 (Grace)
+  publisher: CrossFit
+  url: https://www.crossfit.com/260921
+  accessed: 2026-12-10
+- id: crossfit-wod-251223-isabel
+  title: CrossFit WOD 251223 (Isabel)
+  publisher: CrossFit
+  url: https://www.crossfit.com/251223
+  accessed: 2026-12-10
+- id: crossfit-wod-261023-diane
+  title: CrossFit WOD 261023 (Diane)
+  publisher: CrossFit
+  url: https://www.crossfit.com/261023
+  accessed: 2026-12-10
+- id: crossfit-wod-250530-elizabeth
+  title: CrossFit WOD 250530 (Elizabeth)
+  publisher: CrossFit
+  url: https://www.crossfit.com/250530
+  accessed: 2026-12-10
+- id: crossfit-wod-261109-helen
+  title: CrossFit WOD 261109 (Helen)
+  publisher: CrossFit
+  url: https://www.crossfit.com/261109
+  accessed: 2026-12-10
+- id: crossfit-wod-260509-cindy
+  title: CrossFit WOD 260509 (Cindy)
+  publisher: CrossFit
+  url: https://www.crossfit.com/260509
+  accessed: 2026-12-10
+- id: crossfit-wod-251209-mary
+  title: CrossFit WOD 251209 (Mary)
+  publisher: CrossFit
+  url: https://www.crossfit.com/251209
+  accessed: 2026-12-10
+- id: crossfit-wod-260317-annie
+  title: CrossFit WOD 260317 (Annie)
+  publisher: CrossFit
+  url: https://www.crossfit.com/260317
+  accessed: 2026-12-10
+- id: crossfit-wod-250423-karen
+  title: CrossFit WOD 250423 (Karen)
+  publisher: CrossFit
+  url: https://www.crossfit.com/250423
+  accessed: 2026-12-10
+- id: crossfit-wod-240913-jackie
+  title: CrossFit WOD 240913 (Jackie)
+  publisher: CrossFit
+  url: https://www.crossfit.com/240913
+  accessed: 2026-12-10
+- id: crossfit-wod-261016-nancy
+  title: CrossFit WOD 261016 (Nancy)
+  publisher: CrossFit
+  url: https://www.crossfit.com/261016
+  accessed: 2026-12-10
+- id: crossfit-wod-260410-kelly
+  title: CrossFit WOD 260410 (Kelly)
+  publisher: CrossFit
+  url: https://www.crossfit.com/260410
+  accessed: 2026-12-10
+- id: crossfit-wod-261106-fight-gone-bad
+  title: CrossFit WOD 261106 (Fight Gone Bad)
+  publisher: CrossFit
+  url: https://www.crossfit.com/261106
+  accessed: 2026-12-10
+- id: crossfit-wod-240715-filthy-fifty
+  title: CrossFit WOD 240715 (Filthy Fifty)
+  publisher: CrossFit
+  url: https://www.crossfit.com/240715
+  accessed: 2026-12-10
+- id: crossfit-wod-260525-murph
+  title: CrossFit WOD 260525 (Murph)
+  publisher: CrossFit
+  url: https://www.crossfit.com/260525
+  accessed: 2026-12-10
+- id: crossfit-wod-240221-dt
+  title: CrossFit WOD 240221 (DT)
+  publisher: CrossFit
+  url: https://www.crossfit.com/240221
+  accessed: 2026-12-10

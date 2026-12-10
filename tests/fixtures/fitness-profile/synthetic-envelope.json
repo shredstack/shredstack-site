@@ -1,0 +1,103 @@
+{
+  "mode": "file",
+  "filename": "shredstack-fitness-profile.json",
+  "profile": {
+    "schema": "shredstack.fitness-profile",
+    "schema_version": "1.0",
+    "generated_at": "2026-12-11T17:31:00Z",
+    "generator": {
+      "name": "shredstack-pushpress-mcp",
+      "version": "0.0.0-synthetic",
+      "library_version": "2026.12"
+    },
+    "window": {
+      "start": "2025-12-11",
+      "end": "2026-12-11",
+      "extended_movements": []
+    },
+    "athlete": {
+      "sex": null,
+      "age_group": null,
+      "bodyweight": null,
+      "units": "kg",
+      "gym_rx_profile": {}
+    },
+    "lifts": [
+      {
+        "lift": "deadlift",
+        "reps": 1,
+        "load": 100,
+        "date": "2026-09-14",
+        "source": "lift_record",
+        "made": true
+      }
+    ],
+    "benchmarks": [],
+    "movements": [
+      {
+        "slug": "thruster",
+        "gym_rx_variant": null,
+        "exposures": [
+          {
+            "exposure_id": "ex_1000002ff0ee",
+            "date": "2026-10-01",
+            "workout_id": "0000a1b2c3d885f8",
+            "workout_excerpt": "Synthetic workout",
+            "division": "scaled",
+            "prescribed_step": null,
+            "performed_step": null,
+            "scaling": "unknown",
+            "reps": null,
+            "load": {
+              "used": 30,
+              "unit": "kg",
+              "prescribed_rx": null,
+              "common_rx": null,
+              "common_rx_source": null,
+              "pct_prescribed": null,
+              "pct_common": null,
+              "heavy_rx": false,
+              "related_lift": null,
+              "sets": null,
+              "under_fatigue": true
+            },
+            "confidence": "medium",
+            "evidence": "synthetic: comment names the version",
+            "needs_review": false,
+            "pr_signal": false,
+            "struggle_signal": false,
+            "pain_signal": false,
+            "exclude_from_competency": false,
+            "gym_modified": false
+          }
+        ],
+        "summary": {
+          "exposures": 1,
+          "rx_count": 0,
+          "last_rx": null,
+          "highest_step_seen": null,
+          "load_lens_b_median": null,
+          "heavy_rx_count": 0
+        }
+      }
+    ],
+    "other_movements": [],
+    "open_history": [],
+    "gym_modifications": [],
+    "test_week": [],
+    "data_quality": {
+      "scores_total": 12,
+      "scores_missing_description": 0,
+      "movements_insufficient": [],
+      "warnings": [
+        "Sex isn't set, so RX loads for women's/men's workouts are left blank."
+      ]
+    },
+    "consent": {
+      "share_with_shredstack": true,
+      "contribute_to_community": true
+    }
+  },
+  "note": "Offer this as a downloadable shredstack-fitness-profile.json, unchanged, for the member to upload at shredstack.net/tools/fitness-test.",
+  "unanswered_items": 2
+}

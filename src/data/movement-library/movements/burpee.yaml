@@ -1,0 +1,57 @@
+# Ladder order: CrossFit "The Burpee" + the up-down definition in CrossFit WOD 111026.
+# Bar-facing and over-the-bar burpees are alternative standards at the same level (variant_of),
+# so they share difficulty 100. Step ids are permanent.
+slug: burpee
+prefix: bur
+name: Burpee
+status: published
+category: full-body
+aliases: [burpee]
+abbreviations: []
+domains: { stamina: 0.25, cardio_endurance: 0.2, coordination: 0.15, agility: 0.15, power: 0.15, speed: 0.1 }
+rx:
+  step_id: bur.standard
+  standard: >-
+    From standing, drop so the chest and thighs touch the floor, then stand back up and finish
+    with a small jump and a clap overhead, with the hips and knees open.
+ladder:
+  - id: bur.up-down
+    name: Up-down
+    difficulty: 50
+    is_rx: false
+    aliases: [up down, updown, no push up burpee, burpee without push up]
+    cue: Thighs touch the ground, then stand up fully.
+  - id: bur.step-back
+    name: Step-back burpee
+    difficulty: 70
+    is_rx: false
+    aliases: [step back burpee, step out burpee, step in burpee, walk out burpee, no jump burpee]
+    cue: Step the feet back and in instead of jumping; chest still touches the floor.
+  - id: bur.standard
+    name: Burpee
+    difficulty: 100
+    is_rx: true
+    aliases: [standard burpee, regular burpee, chest to floor burpee]
+    open_division_equivalent: rx
+    cue: Chest and thighs to the floor, jump the feet in, stand, and clap overhead.
+  - id: bur.bar-facing
+    name: Bar-facing burpee
+    difficulty: 100
+    is_rx: true
+    variant_of: bur.standard
+    aliases: [bar facing burpee, bfb]
+    cue: Face the bar, burpee, then jump over it with both feet together.
+  - id: bur.over-bar
+    name: Lateral burpee over the bar
+    difficulty: 100
+    is_rx: true
+    variant_of: bur.standard
+    aliases: [burpee over the bar, burpee over bar, lateral burpee over bar, lateral burpee]
+    cue: Burpee beside the bar, then jump sideways over it with both feet.
+prerequisites: []
+drills:
+  - name: Plank to squat
+    note: Jump or step the feet to the hands and stand.
+  - name: Up-downs
+    note: The burpee pattern without the push-up.
+sources: [crossfit-burpee, crossfit-wod-111026-up-downs]

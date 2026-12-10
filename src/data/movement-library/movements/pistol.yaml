@@ -1,0 +1,56 @@
+# Ladder order: CrossFit "Single-Leg Squat | Scaling Tips" + "The Single-Leg Squat".
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: pistol
+prefix: pis
+name: Pistol
+status: published
+category: squat-unilateral
+aliases: [pistol squat, single leg squat, one leg squat, alternating pistol]
+abbreviations: []
+domains: { balance: 0.3, strength: 0.25, flexibility: 0.2, coordination: 0.15, accuracy: 0.1 }
+rx:
+  step_id: pis.unassisted
+  standard: >-
+    Squat on one leg until the hip crease is below the top of the knee, with the other foot held
+    off the floor in front, then stand to full hip and knee extension. Alternate legs unless the
+    workout says otherwise.
+ladder:
+  - id: pis.reverse-lunge
+    name: Reverse lunge / step-up
+    difficulty: 20
+    is_rx: false
+    aliases: [reverse lunge, lunge, step up]
+    ambiguous_with: [bj.step-up]
+    cue: Step back into a lunge (or up onto a box) and drive through the front foot.
+  - id: pis.box-target
+    name: Pistol to a box or target
+    difficulty: 45
+    is_rx: false
+    aliases: [box pistol, pistol to box, target pistol, pistol to target, box target pistol, single leg box squat]
+    cue: Sit back to a box on one leg, then stand without rocking.
+  - id: pis.assisted
+    name: Assisted pistol (band, rig or upright)
+    difficulty: 55
+    is_rx: false
+    aliases: [assisted pistol, band assisted pistol, banded pistol, rig assisted pistol, pole assisted pistol, trx pistol]
+    cue: Hold an upright or band only as much as you need to reach full depth.
+  - id: pis.heel-wrapped
+    name: Heel-wrapped pistol
+    difficulty: 75
+    is_rx: false
+    aliases: [heel wrapped pistol]
+    cue: A nearly full pistol with a little help for balance at the bottom.
+  - id: pis.unassisted
+    name: Unassisted pistol
+    difficulty: 100
+    is_rx: true
+    aliases: [unassisted pistol, full pistol]
+    open_division_equivalent: rx
+    cue: Reach the arms forward, keep the heel down, and stand up without a bounce.
+prerequisites: []
+drills:
+  - name: Box pistols
+    note: Lower the box over time to build depth.
+  - name: Single-leg holds at the bottom
+    note: Hold the bottom position with support to build balance and mobility.
+sources: [crossfit-single-leg-squat-scaling, crossfit-single-leg-squat]

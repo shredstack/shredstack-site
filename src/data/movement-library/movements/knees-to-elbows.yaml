@@ -1,0 +1,52 @@
+# Ladder order: CrossFit workout scaling notes for knees-to-elbows (same hanging-core progression as T2B).
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: knees-to-elbows
+prefix: k2e
+name: Knees-to-elbows
+status: published
+category: core
+aliases: [knees to elbows, knees to elbow]
+abbreviations: [k2e, kte]
+domains: { coordination: 0.25, stamina: 0.25, strength: 0.2, flexibility: 0.15, accuracy: 0.15 }
+rx:
+  step_id: k2e.kipping
+  standard: >-
+    Hang from the bar with the arms and hips fully extended, then bring both knees up to touch the
+    elbows or upper arms. Kipping is allowed. The hips return to full extension at the bottom of
+    every rep.
+ladder:
+  - id: k2e.knee-raise-strict
+    name: Strict hanging knee raise
+    difficulty: 30
+    is_rx: false
+    aliases: [strict knee raise, hanging knee raise, knee raise, knee tuck, hanging knee tuck, knee up]
+    ambiguous_with: [k2e.knee-raise-kipping, t2b.knee-raise-strict, t2b.knee-raise-kipping]
+    cue: From a still hang, lift the knees above the hips without swinging.
+  - id: k2e.knee-raise-kipping
+    name: Kipping knee raise
+    difficulty: 50
+    is_rx: false
+    aliases: [kipping knee raise, kipping knee tuck, knee raise, knee tuck, knee up]
+    ambiguous_with: [k2e.knee-raise-strict, t2b.knee-raise-strict, t2b.knee-raise-kipping]
+    cue: Use the hollow-to-arch swing and snap the knees up at the front of the swing.
+  - id: k2e.knees-to-chest
+    name: Knees-to-chest
+    difficulty: 70
+    is_rx: false
+    aliases: [knees to chest, k2c]
+    ambiguous_with: [t2b.knees-to-chest]
+    cue: Bring the knees as high as the chest, then extend the hips fully at the bottom.
+  - id: k2e.kipping
+    name: Kipping knees-to-elbows
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping knees to elbows, kipping k2e]
+    ambiguous_with: [t2b.knees-to-chest]
+    cue: Push the bar down as the knees rise so they meet the elbows.
+prerequisites: []
+drills:
+  - name: Kip swings
+    note: Hollow-to-arch swings with the arms straight.
+  - name: Strict knee raises
+    note: Builds hip-flexor and trunk strength for the top of the rep.
+sources: [crossfit-knees-to-elbows, crossfit-t2b-rx-plan]

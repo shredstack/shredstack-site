@@ -1,0 +1,42 @@
+# Ladder order: CrossFit "The L-Sit".
+# Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+slug: l-sit
+prefix: ls
+name: L-sit
+status: published
+category: hold
+aliases: [l sit, l sit hold]
+abbreviations: []
+domains: { strength: 0.3, flexibility: 0.25, stamina: 0.2, balance: 0.15, accuracy: 0.1 }
+rx:
+  step_id: ls.full
+  standard: >-
+    Support the body on parallettes, rings or the floor with the arms locked out and the legs
+    straight and together, held at or above horizontal. The score is the time held.
+ladder:
+  - id: ls.tuck
+    name: Tuck sit
+    difficulty: 40
+    is_rx: false
+    aliases: [tuck sit, tuck hold, tuck l sit, tucked l sit, l sit tuck]
+    cue: Knees pulled to the chest, shoulders pushed down, hips off the floor.
+  - id: ls.one-leg
+    name: Single-leg L-sit
+    difficulty: 65
+    is_rx: false
+    aliases: [one leg l sit, single leg l sit, half l sit]
+    cue: One leg straight, one leg tucked; switch legs each set.
+  - id: ls.full
+    name: L-sit
+    difficulty: 100
+    is_rx: true
+    aliases: [full l sit, straight leg l sit]
+    open_division_equivalent: rx
+    cue: Lock the arms, push the floor away, squeeze the legs together and point the toes.
+prerequisites: []
+drills:
+  - name: Support holds
+    note: Locked-arm support on parallettes or rings.
+  - name: Seated leg lifts
+    note: Hands beside the hips, lift straight legs off the floor.
+sources: [crossfit-l-sit]

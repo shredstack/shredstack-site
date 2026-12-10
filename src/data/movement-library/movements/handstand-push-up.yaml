@@ -1,0 +1,116 @@
+# Ladder order: CrossFit "Strict Before Kipping?", "HSPU and You" and "Handstand Push-Up Variations".
+# CrossFit's own order puts strict before kipping; the ladder keeps kipping as RX (CrossFit default
+# standard) and strict just above it. Difficulty numbers are ShredStack judgment. Step ids are permanent.
+slug: handstand-push-up
+prefix: hspu
+name: Handstand push-up
+status: published
+category: push-inverted
+aliases: [handstand push up, hand stand push up, hs push up]
+abbreviations: [hspu]
+domains: { strength: 0.35, balance: 0.2, coordination: 0.2, stamina: 0.15, accuracy: 0.1 }
+rx:
+  step_id: hspu.kipping
+  standard: >-
+    From a handstand against the wall, lower until the head touches the floor or mat, then press
+    to full lockout. Kipping is allowed. In the Open, the heels must also cross a line on the wall
+    at the top.
+  notes: >-
+    Gyms sometimes program deficit HSPU as their RX (for example a test week). The import records
+    which standard was used, and only the CrossFit default counts as RX evidence.
+ladder:
+  - id: hspu.triceps-pushup
+    name: Triceps (narrow) push-up
+    difficulty: 15
+    is_rx: false
+    aliases: [triceps push up, tricep push up, narrow push up, close grip push up]
+    cue: Hands under the shoulders and elbows tight to the ribs.
+  - id: hspu.pike-floor
+    name: Pike push-up on the floor
+    difficulty: 25
+    is_rx: false
+    aliases: [floor pike push up, floor pike, pike hspu on floor, pike push up, pike hspu, pike]
+    ambiguous_with: [hspu.pike-box-knees, hspu.pike-box-feet]
+    cue: Hips high, head moves forward of the hands to make a tripod at the bottom.
+  - id: hspu.pike-box-knees
+    name: Box pike HSPU, knees on the box
+    difficulty: 35
+    is_rx: false
+    aliases: [kneeling box pike, kneeling pike hspu, knees on box pike, box pike knees on box, pike push up, pike hspu, pike]
+    ambiguous_with: [hspu.pike-floor, hspu.pike-box-feet]
+    cue: Knees on the box, hips stacked over the shoulders, head to a tripod at the bottom.
+  - id: hspu.pike-box-feet
+    name: Box pike HSPU, feet on the box
+    difficulty: 45
+    is_rx: false
+    aliases: [box pike hspu, box pike, box hspu, box pike push up, feet on box pike, elevated pike push up, pike push up, pike hspu, pike]
+    ambiguous_with: [hspu.pike-floor, hspu.pike-box-knees]
+    cue: Feet on the box and hips stacked over the hands; press straight up.
+  - id: hspu.pike-box-one-foot
+    name: Box pike HSPU, one foot on the box
+    difficulty: 55
+    is_rx: false
+    aliases: [one foot box pike, single leg box pike, one leg box pike hspu]
+    cue: Lift one foot off the box so more weight is on the hands.
+  - id: hspu.negative
+    name: Handstand push-up negative
+    difficulty: 65
+    is_rx: false
+    aliases: [negative hspu, hspu negative, negative handstand push up, handstand push up negative, eccentric hspu]
+    cue: Kick up and lower the head to the mat as slowly as you can.
+  - id: hspu.kipping
+    name: Kipping handstand push-up
+    difficulty: 100
+    is_rx: true
+    aliases: [kipping hspu, kipping handstand push up]
+    open_division_equivalent: rx
+    cue: Head to the mat, knees to the chest, then kick and press together to lockout.
+  - id: hspu.strict
+    name: Strict handstand push-up
+    difficulty: 105
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict hspu, strict handstand push up]
+    ambiguous_with: [shspu.strict]
+    cue: Tripod at the bottom and press straight up without leg drive.
+  - id: hspu.strict-deficit
+    name: Strict deficit handstand push-up
+    difficulty: 125
+    is_rx: false
+    beyond_rx: true
+    aliases: [strict deficit hspu, deficit strict hspu, strict deficit handstand push up]
+    ambiguous_with: [shspu.strict-deficit]
+    cue: Hands on plates or parallettes so the head drops below the hands; no kip.
+  - id: hspu.wall-facing
+    name: Wall-facing / freestanding handstand push-up
+    difficulty: 135
+    is_rx: false
+    beyond_rx: true
+    aliases: [wall facing hspu, wall facing handstand push up, freestanding hspu, free standing hspu]
+    ambiguous_with: [shspu.wall-facing]
+    cue: Chest to the wall (or no wall), body stacked, press without a kip.
+prerequisites:
+  - label: Progressions before HSPU attempts
+    target: Triceps push-ups, then pike HSPU on the floor, then a handstand with the feet on a box
+    evidence: guideline
+    source_id: crossfit-hspu-and-you
+  - label: Push-ups from the toes
+    target: 10+
+    evidence: guideline
+    source_id: cap-open-plan-hspu
+  - label: Kick up to the wall
+    target: Able to kick up to a handstand against the wall
+    evidence: guideline
+    source_id: cap-open-plan-hspu
+  - label: Handstand hold
+    target: 20+ seconds
+    evidence: guideline
+    source_id: cap-open-plan-hspu
+drills:
+  - name: Box pike holds
+    note: Builds shoulder strength and comfort upside down.
+  - name: Wall-facing handstand holds
+    note: Teaches the stacked line the push-up presses through.
+  - name: Slow negatives
+    note: Lower to the mat under control.
+sources: [crossfit-strict-before-kipping, crossfit-hspu-and-you, crossfit-hspu-variations, cap-open-plan-hspu]
