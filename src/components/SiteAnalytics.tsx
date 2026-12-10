@@ -10,6 +10,9 @@ import type { BeforeSendEvent } from "@vercel/analytics/next";
 /** Page views under these prefixes are never sent. */
 const PRIVATE_PATH_PREFIXES = ["/admin", "/api"];
 
+/** Path segments that are secrets (one-time claim tokens), replaced before sending. */
+const REDACTED_PATHS: [RegExp, string][] = [[/^\/tools\/fitness-test\/import\/[^/]+/, "/tools/fitness-test/import/[token]"]];
+
 /** Query params kept on every page. Everything else is deleted before sending. */
 const ALLOWED_PARAMS = new Set(["utm_source", "utm_medium", "utm_campaign", "src"]);
 
@@ -55,6 +58,9 @@ export function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
 
   if (PRIVATE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return null;
   if (isOptedOut(url)) return null;
+
+  // Capability links carry a secret in the path: record the page, never the token.
+  for (const [pattern, replacement] of REDACTED_PATHS) url.pathname = url.pathname.replace(pattern, replacement);
 
   const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   const allowed = new Set([...ALLOWED_PARAMS, ...(PAGE_ALLOWED_PARAMS[normalizedPath] ?? [])]);

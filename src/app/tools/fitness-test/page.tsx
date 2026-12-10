@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTool, toolPath } from "@/data/tools";
 import { SectionHeading, ToolPage } from "@/components/tools/ToolPage";
 import { FitnessTestApp } from "@/components/tools/fitness-test/FitnessTestApp";
+import { ImportEntryCard } from "@/components/tools/fitness-test/import/ImportEntryCard";
 import { getPublishedPosts } from "@/lib/blog/posts";
 import { buildMetadata } from "@/lib/seo";
 import { ORIGINAL_MIN_SCORE, ORIGINAL_TOTAL_QUOTE, SOURCES } from "@/lib/fitness-test/config";
@@ -61,5 +62,17 @@ function WhyNotTheTable() {
 
 export default async function Page() {
   const publishedSlugs = new Set((await getPublishedPosts()).map((p) => p.slug));
-  return <ToolPage tool={tool} publishedSlugs={publishedSlugs} app={<FitnessTestApp />} extra={<WhyNotTheTable />} />;
+  return (
+    <ToolPage
+      tool={tool}
+      publishedSlugs={publishedSlugs}
+      app={
+        <>
+          <ImportEntryCard />
+          <FitnessTestApp />
+        </>
+      }
+      extra={<WhyNotTheTable />}
+    />
+  );
 }

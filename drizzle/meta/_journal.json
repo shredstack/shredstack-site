@@ -155,6 +155,13 @@
       "when": 1796856650615,
       "tag": "0021_add-fitness-test-scorer",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796911528277,
+      "tag": "0022_fitness-profile-imports",
+      "breakpoints": true
     }
   ]
 }
