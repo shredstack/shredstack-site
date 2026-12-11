@@ -371,11 +371,12 @@ export default function MethodologyPage() {
           <SectionHeading id="privacy">Privacy</SectionHeading>
           <p className="text-surface-300">
             Every result is worked out in your browser. Nothing is saved until you answer a plain yes-or-no question, with neither answer picked for you; &ldquo;No&rdquo; sends
-            nothing. One answer covers this browser on every path (test week, import, typed-in numbers), all saved under one random id that isn&apos;t linked to your name or
-            email. With a yes, ShredStack keeps: sex, age group (and exact age if you gave it), bodyweight if you gave it, your units, and your results: lift sets, benchmark
-            and Open scores, and movement levels, each with the month only. Never your name, email, comments, workout details or ids, gym, exact dates or IP address. Nothing is
-            saved from anyone under 13. &ldquo;Delete my data&rdquo; on any results page deletes everything saved from your browser and turns saving off. An id with no activity
-            for 36 months is deleted. No analytics or advertising scripts run on these pages. Signing in (test week only) links results to your email so they sync across
+            nothing. One answer covers this browser on every path (test week, import, questions, typed-in numbers), all saved under one random id that isn&apos;t linked to your name or
+            email. With a yes, ShredStack keeps: sex, age group (and exact age if you gave it), bodyweight if you gave it, your units, how you train if you answered the
+            questions (training style, days a week, years of training), and your results: lift sets, benchmark and Open scores, and movement levels, each with the month
+            only. &ldquo;I don&apos;t know&rdquo; and &ldquo;Never tried&rdquo; aren&apos;t saved at all. Never your name, email, comments, workout details or ids, gym, exact dates or IP address. Nothing is
+            saved from anyone under 13. &ldquo;Delete my data&rdquo; on any results page deletes everything saved from your browser and turns saving off. A daily job deletes an id
+            with no activity for 36 months. No analytics or advertising scripts run on these pages. Signing in (test week only) links results to your email so they sync across
             devices.{" "}
             <Link href="/health-data-privacy" className="text-accent-400 underline hover:text-accent-300">
               Health data privacy policy
@@ -404,6 +405,12 @@ export default function MethodologyPage() {
             <li>
               <strong className="text-white">Numbers you type in</strong> (lifts, benchmarks, movement levels) are labelled &ldquo;You told us&rdquo; and count a little less
               than logged results. They&apos;re saved, with the month only, under the same yes.
+            </li>
+            <li>
+              <strong className="text-white">Answers to the questions</strong> are the same kind of entry, so they count the same way and show up on the
+              &ldquo;Enter your numbers&rdquo; page. Each next question is the one that narrows your profile most for the time it takes, using the same uncertainty as the
+              profile itself; the order is a starting guess from CrossFit&apos;s fitness definition and published research, and will be updated with real athlete data.
+              &ldquo;I don&apos;t know&rdquo; and &ldquo;Never tried&rdquo; aren&apos;t counted or saved, so they never read as a low score.
             </li>
           </ul>
 

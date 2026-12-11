@@ -208,7 +208,7 @@ export function score(profile: FitnessProfile, overrides: Overrides, athlete: At
     const all = [...ladderEff.values()].flat().filter((x) => x.usable);
     const ownUsable = usableOf(owner);
     const met = all.some((x) => x.performed === stepId) || ownUsable.some((x) => (difficulty(lib, owner, x.performed) ?? -1) >= target);
-    if (met) return { status: "met", note: "Seen in your history (the data can't show how many unbroken)." };
+    if (met) return { status: "met", note: "Seen in your history (your log doesn't show how many unbroken yet)." };
     if (ownUsable.length >= C.MIN_USABLE_EXPOSURES) return { status: "not_met", note: "Not in your history yet." };
     return { status: "unknown", note: "Not enough results for this movement in your file." };
   };

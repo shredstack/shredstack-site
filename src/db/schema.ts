@@ -511,43 +511,6 @@ export const fitnessProfileImportSends = pgTable('fitness_profile_import_sends',
   index('fitness_profile_import_sends_created_idx').on(table.createdAt),
 ]);
 
-// Opt-in community data from imported profiles: derived points only. Never comments, excerpts,
-// evidence text, workout ids, exact dates, generator details or raw files. contribution_id is a
-// random UUID that lives only in the athlete's localStorage (like v1's anon_id).
-export const fitnessProfileContributions = pgTable('fitness_profile_contributions', {
-  id: serial('id').primaryKey(),
-  contributionId: uuid('contribution_id').unique().notNull(),
-  sex: varchar('sex', { length: 10 }).notNull(), // 'female' | 'male'
-  ageGroup: varchar('age_group', { length: 10 }).notNull(), // AGE_GROUPS in src/lib/fitness-test/config.ts
-  bodyweightBand: varchar('bodyweight_band', { length: 16 }), // e.g. '150-159lb' or '70-74kg'
-  modelVersion: varchar('model_version', { length: 32 }).notNull(),
-  libraryVersion: varchar('library_version', { length: 20 }).notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-});
-
-export const fitnessProfileContributionPoints = pgTable('fitness_profile_contribution_points', {
-  id: serial('id').primaryKey(),
-  contributionId: uuid('contribution_id').notNull(),
-  kind: varchar('kind', { length: 20 }).notNull(), // movement_level | load_lens_b | lift_e1rm | benchmark | open_score
-  key: varchar('key', { length: 100 }).notNull(), // movement / lift / benchmark slug, or open id
-  stepId: varchar('step_id', { length: 100 }),
-  value: doublePrecision('value').notNull(),
-  division: varchar('division', { length: 12 }),
-  month: date('month').notNull(), // first day of the month
-  confidence: varchar('confidence', { length: 8 }).notNull(), // high | medium | low
-  evidenceCount: integer('evidence_count').notNull(),
-}, (table) => [
-  // Named explicitly: the generated name is longer than Postgres's 63-character limit.
-  foreignKey({
-    name: 'fitness_profile_points_contribution_fk',
-    columns: [table.contributionId],
-    foreignColumns: [fitnessProfileContributions.contributionId],
-  }).onDelete('cascade'),
-  index('fitness_profile_contribution_points_contribution_idx').on(table.contributionId),
-  index('fitness_profile_contribution_points_kind_key_idx').on(table.kind, table.key),
-]);
-
 // ============================================================
 // "HOW FIT ARE YOU?" PHASE 2c: ONE ANONYMOUS ATHLETE, SAVED FROM EVERY PATH
 // ============================================================
@@ -555,9 +518,8 @@ export const fitnessProfileContributionPoints = pgTable('fitness_profile_contrib
 // card (D-055) and is 13 or older (D-056). athlete_id is a random UUID kept in the athlete's browser
 // (ft.athlete.v1; v1's anon_id is the same id). Never stored: names, emails, free text, workout ids, gym
 // details, IP addresses or exact dates (months only, D-057). Exact bodyweight is kept (D-067). An id with no
-// activity for 36 months is to be deleted (D-068; the scheduled job is not built yet).
-// The fitness_profile_contributions* tables above are retired: migration 0024 copies them here, and a later
-// migration drops them once production is verified.
+// activity for 36 months is deleted by the daily retention job (D-068, src/lib/fitness-profile/athlete/retention.ts).
+// The retired fitness_profile_contributions* tables were copied here by migration 0024 and dropped by 0025 (D-087).
 
 export const fitnessAthletes = pgTable('fitness_athletes', {
   athleteId: uuid('athlete_id').primaryKey(),
@@ -625,7 +587,6 @@ export type FitnessAthlete = typeof fitnessAthletes.$inferSelect;
 export type FitnessAthleteSource = typeof fitnessAthleteSources.$inferSelect;
 export type FitnessAthleteEvidence = typeof fitnessAthleteEvidence.$inferSelect;
 export type FitnessProfileImport = typeof fitnessProfileImports.$inferSelect;
-export type FitnessProfileContribution = typeof fitnessProfileContributions.$inferSelect;
 export type FitnessTestEvent = typeof fitnessTestEvents.$inferSelect;
 export type FitnessTestSubmission = typeof fitnessTestSubmissions.$inferSelect;
 export type FitnessTestResult = typeof fitnessTestResults.$inferSelect;

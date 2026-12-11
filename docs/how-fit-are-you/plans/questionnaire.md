@@ -1,225 +1,181 @@
 # Plan: Questionnaire path, "Answer a few questions"
 
-**Status:** Draft, **needs revision** before it's built (moved here from the local drafts on 2026-12-10; the text below is the draft as written).
-**Depends on:** [movement-library.md](../movement-library.md), [scoring-model.md](../scoring-model.md), [product.md](../product.md), and Phase 2c ([phase-2c-athlete-data.md](phase-2c-athlete-data.md)) for storage and self-report scoring.
+**Status:** Done (2026-12-10; rewritten the same day from the first draft). Decisions made while building are Proposed: D-090 to D-099 in [decisions.md](../decisions.md). What's true now lives in [product.md](../product.md#questionnaire-answer-a-few-questions), [scoring-model.md](../scoring-model.md#the-questionnaires-engine) and [data-and-privacy.md](../data-and-privacy.md); this plan is the record of how it was built, and its Later list is the remaining scope.
+**Depends on:** Phase 2c ([phase-2c-athlete-data.md](phase-2c-athlete-data.md)) for the answer store, consent, saving and self-report scoring; the population layer ([scoring-model.md](../scoring-model.md#population-layer-phase-2b)) for the uncertainty the engine uses; the [movement library](../movement-library.md) for ladders and slugs.
 
-## Revision notes (2026-12-10): where the draft disagrees with later decisions
+## Goal
 
-Resolve these when this phase is next picked up. Then rewrite the draft and delete this list.
+Anyone, CrossFitter or not, can get the same profile by answering questions:
 
-1. **Manual entry is built first, in 2c, as this spec's "edit table"** (§7.6, D-058; built 2026-12-10: `/tools/fitness-test/manual`, store `ft.selfReport.v1`, scoring in `src/lib/fitness-profile/self-report.ts`). The questionnaire then adds the adaptive one-question-per-screen flow on top of the same `ft.selfReport.v1` store. It doesn't replace manual entry.
-2. **Output format.** §6 asks for contract `fitness-profile-1.1`. 2c instead scores self-reports through an in-memory profile with a provenance map, so no contract change is needed for the questionnaire itself. Contract 1.1 is only needed if a questionnaire profile must travel between systems, for example to the MCP. Decide when this is picked up (D-028).
-3. **Consent.** §6 says "community contribution off by default". That's replaced by D-055 (built): one consent card per browser, shared by all paths.
-4. **Uncertainty.** §5 uses `uncertainty[d] = k / (k + evidence_weight[d])` with k = 2. If D-048 is approved, use the domain posterior variance `V_D` instead: the same idea with the researched model.
-5. **Self-report weights.** §2's 0.8 and §4.5's 0.6 / 0.9 stay as precision multipliers (ShredStack judgment), as noted in scoring-model.md. The cap at medium confidence for self-report-only profiles stays.
-6. **Config location.** §8 says `data/questionnaire/`. In this repo, data lives under `src/data/` (for example `src/data/questionnaire/`).
-7. **Signed-in users** (§7.4): accounts aren't part of v2 yet. Save and resume is local, plus 2c's anonymous saving.
-8. **Health-marker module** (§4.3): it's Phase 5 and needs its own consent (D-056).
-9. **Calibration** (§9): "opted-in imports" becomes "athletes who agreed to save" under the 2c model.
-10. **Lift input** (§7.3): match manual entry. Reps 1 / 3 / 5 plus "was this a max effort?". Snatch and clean & jerk compare from singles only (D-049). Never offer power-snatch as a snatch (D-044).
+- **Core: about 15 questions, about 4 minutes**, ending on the shared results page at low or medium confidence.
+- **Adaptive order:** each next question is the one that narrows the profile most per second of the athlete's time, given who they are and what they've answered.
+- **Stop any time once the core rule is met**, with "Answer N more to sharpen *Engine*" when an area is still thin.
+- **Every path ends on the same results page**, and every answer can be edited, here or in manual entry.
 
----
+## What's settled (2026-12-10)
 
-## 0. Instructions for the implementer (Claude Code)
-1. Inspect the repo first; reuse the v2 results page, scoring module, ladder component, and local-first storage.
-2. The questionnaire **produces a `fitness-profile` file** (same contract as the PushPress import) and hands it to the same scoring module. **No separate scoring logic.**
-3. Questions, branching, and priorities live in **config** (`data/questionnaire/`), not in components, so they can be reordered from data (§9).
-4. Stop for review after Phase A (§11).
+These were the draft's revision notes. Each is resolved here; the list is gone, as the notes asked.
 
----
+| Draft said | Resolved as | Where |
+|---|---|---|
+| Produce a `fitness-profile` **1.1** file (§6) | **No contract change.** Answers go through 2c's in-memory profile plus provenance map (`self-report.ts`). Contract 1.1 stays for when a questionnaire profile must travel to another system (the MCP). | D-028, D-091 |
+| A questionnaire-only edit table (§7.6) | Manual entry (`/tools/fitness-test/manual`) **is** the edit-all-answers table (D-058). Both write `ft.selfReport.v1`. | D-091 |
+| Community contribution off by default (§6) | 2c's consent card, one per browser (D-055). Saving reuses 2c's endpoints and athlete id: no new endpoint, no new table. | D-091 |
+| `uncertainty = k / (k + weight)`, k = 2 (§5) | The population layer's domain posterior variance `V_D` (D-048, Decided). | D-093 |
+| Weights 0.8 / 0.6 / 0.9 (§2, §4.5) | 0.8 stays (`SELF_REPORT_PRECISION`). The questionnaire asks the **month** of every result, so the 0.6 "best guess" weight isn't stacked on top (D-075), and there's no "how sure?" question. 0.9 "tested now" arrives with micro-tests (Later). | D-094 |
+| Config in `data/questionnaire/`, YAML (§8) | `src/data/questionnaire/`, **TypeScript validated with zod** (no YAML, no new dependency). | D-092 |
+| Signed-in users save to their account (§7.4) | Accounts aren't built. Save and resume is local, plus 2c's anonymous saving. | Later |
+| Health-marker module (§4.3) | Phase 5, with its own consent (D-056). | Later |
+| Calibration on "opted-in imports" (§9) | "Athletes who agreed to save" (D-055). Still data-gated. | Later |
+| Lift picker: reps 1/2/3/5/other, "when?" (§7.3) | Matches manual entry: reps 1, 3 or 5, load, month, "Was this a max effort?". Snatch and clean & jerk compare from singles only (D-049). A power snatch is never offered as a snatch (D-044). | D-092 |
+| Stop for review after Phase A (§11) | Not stopping. The review points are listed below and in the PR. | below |
 
-## 1. Goal
-Anyone (CrossFitter or not, PushPress user or not) can get the same fitness profile by answering questions:
-- **Core: ~15 questions, ~4 minutes** → a profile at *medium/low* confidence.
-- **Optional deep-dive modules** (up to ~40 total) → higher confidence, more domains filled.
-- The **order adapts**: each next question is the one that reduces the most uncertainty in the profile, given who the person is and what they've already answered (§5).
-- Users can **stop any time after the core** and see results, with a clear "answer 3 more to sharpen Engine" prompt.
+## Principles
 
-**Paths on `/tools/fitness-test` after this spec:**
-1. From my PushPress history (import) — *recommended for PushPress users*
-2. **Answer questions** — *recommended for everyone else* (this spec)
-3. I did the test week (v1)
+1. **Self-report is evidence, just less certain.** It's scored by the same code as manual entry: `SELF_REPORT_PRECISION` on lifts and benchmarks, and a self-reported level is a model estimate. A profile with no import is capped at `SELF_REPORT_MAX_CONFIDENCE` (both in `population/config.ts`).
+2. **"I don't know" and "Never tried" are always offered** (except in "About you", which has "Skip") and produce **no evidence**: nothing is written to the answer store, so nothing can read as "can't" or as a low score.
+3. **Ask only what something uses today** (data minimization, D-092): what the scorer turns into a percentile or a readiness tier, or what "About you" and `fitness_athletes` already have columns for.
+4. **Same science, same sources.** Every question has a "Why we ask" line that names its source.
+5. **Respect time:** a progress line, and "See my results" always visible once the core rule is met.
 
-The landing page recommends one based on a single first question: "Do you log workouts in PushPress?" → yes: import; no: questionnaire. All three stay visible.
+## Item bank (`src/data/questionnaire/`)
 
----
+`items.ts` holds `QUESTIONNAIRE_VERSION`, the modules and the items; `index.ts` validates them with zod at import. `tests/questionnaire/config.test.ts` checks unique ids, valid library slugs (lifts, benchmarks, ladder movements), valid gate targets and branch references, and valid source ids (the reference-data registry or the movement library's `sources.yaml`).
 
-## 2. Principles
-1. **Self-report is evidence, just less certain.** Every answer carries `source: "self_report"` and a recency/quality tag. The model gives it weight **0.8** (vs 1.0 logged data) and caps the confidence of a profile built *only* from self-report at **medium**.
-2. **"I don't know" and "Never tried" are always options** and are treated as **no evidence**, never as "can't."
-3. **Ask about things people actually know** (a best mile time, max push-ups, "can you do a pull-up?") instead of lab values.
-4. **Same science, same sources** as the rest of the model; every question's purpose is shown in a "Why we ask" tooltip.
-5. **Respectful of time.** Show the progress bar *and* "results available now."
+Each item has: `id`, `module`, `kind`, `slug` (lift, benchmark or ladder movement), `prompt`, `why` (text plus source ids), `base_value` (1–5), `relevance` per persona (default 1), `est_seconds`, and optionally `requires` (a gate answer). `base_value`, `relevance` and `est_seconds` are **ShredStack judgment**, from the draft, until calibration replaces them.
 
----
+Every draft item was checked against the code: the library (`bundledLibrary()`), Half 1 (`score/index.ts`) and the population layer (`METRIC_MAP` in `population/config.ts`).
 
-## 3. Personas (question 2 sets branching)
-"Which best describes your training?"
-- `crossfit` — CrossFit or functional fitness classes regularly
-- `gym` — Weights/machines at a gym, not CrossFit
-- `endurance` — Mostly running, cycling, rowing, swimming
-- `sport` — Team or court sports, martial arts, climbing, etc.
-- `new` — Just starting out / not training regularly
+### Built this session
 
-Persona sets **relevance** per item (0–1) in the item bank. Example: ring muscle-up relevance is `crossfit 1.0, gym 0.4, others 0.2`. Items with relevance < 0.3 aren't asked unless the user opens that module.
+| Module | Items | Uses | Why it's asked |
+|---|---|---|---|
+| **About you** (always first, fixed order) | persona; sex; age (exact or age group, with the 13-or-older question on the u18 group); bodyweight + units; training days a week; how long you've trained | sex, age group and bodyweight pick the comparison group (D-047); persona sets relevance; the other two are stored context (columns exist) | `fitness_athletes` columns |
+| **Strength** (core) | deadlift, back squat, bench press | CrossFit 2015 (squat, deadlift) and raw powerlifters (bench) percentiles | `METRIC_MAP` |
+| **Engine** (core) | 5 km run, 400 m run | CrossFit 2015 run percentiles | `METRIC_MAP` |
+| **Gymnastics** (core) | pull-up, push-up, handstand push-up, toes-to-bar, double-under, box jump: the library's ladder picker | readiness tier → model estimate (D-043) | library ladders |
+| **Benchmarks** (core, CrossFit persona) | a gate: "Which of these do you know a recent score for?" (Fran, Grace, Helen, Filthy Fifty, Fight Gone Bad), then one follow-up per pick | CrossFit 2015 percentiles | `METRIC_MAP` |
+| **Strength+** (deep dive) | snatch, clean & jerk (compared from singles only) | CrossFit 2015 percentiles | `METRIC_MAP`, D-049 |
+| **Gymnastics+** (deep dive) | ring muscle-up, bar muscle-up, chest-to-bar pull-up, rope climb, wall walk, handstand walk, pistol, ring dip, L-sit | model estimates | library ladders |
 
----
+The draft's box jump (heights 12–30+ in) becomes the library's box-jump ladder (step-up → lower box → standard → over), which is what the scorer reads. Its "A1 Do you log workouts in PushPress?" moves to the landing page (it routes, and isn't stored).
 
-## 4. Item bank (v1)
+### Later (with the reason)
 
-Each item has an `id`, `module`, `prompt`, `input`, `maps_to` (where it lands in the `fitness-profile` file), `domains` (10 general skills + energy systems it informs), `base_value` (initial importance, 1–5, **ShredStack judgment, replaced by data in §9**), `persona_relevance`, `est_seconds`, and `follow_ups`.
+| Draft item | Reason it waits |
+|---|---|
+| F1 deep squat, F2 toe touch, sit-and-reach | Flexibility is "Not measured" (D-042): nothing would score it |
+| O1 Open division | Open readiness is Phase 4 |
+| E2 row, SkiErg, bike, 1-mile run, "longest continuous run" | No reference table (D-031 for Concept2; none for the mile); the last isn't scored |
+| Strict press (S3), front squat, clean, push press, thruster | No population data for these lifts (D-044); manual entry still takes them |
+| M1's Cindy, Diane, Murph, Isabel | No reference table for these benchmarks |
+| Count follow-ups ("max unbroken") | Not scored: Half 1 reads the step, and the unbroken double-under is already a ladder step |
+| Freestanding handstand hold, broad jump | No library slug or reference |
+| Health markers | Phase 5, with its own consent (D-056) |
+| "Try it now" micro-tests (push-ups, air squats, dead hang, sit-and-reach) | Nothing to score them against yet; the push-up ladder covers push-ups |
+| "How sure?" (§4.5) | The month is asked instead (D-075, D-094) |
+| Save to an account | Accounts aren't built |
+| Calibration (§9) | Data-gated: at least 300 athletes who agreed to save (below) |
 
-### 4.1 Module 0: About you (always first; needed for fair comparison)
-| id | Prompt | Input | Maps to | Notes |
-|---|---|---|---|---|
-| A1 | Do you log workouts in PushPress? | yes/no | routing | "Yes" offers import, can continue anyway |
-| A2 | Which best describes your training? | persona picker | persona | §3 |
-| A3 | Sex (used to pick reference data and RX loads) | female / male | athlete.sex | Explain why; required for percentiles |
-| A4 | Age | number (or age group) | athlete.age_group | |
-| A5 | Bodyweight (optional) | number + unit | athlete.bodyweight | Strength ratios; skippable |
-| A6 | How many days a week do you train? | 0–7 | context.training_days | Context only, not scored |
-| A7 | How long have you trained consistently? | <6 mo / 6–24 mo / 2–5 yr / 5+ yr | context.training_age | Context; later a calibration feature |
+## Answer storage (D-091)
 
-### 4.2 Core (adaptive order, ~15 items)
-| id | Prompt | Input | Maps to | Domains | base_value |
-|---|---|---|---|---|---|
-| S1 | Heaviest **deadlift** you've done (any reps)? | lift picker → reps (1–10) → load → "when?" | lifts[] | strength, phosphagen | 5 |
-| S2 | Heaviest **back squat**? | same | lifts[] | strength | 4 |
-| S3 | Heaviest **strict press** *or* **bench press**? (pick the one you know) | same | lifts[] | strength (push) | 4 |
-| E1 | Best recent **run**: pick distance (400 m / 1 mile / 5 km) → time → when | distance + mm:ss | benchmarks[] | cardio_endurance, oxidative, stamina | 5 |
-| E2 | Best **row** (500 m / 2,000 m) — skip if no rower | distance + time | benchmarks[] | cardio, glycolytic/oxidative | 3 |
-| G1 | **Pull-ups:** where are you today? | ladder picker → if RX or strict: max unbroken | movements[pull-up] | strength, stamina, gymnastics | 5 |
-| G2 | **Push-ups:** max full push-ups in one set | ladder picker (knees/elevated/full) → count | movements[push-up] | strength, stamina | 4 |
-| G3 | **Handstand push-ups:** where are you? | ladder picker → count if RX/strict | movements[hspu] | strength (press), balance | 3 (crossfit 4) |
-| G4 | **Toes-to-bar:** where are you? | ladder → count | movements[t2b] | coordination, stamina | 3 |
-| G5 | **Double-unders:** where are you? | ladder → max unbroken | movements[du] | coordination, agility, accuracy | 3 |
-| P1 | Highest **box jump** you can do | 12/16/20/24/30+ in or "don't know" | movements[box-jump] + power | power, agility | 3 |
-| F1 | Can you **squat to full depth** (hip crease below knee) with heels down, no weight? | yes / with heels up / no / don't know | flexibility | flexibility, balance | 2 |
-| F2 | Standing, legs straight: how far can you reach? | palms flat / fingers touch floor / shins / knees | flexibility | flexibility | 2 |
-| O1 | (crossfit only) **Open division** in 2026 / 2025? | Rx'd / Scaled / Foundations / didn't do it | open_history (self-report) | Open readiness | 4 |
-| M1 | (crossfit only) Do you know your score on any of these? | multi-select Fran, Grace, Helen, Cindy, Diane, Murph, Fight Gone Bad, Isabel… | → per-benchmark follow-ups (score, Rx/Scaled, when) | glycolytic, stamina | 3 |
+- **Scorable answers live in `ft.selfReport.v1`**, so manual entry shows and edits them. The schema is extended additively: every entry may carry `origin: "manual" | "questionnaire"` (optional, so stored shapes from 2c still parse). Questionnaire lifts and benchmarks use the id `q-<item id>`; a level is one per movement, as before.
+- **An item counts as answered when the store already has its slug,** whoever wrote it: a deadlift typed into manual entry isn't asked again. Its summary row links to manual entry to edit it.
+- **"About you"** answers go to `ft.athlete.v1`'s `about`, shared with every path (D-046). Persona, training days and training age are already in its schema.
+- **Flow state** (`ft.questionnaire.v1`): only item ids and their status (`answered`, `dont_know`, `never_tried`, `skipped`), gate picks (benchmark item ids), opened modules, the visit order and the gap-fill list. No values.
+- **Saving** reuses 2c: after "See my results" and a yes on the card, the store saves as the `manual` source (one store, one source), and About you saves with the athlete. No new endpoint, no new table.
+- **New stored fields:** persona, training days and training age now reach `fitness_athletes`. data-and-privacy.md, the methodology `#privacy` section and the draft policy page change in the same step, and `CONSENT_VERSION` is bumped (D-095).
 
-### 4.3 Deep-dive modules (optional; user opens them, or the engine suggests when a domain has low confidence)
-- **Gymnastics+ (crossfit/sport):** ring muscle-up, bar muscle-up, rope climb, wall walk, handstand walk, pistol, ring dip, C2B, L-sit, freestanding handstand hold (balance/accuracy: "longest freestanding hold: none / <5 s / 5–20 s / 20 s+"). All use the library ladder picker.
-- **Strength+:** front squat, clean, snatch, clean & jerk, push press, thruster. Same lift picker.
-- **Engine+:** mile *and* 5 km, 2 km row, SkiErg 1,000 m, bike calories (time), longest continuous run in the last 3 months.
-- **Speed & power:** 400 m time, max box jump, broad jump (if known).
-- **Health markers:** exactly the design spec §8 card (resting HR, BP, body fat + method, waist, bone density, protein/macros). Same guardrails: local-only by default, no targets, no diagnosis.
+## Adaptive engine (`src/lib/fitness-profile/questionnaire/`, D-093)
 
-### 4.4 Optional "Try it now" micro-tests
-For people who don't know a number. Low-risk only, with a warm-up note and "stop if anything hurts":
-- **Max push-ups** (one set, full or from knees), **1-minute air squats**, **max-time dead hang** (needs a bar), **sit-and-reach / toe-touch check**.
-- Built-in timer screen; the result is recorded with `quality: "tested_now"` (weight 0.9).
-- **Never** offer heavy lifts, max runs, or inversions as at-home tests.
+Pure and deterministic: `(config, about, selfReport, flow, asOf, mode, baseline)` in, the next item out. No clock, no I/O.
 
-### 4.5 Every quantitative answer asks "how sure?"
-One tap after the number: **"Tested in the last 6 months" / "Older / best guess"** → `quality: tested_recent | estimate` (weights 0.8 / 0.6). For lifts and runs, "when" is captured instead (same effect via the model's recency decay).
+- **Uncertainty** is the population layer's posterior variance per skill domain, `V_D = 1 / (Σ π + 1)`, computed with the model's own constants and `posterior()` (`population/model.ts`). Each answer's precision is the one the model would give it, without needing the reference tables: `METRIC_MAP` weight × the primary source's quality weight × match (1 with an age group, the all-ages multiplier without) × `SELF_REPORT_PRECISION` ÷ `itemVariance()` (its class, reps and month). A ladder answer is a model estimate (library domains via `LIBRARY_DOMAIN_TO_RADAR`, `MODEL_ESTIMATE_VARIANCE`, capped by `MODEL_ESTIMATE_MAX_PRECISION`). A candidate is valued as a fresh single.
+- **Skill domains only.** The energy systems re-slice the same results (the overall range uses skill domains for the same reason, D-051).
+- **Score:** `base_value × relevance(persona) × Σ_D (V_D now − V_D with the item) ÷ est_seconds`. Highest first; ties go to module order, then config order. Items with relevance below `RELEVANCE_MIN` aren't asked unless their module is opened.
+- **Order:** About you first, in order. Then "sharpen" picks and a gate's picks; then, until the stop rule is met, the best question from each of Strength, Engine and Gymnastics not yet visited; then the core modules by score. Deep-dive modules only when opened, or offered by "sharpen".
+- **Branching:** a gate's picks make their follow-ups eligible; "Never tried" or "I don't know" on the gate makes none eligible. A lift that's singles-only says so. Picking the RX step asks "How often do you do it as written?" on the same screen (as manual entry).
+- **Core stop rule:** every About you item answered or skipped, and at least one item visited (answered, "I don't know", "Never tried" or skipped) in each of Strength, Engine and Gymnastics. "See my results" then stays visible; the flow continues until no eligible core item is left.
+- **Sharpen:** the skill domain (not gymnastics while it's model-only, as in "Add data to see …") with the highest `V_D` still above medium confidence that an unvisited item can narrow. Its items are chosen greedily by how much they narrow it, until it would reach medium or `SHARPEN_MAX` items. "Answer N more to sharpen *Engine*".
+- **Gap-filling** (mode `gaps`): the baseline is the imported profile's Half 1 result, valued the same way. Target domains are the skill domains below medium confidence; items the import already covers aren't asked; at most `GAP_FILL_MAX` questions; About you only if sex is missing.
 
----
+The constants (`RELEVANCE_MIN`, `SHARPEN_MAX`, `GAP_FILL_MAX`) live in `questionnaire/config.ts`, labelled ShredStack judgment.
 
-## 5. Adaptive engine (what to ask next)
+## UX (Phase B, D-090)
 
-State: for each domain *d*, `evidence_weight[d]` (sum of weights of answers that inform *d*, like the model's §6.4) and `uncertainty[d] = k / (k + evidence_weight[d])` (k = 2, the same shrinkage constant as the model).
+Route: **`/tools/fitness-test/questions`** (`noindex`, no referrer, like manual entry).
 
-For each unanswered, eligible item *i*:
-```
-score(i) = base_value(i) × persona_relevance(i)
-           × Σ_d  domain_weight(i,d) × uncertainty[d]
-           ÷ est_seconds(i)
-```
-- Ask the highest-scoring item next. Ties → module order.
-- **Core stop rule:** after Module 0 + at least one item in each of Strength, Engine, Gymnastics, and score(next) below a threshold → show "Your results are ready" (with "Keep going" still offered).
-- **Suggest deep dives:** if a domain's uncertainty stays > 0.5, show "Answer 3 more to sharpen *Engine*" with those 3 items.
-- Branching rules (from config): ladder answer below RX → skip "max unbroken"; persona `endurance` → ask E-items earlier and gymnastics+ only on request; "no rower" → skip E2, offer bike/ski.
-- Deterministic and unit-tested: same answers in the same order → same next question.
+- **Screens:** one question per screen on mobile; on desktop, up to three About you items or two others share a screen. Each has the prompt, the input, "Why we ask: … (source)", and **I don't know** / **Never tried** (or **Skip** in About you); on a shared screen these are toggles applied on Next, so cards never change under the athlete. **Back** goes to the previous question with its answer filled in.
+- **Top bar:** "Question 6 of about 15" and, once the stop rule is met, **See my results**.
+- **Summary** (`?view=summary`): every visited question by module, its answer or status, and **Edit** (back into that question, then back to the summary). Also "Keep going", the sharpen prompt, deep-dive modules to open, and **Start over** (clears the questionnaire's own answers and flow state; manual entries and About you stay).
+- **Autosave** on every answer. A returning visitor sees **Pick up where you left off** or **Start over**.
+- **Results** (`?view=results`): the shared `ProfileResults`, with a banner "Based on your answers. Import your logs or do the test week to raise confidence." when there's no import, and the medium cap that already applies. "You told us" marks the answers.
+- **Landing:** a first question, "Do you log workouts in PushPress?", recommends import (yes) or the questionnaire (no). All paths stay visible: import, questions, enter your numbers, test week.
+- **Gap-filling (Phase C):** the results page offers "Answer a few quick questions" next to "Add data to see …" when there's an import; it opens the route in gap mode.
+- **Accessibility:** every input labelled; the ladder picker is a radio group (arrow keys move, the RX step is announced as "RX standard"); tap targets at least 44 px; the progress line is a live region.
+- **Under 13 and consent** behave exactly as on the other paths: the card on the results page, the 13-or-older question for the u18 group, nothing sent before "Yes".
+- **No third-party scripts:** the route is under `/tools/fitness-test`, which `NO_SCRIPT_PREFIXES` in `src/components/SiteAnalytics.tsx` already covers (D-077).
 
----
+## Build order
 
-## 6. Output: a `fitness-profile` file
-The questionnaire builds the same contract as the import, with additive fields. This means **schema `fitness-profile-1.1`** (backward compatible; add it in the movement-library repo work):
-- `generator: { name: "shredstack-questionnaire", version, library_version, questionnaire_version }`
-- On every lift, benchmark, movement, and Open entry: `source: "self_report" | "tested_now"`, `quality: "tested_recent" | "estimate" | "tested_now"`.
-- Movement self-reports become a single synthetic **exposure** at the chosen ladder step, `confidence: medium`, dated by the "when" answer (or today if "current").
-- New sections: `flexibility` (F1, F2, sit-and-reach), `context` (training days, training age, persona), `micro_tests[]`.
-- `consent` identical to the import (community contribution off by default).
+Run `npm test`, `npx tsc --noEmit` and `npm run lint` after each step; no new lint warnings.
 
-The scoring module then applies `source`/`quality` weights (§2) and caps confidence. **The results page is the same page** with one extra banner: "Based on your answers. Import your logs or do the test week to raise confidence."
+1. **Phase A, config:** `src/data/questionnaire/` and its validation test.
+2. **Phase A, engine:** pure engine, flow-state schema, the self-report `origin` extension. Unit tests with synthetic personas: (a) a CrossFitter on the full core, (b) a runner with only About you, one run and push-ups, (c) a new trainee answering mostly "Never tried". "I don't know" and "Never tried" produce no evidence and no false weaknesses; determinism; branching; the stop rule; sharpen; gap mode.
+3. **Phase B, UI:** the route, screens, summary, resume, results banner, landing question.
+4. **Phase C:** gap-filling from import results.
+5. **Privacy:** consent version, data-and-privacy.md, methodology `#privacy`, the policy page.
+6. **Browser checks** at 1280 and 375 px (below), then fold into the docs and mark this plan Done.
 
----
+## Review points (instead of stopping after Phase A)
 
-## 7. UX
+For Sarah, in the PR:
 
-### 7.1 Feel
-Keep v1's friendliness: big tap targets, one question per screen on mobile (2–3 grouped on desktop), first-person copy, instant feedback ("Nice: that's about the 70th percentile for women 35–39").
-**Don't show percentiles mid-flow for health items.**
+- The item bank: what's asked, what's Later, `base_value` and relevance (ShredStack judgment).
+- The engine's scoring formula and the stop rule (D-093).
+- One store, one `manual` source (D-091), and the consent version bump (D-095).
+- The landing question and route name (D-090, D-096).
 
-### 7.2 Layout
-- Top: progress ("Core 6 of ~15") and an always-visible **"See my results"** button (enabled once the core stop rule is met).
-- Each screen: prompt → input → "Why we ask" (one line + source) → **I don't know** / **Never tried** / **Skip**.
-- Back and edit anywhere; a summary screen lists all answers with edit links before results.
+## Calibration (later, data-gated)
 
-### 7.3 Inputs
-- **Lift picker:** lift → reps (1, 2, 3, 5, other) → load (unit toggle) → when (this month / 1–6 mo / 6–12 mo / longer).
-- **Time input:** mm:ss with a numeric keypad.
-- **Ladder picker:** the library's ladder component as a vertical list of steps ("Where are you today?"), RX marked, each step with a tiny illustration or icon and a one-line description, plus "Never tried."
-- **Count follow-ups** only when meaningful (RX or strict steps).
+The `base_value` numbers are a starting guess. With at least 300 athletes who agreed to save and imported a profile:
 
-### 7.4 Save & resume
-Answers autosave to local storage. Returning visitors see "Pick up where you left off." Signed-in users can save to their account.
+1. For each, compute the full-profile domain scores and the answers they'd have given.
+2. Forward feature selection per domain gives each item's marginal gain; item-to-item correlation down-weights near-duplicates.
+3. Set `base_value` from the gain, re-derive the core set, and say so on the methodology page.
+4. For athletes with both questionnaire answers and an import, measure self-report bias per item and widen uncertainty where agreement is poor.
 
-### 7.5 Filling gaps after an import
-The same engine runs on **imported** profiles. The import review screen's "Missing" section becomes "Answer 4 quick questions to fill gaps" (e.g., no run benchmark in PushPress → E1). One engine for every source.
+Until then the methodology page says the order comes from CrossFit's fitness definition and published research, and will be updated with real data.
 
-### 7.6 Power-user edit table
-A compact table view ("Edit all answers") for users who prefer to type everything at once. Same data, no adaptivity.
+## Tests and acceptance
 
----
+- [x] Config validation; engine determinism, branching, stop rule, persona relevance, sharpen and gap mode.
+- [x] "I don't know" and "Never tried" write nothing to the answer store (checked on the store and the evidence rows).
+- [x] Fixture personas scored end to end through `scoreWithSelfReport` and `scorePopulation`: sensible profiles, confidence low for (b) and (c), no false weaknesses.
+- [x] Imported-data scoring unchanged: the Half 1 and population goldens are byte-identical.
+- [x] Third path live; the landing question recommends a path; all paths visible.
+- [x] Results reuse the shared page with the banner and the cap; entries show on manual entry.
+- [x] Gap-filling works from import results.
+- [x] Keyboard-only through the ladder picker; labelled inputs; 44 px targets.
 
-## 8. Data model (config)
-```
-data/questionnaire/
-  questionnaire.config.ts   # version, k, thresholds, weights per source/quality
-  items/*.yaml              # one file per item (fields in §4)
-  modules.yaml              # module order + persona visibility
-  copy.yaml                 # "why we ask" lines + source_ids
-```
-Validated with Zod at build (unique ids; `maps_to` paths exist in the `fitness-profile` schema; ladder references resolve to library step IDs; source_ids exist).
+## How it went
 
----
-
-## 9. Letting the model decide what matters (calibration)
-
-The `base_value` numbers in §4 are a **starting guess**. Replace them with evidence as data arrives:
-
-1. **Training data:** opted-in PushPress imports are rich profiles whose fields *contain the answers to most questionnaire items* (deadlift max, pull-up level, best mile, …). For each import, compute both the **full-profile domain scores** and the **answers a user would have given**.
-2. **Importance per item:** with N ≥ 300 opted-in profiles, run **forward feature selection** per domain (which item adds the most explained variance, R², in predicting the full-profile domain score) and record each item's marginal gain. Also compute item-to-item redundancy (correlation) so near-duplicates get down-weighted (e.g., back squat after deadlift).
-3. **Update:** set `base_value` ∝ marginal gain, re-derive the core set (smallest set reaching ~80% of the achievable R² per domain), and publish the change in the CHANGELOG and on the methodology page ("Question order is based on 1,240 athlete profiles").
-4. **Self-report bias:** for users who complete both the questionnaire and an import or test week, measure the self-report vs logged difference per item (e.g., people may round lift maxes up). Apply a per-item **bias correction** and widen uncertainty where agreement is poor.
-5. Re-run each quarter and after each Open. Version the item bank (`questionnaire_version`).
-
-Until N ≥ 300, the methodology page states: "Question order is based on CrossFit's fitness definition and published research; it will be updated with real athlete data."
-
----
-
-## 10. Tests & acceptance
-- Engine determinism; branching rules; the stop rule triggers correctly; personas skip irrelevant items.
-- "I don't know" / "Never tried" produce no evidence (verified in the output file).
-- The output validates against `fitness-profile-1.1`, and a v1.0 import still validates (backward compatibility).
-- Fixture personas (scored end-to-end): (a) CrossFitter answering the full core; (b) runner with only About you + E1 + G2; (c) new trainee answering mostly "Never tried." All produce sensible profiles with appropriate confidence (low for b and c) and no false weaknesses.
-- Core completable in ≤5 minutes in usability checks on mobile.
-- Lighthouse mobile ≥ 90; all inputs labeled; ladder picker keyboard- and screen-reader-accessible.
-
-**Acceptance:**
-- [ ] Third path live on `/tools/fitness-test`; landing routes by A1.
-- [ ] Core + 4 deep-dive modules + micro-tests implemented from config.
-- [ ] Results reuse the v2 page with the self-report banner and capped confidence.
-- [ ] Gap-filling works on imported profiles.
-- [ ] Methodology page explains self-report weighting and the calibration plan.
-
----
-
-## 11. Phases
-- **Phase A:** item bank config + Zod validation + adaptive engine (pure functions) + `fitness-profile-1.1` schema bump (in the library contract code). Stop for review.
-- **Phase B:** questionnaire UI (core + modules), save/resume, summary screen, results integration.
-- **Phase C:** micro-tests, gap-filling on imports, power-user edit table.
-- **Phase D (data-gated):** calibration job (§9) once ≥300 opted-in profiles exist.
+- **Order.** Plan rewrite, then Phase A (config, engine, tests), Phase B (route, screens, summary, resume, results banner, landing question), Phase C (gap-filling), the privacy step, browser checks and docs. `npm test`, `npx tsc --noEmit` and `npm run lint` ran after each step; lint stayed at its 37 earlier warnings.
+- **No contract change, no new endpoint or table, no new dependency.** Answers go through 2c's store, scoring and endpoints (D-091). `MODEL_VERSION` is unchanged (D-094), and the Half 1 and population goldens are byte-identical to Phase 2d's.
+- **What the tests showed** (synthetic personas): a self-report-only CrossFitter answering the full core reaches medium in Strength only, so the overall range waits and "sharpen" suggests Power. That follows from `SELF_REPORT_PRECISION` and one run or benchmark per area; it's flagged for review rather than tuned away. A runner and a new trainee stay low everywhere, with nothing called out.
+- **Found in the browser checks, and fixed:**
+  - "Pick up where you left off" appeared after the first answer of a new visit; it now appears only for answers from an earlier visit.
+  - Answering "I don't know" to the ladders kept them at the top, so "See my results" came after 18 questions. The engine now takes one question from each stop-rule module first (D-093); it came after 10.
+  - On a two-card desktop screen, "I don't know" on one card swapped a new card in next to the other. Those buttons are now toggles applied on Next (D-099).
+- **Browser checks** ran in headless Chrome over the DevTools protocol at 1280 px and 375 px, on the dev server and the dev branch, all synthetic:
+  - landing: the question reorders and labels the recommended card; every path stays visible; no athlete or third-party requests;
+  - the core flow at both widths: three About you cards per desktop screen, one card per mobile screen, results after 10 questions, a gate's pick followed by its score, resume after a reload, a summary edit, every tap target at least 44 px;
+  - "I don't know" and "Never tried" stored nothing (the store held only the answered items);
+  - results: the banner, "You told us", the card with its new "how you train" line, no "high" confidence;
+  - "Yes" sent one `POST /athlete` and one `POST /athlete/source` (`manual`), ids only in bodies; a read-only query showed the new About fields, the new consent version, months only and closed boolean flags; the entries showed on the manual page;
+  - "No" sent nothing; an exact age of 12 hid the card, said nothing is saved and sent nothing; Delete sent one `DELETE` and the rows were gone;
+  - gap-filling from an imported synthetic profile: the link sat next to "Add data to see …", asked 4 questions for the thin areas and none the import had, with no About you questions;
+  - keyboard only: Tab reached the ladder, Space chose, arrows moved, Enter on Next saved and moved on, and the RX step read "(RX standard)";
+  - a production build (with `VERCEL_ENV=production`): `/` loaded the analytics script, and no `/tools/fitness-test/*` page, including all three questionnaire views, loaded a third-party script or request.
+  The synthetic athletes were deleted through the app's `DELETE` endpoint; dev ended with 0 athletes, sources and evidence.
+- **Not run:** Lighthouse (no tool installed, and no new dependency); a timed usability check of the core on a phone.

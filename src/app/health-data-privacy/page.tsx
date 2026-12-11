@@ -51,7 +51,7 @@ export default function HealthDataPrivacyPage() {
               <Link href="/tools/fitness-test" className="text-accent-400 underline hover:text-accent-300">
                 &ldquo;How Fit Are You?&rdquo;
               </Link>{" "}
-              tool: the test week, a training history you import, numbers you type in, and (later) a short questionnaire. Some of it can count as consumer health data under laws
+              tool: the test week, a training history you import, numbers you type in, and a short questionnaire. Some of it can count as consumer health data under laws
               such as Washington&apos;s My Health My Data Act and Nevada&apos;s SB 370, so we treat all of it that way.
             </p>
           </Section>
@@ -69,11 +69,12 @@ export default function HealthDataPrivacyPage() {
             <ul className="list-disc space-y-2 pl-5">
               <li>A random id made by your browser. It isn&apos;t linked to your name, email or device details.</li>
               <li>About you: sex, age group (and exact age if you gave it), bodyweight if you gave it, and your units.</li>
+              <li>How you train, if you answer the questionnaire: the kind of training you do, how many days a week, and how long you&apos;ve trained.</li>
               <li>
                 Your results: lift sets (lift, reps, load, whether it was a max effort), benchmark and Open scores with their division, and where you are on each movement&apos;s
                 scaling ladder, each with the <strong className="text-white">month</strong> only, never the day.
               </li>
-              <li>Which way you used the tool (test week, import or typed in), and the versions of our scoring model and movement library.</li>
+              <li>Which way you used the tool (test week, import, or answers you typed in or gave to the questionnaire), and the versions of our scoring model and movement library.</li>
             </ul>
           </Section>
 
@@ -96,7 +97,10 @@ export default function HealthDataPrivacyPage() {
           </Section>
 
           <Section title="How long we keep it">
-            <p>Until you delete it. If an id has had no activity for 36 months, we delete everything saved under it.</p>
+            <p>
+              Until you delete it. A job that runs every day deletes everything saved under an id that has had no activity for 36 months. Test-week results saved before this
+              question existed, and never confirmed since, are deleted 36 months after they were last updated.
+            </p>
           </Section>
 
           <Section title="Your choices and rights">

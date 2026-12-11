@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTool, toolPath } from "@/data/tools";
 import { SectionHeading, ToolPage } from "@/components/tools/ToolPage";
 import { FitnessTestApp } from "@/components/tools/fitness-test/FitnessTestApp";
-import { ImportEntryCard } from "@/components/tools/fitness-test/import/ImportEntryCard";
+import { PathChooser } from "@/components/tools/fitness-test/PathChooser";
 import { getPublishedPosts } from "@/lib/blog/posts";
 import { buildMetadata } from "@/lib/seo";
 import { ORIGINAL_MIN_SCORE, ORIGINAL_TOTAL_QUOTE, SOURCES } from "@/lib/fitness-test/config";
@@ -68,7 +68,7 @@ export default async function Page() {
       publishedSlugs={publishedSlugs}
       app={
         <>
-          <ImportEntryCard />
+          <PathChooser />
           <FitnessTestApp />
         </>
       }

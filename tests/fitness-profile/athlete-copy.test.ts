@@ -24,3 +24,19 @@ test("manual entry and the new results strings: no banned words; missing-data me
   for (const s of strings) assert.doesNotMatch(s.replace(/&apos;/g, "'"), BANNED, s);
   assert.match(src, /Nothing to show yet\. Add/);
 });
+
+test("the questionnaire and landing copy: no banned words; I don't know and Never tried never read as can't", () => {
+  const files = [
+    "src/components/tools/fitness-test/questions/Questionnaire.tsx",
+    "src/components/tools/fitness-test/questions/QuestionCard.tsx",
+    "src/components/tools/fitness-test/PathChooser.tsx",
+    "src/app/tools/fitness-test/questions/page.tsx",
+    "src/lib/fitness-profile/questionnaire/drafts.ts",
+    "src/lib/fitness-profile/questionnaire/answers.ts",
+  ];
+  const src = files.map((p) => readFileSync(p, "utf8")).join("\n");
+  const strings = [...src.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g), ...src.matchAll(/"([^"\n]*[A-Za-z ][^"\n]*)"/g), ...src.matchAll(/`([^`\n]*[A-Za-z ][^`\n]*)`/g)].map((m) => m[1]);
+  for (const s of strings) assert.doesNotMatch(s.replace(/&apos;/g, "'"), BANNED, s);
+  assert.match(src, /I don&apos;t know|I don't know/);
+  assert.match(CONSENT_COPY.kept, /how you train/);
+});

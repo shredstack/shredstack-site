@@ -3,9 +3,9 @@
 /**
  * The v2 results page with everything this browser has: an imported profile and manual entries, scored
  * together (src/lib/fitness-profile/self-report.ts), with the consent card before the first save and the
- * "Saving: on/off · Delete my data" line (D-055). Used by /tools/fitness-test/import and /manual.
+ * "Saving: on/off · Delete my data" line (D-055). Used by /tools/fitness-test/import, /manual and /questions.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import {
   NO_DECISION,
@@ -57,6 +57,8 @@ export function ProfileResults({
   onEdit,
   onDelete,
   saveNote,
+  banner,
+  gapFillHref,
 }: {
   athlete: AthleteStore;
   updateAthlete: (fn: (a: AthleteStore) => AthleteStore) => void;
@@ -70,6 +72,10 @@ export function ProfileResults({
   onEdit?: () => void;
   onDelete?: () => void;
   saveNote?: string | null;
+  /** Shown above the consent card (the questionnaire's "Based on your answers" banner). */
+  banner?: ReactNode;
+  /** With an import: "Answer a few quick questions" next to "Add data to see …" (gap-filling, D-097). */
+  gapFillHref?: string;
 }) {
   const lib = useMemo(() => bundledLibrary(), []);
   const asOf = useMemo(() => todayIso(), []);
@@ -122,13 +128,19 @@ export function ProfileResults({
       syncNote={syncNote}
       onEdit={onEdit}
       onDelete={onDelete}
+      gapFillHref={gapFillHref}
       top={
-        showCard ? (
-          <ConsentCard
-            about={athlete.about}
-            onAnswer={answer}
-            onAge={(ok) => updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }))}
-          />
+        banner || showCard ? (
+          <>
+            {banner}
+            {showCard ? (
+              <ConsentCard
+                about={athlete.about}
+                onAnswer={answer}
+                onAge={(ok) => updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }))}
+              />
+            ) : null}
+          </>
         ) : null
       }
       saving={

@@ -157,6 +157,7 @@ export function ImportFlow({ token }: { token?: string }) {
           onSaveHandled={() => setSaveRequest(0)}
           ownSource="import"
           saveNote={saveNote}
+          gapFillHref="/tools/fitness-test/questions?mode=gaps"
           onEdit={() =>
             setStage({
               kind: "review",

@@ -2,10 +2,11 @@
  * The Postgres side of the Phase 2c athlete handlers (server only). neon-http has no interactive
  * transactions, so each write is one `db.batch` (a single round trip, applied together).
  */
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { fitnessAthleteEvidence, fitnessAthleteSources, fitnessAthletes, fitnessProfileContributions, fitnessTestSubmissions } from "@/db/schema";
+import { fitnessAthleteEvidence, fitnessAthleteSources, fitnessAthletes, fitnessTestSubmissions } from "@/db/schema";
 import type { AthleteStore } from "./athlete/handlers";
+import type { RetentionStore } from "./athlete/retention";
 
 /** Rows per INSERT: 1,000 × 14 columns stays far below Postgres's 65,535 bind parameters. */
 const INSERT_CHUNK = 1000;
@@ -33,12 +34,10 @@ export const postgresAthleteStore: AthleteStore = {
 
   async replaceSource(source, evidence, now) {
     const where = and(eq(fitnessAthleteSources.athleteId, source.athleteId), eq(fitnessAthleteSources.kind, source.kind));
-    // A saved import supersedes a contribution migrated under the same id (it would otherwise linger in the retired tables).
-    const retired = source.kind === "import" ? [db.delete(fitnessProfileContributions).where(eq(fitnessProfileContributions.contributionId, source.athleteId))] : [];
     const touch = db.update(fitnessAthletes).set({ updatedAt: now, lastActiveAt: now }).where(eq(fitnessAthletes.athleteId, source.athleteId));
     if (!evidence.length) {
       // D-074: saving no evidence removes the source (how "Delete imported profile" or clearing manual entries reaches the server).
-      await db.batch([db.delete(fitnessAthleteSources).where(where), ...retired, touch]);
+      await db.batch([db.delete(fitnessAthleteSources).where(where), touch]);
       return;
     }
     const upsert = db
@@ -65,16 +64,51 @@ export const postgresAthleteStore: AthleteStore = {
     }));
     const inserts = [];
     for (let i = 0; i < rows.length; i += INSERT_CHUNK) inserts.push(db.insert(fitnessAthleteEvidence).values(rows.slice(i, i + INSERT_CHUNK)));
-    await db.batch([upsert, clear, ...inserts, ...retired, touch]);
+    await db.batch([upsert, clear, ...inserts, touch]);
   },
 
   async deleteAthlete(athleteId) {
-    const [athlete, testWeek, contribution] = await db.batch([
+    // The athlete's sources and evidence cascade from fitness_athletes.
+    const [athlete, testWeek] = await db.batch([
       db.delete(fitnessAthletes).where(eq(fitnessAthletes.athleteId, athleteId)).returning({ id: fitnessAthletes.athleteId }),
       // v1's anon_id is the same id (D-056); its results cascade.
       db.delete(fitnessTestSubmissions).where(eq(fitnessTestSubmissions.anonId, athleteId)).returning({ id: fitnessTestSubmissions.id }),
-      db.delete(fitnessProfileContributions).where(eq(fitnessProfileContributions.contributionId, athleteId)).returning({ id: fitnessProfileContributions.id }),
     ]);
-    return { athlete: athlete.length > 0, testWeek: testWeek.length, contribution: contribution.length > 0 };
+    return { athlete: athlete.length > 0, testWeek: testWeek.length };
   },
+};
+
+/** Retention (D-068): the SQL forms of `selectExpiredAthletes` and `selectExpiredV1Ids` (athlete/retention.ts). */
+export const postgresRetentionStore: RetentionStore = {
+  async expiredAthletes(cutoff, limit) {
+    const rows = await db
+      .select({ id: fitnessAthletes.athleteId })
+      .from(fitnessAthletes)
+      .where(lt(fitnessAthletes.lastActiveAt, cutoff))
+      .orderBy(asc(fitnessAthletes.lastActiveAt), asc(fitnessAthletes.athleteId))
+      .limit(limit);
+    return rows.map((r) => r.id);
+  },
+
+  async expiredV1Ids(cutoff, limit) {
+    const s = fitnessTestSubmissions;
+    const newest = sql`max(${s.updatedAt})`;
+    const rows = await db
+      .select({ id: s.anonId })
+      .from(s)
+      .where(
+        and(
+          isNotNull(s.anonId),
+          isNull(s.userId),
+          sql`not exists (select 1 from ${fitnessAthletes} where ${fitnessAthletes.athleteId}::text = ${s.anonId})`
+        )
+      )
+      .groupBy(s.anonId)
+      .having(sql`${newest} < ${cutoff.toISOString()}::timestamptz`)
+      .orderBy(asc(newest), asc(s.anonId))
+      .limit(limit);
+    return rows.map((r) => r.id!).filter(Boolean);
+  },
+
+  deleteAthlete: (athleteId) => postgresAthleteStore.deleteAthlete(athleteId),
 };

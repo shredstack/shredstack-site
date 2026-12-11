@@ -370,7 +370,7 @@ export function ManualEntry() {
             ← Back to your entries
           </Link>
         </p>
-        <ProfileResults athlete={athlete} updateAthlete={updateAthlete} imported={imported} selfReport={sr} saveRequest={saveRequest} onSaveHandled={() => setSaveRequest(0)} ownSource="manual" saveNote={note} />
+        <ProfileResults athlete={athlete} updateAthlete={updateAthlete} imported={imported} selfReport={sr} saveRequest={saveRequest} onSaveHandled={() => setSaveRequest(0)} ownSource="manual" saveNote={note} gapFillHref={imported ? "/tools/fitness-test/questions?mode=gaps" : undefined} />
       </div>
     );
   }

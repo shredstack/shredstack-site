@@ -4,8 +4,8 @@
  *
  *   POST   /api/fitness-profile/athlete         { athlete_id, about, consent }  upsert; only with a current "yes"
  *   POST   /api/fitness-profile/athlete/source  { athlete_id, kind, versions, window, evidence[] }  replace a source
- *   DELETE /api/fitness-profile/athlete         { athlete_id }  the athlete, its sources and evidence, the v1
- *                                               rows with that anon_id and any retired contribution under it
+ *   DELETE /api/fitness-profile/athlete         { athlete_id }  the athlete, its sources and evidence, and the
+ *                                               v1 rows with that anon_id
  *
  * Ids travel in the body, never the URL. Responses never echo what was sent. Anyone holding the random id can
  * write and delete, like v1. Dependencies (store, clock, library) are injected so tests need no database.
@@ -79,13 +79,10 @@ export interface AthleteStore {
   upsertAthlete(row: AthleteRow, now: Date): Promise<void>;
   /** Whether the athlete exists (they said yes); touches `last_active_at` when it does. */
   touchAthlete(athleteId: string, now: Date): Promise<boolean>;
-  /**
-   * Replace a source's evidence. No evidence removes the source (D-074). Saving an import also removes a
-   * retired contribution kept under the same id (its copy is superseded).
-   */
+  /** Replace a source's evidence. No evidence removes the source (D-074). */
   replaceSource(source: SourceRow, evidence: EvidenceRow[], now: Date): Promise<void>;
-  /** Delete everything kept for this id. */
-  deleteAthlete(athleteId: string): Promise<{ athlete: boolean; testWeek: number; contribution: boolean }>;
+  /** Delete everything kept for this id: the athlete (its sources and evidence cascade) and v1 rows with that anon_id. */
+  deleteAthlete(athleteId: string): Promise<{ athlete: boolean; testWeek: number }>;
 }
 
 export interface AthleteDeps {
@@ -206,7 +203,7 @@ export async function handleAthleteDelete(body: unknown, deps: AthleteDeps): Pro
   if (!parsed.success) return fail(400, "invalid_request", { issues: shapeIssues(parsed.error) });
   try {
     const r = await deps.store.deleteAthlete(parsed.data.athlete_id);
-    return { status: 200, body: { deleted: r.athlete || r.testWeek > 0 || r.contribution } };
+    return { status: 200, body: { deleted: r.athlete || r.testWeek > 0 } };
   } catch {
     return fail(500, "server_error");
   }

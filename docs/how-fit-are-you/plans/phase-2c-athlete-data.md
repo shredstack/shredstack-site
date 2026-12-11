@@ -185,5 +185,6 @@ Run `npm test`, `npx tsc --noEmit` and `npm run lint` after each step.
   - manual entries showed "You told us", "Add or edit entries" and the "Not enough evidence" deep link worked;
   - the v1 page's DOM differed from `main`'s only in the intended places (the consent wording and card, the saving line, the manual-entry link and the privacy FAQ).
   The synthetic rows were then deleted through the app's own endpoint.
+- **Afterwards (Phase 2d):** the drop migration (`0025`, D-087) removed the retired tables, the `/api/fitness-profile/contributions` route and `contribution.ts`; `PLAUSIBLE` moved to `athlete/plausible.ts`.
 - **Left for later:** the drop migration, the retention job, accounts, the questionnaire, the lawyer's review, community percentiles, and one copy string (D-084). See [roadmap.md](../roadmap.md).
 

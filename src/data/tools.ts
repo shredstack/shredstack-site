@@ -558,7 +558,11 @@ tools.push(
       },
       {
         q: "Is my data private?",
-        a: "Your results are worked out in your browser. Nothing is saved until you answer a yes-or-no question (neither is picked for you); say no and nothing is sent. With a yes, ShredStack keeps sex, age group, bodyweight if you gave it, and your results with the month only, under a random id: never your name, email, comments or exact dates, and nothing from anyone under 13. The same answer covers a training profile you import or numbers you type in. \"Delete my data\" removes everything at any time. Signing in with an email link is optional and syncs your test-week history across devices.",
+        a: "Your results are worked out in your browser. Nothing is saved until you answer a yes-or-no question (neither is picked for you); say no and nothing is sent. With a yes, ShredStack keeps sex, age group, bodyweight if you gave it, how you train if you answered the questions, and your results with the month only, under a random id: never your name, email, comments or exact dates, and nothing from anyone under 13. \"I don't know\" and \"Never tried\" aren't saved at all. The same answer covers a training profile you import, numbers you type in and answers to the questions. \"Delete my data\" removes everything at any time. Signing in with an email link is optional and syncs your test-week history across devices.",
+      },
+      {
+        q: "No PushPress logs and no test week. Can I still get a profile?",
+        a: "Yes. Answer about 15 quick questions at shredstack.net/tools/fitness-test/questions: a few lifts, a run, and where you are on some gymnastics movements. Each next question is the one that sharpens your profile most, \"I don't know\" and \"Never tried\" are always fine (they simply aren't counted), and answers you give yourself count a little less than logged results. Prefer to type everything at once? Use \"Enter your numbers\" instead.",
       },
       {
         q: "When should I retest?",

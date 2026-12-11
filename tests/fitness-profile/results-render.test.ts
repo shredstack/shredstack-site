@@ -51,14 +51,15 @@ test("a table that didn't load shows a Retry, is listed in Data & confidence, an
 });
 
 /**
- * Half 1's prerequisite note predates 2b and is pinned by the Half 1 goldens, so 2b can't reword it. It
- * describes the data, not the athlete. Flagged for a deliberate Half 1 copy change.
+ * Half 1's prerequisite note, reworded in Phase 2d (D-085) so it passes the word list like everything else.
+ * It's pinned by the Half 1 goldens; this checks it still renders.
  */
-const HALF1_PREREQ_NOTE = "Seen in your history (the data can't show how many unbroken).";
+const HALF1_PREREQ_NOTE = "Seen in your history (your log doesn't show how many unbroken yet).";
 
-test("rendered copy passes the no-shaming word list (the benchmark name 'Fight Gone Bad' and one Half 1 note aside)", () => {
+test("rendered copy passes the no-shaming word list (the benchmark name 'Fight Gone Bad' aside)", () => {
   const banned = /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b|below table/i;
+  assert.match(text(render(allTables(), FEMALE_35, "synthetic-full")), new RegExp(HALF1_PREREQ_NOTE.replace(/[()]/g, "\\$&")));
   for (const html of [render(allTables()), render(allTables({ failed: [C.TABLE.crossfit] })), render(allTables(), { sex: "male", age_group: "60+", bodyweight: null, units: "lb" }), render(allTables(), FEMALE_35, "synthetic-full")]) {
-    assert.doesNotMatch(text(html).replace(/Fight Gone Bad/g, "").split(HALF1_PREREQ_NOTE).join(""), banned);
+    assert.doesNotMatch(text(html).replace(/Fight Gone Bad/g, ""), banned);
   }
 });

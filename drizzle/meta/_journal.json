@@ -176,6 +176,13 @@
       "when": 1796941771810,
       "tag": "0024_copy-fitness-contributions",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796945062335,
+      "tag": "0025_drop-fitness-contributions",
+      "breakpoints": true
     }
   ]
 }

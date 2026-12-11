@@ -12,7 +12,6 @@
 import { z } from "zod";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import { SlugSchema, StepIdSchema } from "@/lib/movement-library/schema";
-import { PLAUSIBLE } from "../contribution";
 import { difficulty, type LibraryView } from "../library";
 import { effectiveLadderExposure } from "../score";
 import { LB_PER_KG } from "../score/config";
@@ -21,6 +20,7 @@ import { benchmarkValue } from "../score/points";
 import { EXCLUDE, INCLUDE, type Overrides } from "../score/types";
 import { checkLayer2 } from "../semantic";
 import type { SelfReport } from "./local";
+import { PLAUSIBLE } from "./plausible";
 
 /** Kinds the endpoints accept today. `answer` and `micro_test` arrive with the questionnaire (Phase Q). */
 export const EVIDENCE_KINDS = ["lift_set", "benchmark", "movement_exposure", "movement_level", "open_score"] as const;
@@ -84,7 +84,7 @@ export function latestMonth(nowMs: number): string {
 }
 
 const toLb = (value: number, unit: string) => (unit === "kg" ? value * LB_PER_KG : value);
-/** Loads in a lift set or a loaded movement: PLAUSIBLE.lift_e1rm's ceiling (src/lib/fitness-profile/contribution.ts). */
+/** Loads in a lift set or a loaded movement: PLAUSIBLE.lift_e1rm's ceiling (./plausible.ts). */
 const LOAD_MAX_LB = PLAUSIBLE.lift_e1rm.max;
 
 /** The contract's score_type → the row's unit (null: no unit we store, so the row is skipped). */

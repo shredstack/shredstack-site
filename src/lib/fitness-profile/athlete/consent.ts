@@ -16,7 +16,9 @@
  * changes in a way that changes what someone agreed to; the card is then shown again to everyone who said
  * yes. The current wording is a DRAFT for Sarah and a privacy lawyer to review (D-055).
  */
-export const CONSENT_VERSION = "2026-12-10.draft";
+// "2026-12-10.draft" (2c) → "2026-12-10.q.draft" (Phase Q, D-095): the questionnaire also saves how you train
+// (persona, training days, training age), and the policy page promises to ask again when what's kept changes.
+export const CONSENT_VERSION = "2026-12-10.q.draft";
 
 /** COPPA: persistent identifiers from under-13s are personal information (research.md §7). */
 export const MIN_AGE_TO_SAVE = 13;

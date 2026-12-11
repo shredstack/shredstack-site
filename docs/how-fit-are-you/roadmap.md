@@ -4,22 +4,19 @@ What's next, in order, and what each phase needs. Status per phase is in the [RE
 
 ## Next
 
-1. **Ship 2c safely** ([plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md), built):
-   - a privacy lawyer reviews the consent card (`athlete/copy.ts`) and the policy page (`/health-data-privacy`), both drafts; Sarah confirms them;
-   - back up production before merging: `vercel-build` runs `drizzle-kit migrate`, and preview deploys use the production branch, so pushing the branch migrates production;
-   - confirm the Proposed decisions D-069 to D-084.
-2. **Drop the retired contribution tables** in a later migration, once production is verified (after a backup): `fitness_profile_contributions` and `fitness_profile_contribution_points`, the `/api/fitness-profile/contributions` route, `contribution.ts`'s retired parts and their tests (D-082).
-3. **Retention job (D-068).** A scheduled deletion of athletes whose `last_active_at` is over 36 months old (sources, evidence and v1 rows with them). `last_active_at` is already stored.
-4. **Copy fixes queued:**
-   - Half 1's prerequisite note "the data can't show how many unbroken" breaks the copy word list; rewording it is a deliberate Half 1 change (regenerate the Half 1 goldens in the same change).
-   - The population layer's "Add your sex on the review screen…" is wrong on the manual-entry page (it has its own "About you"). `tests/fitness-profile/population-items.test.ts` asserts the text, so the rewording updates that test in the same change (D-084).
-5. **Community percentiles.** Once stored data reaches `MIN_N` in some buckets:
+1. **Ship 2c, 2d and Q safely** ([phase 2c](plans/phase-2c-athlete-data.md) and the [questionnaire](plans/questionnaire.md), built):
+   - **back up production immediately before pushing:** `vercel-build` runs `drizzle-kit migrate`, preview deploys use the production branch, and migration `0025` drops `fitness_profile_contributions` and `fitness_profile_contribution_points` (D-087);
+   - a privacy lawyer reviews the consent card (`athlete/copy.ts`, bumped for the questionnaire, D-095) and the policy page (`/health-data-privacy`), both drafts; Sarah confirms them;
+   - confirm the Proposed decisions D-069 to D-099.
+2. **Community percentiles.** Once stored data reaches `MIN_N` in some buckets:
    - a nightly aggregate in the reference-table format (source `shredstack-community`, quantile rows, n ≥ 10 for early reads, n ≥ 30 for full percentiles);
    - served as a cached, versioned static-shaped response;
    - the **Community (n)** badge.
    It's the primary source where no reference exists (row, ski, bike, the other 15 lifts and 12 benchmarks), and a context line elsewhere.
-6. **Questionnaire path.** Draft: [plans/questionnaire.md](plans/questionnaire.md). It reuses 2c's storage, consent and self-report scoring.
-7. **Accounts.** Linking an anonymous athlete id to an email account, with fresh consent (`fitness_athletes.user_id` is ready).
+3. **Accounts.** Linking an anonymous athlete id to an email account, with fresh consent (`fitness_athletes.user_id` is ready). The questionnaire's "save to my account" waits for this.
+4. **The questionnaire's Later list** ([plans/questionnaire.md](plans/questionnaire.md#later-with-the-reason)): each item waits on what's named there (a reference table, Phase 4 or 5, or a scorer that uses it).
+
+Done in Phase 2d (2026-12-10): the copy fixes (D-085, D-086), the drop of the retired contribution tables (D-087) and the retention job (D-068, D-088, D-089). Done in Phase Q: the questionnaire (D-090 to D-099).
 
 ## Also queued
 
@@ -75,10 +72,10 @@ CrossFit's "sickness–wellness–fitness" continuum, from optional health marke
 | Gymnastics percentiles from a real population | Needs Open prevalence data | Phase 4 |
 | Open readiness, Games profile | | Phase 4 |
 | Estimated VO2max, health markers | Deferred (D-032) | Phase 5 |
-| Community percentiles | No stored data yet (the dev database had 0 contributions and 0 athletes on 2026-12-10, after the 2c checks were cleaned up) | Once saved athletes fill buckets |
+| Community percentiles | No stored data yet (the dev database had 0 athletes on 2026-12-10, after the 2d and Q browser checks were cleaned up) | Once saved athletes fill buckets |
 
 ## Waiting on someone outside the code
 
 - **Concept2:** written consent for rankings data (D-031).
-- **A privacy lawyer:** the consent card's wording (D-055), the policy page, keeping earlier sharers' rows until they answer (D-070), and account sync regardless of the card (D-080).
+- **A privacy lawyer:** the consent card's wording (D-055) and its questionnaire bump (D-095), the policy page, keeping earlier sharers' rows until they answer (D-070), and account sync regardless of the card (D-080).
 - **The MCP repo:** link mode, the note fix, and (later) contract 1.1.

@@ -6,8 +6,11 @@ import { useState } from "react";
 export const EXPORT_PROMPT =
   "Use the ShredStack PushPress connector to export my fitness profile for ShredStack. Ask me about anything it marks as needs-review.";
 
-/** The "From my training history" entry on /tools/fitness-test (design spec §7.1–7.2). The v1 flow below is unchanged. */
-export function ImportEntryCard() {
+/**
+ * The "From my training history" entry on /tools/fitness-test (design spec §7.1–7.2), inside the path chooser
+ * (PathChooser.tsx). The v1 flow below is unchanged.
+ */
+export function ImportEntryCard({ badge = "New · recommended if you use PushPress", highlighted = true }: { badge?: string; highlighted?: boolean }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -19,8 +22,8 @@ export function ImportEntryCard() {
     }
   };
   return (
-    <section aria-labelledby="ft-history-heading" className="mb-8 rounded-2xl border border-accent-500/40 bg-accent-500/5 p-5 md:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent-300">New · recommended if you use PushPress</p>
+    <section aria-labelledby="ft-history-heading" className={`rounded-2xl border p-5 md:p-6 ${highlighted ? "border-accent-500/40 bg-accent-500/5" : "border-surface-700 bg-surface-800/40"}`}>
+      <p className="text-xs font-semibold uppercase tracking-wider text-accent-300">{badge}</p>
       <h2 id="ft-history-heading" className="mt-1 text-2xl font-bold text-white">
         From my training history
       </h2>
@@ -54,12 +57,15 @@ export function ImportEntryCard() {
       </ol>
       <p className="mt-4 text-sm text-surface-300">
         No PushPress history?{" "}
-        <Link href="/tools/fitness-test/manual" className="font-medium text-accent-400 underline hover:text-accent-300">
-          Enter your numbers
+        <Link href="/tools/fitness-test/questions" className="font-medium text-accent-400 underline hover:text-accent-300">
+          Answer a few questions
         </Link>{" "}
-        instead: a few lifts, benchmarks and where you are on each movement.
+        or{" "}
+        <Link href="/tools/fitness-test/manual" className="font-medium text-accent-400 underline hover:text-accent-300">
+          enter your numbers
+        </Link>{" "}
+        instead.
       </p>
-      <p className="mt-2 text-sm text-surface-400">Did the test week instead? Log it below, same as before.</p>
     </section>
   );
 }

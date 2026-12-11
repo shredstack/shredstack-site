@@ -1,15 +1,14 @@
-/** The Half 1 scorer (spec §8): MCP parity, every rule, overrides, determinism, and the contribution points. */
+/** The Half 1 scorer (spec §8): MCP parity, every rule, overrides, and determinism. */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
-import { validateContribution } from "@/lib/fitness-profile/contribution";
 import { currentStep, MODEL_VERSION, score, type AthleteAnswers, type Effective } from "@/lib/fitness-profile/score";
 import * as C from "@/lib/fitness-profile/score/config";
 import { decayedMedian, pyRound3 } from "@/lib/fitness-profile/score/decay";
-import { buildContribution, benchmarkValue, contributionPoints } from "@/lib/fitness-profile/score/points";
+import { benchmarkValue } from "@/lib/fitness-profile/score/points";
 import { resolvePrerequisite } from "@/lib/fitness-profile/score/prerequisites";
 
 const lib = bundledLibrary();
@@ -307,23 +306,6 @@ test("deterministic: same inputs, same output; nothing in score/ reads the clock
 });
 
 // ── Community points ─────────────────────────────────────────────────────────────────────────
-
-test("contribution points: derived numbers only, and the server's validator accepts them", () => {
-  const r = run();
-  const points = contributionPoints(r);
-  const kinds = new Set(points.map((p) => p.kind));
-  assert.deepEqual([...kinds].sort(), ["benchmark", "lift_e1rm", "load_lens_b", "movement_level", "open_score"]);
-  assert.ok(!points.some((p) => p.key === "double-under"), "not-enough-evidence movements aren't contributed");
-  assert.ok(points.every((p) => /^\d{4}-\d{2}-01$/.test(p.month)));
-  assert.equal(points.find((p) => p.kind === "benchmark" && p.key === "fran" && p.division === "rx")!.value, 432);
-  const body = buildContribution(r, "3b241101-e2bb-4255-8caf-4136c566a962")!;
-  assert.equal(body.athlete.bodyweight_band, "140-149lb");
-  const check = validateContribution(body, lib, Date.UTC(2026, 11, 11));
-  assert.ok(check.ok, JSON.stringify(!check.ok && check.issues));
-  const text = JSON.stringify(body);
-  for (const forbidden of ["synthetic", "workout_id", "excerpt", '"evidence"', "comment", "2026-06-22", "ex_"]) assert.ok(!text.includes(forbidden), forbidden);
-  assert.equal(buildContribution(run(full(), {}, { ...ATHLETE, age_group: null }), "3b241101-e2bb-4255-8caf-4136c566a962"), null);
-});
 
 test("benchmark values: time → seconds, rounds+reps, plain numbers", () => {
   assert.equal(benchmarkValue("7:12", "time"), 432);

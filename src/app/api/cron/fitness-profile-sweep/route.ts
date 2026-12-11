@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { postgresRetentionStore } from "@/lib/fitness-profile/athlete-store";
+import { retentionLogLine, runRetention } from "@/lib/fitness-profile/athlete/retention";
 import { SEND_RETENTION_MS } from "@/lib/fitness-profile/import-handler";
 import { NO_STORE } from "@/lib/fitness-profile/http";
 import { postgresImportStore } from "@/lib/fitness-profile/store";
@@ -14,20 +16,33 @@ function authorized(header: string | null, secret: string | undefined): boolean 
 }
 
 /**
- * GET /api/cron/fitness-profile-sweep: daily backstop (vercel.json crons). Imports and claims sweep as
- * they go; this deletes expired imports and send rows older than 24 h even on quiet days.
- * Vercel sends Authorization: Bearer $CRON_SECRET. Without CRON_SECRET set, every call is a 401.
+ * GET /api/cron/fitness-profile-sweep: the tool's daily job (vercel.json crons).
+ * 1. Imports and claims sweep as they go; this deletes expired imports and send rows older than 24 h even
+ *    on quiet days.
+ * 2. Retention (D-068, D-088): deletes athlete ids inactive for 36 months, a bounded batch per run
+ *    (src/lib/fitness-profile/athlete/retention.ts). Logs counts only, never ids.
+ * Each part runs even if the other fails. Vercel sends Authorization: Bearer $CRON_SECRET. Without
+ * CRON_SECRET set, every call is a 401.
  */
 export async function GET(request: Request) {
   if (!authorized(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return Response.json({ error: { code: "unauthorized", message: "Missing or wrong cron secret." } }, { status: 401, headers: NO_STORE });
   }
+  const now = Date.now();
+  let ok = true;
   try {
-    const now = Date.now();
     await postgresImportStore.sweep(new Date(now), new Date(now - SEND_RETENTION_MS));
-    return Response.json({ ok: true }, { headers: NO_STORE });
   } catch (error) {
+    ok = false;
     console.error("fitness-profile sweep:", error instanceof Error ? error.message : "unknown error");
-    return Response.json({ error: { code: "server_error", message: "Sweep failed." } }, { status: 500, headers: NO_STORE });
   }
+  try {
+    console.log(retentionLogLine(await runRetention(postgresRetentionStore, now)));
+  } catch {
+    // The error message could carry a query parameter (an id), so only say that it failed.
+    ok = false;
+    console.error("fitness-profile retention: failed");
+  }
+  if (!ok) return Response.json({ error: { code: "server_error", message: "Sweep failed." } }, { status: 500, headers: NO_STORE });
+  return Response.json({ ok: true }, { headers: NO_STORE });
 }

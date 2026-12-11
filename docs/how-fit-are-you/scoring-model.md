@@ -1,6 +1,6 @@
 # Scoring model
 
-**Status:** Half 1, the population layer (Phase 2b) and self-reported evidence (Phase 2c) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md); self-reports are D-046, D-075 and D-076. v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
+**Status:** Half 1, the population layer (Phase 2b), self-reported evidence (Phase 2c) and the questionnaire's engine (Phase Q) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md); self-reports are D-046, D-075 and D-076. v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
 
 ## Rules every part follows
 
@@ -119,7 +119,7 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 *Built.* Strings: `population/copy.ts`.
 
 - **Bucket:** sex × age group × 10-lb bodyweight band (lifts only), with the lookup fallback `age_bw → age → nearest_age_bw → nearest_age → all_ages_bw → all_ages` (D-040, D-047). A kg bodyweight is converted before banding.
-- **Required inputs:** sex is required for any comparison ("Add your sex on the review screen…"; the wording predates manual entry, which has its own "About you", and is queued for rewording in [roadmap.md](roadmap.md)). Age group and bodyweight are optional, and each card says what adding them would improve.
+- **Required inputs:** sex is required for any comparison ("Add your sex in About you…", which is right on every path, D-086). Age group and bodyweight are optional, and each card says what adding them would improve.
 - **"Compared with" line** under every percentile, built from the lookup result and never typed by hand: `women 35–39, 140–149 lb · CrossFit Games athletes (2015 profiles) · n = 755`.
 - **Coarser match:** said plainly, for example "Compared with men 55 and over: this dataset has too few men 60 and over for their own group." or "Compared with women of all ages. Add your age group for a closer comparison."
 - **Clamped** (beyond the stored range): written as a bound, "Top 1%" / "Ahead of fewer than 20%". Never "bottom".
@@ -206,20 +206,37 @@ The model believes a measured result much more than the first draft did, because
 
 ### Self-reported evidence
 
-*Built in 2c (manual entry); the questionnaire will reuse it.* Code: `src/lib/fitness-profile/self-report.ts` (`scoreWithSelfReport`), plus an optional `provenance` argument to `scorePopulation`. Tests: `tests/fitness-profile/self-report.test.ts`.
+*Built in 2c (manual entry); the questionnaire (Phase Q) writes the same entries, so it's scored by exactly this code (D-091, D-094).* Code: `src/lib/fitness-profile/self-report.ts` (`scoreWithSelfReport`), plus an optional `provenance` argument to `scorePopulation`. Tests: `tests/fitness-profile/self-report.test.ts`.
 
 - **In memory, no contract change.** Self-reported lifts and benchmarks become ordinary entries in an in-memory profile next to the imported ones (dated the first of their month), so they go through the same Half 1 code and the same lookups. A provenance map records which results they are; the page shows **You told us** on them.
   - A lift with "Was this a max effort?" = No enters like a class strength-part set: a floor (D-062).
-- **Weight:** `SELF_REPORT_PRECISION` (`population/config.ts`) multiplies a self-reported lift's or benchmark's precision. It's the questionnaire spec's self-report weight, ShredStack judgment. Manual entry asks the month, so age is handled by the drift term; the spec's lower weight for "older / best guess" isn't applied on top (D-075). The questionnaire's "tested now" weight arrives with its micro-tests.
+- **Weight:** `SELF_REPORT_PRECISION` (`population/config.ts`) multiplies a self-reported lift's or benchmark's precision. It's the questionnaire spec's self-report weight, ShredStack judgment. Manual entry and the questionnaire both ask the month, so age is handled by the drift term; the spec's lower weight for "older / best guess" isn't applied on top, and there's no "how sure?" question (D-075, D-094). A "tested now" weight waits for micro-tests (Later).
+- **"I don't know", "Never tried" and "Skip"** write nothing to the answer store, so they're no evidence at all: a domain they'd have fed stays "No data yet".
 - **Levels:** a self-reported gymnastics level becomes a Half 1 movement result with `currentBy: "self_report"`, then a model estimate like any other. Its tier comes from the step's difficulty (the Half 1 thresholds); at the RX step, "most of the time" gives RX reliable and "sometimes" RX sometimes; above RX, Beyond RX. Its confidence is medium, or low once stale.
 - **Precedence (D-046):** an imported movement with a level keeps it; a self-reported level only fills a movement the import has no level for, or "Not enough evidence".
 - **Cap:** with no imported profile (every result self-reported), no domain is more confident than `SELF_REPORT_MAX_CONFIDENCE`.
 - **Imported data scores exactly as before:** with no self-reports, the result equals `score()` and the population output equals 2b's (the goldens are byte-identical).
 
+### The questionnaire's engine
+
+*Built in Phase Q (D-093, D-097).* Code: `src/lib/fitness-profile/questionnaire/engine.ts`; constants `RELEVANCE_MIN`, `SHARPEN_MAX`, `GAP_FILL_MAX` in `questionnaire/config.ts` (ShredStack judgment); items, `base_value`, persona relevance and `est_seconds` in `src/data/questionnaire/items.ts` (ShredStack judgment until calibration). Tests: `tests/questionnaire/`.
+
+It decides what to ask, never what a score is: answers are scored by the code above.
+
+- **Uncertainty** is this model's own: per skill domain, the posterior variance `V` from `posterior()` (D-048), not the draft's k = 2. Each answer's precision is the one the population layer would give it (`METRIC_MAP` weight × the primary source's `quality_weight` × match (`MATCH_MULTIPLIER`, own age row if an age is known, else all ages) × `SELF_REPORT_PRECISION` ÷ `itemVariance()`), computed without the reference tables. A ladder answer is a model estimate (`MODEL_ESTIMATE_VARIANCE`, capped by `MODEL_ESTIMATE_MAX_PRECISION`). An unasked question is valued as a fresh single this month.
+- **Skill domains only,** as for the overall range (D-051).
+- **Score** = `base_value` × persona relevance × Σ (V now − V with the answer) ÷ `est_seconds`. Highest first; ties by module, then config order. Below `RELEVANCE_MIN` for the athlete's persona, a question waits until its module is opened.
+- **Order:** About you; then "sharpen" picks and a gate's picks; then, until the stop rule is met, the best question from each of Strength, Engine and Gymnastics not yet visited; then the rest by score.
+- **Stop rule:** About you visited and one question visited in each of Strength, Engine and Gymnastics.
+- **Sharpen:** the skill domain (not gymnastics while it's model-only) with the largest `V` still short of medium confidence (`CONFIDENCE_MEDIUM_MAX_SD`) that an unasked question can narrow; questions picked greedily until it would reach medium, at most `SHARPEN_MAX`.
+- **Gap-filling:** the baseline is the import's Half 1 result valued the same way (logged, so without the self-report multiplier); targets are the skill domains below medium; covered items aren't asked; at most `GAP_FILL_MAX` per session.
+- **What to expect** (synthetic personas in `tests/questionnaire/engine.test.ts`): a self-report-only CrossFitter who answers the full core reaches medium in Strength, with the other areas low, so the overall range waits for more answers and "sharpen" says which. A runner with one run and push-ups, and a new trainee answering mostly "Never tried", stay low everywhere with no area called out.
+
 ### Versioning
 
-- `MODEL_VERSION` is `2.0.0-alpha.3` since self-reported evidence shipped (2c, D-076); `alpha.2` was the population layer. Imported-only scoring didn't change between them.
-- Half 1's output for every committed fixture matches the golden snapshots taken **before** any 2b change, except `modelVersion` (`tests/fitness-profile/golden-half1.test.ts`).
+- `MODEL_VERSION` is `2.0.0-alpha.3` since self-reported evidence shipped (2c, D-076); `alpha.2` was the population layer. Imported-only scoring didn't change between them. Phase 2d reworded one Half 1 note without a bump (D-085), and the questionnaire changes no scoring (D-094).
+- The questionnaire's item bank has its own `QUESTIONNAIRE_VERSION` (`src/data/questionnaire/items.ts`).
+- Half 1's output for every committed fixture matches the golden snapshots taken **before** any 2b change, except `modelVersion` and the prerequisite note reworded in Phase 2d (D-085; the Half 1 goldens were regenerated for that string only) (`tests/fitness-profile/golden-half1.test.ts`).
 - The population output for fixtures A (`synthetic-full`) and B (`synthetic-2b-population`) is pinned in `golden/population-*.json`; regenerate with `npx tsx scripts/fitness-profile-golden.ts --population` and review the diff.
 - The population output records the table ids and versions it used.
 
@@ -230,5 +247,5 @@ The model believes a measured result much more than the first draft did, because
 - **Drift rate q:** once athletes import more than once, fit it from how far apart their paired results are as the gap grows.
 - **Item variances:** re-estimate them from ShredStack's own data, so they stop depending only on CrossFit 2015 correlations.
 - **Ladder difficulty values:** with at least 500 opted-in profiles that have repeat imports, rescale them to "time to RX" from how long athletes take between steps.
-- **Questionnaire order:** replace `base_value` with measured importance (see [plans/questionnaire.md](plans/questionnaire.md)).
+- **Questionnaire order:** replace `base_value` with measured importance once at least 300 athletes who agreed to save have imported a profile (see [plans/questionnaire.md](plans/questionnaire.md#calibration-later-data-gated)).
 - **Agreement:** for athletes who also did test week, report how well the profile agrees with their test results on the methodology page.
