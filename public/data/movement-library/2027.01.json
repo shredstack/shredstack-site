@@ -178,8 +178,8 @@
       "bikemaxcal1mins": "bike-max-cal-1min",
       "bikemaxcaloriesin1minute": "bike-max-cal-1min",
       "bikemaxcaloriesin1minutes": "bike-max-cal-1min",
+      "cindies": "cindy",
       "cindy": "cindy",
-      "cindys": "cindy",
       "diane": "diane",
       "dianes": "diane",
       "dt": "dt",
@@ -195,14 +195,14 @@
       "fightgonebad": "fight-gone-bad",
       "fightgonebads": "fight-gone-bad",
       "filthy 50": "filthy-fifty",
+      "filthy fifties": "filthy-fifty",
       "filthy fifty": "filthy-fifty",
-      "filthy fiftys": "filthy-fifty",
       "filthy-50": "filthy-fifty",
+      "filthy-fifties": "filthy-fifty",
       "filthy-fifty": "filthy-fifty",
-      "filthy-fiftys": "filthy-fifty",
       "filthy50": "filthy-fifty",
+      "filthyfifties": "filthy-fifty",
       "filthyfifty": "filthy-fifty",
-      "filthyfiftys": "filthy-fifty",
       "fran": "fran",
       "frans": "fran",
       "grace": "grace",
@@ -260,10 +260,10 @@
       "jackies": "jackie",
       "karen": "karen",
       "karens": "karen",
+      "kellies": "kelly",
       "kelly": "kelly",
-      "kellys": "kelly",
+      "maries": "mary",
       "mary": "mary",
-      "marys": "mary",
       "max cal bike 1 min": "bike-max-cal-1min",
       "max cal bike 1 mins": "bike-max-cal-1min",
       "max-cal-bike-1-min": "bike-max-cal-1min",
@@ -278,8 +278,8 @@
       "mileruns": "run-1-mile",
       "murph": "murph",
       "murphs": "murph",
+      "nancies": "nancy",
       "nancy": "nancy",
-      "nancys": "nancy",
       "row 1000 m": "row-1000m",
       "row 1000 ms": "row-1000m",
       "row 1000m": "row-1000m",
@@ -454,8 +454,8 @@
       "bench": "bench-press",
       "bench press": "bench-press",
       "bench-press": "bench-press",
+      "benches": "bench-press",
       "benchpress": "bench-press",
-      "benchs": "bench-press",
       "c and j": "clean-and-jerk",
       "c and js": "clean-and-jerk",
       "c-and-j": "clean-and-jerk",
@@ -489,51 +489,51 @@
       "full clean": "clean",
       "full cleans": "clean",
       "full snatch": "snatch",
-      "full snatchs": "snatch",
+      "full snatches": "snatch",
       "full-clean": "clean",
       "full-cleans": "clean",
       "full-snatch": "snatch",
-      "full-snatchs": "snatch",
+      "full-snatches": "snatch",
       "fullclean": "clean",
       "fullcleans": "clean",
       "fullsnatch": "snatch",
-      "fullsnatchs": "snatch",
+      "fullsnatches": "snatch",
       "hang clean": "hang-clean",
       "hang cleans": "hang-clean",
       "hang power clean": "hang-power-clean",
       "hang power cleans": "hang-power-clean",
       "hang power snatch": "hang-power-snatch",
-      "hang power snatchs": "hang-power-snatch",
+      "hang power snatches": "hang-power-snatch",
       "hang snatch": "hang-snatch",
-      "hang snatchs": "hang-snatch",
+      "hang snatches": "hang-snatch",
       "hang squat clean": "hang-clean",
       "hang squat cleans": "hang-clean",
       "hang squat snatch": "hang-snatch",
-      "hang squat snatchs": "hang-snatch",
+      "hang squat snatches": "hang-snatch",
       "hang-clean": "hang-clean",
       "hang-cleans": "hang-clean",
       "hang-power-clean": "hang-power-clean",
       "hang-power-cleans": "hang-power-clean",
       "hang-power-snatch": "hang-power-snatch",
-      "hang-power-snatchs": "hang-power-snatch",
+      "hang-power-snatches": "hang-power-snatch",
       "hang-snatch": "hang-snatch",
-      "hang-snatchs": "hang-snatch",
+      "hang-snatches": "hang-snatch",
       "hang-squat-clean": "hang-clean",
       "hang-squat-cleans": "hang-clean",
       "hang-squat-snatch": "hang-snatch",
-      "hang-squat-snatchs": "hang-snatch",
+      "hang-squat-snatches": "hang-snatch",
       "hangclean": "hang-clean",
       "hangcleans": "hang-clean",
       "hangpowerclean": "hang-power-clean",
       "hangpowercleans": "hang-power-clean",
       "hangpowersnatch": "hang-power-snatch",
-      "hangpowersnatchs": "hang-power-snatch",
+      "hangpowersnatches": "hang-power-snatch",
       "hangsnatch": "hang-snatch",
-      "hangsnatchs": "hang-snatch",
+      "hangsnatches": "hang-snatch",
       "hangsquatclean": "hang-clean",
       "hangsquatcleans": "hang-clean",
       "hangsquatsnatch": "hang-snatch",
-      "hangsquatsnatchs": "hang-snatch",
+      "hangsquatsnatches": "hang-snatch",
       "high bar back squat": "back-squat",
       "high bar back squats": "back-squat",
       "high-bar-back-squat": "back-squat",
@@ -569,19 +569,19 @@
       "power jerk": "push-jerk",
       "power jerks": "push-jerk",
       "power snatch": "power-snatch",
-      "power snatchs": "power-snatch",
+      "power snatches": "power-snatch",
       "power-clean": "power-clean",
       "power-cleans": "power-clean",
       "power-jerk": "push-jerk",
       "power-jerks": "push-jerk",
       "power-snatch": "power-snatch",
-      "power-snatchs": "power-snatch",
+      "power-snatches": "power-snatch",
       "powerclean": "power-clean",
       "powercleans": "power-clean",
       "powerjerk": "push-jerk",
       "powerjerks": "push-jerk",
       "powersnatch": "power-snatch",
-      "powersnatchs": "power-snatch",
+      "powersnatches": "power-snatch",
       "pp": "push-press",
       "pps": "push-press",
       "push jerk": "push-jerk",
@@ -597,7 +597,7 @@
       "shoulder-press": "strict-press",
       "shoulderpress": "strict-press",
       "snatch": "snatch",
-      "snatchs": "snatch",
+      "snatches": "snatch",
       "split jerk": "split-jerk",
       "split jerks": "split-jerk",
       "split-jerk": "split-jerk",
@@ -607,15 +607,15 @@
       "squat clean": "squat-clean",
       "squat cleans": "squat-clean",
       "squat snatch": "snatch",
-      "squat snatchs": "snatch",
+      "squat snatches": "snatch",
       "squat-clean": "squat-clean",
       "squat-cleans": "squat-clean",
       "squat-snatch": "snatch",
-      "squat-snatchs": "snatch",
+      "squat-snatches": "snatch",
       "squatclean": "squat-clean",
       "squatcleans": "squat-clean",
       "squatsnatch": "snatch",
-      "squatsnatchs": "snatch",
+      "squatsnatches": "snatch",
       "strict press": "strict-press",
       "strict-press": "strict-press",
       "strictpress": "strict-press",
@@ -650,8 +650,8 @@
       "bench": "bench-press",
       "bench press": "bench-press",
       "bench-press": "bench-press",
+      "benches": "bench-press",
       "benchpress": "bench-press",
-      "benchs": "bench-press",
       "clean": "clean",
       "clean any variant in a metcon": "clean",
       "clean any variant in a metcons": "clean",
@@ -663,19 +663,19 @@
       "db clean": "dumbbell-generic",
       "db cleans": "dumbbell-generic",
       "db snatch": "dumbbell-generic",
-      "db snatchs": "dumbbell-generic",
+      "db snatches": "dumbbell-generic",
       "db thruster": "dumbbell-generic",
       "db thrusters": "dumbbell-generic",
       "db-clean": "dumbbell-generic",
       "db-cleans": "dumbbell-generic",
       "db-snatch": "dumbbell-generic",
-      "db-snatchs": "dumbbell-generic",
+      "db-snatches": "dumbbell-generic",
       "db-thruster": "dumbbell-generic",
       "db-thrusters": "dumbbell-generic",
       "dbclean": "dumbbell-generic",
       "dbcleans": "dumbbell-generic",
       "dbsnatch": "dumbbell-generic",
-      "dbsnatchs": "dumbbell-generic",
+      "dbsnatches": "dumbbell-generic",
       "dbthruster": "dumbbell-generic",
       "dbthrusters": "dumbbell-generic",
       "deadlift": "deadlift",
@@ -693,7 +693,7 @@
       "dumbbell movements snatch clean devil press etc": "dumbbell-generic",
       "dumbbell movements snatch clean devil press etcs": "dumbbell-generic",
       "dumbbell snatch": "dumbbell-generic",
-      "dumbbell snatchs": "dumbbell-generic",
+      "dumbbell snatches": "dumbbell-generic",
       "dumbbell thruster": "dumbbell-generic",
       "dumbbell thrusters": "dumbbell-generic",
       "dumbbell-clean": "dumbbell-generic",
@@ -703,7 +703,7 @@
       "dumbbell-movements-snatch-clean-devil-press-etc": "dumbbell-generic",
       "dumbbell-movements-snatch-clean-devil-press-etcs": "dumbbell-generic",
       "dumbbell-snatch": "dumbbell-generic",
-      "dumbbell-snatchs": "dumbbell-generic",
+      "dumbbell-snatches": "dumbbell-generic",
       "dumbbell-thruster": "dumbbell-generic",
       "dumbbell-thrusters": "dumbbell-generic",
       "dumbbellclean": "dumbbell-generic",
@@ -713,7 +713,7 @@
       "dumbbellmovementssnatchcleandevilpressetc": "dumbbell-generic",
       "dumbbellmovementssnatchcleandevilpressetcs": "dumbbell-generic",
       "dumbbellsnatch": "dumbbell-generic",
-      "dumbbellsnatchs": "dumbbell-generic",
+      "dumbbellsnatches": "dumbbell-generic",
       "dumbbellthruster": "dumbbell-generic",
       "dumbbellthrusters": "dumbbell-generic",
       "front squat": "front-squat",
@@ -727,9 +727,9 @@
       "hang power clean": "clean",
       "hang power cleans": "clean",
       "hang power snatch": "snatch",
-      "hang power snatchs": "snatch",
+      "hang power snatches": "snatch",
       "hang snatch": "snatch",
-      "hang snatchs": "snatch",
+      "hang snatches": "snatch",
       "hang squat clean": "clean",
       "hang squat cleans": "clean",
       "hang-clean": "clean",
@@ -737,9 +737,9 @@
       "hang-power-clean": "clean",
       "hang-power-cleans": "clean",
       "hang-power-snatch": "snatch",
-      "hang-power-snatchs": "snatch",
+      "hang-power-snatches": "snatch",
       "hang-snatch": "snatch",
-      "hang-snatchs": "snatch",
+      "hang-snatches": "snatch",
       "hang-squat-clean": "clean",
       "hang-squat-cleans": "clean",
       "hangclean": "clean",
@@ -747,9 +747,9 @@
       "hangpowerclean": "clean",
       "hangpowercleans": "clean",
       "hangpowersnatch": "snatch",
-      "hangpowersnatchs": "snatch",
+      "hangpowersnatches": "snatch",
       "hangsnatch": "snatch",
-      "hangsnatchs": "snatch",
+      "hangsnatches": "snatch",
       "hangsquatclean": "clean",
       "hangsquatcleans": "clean",
       "kb swing": "kettlebell-swing",
@@ -781,15 +781,15 @@
       "power clean": "clean",
       "power cleans": "clean",
       "power snatch": "snatch",
-      "power snatchs": "snatch",
+      "power snatches": "snatch",
       "power-clean": "clean",
       "power-cleans": "clean",
       "power-snatch": "snatch",
-      "power-snatchs": "snatch",
+      "power-snatches": "snatch",
       "powerclean": "clean",
       "powercleans": "clean",
       "powersnatch": "snatch",
-      "powersnatchs": "snatch",
+      "powersnatches": "snatch",
       "pp": "push-press",
       "pps": "push-press",
       "push press": "push-press",
@@ -811,19 +811,19 @@
       "snatch-any-variant-in-a-metcons": "snatch",
       "snatchanyvariantinametcon": "snatch",
       "snatchanyvariantinametcons": "snatch",
-      "snatchs": "snatch",
+      "snatches": "snatch",
       "squat clean": "clean",
       "squat cleans": "clean",
       "squat snatch": "snatch",
-      "squat snatchs": "snatch",
+      "squat snatches": "snatch",
       "squat-clean": "clean",
       "squat-cleans": "clean",
       "squat-snatch": "snatch",
-      "squat-snatchs": "snatch",
+      "squat-snatches": "snatch",
       "squatclean": "clean",
       "squatcleans": "clean",
       "squatsnatch": "snatch",
-      "squatsnatchs": "snatch",
+      "squatsnatches": "snatch",
       "strict press": "strict-press",
       "strict-press": "strict-press",
       "strictpress": "strict-press",
@@ -2118,7 +2118,7 @@
       "box pike knees on box": [
         "hspu.pike-box-knees"
       ],
-      "box pike knees on boxs": [
+      "box pike knees on boxes": [
         "hspu.pike-box-knees"
       ],
       "box pike push up": [
@@ -2250,7 +2250,7 @@
       "box-pike-knees-on-box": [
         "hspu.pike-box-knees"
       ],
-      "box-pike-knees-on-boxs": [
+      "box-pike-knees-on-boxes": [
         "hspu.pike-box-knees"
       ],
       "box-pike-push-up": [
@@ -2376,7 +2376,7 @@
       "boxpikekneesonbox": [
         "hspu.pike-box-knees"
       ],
-      "boxpikekneesonboxs": [
+      "boxpikekneesonboxes": [
         "hspu.pike-box-knees"
       ],
       "boxpikepushup": [
@@ -4978,7 +4978,7 @@
       "knees on a box": [
         "hspu.pike-box-knees"
       ],
-      "knees on a boxs": [
+      "knees on a boxes": [
         "hspu.pike-box-knees"
       ],
       "knees on box": [
@@ -4999,13 +4999,13 @@
       "knees on box pushups": [
         "hspu.pike-box-knees"
       ],
-      "knees on boxs": [
+      "knees on boxes": [
         "hspu.pike-box-knees"
       ],
       "knees on the box": [
         "hspu.pike-box-knees"
       ],
-      "knees on the boxs": [
+      "knees on the boxes": [
         "hspu.pike-box-knees"
       ],
       "knees push up": [
@@ -5032,7 +5032,7 @@
       "knees-on-a-box": [
         "hspu.pike-box-knees"
       ],
-      "knees-on-a-boxs": [
+      "knees-on-a-boxes": [
         "hspu.pike-box-knees"
       ],
       "knees-on-box": [
@@ -5053,13 +5053,13 @@
       "knees-on-box-pushups": [
         "hspu.pike-box-knees"
       ],
-      "knees-on-boxs": [
+      "knees-on-boxes": [
         "hspu.pike-box-knees"
       ],
       "knees-on-the-box": [
         "hspu.pike-box-knees"
       ],
-      "knees-on-the-boxs": [
+      "knees-on-the-boxes": [
         "hspu.pike-box-knees"
       ],
       "knees-push-up": [
@@ -5086,10 +5086,13 @@
       "kneesonabox": [
         "hspu.pike-box-knees"
       ],
-      "kneesonaboxs": [
+      "kneesonaboxes": [
         "hspu.pike-box-knees"
       ],
       "kneesonbox": [
+        "hspu.pike-box-knees"
+      ],
+      "kneesonboxes": [
         "hspu.pike-box-knees"
       ],
       "kneesonboxpike": [
@@ -5107,13 +5110,10 @@
       "kneesonboxpushups": [
         "hspu.pike-box-knees"
       ],
-      "kneesonboxs": [
-        "hspu.pike-box-knees"
-      ],
       "kneesonthebox": [
         "hspu.pike-box-knees"
       ],
-      "kneesontheboxs": [
+      "kneesontheboxes": [
         "hspu.pike-box-knees"
       ],
       "kneespushup": [
@@ -6077,7 +6077,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike push ups on a boxs": [
+      "pike push ups on a boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6085,7 +6085,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike push ups on boxs": [
+      "pike push ups on boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6099,7 +6099,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike pushups on a boxs": [
+      "pike pushups on a boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6107,7 +6107,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike pushups on boxs": [
+      "pike pushups on boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6146,7 +6146,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike-push-ups-on-a-boxs": [
+      "pike-push-ups-on-a-boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6154,7 +6154,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike-push-ups-on-boxs": [
+      "pike-push-ups-on-boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6168,7 +6168,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike-pushups-on-a-boxs": [
+      "pike-pushups-on-a-boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6176,7 +6176,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pike-pushups-on-boxs": [
+      "pike-pushups-on-boxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6215,7 +6215,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pikepushupsonaboxs": [
+      "pikepushupsonaboxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6223,7 +6223,7 @@
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
-      "pikepushupsonboxs": [
+      "pikepushupsonboxes": [
         "hspu.pike-box-feet",
         "hspu.pike-box-knees"
       ],
@@ -6253,7 +6253,7 @@
       "pistol to box": [
         "pis.box-target"
       ],
-      "pistol to boxs": [
+      "pistol to boxes": [
         "pis.box-target"
       ],
       "pistol to target": [
@@ -6271,7 +6271,7 @@
       "pistol-to-box": [
         "pis.box-target"
       ],
-      "pistol-to-boxs": [
+      "pistol-to-boxes": [
         "pis.box-target"
       ],
       "pistol-to-target": [
@@ -6286,13 +6286,13 @@
       "pistols to a box": [
         "pis.box-target"
       ],
-      "pistols to a boxs": [
+      "pistols to a boxes": [
         "pis.box-target"
       ],
       "pistols-to-a-box": [
         "pis.box-target"
       ],
-      "pistols-to-a-boxs": [
+      "pistols-to-a-boxes": [
         "pis.box-target"
       ],
       "pistolsquat": [
@@ -6304,13 +6304,13 @@
       "pistolstoabox": [
         "pis.box-target"
       ],
-      "pistolstoaboxs": [
+      "pistolstoaboxes": [
         "pis.box-target"
       ],
       "pistoltobox": [
         "pis.box-target"
       ],
-      "pistoltoboxs": [
+      "pistoltoboxes": [
         "pis.box-target"
       ],
       "pistoltotarget": [
@@ -8038,55 +8038,55 @@
       "to a bench": [
         "pis.box-target"
       ],
-      "to a benchs": [
+      "to a benches": [
         "pis.box-target"
       ],
       "to a box": [
         "pis.box-target"
       ],
-      "to a boxs": [
+      "to a boxes": [
         "pis.box-target"
       ],
       "to bench": [
         "pis.box-target"
       ],
-      "to benchs": [
+      "to benches": [
         "pis.box-target"
       ],
       "to-a-bench": [
         "pis.box-target"
       ],
-      "to-a-benchs": [
+      "to-a-benches": [
         "pis.box-target"
       ],
       "to-a-box": [
         "pis.box-target"
       ],
-      "to-a-boxs": [
+      "to-a-boxes": [
         "pis.box-target"
       ],
       "to-bench": [
         "pis.box-target"
       ],
-      "to-benchs": [
+      "to-benches": [
         "pis.box-target"
       ],
       "toabench": [
         "pis.box-target"
       ],
-      "toabenchs": [
+      "toabenches": [
         "pis.box-target"
       ],
       "toabox": [
         "pis.box-target"
       ],
-      "toaboxs": [
+      "toaboxes": [
         "pis.box-target"
       ],
       "tobench": [
         "pis.box-target"
       ],
-      "tobenchs": [
+      "tobenches": [
         "pis.box-target"
       ],
       "toe assisted mu": [

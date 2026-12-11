@@ -1,7 +1,7 @@
 {
   "fitness_profile_schema_url": "https://www.shredstack.net/schemas/fitness-profile-1.1.json",
   "schema_url": "https://www.shredstack.net/schemas/movement-library-2027.01.json",
-  "sha256": "fc05210aeec99a59ae0dbae5e579049c9d014ab5c980e5b1044f6c76b3ca0df8",
+  "sha256": "50658f76fa24828c766dbd15fa6f472bec68a73c42a62d517a94c9a7af570dad",
   "url": "https://www.shredstack.net/data/movement-library/2027.01.json",
   "version": "2027.01"
 }

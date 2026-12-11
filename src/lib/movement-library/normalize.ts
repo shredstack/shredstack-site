@@ -36,17 +36,24 @@ export function normalizeSignal(input: string): string {
   return prefix ? `${base}*` : base;
 }
 
-function pluralize(phrase: string): string | null {
+/**
+ * The last word made plural: "es" after x, z, ch or sh (box → boxes, snatch → snatches), "ies" for
+ * a consonant then y (fifty → fifties), otherwise "s". Library 2026.12 was built with "s" only, so
+ * its published indexes hold keys like "boxs"; 2027.01 onward use these rules.
+ */
+export function pluralize(phrase: string): string | null {
   const words = phrase.split(" ");
   const last = words[words.length - 1];
   if (!last || /^\d+$/.test(last) || last.endsWith("s")) return null;
-  words[words.length - 1] = `${last}s`;
+  if (/(x|z|ch|sh)$/.test(last)) words[words.length - 1] = `${last}es`;
+  else if (/[^aeiou]y$/.test(last)) words[words.length - 1] = `${last.slice(0, -1)}ies`;
+  else words[words.length - 1] = `${last}s`;
   return words.join(" ");
 }
 
 /**
  * Every index key a phrase produces: the normalized form, its hyphenated and joined forms, and the
- * same three for a simple plural (adds "s" to the last word). "Box MU" → box mu, box-mu, boxmu,
+ * same three for its plural (the last word, see pluralize). "Box MU" → box mu, box-mu, boxmu,
  * box mus, box-mus, boxmus.
  */
 export function phraseVariants(input: string): string[] {

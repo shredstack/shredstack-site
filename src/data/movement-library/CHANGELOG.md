@@ -26,6 +26,10 @@ importer reads both (D-147).
   `hspu.pike-box-knees`; foot lock, S lock, J hook, "with legs" → `lrc.rope-climb`; holding a post or
   the rig → `pis.assisted`; to a box or bench → `pis.box-target`; muscle-up transitions →
   `rmu.low-ring-transition`; DU practice → `du.attempts`.
+- **Plural index keys follow English spelling:** "es" after x, z, ch or sh, and "ies" after a
+  consonant then y ("on boxes", "squat snatches", "benches", "filthy fifties"). 2026.12 was built
+  with a plain "s" ("boxs", "snatchs"); its published indexes keep those keys. Each key maps to the
+  same steps, movements, lifts and benchmarks as before.
 - **`clean` and `squat-clean`** are unchanged. Members usually mean a squat clean by "clean", but it
   can mean a power clean, so no alias joins them; neither is ever a clean and jerk (D-044).
 - Pairs with the `shredstack.fitness-profile` **1.1** contract (D-140). The 1.0 contract's schema is
