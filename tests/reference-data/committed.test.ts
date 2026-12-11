@@ -69,6 +69,17 @@ test("registry: every source_id in a table or the manifest is registered, and ev
   }
 });
 
+test("source cards wrap long text on a phone: the value column can shrink and breaks long URLs", () => {
+  // The Vickers licence quote holds a bare URL that once widened the methodology page to 469 px at 390 px.
+  const html = renderToStaticMarkup(createElement(DataSources));
+  const dls = html.match(/<dl class="[^"]*"/g) ?? [];
+  assert.ok(dls.length > 0);
+  for (const dl of dls) {
+    assert.ok(dl.includes("grid-cols-[auto,minmax(0,1fr)]"), dl);
+    assert.ok(dl.includes("[overflow-wrap:anywhere]"), dl);
+  }
+});
+
 test("the methodology page includes the generated section", () => {
   const page = readFileSync("src/app/tools/fitness-test/methodology/page.tsx", "utf8");
   assert.match(page, /<SectionHeading id="data-sources">/);
