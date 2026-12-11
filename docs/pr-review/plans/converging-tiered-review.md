@@ -1,6 +1,6 @@
-# Plan: a converging, tiered Claude PR review
+# Plan: a converging, tiered AI PR review
 
-**Status:** Waiting for decisions. Open questions are *Proposed* entries D-001 to D-010 in [decisions.md](../decisions.md); the model choice is decided (D-011: Sonnet 5.5 for thorough). Nothing here is built yet; the reviewer that runs today is described in [README.md](../README.md#what-runs-today).
+**Status:** Waiting for decisions. Open questions are *Proposed* entries D-001 to D-008 in [decisions.md](../decisions.md). The provider and models are decided (D-012: OpenAI, `gpt-6.2-sol` for thorough, `gpt-6-luna` for light). Nothing here is built yet; the Claude reviewer that runs today is described in [README.md](../README.md#what-runs-today).
 
 ## Goal
 
@@ -61,7 +61,7 @@ Sarah built a heavily measured converging reviewer for a larger work repository.
              ──► read sticky comment: last stamp, ledger, ticked boxes, tier of last review
              ──► pick tier (label wins, else auto) and scope (full or last_sha..HEAD)
              ──► build context per lens (diff + full modified files + rules), within a byte budget
-             ──► light:    1 call (all lenses, Haiku)
+             ──► light:    1 call (all lenses, gpt-6-luna)
                  thorough: 3 parallel calls (one per lens) ──► merge ──► refute pass on HIGH/CRITICAL only
              ──► update ledger, render sticky comment, post, write cost to job summary
              ──► job fails (red X, not required) only if a HIGH or CRITICAL is open
@@ -157,7 +157,7 @@ The sticky comment ends with a hidden state block that only the workflow reads a
 
 Example of a rendered round-2 comment (synthetic):
 
-    ## Claude PR review · thorough
+    ## PR review · thorough
 
     🟡 **Almost ready — 1 to fix or explain.**
 
@@ -187,19 +187,27 @@ The fix for "it can't see the change" is deliberate context building, not a bigg
 - **Always:** `CLAUDE.md`, the lens's rubric file, the PR title and description (wrapped and marked as untrusted data, as today).
 - **Docs lens extra:** the `README.md` and `decisions.md` of any `docs/<feature>/` whose code area changed, so "behaviour changed but the doc didn't" is checkable.
 - **Budget, not truncation:** each lens has an input budget (start at about 150K tokens, **ShredStack judgment**). If a lens's files don't fit, they're included in priority order (API routes and schema first, then `src/lib`, then components, then the rest) and **the comment lists every file that wasn't reviewed.** Never a silent cut.
-- **Prompt caching:** the rubric and `CLAUDE.md` go first and are marked cacheable, so pushes a few minutes apart reuse them. A small saving; not something the budget depends on.
+- **Prompt caching:** OpenAI caches a repeated prompt prefix automatically (1,024 tokens or more, no code needed). So each call puts the stable parts first, in a fixed order: the contract, the lens rubric and `CLAUDE.md`, then the PR-specific context. Pushes a few minutes apart then reuse the prefix. A small saving; not something the budget depends on.
 
 ### Models, cost and latency
 
-Prices from Anthropic's model table as of 2026-11-03 (Opus 5.5 $4 / $20 per million input / output tokens, Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50). Token counts are **estimates** (about 4 bytes per token) from the PR sizes measured above; Phase 2 replaces them with measured numbers.
+Provider and models are decided in D-012. Prices are from [OpenAI's pricing page](https://developers.openai.com/api/docs/pricing), read 2026-12-11, per million input / cached input / output tokens:
 
-| Run | Model (D-011) | Input tokens | Est. cost | Est. wall-clock |
+- `gpt-6.2-sol`: $2.00 / $0.10 / $10.00. OpenAI's everyday coding model, the counterpart of Claude Sonnet.
+- `gpt-6-luna`: $0.10 / $0.01 / $0.50. Its cheapest current model.
+- `gpt-6.2-astra`: $8.00 / $0.40 / $40.00. The flagship, for comparison only.
+
+Reasoning tokens are billed as output. Token counts are **estimates** (about 4 bytes per token) from the PR sizes measured above; Phase 2 replaces them with measured numbers, including reasoning tokens.
+
+| Run | Model (D-012) | Input tokens | Est. cost | Est. wall-clock |
 |---|---|---|---|---|
-| Light, any size | Haiku 5.5, effort `low` | 5K–100K | under $0.02 | 30–60 s |
-| Thorough first review, small PR (~10 files) | Sonnet 5.5, effort `medium` | ~20K | ~$0.10 | 1–1.5 min |
-| Thorough first review, large PR (~50 files) | Sonnet 5.5, effort `medium` | ~100K–150K across 3 lenses | ~$0.40–0.55 | 2–3 min |
-| Thorough re-review (delta) | Sonnet 5.5, effort `medium` | ~10K–40K | ~$0.05–0.15 | 1–1.5 min |
-| For comparison: thorough on Opus 5.5 | Opus 5.5 | same | about double | similar or slower |
+| Light, any size | `gpt-6-luna`, effort `low` | 5K–100K | under $0.02 | 30–60 s |
+| Thorough first review, small PR (~10 files) | `gpt-6.2-sol`, effort `medium` | ~20K | ~$0.10 | 1–1.5 min |
+| Thorough first review, large PR (~50 files) | `gpt-6.2-sol`, effort `medium` | ~100K–150K across 3 lenses | ~$0.40–0.55 | 2–3 min |
+| Thorough re-review (delta) | `gpt-6.2-sol`, effort `medium` | ~10K–40K | ~$0.05–0.15 | 1–1.5 min |
+| For comparison: thorough on `gpt-6.2-astra` | `gpt-6.2-astra` | same | about 4× | similar or slower |
+
+**Model retirement.** OpenAI retires models on a published schedule: the GPT-5 family it replaces was shut down on 2026-12-11, per its [deprecations page](https://developers.openai.com/api/docs/deprecations). Each model id is one constant in the review package. A run against a retired model fails loudly, under [Failure behaviour](#failure-behaviour), and never posts a clean review. Check the deprecations page when a run fails with a model error.
 
 **Monthly estimate.** 14 PRs and 15 review runs between 2026-11-11 and 2026-12-11 (from `gh pr list` and `gh run list`). Assuming half are thorough with two re-reviews each and half light: about **$4–8 a month**, and pennies for the light ones. Even every PR thorough stays near $10.
 
@@ -207,7 +215,7 @@ Prices from Anthropic's model table as of 2026-11-03 (Opus 5.5 $4 / $20 per mill
 
 **Cost guards:**
 
-1. **A dedicated API key in its own Anthropic Console workspace with a monthly spend limit** (suggested $30). The hard ceiling, enforced by Anthropic rather than by this code.
+1. **A dedicated API key in its own OpenAI project with a monthly budget** (suggested $30). This is the ceiling, enforced by OpenAI rather than by this code. In Phase 1, confirm in the OpenAI dashboard whether the project budget blocks requests or only alerts. If it only alerts, the hard ceiling is prepaid credit with auto-recharge off.
 2. Drafts, bots, forks and `review:skip` cost nothing.
 3. Concurrency cancels a superseded run, so a burst of pushes is billed once.
 4. Re-reviews send the delta, not the PR.
@@ -220,19 +228,20 @@ Prices from Anthropic's model table as of 2026-11-03 (Opus 5.5 $4 / $20 per mill
 - **`pull_request` trigger only**, never `pull_request_target` or `issue_comment`. Fork PRs get no secrets, so the workflow skips them up front with a clear note instead of failing on a missing key (the repo is public).
 - **Least privilege:** `contents: read`, `pull-requests: write`, `issues: write` (PR conversation comments are issue comments). The API key is read only by the review step.
 - **Untrusted text** (PR title, body, branch name, comment replies) is passed through environment variables or files, never interpolated into `run:` scripts.
+- **What leaves the repo:** diffs, files and the PR text go to OpenAI's API. This repository is already public, so nothing in a PR is secret that isn't already a leak. The docs lens exists to catch that kind of leak.
 - A PR that edits the review scripts is reviewed by its own edited scripts. Acceptable for a solo repo; say so in the README rather than build the work repo's self-edit check.
 
 ### Failure behaviour
 
-- API error, refusal, or invalid JSON: retry once, then update the sticky comment's status line to "Review failed for `abc1234`: <reason>. Not reviewed." and fail the job. Never post a review that looks clean when it didn't run. A previous round's findings stay in the comment.
-- Sonnet 5.5 calls send the server-side refusal fallback (`fallbacks: "default"`), so a safety-classifier false positive on, say, auth code falls back instead of failing.
+- On an API error, an unknown or retired model, a refusal, an incomplete response (`max_output_tokens` hit) or invalid JSON, the run retries once. If that also fails, it updates the sticky comment's status line to "Review failed for `abc1234`: <reason>. Not reviewed." and fails the job. Never post a review that looks clean when it didn't run. A previous round's findings stay in the comment.
+- `max_output_tokens` leaves room for reasoning as well as the findings. OpenAI suggests reserving about 25,000 tokens to start; Phase 2 tunes it. Lens output uses Structured Outputs on the Responses API (`text.format` with `type: "json_schema"`, `strict: true`). Strict mode needs every property in `required` and `additionalProperties: false`, so optional fields are nullable rather than omitted. [`src/lib/blog/ai.ts`](../../../src/lib/blog/ai.ts) already handles refusals and invalid JSON from the same SDK. Follow its pattern.
 - The job's check is red only while a HIGH or CRITICAL is open or the run failed (D-008). It isn't a required check, so it informs and doesn't block.
 
 ## Files
 
-    .github/workflows/claude_pr_review.yml   Rewritten: guards, tier, scope, runs the review package, posts
+    .github/workflows/claude_pr_review.yml   Rewritten and renamed to ai_pr_review.yml: guards, tier, scope, runs the review package, posts
     .github/pr-review/
-      package.json, package-lock.json        Own pinned @anthropic-ai/sdk and tsx (D-009)
+      package.json, package-lock.json        Own pinned openai SDK (same major as the app's) and tsx (D-012)
       review.ts                              Entry point; also runs locally with --pr N --dry-run
       context.ts                             Exclusions, per-lens file selection, byte budget, priority order
       tier.ts                                Label and auto-tier rules, high-risk paths
@@ -259,7 +268,7 @@ Prices from Anthropic's model table as of 2026-11-03 (Opus 5.5 $4 / $20 per mill
 - [ ] Workflow rewrite with guards, labels, concurrency, cost summary, failure behaviour.
 - [ ] Create the four `review:*` labels (`gh label create`).
 - [ ] Unit tests for tier selection, ledger round-trips (including "model omitted a finding"), checkbox acks and rendering.
-- [ ] New API key in a spend-limited workspace; replace the `ANTHROPIC_API_KEY` repo secret.
+- [ ] New OpenAI API key in a budget-limited project, saved as the `OPENAI_API_KEY` repo secret. Delete the `ANTHROPIC_API_KEY` repo secret once no workflow reads it; the Claude reviewer is its only user today.
 - [ ] Update [README.md](../README.md) "What runs today", and fold decisions from Proposed to Decided.
 
 ### Phase 2: calibrate on real PRs, without posting
@@ -275,7 +284,7 @@ Estimated Phase 2 spend: under $10.
 
 ### Phase 3: only if the evidence asks for it
 
-- **Opus for one lens** (D-011): if Phase 2 shows the correctness lens missing real issues, run Opus 5.5 on the same PRs and move that lens only if it finds what Sonnet missed.
+- **A stronger setting for one lens** (D-012): if Phase 2 shows the correctness lens missing real issues, try effort `high` on `gpt-6.2-sol` first, then `gpt-6.2-astra` (about 4× the price), on the same PRs. Move that lens only if the stronger setting finds what the default missed.
 - **Read-only tool access for the correctness lens** (a capped Read/Grep loop of a few turns), only if Phase 2 shows false findings caused by code the context didn't include.
 - **Deterministic checks in CI instead of the model**, for anything the reviewer flags repeatedly that a script could catch (for example broken relative links in `docs/`). Cheaper, faster and never wrong.
 - **`declined-patterns.md` entries**, once a class has been declined on two PRs.
@@ -288,5 +297,6 @@ Estimated Phase 2 spend: under $10.
 - [ ] Push a fix for one finding: the next round is delta-scoped, the finding shows ✅, no old finding reappears, the Rounds line shows cost and duration.
 - [ ] Tick a finding's checkbox, push: it shows 🤝 and isn't re-checked.
 - [ ] Force-push a rebase: the run falls back to a full review and says why.
+- [ ] Set a model constant to an unknown id on a test branch: the run fails with a model error, says "not reviewed", and the check is red.
 - [ ] Unset the API key on a test branch: the sticky comment says "not reviewed" and the check is red.
 - [ ] Docs-only PR: reviewed (light) instead of skipped.

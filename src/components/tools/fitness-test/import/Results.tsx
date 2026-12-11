@@ -26,6 +26,8 @@ const PREREQ = { met: "✓ Seen", not_met: "Not yet", unknown: "No data" } as co
 
 /** Manual entry (D-058): the "Add or edit entries" link, and each movement's picker. */
 export const MANUAL_PATH = "/tools/fitness-test/manual";
+/** Each ladder movement's library page (Phase C, D-133). */
+export const MOVEMENTS_PATH = "/tools/crossfit-movements";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const load = (lb: number, units: "lb" | "kg") => (units === "kg" ? `${Math.round((lb / LB_PER_KG) * 10) / 10} kg` : `${Math.round(lb * 10) / 10} lb`);
@@ -146,7 +148,11 @@ function MovementCard({ m, estimate }: { m: LadderMovementResult; estimate: Popu
           )}
         </div>
       )}
-      <p className="mt-2 text-xs text-surface-500">Movement page coming soon.</p>
+      <p className="mt-2 text-sm">
+        <Link href={`${MOVEMENTS_PATH}/${m.slug}`} className="text-accent-400 underline hover:text-accent-300">
+          {m.name}: the full ladder, cues and RX standard
+        </Link>
+      </p>
     </article>
   );
 }

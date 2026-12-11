@@ -14,7 +14,9 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 | `/tools/fitness-test/manual` | Enter or edit your numbers; `?view=results` shows the results. `noindex`, no referrer | Built (2c, D-058) |
 | `/health-data-privacy` | Consumer Health Data Privacy Policy (**draft**, pending legal review), linked from the site footer | Built (2c) |
 | `/tools/fitness-test/questions` | "Answer a few questions": the adaptive flow, `?view=summary`, `?view=results`, `?mode=gaps`. `noindex`, no referrer | Built (Phase Q, D-090) |
-| `/tools/crossfit-movements`, `/[slug]` | Browsable movement library | Planned (Phase C, [movement-library.md](movement-library.md)) |
+| `/tools/crossfit-movements` | Movement library index: search, category filter, every movement | Built (Phase C, D-123) |
+| `/tools/crossfit-movements/[slug]` | One page per movement: RX standard, ladder, prerequisites, drills, sources. Unknown slugs are 404 | Built (Phase C) |
+| `/tools/crossfit-movements/og`, `/[slug]/og` | Social images | Built (Phase C) |
 | `/admin/fitness-test` | Seed import and flagged results (v1) | Built |
 
 ## Landing
@@ -133,6 +135,8 @@ Signed in, it shows "Signed in as …" with **Sign out**. Under 13, it doesn't s
 
 Self-reported results carry **You told us**: a lift whose best set was typed in, a benchmark result typed in, and a movement level picked in manual entry (with an "Edit" link to its picker). A **"Not enough evidence yet"** movement card links to its picker: "Tell us your level" (`/tools/fitness-test/manual#movement-<slug>`).
 
+Each ladder movement card links to its movement page: "*Movement*: the full ladder, cues and RX standard" (D-133).
+
 Later: Open readiness after "Your profile" (Phase 4), and Health markers before Data & confidence (Phase 5).
 
 **Source badges:**
@@ -181,6 +185,14 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 - **Gap-filling** (`?mode=gaps`, D-097): from import results, "Answer a few quick questions" asks at most a few questions for the thin areas, never what the import already has.
 - **Consent and under 13:** exactly as on the other paths: the card on the results, nothing sent before "Yes".
 - **Save to my account** (questionnaire plan §7.4, D-120): the results page's account box. Signed out, it emails a sign-in link back to `?view=results`; then the link card.
+
+## Movement pages (Phase C)
+
+**Built** (D-123 to D-134, Proposed). What the pages hold and where it comes from: [movement-library.md](movement-library.md#phase-c-the-browsable-pages). Copy: `src/lib/movement-pages/copy.ts` (ShredStack judgment) and the `crossfit-movements` entry in `src/data/tools.ts`.
+
+- **Index** (`/tools/crossfit-movements`): the tool-page layout (breadcrumbs, "Free tool · Train", quick answer, FAQ, sources, related). "Why I built it" is hidden until Sarah writes it. Under the quick answer: the library version and "Find your step with How Fit Are You?". Then a search box ("Try “t2b”, “muscle-up” or “band”") and category chips (pressed state, with counts); the count ("3 of 20 movements") is announced. No match: "No movement matches that yet…" with **Clear search**. Cards show the category, name, RX step and number of steps.
+- **Movement page:** kicker "Free tool · CrossFit movement library"; quick answer (how many steps from the first to RX and beyond; the order is sourced, the numbers are judgment); **The RX standard** (the library's text and notes); **Scaling ladder** (tap a step: cue, other names, "Ready to try *next* when this step feels repeatable…" labelled ShredStack judgment, difficulty); **Not sure which step you're on?** → the fitness test; **Before you start** (prerequisites with a Published guideline / Coach consensus label and the source); **Drills**; **Not here yet** (Open frequency, prevalence); FAQ; Sources; more movements in the category; related tools.
+- **You are here:** with a saved import or answers in this browser, the matching step is marked, opened and labelled "From your How Fit Are You? profile in this browser. It stays on this device." Nothing is sent.
 
 ## Copy rules (all paths)
 

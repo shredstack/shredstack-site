@@ -5,6 +5,8 @@ import { tools, toolPath } from "@/data/tools";
 import { DIVISIONS, divisionPath } from "@/lib/hyrox/divisions";
 import { getPublishedPosts, postPublishedDate } from "@/lib/blog/posts";
 import { absoluteUrl } from "@/lib/site";
+import { bundledMovementLibrary } from "@/lib/movement-pages/bundle";
+import { movementSitemapEntries } from "@/lib/movement-pages/sitemap";
 
 // Regenerate at most hourly so new blog posts show up without a deploy.
 export const revalidate = 3600;
@@ -34,6 +36,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
     : [];
 
+  // Movement library pages (Phase C): one canonical page per published movement; the index comes from `tools`.
+  const movementTool = tools.find((t) => t.slug === "crossfit-movements");
+  const movementEntries = movementTool ? movementSitemapEntries(bundledMovementLibrary(), movementTool.lastModified) : [];
+
   const partnerEntries: MetadataRoute.Sitemap = getActivePartners()
     .filter((p) => p.story.length > 0)
     .map((p) => ({ url: absoluteUrl(`/partners/${p.slug}`), lastModified: PARTNERS_LAST_MODIFIED }));
@@ -49,5 +55,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...pages, ...toolEntries, ...divisionEntries, ...partnerEntries, ...postEntries];
+  return [...pages, ...toolEntries, ...divisionEntries, ...movementEntries, ...partnerEntries, ...postEntries];
 }

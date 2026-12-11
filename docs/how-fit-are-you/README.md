@@ -1,7 +1,7 @@
 # "How Fit Are You?": start here
 
 **Live at:** https://www.shredstack.net/tools/fitness-test · **Owner:** ShredStack LLC
-**Last reviewed:** 2026-12-11 (accounts built; see [decisions.md](decisions.md) D-001 to D-122)
+**Last reviewed:** 2026-12-11 (movement pages built; see [decisions.md](decisions.md) D-001 to D-134)
 
 A free tool that tells an athlete how fit they are across CrossFit's ten general physical skills and three energy systems. It compares them with real populations and shows how ready they are for the RX standard on each gymnastics movement. It works from whatever evidence the athlete has: a CrossFit "How Fit Are You?" test week, their training history imported from PushPress, numbers they type in, or a short adaptive questionnaire. Every path ends on the same results page.
 
@@ -20,7 +20,7 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | Phase | What | Status |
 |---|---|---|
 | v1 | Test-week scorer: the 5 tests, original points, community percentiles | **Built**, live |
-| 1 | Movement library data: 20 movements, tables, published bundle and schemas, sync tool for the MCP | **Built** (2026.12). The browsable pages (Phase C) aren't built yet |
+| 1 | Movement library data: 20 movements, tables, published bundle and schemas, sync tool for the MCP | **Built** (2026.12) |
 | 3 | Profile import (upload + MCP claim link), review screen, Half 1 scorer, opt-in community points | **Built**. MCP link mode isn't built on the MCP side yet |
 | 2a | Reference data: 4 versioned percentile tables, lookup, "Data sources & licenses" | **Built** (2026.12) |
 | 2b | Population layer: percentiles, domain radar, overall range, most room to grow | **Built** (model `2.0.0-alpha.2`; D-062 to D-066 approved as built). Plan: [plans/phase-2b-population-layer.md](plans/phase-2b-population-layer.md) (Done) |
@@ -29,6 +29,7 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | Q | Questionnaire path ("Answer a few questions", `/tools/fitness-test/questions`): item bank, adaptive engine, flow, summary, resume, gap-filling after an import, landing question | **Built** (core, deep dives, gap-filling). Micro-tests, health markers and the rest are on the plan's Later list. Proposed: D-090 to D-099. Plan: [plans/questionnaire.md](plans/questionnaire.md) (Done) |
 | C2 | Community percentiles: a nightly table from saved, consented, logged data in the reference format (source `shredstack-community`), served whole by `/api/fitness-profile/community`, the **Community (n)** badge | **Built** (model `2.0.0-alpha.4`; migration `0026`, dev branch only so far). Shows nothing until real buckets reach `EARLY_MIN_N`. Consent card and policy page still **drafts**. Proposed: D-100 to D-109. Plan: [plans/community-percentiles.md](plans/community-percentiles.md) (Done) |
 | A | Accounts: link the anonymous athlete to a ShredStack email account (existing magic-link sign-in) after a separate link card; restore on any device; unlink; the questionnaire's "save to my account" | **Built** (migration `0027`, additive, dev branch only so far). The link card, consent card and policy page are **drafts**. Proposed: D-110 to D-122. Plan: [plans/accounts.md](plans/accounts.md) (Done) |
+| C | Movement pages: `/tools/crossfit-movements` (index with search and a category filter) and one static page per movement (RX standard, interactive ladder, prerequisites, drills, sources), "You are here" from this browser's own profile | **Built** (no database, no library change). Open frequency and prevalence say "not yet". Proposed: D-123 to D-134. Plan: [plans/movement-pages.md](plans/movement-pages.md) (Done) |
 | 4 | Open catalog, gymnastics prevalence, Games profile, Open readiness | Planned ([roadmap.md](roadmap.md)) |
 | 5 | Health markers card, estimated VO2max | Planned ([roadmap.md](roadmap.md)) |
 
@@ -69,9 +70,10 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | Manual entry UI | `src/components/tools/fitness-test/manual/ManualEntry.tsx` |
 | Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` (immutable) |
 | Movement library | data `src/data/movement-library/`, code `src/lib/movement-library/`, output `public/data/movement-library/`, MCP sync `tools/sync/` |
+| Movement pages (C) | page data and copy `src/lib/movement-pages/` (`view.ts`, `copy.ts`, `current-step.ts`, `bundle.ts`, `sitemap.ts`); components `src/components/tools/movements/` (`MovementLadder.tsx`, `LadderWithProfile.tsx`, `local-step.ts`, `MovementIndex.tsx`, `MovementPage.tsx`); routes `src/app/tools/crossfit-movements/` (index, `[slug]`, both `og/`); registry entry `crossfit-movements` in `src/data/tools.ts` |
 | Reference data | code `src/lib/reference-data/`, registry `src/data/reference-data/sources.ts`, tables `public/data/reference/`, build `scripts/reference-data/` |
 | Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`, `fitness_community_snapshots`); migrations `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables), `drizzle/0026_add-fitness-community-snapshots.sql` (additive), `drizzle/0027_add-fitness-athlete-links.sql` (accounts, additive) |
-| Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`; `population-community.test.ts`; accounts: `account-link.test.ts`, `account-handlers.test.ts` with the email and community leak tests), `tests/community/` (aggregation, build, endpoint, leak), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`; fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
+| Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`; `population-community.test.ts`; accounts: `account-link.test.ts`, `account-handlers.test.ts` with the email and community leak tests), `tests/community/` (aggregation, build, endpoint, leak), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`, `tests/movement-pages/` (page data, ladder render, every slug has a page, steps and source URLs from the library, the word list); fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
 
 ## Glossary
 
@@ -102,4 +104,5 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 - **Account:** the site's existing magic-link sign-in (`crossfit_users`, the only place an email is kept).
 - **Link / link card:** the athlete's saved profile tied to one account (`fitness_athletes.user_id`), after a yes on the separate link card (`LINK_CONSENT_VERSION`). One athlete per account; nothing merges (D-110).
 - **Restore:** a signed-in browser getting the linked profile back: id, About you and the typed-in answers (D-119).
+- **You are here:** the mark on a movement page's ladder for the step this browser's own profile is on (D-127). Read on the device, never sent.
 - **`was_linked`:** a local mark that this id has been linked or restored, so other devices only update it and never re-create a deleted profile (D-115).

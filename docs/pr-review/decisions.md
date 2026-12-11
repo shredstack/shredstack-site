@@ -1,6 +1,6 @@
 # PR review: decisions
 
-Numbered decision log for the automated Claude PR review. Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](../README.md#rules).
+Numbered decision log for the automated PR review. Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](../README.md#rules).
 
 All entries below were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md) and are waiting for Sarah.
 
@@ -59,19 +59,35 @@ All entries below were proposed on 2026-12-11 with the plan [converging-tiered-r
 
 ## D-009: The review code has its own pinned package
 
-- **Status:** Proposed
+- **Status:** Superseded by D-012
 - **Decision:** The review scripts live in `.github/pr-review/` with their own `package.json` and lockfile, pinning a current `@anthropic-ai/sdk`.
 - **Why:** The app pins `@anthropic-ai/sdk` `^0.32.0`, which predates structured outputs (`output_config`) and adaptive thinking. Upgrading the app's SDK would touch `src/lib/crossfit-analysis.ts`, `src/lib/crossfit-insights.ts` and the insights chat route, which is a separate change. A small separate package also installs faster in CI.
 
 ## D-010: A dedicated, spend-limited API key
 
-- **Status:** Proposed
+- **Status:** Superseded by D-012
 - **Decision:** The workflow uses an API key from its own Anthropic Console workspace with a monthly spend limit (suggested $30).
 - **Why:** The only cost guard that holds even if the code has a bug. It also separates review spend from the app's own Claude usage.
 
 ## D-011: Sonnet 5.5 for the thorough tier
 
-- **Status:** Decided (Sarah, 2026-12-11). Supersedes D-003.
+- **Status:** Superseded by D-012 (was Decided by Sarah, 2026-12-11; supersedes D-003).
 - **Decision:** Light tier uses `claude-haiku-5-5` at effort `low`. Thorough tier uses `claude-sonnet-5-5` for all three lenses and the refute pass, starting at effort `medium` and tuned in Phase 2. The model id stays one constant per lens, so moving a lens to `claude-opus-5-5` later is a one-line change.
 - **Why:** About half the cost of Opus 5.5 at the current PR rate (estimated $4–8 a month instead of $8–15), and likely as fast or faster, which helps the 3-minute target. Revisit a lens only if Phase 2 shows it missing real issues.
 - **Applies to:** [the plan's cost table](plans/converging-tiered-review.md#models-cost-and-latency).
+
+## D-012: OpenAI as the review provider, `gpt-6.2-sol` for thorough
+
+- **Status:** Decided (Sarah, 2026-12-11). Supersedes D-009, D-010 and D-011.
+- **Decision:** The new reviewer calls OpenAI's Responses API, not Anthropic's.
+  - **Light tier:** `gpt-6-luna` at reasoning effort `low`.
+  - **Thorough tier:** `gpt-6.2-sol`, OpenAI's counterpart to Claude Sonnet, for all three lenses and the refute pass. Starts at effort `medium`, tuned in Phase 2.
+  - **Model ids:** each lens's id is one constant.
+  - **Code:** the review code stays in its own package in `.github/pr-review/` (from D-009). It pins the `openai` SDK at the same major version as the app and follows the response handling in `src/lib/blog/ai.ts`.
+  - **API key:** the workflow uses a dedicated key from its own OpenAI project with a monthly budget (suggested $30), stored as the `OPENAI_API_KEY` repo secret. If the project budget turns out to only alert, the hard ceiling is prepaid credit with auto-recharge off (from D-010).
+- **Why:**
+  - Sarah chose OpenAI for this tool.
+  - `gpt-6.2-sol` and `gpt-6-luna` cost the same per token as Sonnet 5.5 and Haiku 5.5 did, per [OpenAI's pricing page](https://developers.openai.com/api/docs/pricing) read 2026-12-11, so the plan's estimate of about $4–8 a month is unchanged.
+  - The app already uses the `openai` SDK (`^7`) with Structured Outputs. That removes D-009's reason for a separate package, an SDK too old for structured outputs. The separate package stays for a faster CI install.
+- **Watch:** OpenAI retires models on a schedule (the GPT-5 family shut down on 2026-12-11). When a run fails with a model error, check the [deprecations page](https://developers.openai.com/api/docs/deprecations).
+- **Applies to:** the plan's [cost table](plans/converging-tiered-review.md#models-cost-and-latency), [Failure behaviour](plans/converging-tiered-review.md#failure-behaviour) and [Files](plans/converging-tiered-review.md#files).

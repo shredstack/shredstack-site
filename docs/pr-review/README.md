@@ -1,13 +1,13 @@
-# Automated Claude PR review
+# Automated PR review
 
-Every non-draft pull request gets an automated Claude review posted as a PR comment. It's advisory: it isn't a required check.
+Every non-draft pull request gets an automated AI review posted as a PR comment. It's advisory: it isn't a required check.
 
 ## Status
 
 | Piece | Status |
 |---|---|
-| One-shot reviewer (below) | **Built**, runs today |
-| Converging, tiered reviewer | **Proposed**: [plans/converging-tiered-review.md](plans/converging-tiered-review.md), decisions D-001 to D-011 in [decisions.md](decisions.md) (D-011, Sonnet 5.5 for thorough reviews, is decided) |
+| One-shot Claude reviewer (below) | **Built**, runs today |
+| Converging, tiered reviewer on OpenAI | **Proposed**: [plans/converging-tiered-review.md](plans/converging-tiered-review.md), decisions in [decisions.md](decisions.md). D-012 is decided: OpenAI, with `gpt-6.2-sol` for thorough reviews and `gpt-6-luna` for light ones. D-001 to D-008 are still open. |
 
 ## What runs today
 
