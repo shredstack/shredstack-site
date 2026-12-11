@@ -4,6 +4,8 @@
  *
  *   npx tsx scripts/fitness-profile-golden.ts --half1        # Half 1 (only for a deliberate Half 1 change)
  *   npx tsx scripts/fitness-profile-golden.ts --population   # population layer, fixtures A and B
+ *   npx tsx scripts/fitness-profile-golden.ts --community-fixture  # the synthetic community table (made-up athletes)
+ *   npx tsx scripts/fitness-profile-golden.ts --community    # population layer with that table (D-106)
  *
  * Reference tables are read from public/data/reference (never fetched).
  */
@@ -14,7 +16,11 @@ import { PUBLIC_DIR } from "@/lib/reference-data/config";
 import { TableSchema } from "@/lib/reference-data/format";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import { score } from "@/lib/fitness-profile/score";
-import { GOLDEN_AS_OF, GOLDEN_ATHLETES, GOLDEN_DIR, HALF1_FIXTURES, half1Path, POPULATION_ATHLETES, POPULATION_FIXTURES, populationPath, readFixtureProfile } from "../tests/fitness-profile/golden";
+import { serializeTable } from "@/lib/reference-data/format";
+import { COMMUNITY_TABLE_ID } from "@/lib/fitness-profile/community/config";
+import { parseCommunityTable } from "@/lib/fitness-profile/community/format";
+import { communityFixtureTable, COMMUNITY_FIXTURE_PATH } from "../tests/community/fixture";
+import { communityPath, GOLDEN_AS_OF, GOLDEN_ATHLETES, GOLDEN_DIR, HALF1_FIXTURES, half1Path, POPULATION_ATHLETES, POPULATION_FIXTURES, populationPath, readFixtureProfile } from "../tests/fitness-profile/golden";
 
 const args = new Set(process.argv.slice(2));
 const lib = bundledLibrary();
@@ -34,7 +40,12 @@ if (args.has("--half1")) {
   }
 }
 
-if (args.has("--population")) {
+if (args.has("--community-fixture")) {
+  writeFileSync(COMMUNITY_FIXTURE_PATH, serializeTable(communityFixtureTable()));
+  console.log(`wrote ${COMMUNITY_FIXTURE_PATH}`);
+}
+
+if (args.has("--population") || args.has("--community")) {
   const tables: ReferenceTables = {};
   for (const t of BUNDLED_MANIFEST.tables) {
     if (BUNDLED_MANIFEST.latest[t.table_id] !== t.version) continue;
@@ -44,7 +55,20 @@ if (args.has("--population")) {
     const profile = readFixtureProfile(fixture);
     const out: Record<string, unknown> = {};
     for (const [key, athlete] of Object.entries(POPULATION_ATHLETES)) out[key] = scoreProfile(profile, {}, athlete, lib, GOLDEN_AS_OF, tables).population;
-    writeFileSync(populationPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: BUNDLED_MANIFEST.latest, results: out }, null, 2)}\n`);
-    console.log(`wrote ${populationPath(fixture)}`);
+    if (args.has("--population")) {
+      writeFileSync(populationPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: BUNDLED_MANIFEST.latest, results: out }, null, 2)}\n`);
+      console.log(`wrote ${populationPath(fixture)}`);
+    }
+  }
+  if (args.has("--community")) {
+    const community = parseCommunityTable(JSON.parse(readFileSync(COMMUNITY_FIXTURE_PATH, "utf8")));
+    const withCommunity: ReferenceTables = { ...tables, [COMMUNITY_TABLE_ID]: { status: "ok", table: community } };
+    for (const fixture of POPULATION_FIXTURES) {
+      const profile = readFixtureProfile(fixture);
+      const out: Record<string, unknown> = {};
+      for (const [key, athlete] of Object.entries(POPULATION_ATHLETES)) out[key] = scoreProfile(profile, {}, athlete, lib, GOLDEN_AS_OF, withCommunity).population;
+      writeFileSync(communityPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: { ...BUNDLED_MANIFEST.latest, [COMMUNITY_TABLE_ID]: community.version }, results: out }, null, 2)}\n`);
+      console.log(`wrote ${communityPath(fixture)}`);
+    }
   }
 }

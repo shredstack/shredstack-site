@@ -582,7 +582,30 @@ export const fitnessAthleteEvidence = pgTable('fitness_athlete_evidence', {
   index('fitness_athlete_evidence_source_idx').on(table.sourceId),
 ]);
 
+// ============================================================
+// "HOW FIT ARE YOU?": COMMUNITY PERCENTILES (D-100 to D-109)
+// ============================================================
+// docs/how-fit-are-you/plans/community-percentiles.md. One row per nightly build of the community table
+// (src/lib/fitness-profile/community/). `body` is the published table: aggregates only, never an athlete id,
+// name, free text or date other than the build date. NULL means the build had nothing publishable, so nothing
+// is served. Only the newest row is served; the newest COMMUNITY_KEEP_SNAPSHOTS are kept for rollback (D-104).
+
+export const fitnessCommunitySnapshots = pgTable('fitness_community_snapshots', {
+  id: serial('id').primaryKey(),
+  tableId: varchar('table_id', { length: 64 }).notNull(), // COMMUNITY_TABLE_ID
+  version: varchar('version', { length: 20 }).notNull(), // 'YYYY.MM.N'
+  built: date('built').notNull(), // the build's own date
+  athletes: integer('athletes').notNull(), // how many athletes had a counted value (a count, never ids)
+  rows: integer('rows').notNull(), // table rows published (0 for an empty build)
+  sha256: varchar('sha256', { length: 64 }), // of body
+  body: text('body'), // the serialized table, or NULL
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex('fitness_community_snapshots_table_version_idx').on(table.tableId, table.version),
+]);
+
 // Type exports for use in application code
+export type FitnessCommunitySnapshot = typeof fitnessCommunitySnapshots.$inferSelect;
 export type FitnessAthlete = typeof fitnessAthletes.$inferSelect;
 export type FitnessAthleteSource = typeof fitnessAthleteSources.$inferSelect;
 export type FitnessAthleteEvidence = typeof fitnessAthleteEvidence.$inferSelect;

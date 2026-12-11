@@ -35,6 +35,8 @@ import {
 import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 import { DataSources } from "@/components/tools/fitness-test/DataSources";
 import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
+import { COMMUNITY_KEEP_SNAPSHOTS, COMMUNITY_WINDOW_MONTHS } from "@/lib/fitness-profile/community/config";
+import { COMMUNITY_SOURCE } from "@/data/reference-data/sources";
 
 const tool = getTool("fitness-test")!;
 const PATH = `${toolPath(tool)}/methodology`;
@@ -357,13 +359,51 @@ export default function MethodologyPage() {
           <SectionHeading id="population-model">How an imported profile compares you with other athletes</SectionHeading>
           <PopulationModel />
 
+          <SectionHeading id="community-profile">Community percentiles for your profile</SectionHeading>
+          <p className="text-surface-300">
+            Where no published dataset exists (rowing, ski and bike, the mile, most lifts beyond the squat, deadlift, bench, snatch and clean and jerk, and most named benchmarks), your
+            result is compared with <strong className="text-white">ShredStack athletes</strong> instead, marked <em>Community · n = …</em>. Where a published dataset exists, the community
+            percentile is a context line under it and doesn&apos;t change your scores.
+          </p>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-surface-300">
+            <li>
+              <strong className="text-white">Who counts:</strong> athletes who said yes to saving on the current version of the question, with their sex given, and never anyone under
+              13. Only results from imported training logs count; numbers typed in or answered in the questions don&apos;t, and neither do test-week results (they have their own
+              percentiles above).
+            </li>
+            <li>
+              <strong className="text-white">One result per person:</strong> their best from the last {COMMUNITY_WINDOW_MONTHS} months. Lifts use an estimated 1-rep max from a made,
+              max-effort set of 5 reps or fewer (the Olympic lifts use singles only); benchmarks count when Rx, as written and done as a single effort.
+            </li>
+            <li>
+              <strong className="text-white">Groups:</strong> sex and age group, plus bodyweight for lifts, with the same rules as the published tables: an age group, a merged age group
+              or a bodyweight band needs {MIN_N} people. With {EARLY_MIN_N} to {MIN_N - 1} people of your sex (all ages together) you get an <em>early read</em>: shown with its n, it
+              can move a lot, and it doesn&apos;t count toward your profile. Fewer than {EARLY_MIN_N}: nothing is shown. Only the middle of a small group is published, so no stored
+              value has fewer than 5 people beyond it.
+            </li>
+            <li>
+              <strong className="text-white">How it counts:</strong> a full community percentile feeds your areas like a published one, at {Math.round(COMMUNITY_SOURCE.quality_weight * 100)}%
+              of the weight, because the group is small and self-selected.
+            </li>
+            <li>
+              <strong className="text-white">Privacy:</strong> the table is rebuilt every night and holds only group percentiles: no ids, names, notes or dates. Your browser
+              downloads the whole table and looks you up on your device, so nothing about you is sent to get it. If you delete your data, or it expires, you&apos;re left out of the
+              next night&apos;s table. The {COMMUNITY_KEEP_SNAPSHOTS - 1} tables before the newest are kept, as group percentiles only, in case one has to be rolled back; only the
+              newest is ever shown.
+            </li>
+          </ul>
+
           <SectionHeading id="data-sources">Data sources &amp; licenses</SectionHeading>
           <p className="mb-4 text-surface-300">
             Population comparisons for profiles imported from your training history use these published datasets (see{" "}
             <a href="#population-model" className="text-accent-400 underline hover:text-accent-300">
               how
             </a>
-            ). The test-week scorer above uses community data instead. Only aggregate tables are kept: percentiles per group, never anyone&apos;s individual result, and only for
+            ). The test-week scorer above uses community data instead, and so do results with no dataset here (
+            <a href="#community-profile" className="text-accent-400 underline hover:text-accent-300">
+              community percentiles
+            </a>
+            ). Only aggregate tables are kept: percentiles per group, never anyone&apos;s individual result, and only for
             groups of at least {MIN_N} people. Your browser downloads only the tables your results need. This list and its build dates are generated from the data files themselves.
           </p>
           <DataSources />
@@ -399,8 +439,12 @@ export default function MethodologyPage() {
               <strong className="text-white">An import is saved only with a yes.</strong> What&apos;s kept is what the file says you did, after your review answers: each
               lift set, benchmark and Open score, and each movement result you counted (its scaling step or load, division and confidence), with the month only. Never your notes,
               workout descriptions, exact dates, workout ids, pain notes or the file itself. Anything you left out on the review screen isn&apos;t saved. Deleting the imported
-              profile deletes its saved copy too. Saved data isn&apos;t used for percentiles yet: community percentiles start once enough people have saved. The comparisons on
-              your results come from the published datasets below, downloaded to your browser; nothing about you is sent to get them.
+              profile deletes its saved copy too. Saved imports feed the nightly{" "}
+              <a href="#community-profile" className="text-accent-400 underline hover:text-accent-300">
+                community percentiles
+              </a>{" "}
+              (group percentiles only). The comparisons on your results come from the published datasets below and that community table, downloaded whole to your browser; nothing
+              about you is sent to get them.
             </li>
             <li>
               <strong className="text-white">Numbers you type in</strong> (lifts, benchmarks, movement levels) are labelled &ldquo;You told us&rdquo; and count a little less

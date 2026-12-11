@@ -5,6 +5,7 @@
  */
 import { DOMAINS } from "@/lib/fitness-test/config";
 import { KAGGLE, MANGINE, OPL, VICKERS } from "@/lib/reference-data/config";
+import { COMMUNITY_METRICS, COMMUNITY_TABLE_ID } from "../community/config";
 import type { Level } from "@/lib/reference-data/lookup";
 import type { MovementTier } from "../score/types";
 
@@ -34,8 +35,8 @@ export type MetricClass = "lift" | "benchmark" | "run";
 
 export interface MetricDef {
   class: MetricClass;
-  /** The table whose percentile counts (D-047). */
-  primary: TableId;
+  /** The table whose percentile counts (D-047); the community table for COMMUNITY_WEIGHTS metrics (D-106). */
+  primary: TableId | typeof COMMUNITY_TABLE_ID;
   /** Used only when the primary table fails to load (D-047: Mangine is a fallback, never a second feed). */
   fallback?: TableId;
   /** Shown alongside as "Among …: …", never in a domain (D-047). */
@@ -61,6 +62,67 @@ export const METRIC_MAP: Record<string, MetricDef> = {
   "run-400m": { class: "run", primary: TABLE.crossfit, weights: { cardio: 0.4, stamina: 0.3, power: 0.3, glycolytic: 1 } },
   "run-5k": { class: "run", primary: TABLE.crossfit, context: [TABLE.runners], weights: { cardio: 1, oxidative: 1 } },
 };
+
+// ── Community percentiles (D-106) ───────────────────────────────────────────────────────────
+
+/**
+ * Domain weights for the metrics whose only population data is ShredStack's own community table (no
+ * reference table, so they aren't in METRIC_MAP). ShredStack judgment by analogy with D-042: a squat or press
+ * is strength, an Olympic variant weighs like its full lift, a short piece is glycolytic, a long one oxidative,
+ * and monostructural pieces follow the runs. Kept out of METRIC_MAP on purpose: the overall range's
+ * suggestions and the questionnaire's engine still use only reference-backed metrics, and with no community
+ * table these metrics have no population data, exactly as before.
+ */
+export const COMMUNITY_WEIGHTS: Record<string, Partial<Record<DomainKey, number>>> = {
+  // Lifts
+  "front-squat": { strength: 1, phosphagen: 1 },
+  "overhead-squat": { strength: 0.6, coordination: 0.4, phosphagen: 1 },
+  "strict-press": { strength: 1, phosphagen: 1 },
+  "push-press": { strength: 0.6, power: 0.4, phosphagen: 1 },
+  thruster: { strength: 0.5, power: 0.5, phosphagen: 1 },
+  "push-jerk": { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
+  "split-jerk": { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
+  clean: { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
+  "squat-clean": { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
+  "power-clean": { power: 0.7, coordination: 0.2, strength: 0.1, phosphagen: 1 },
+  "hang-clean": { power: 0.7, coordination: 0.2, strength: 0.1, phosphagen: 1 },
+  "hang-power-clean": { power: 0.7, coordination: 0.2, strength: 0.1, phosphagen: 1 },
+  "power-snatch": { power: 0.5, coordination: 0.4, strength: 0.1, phosphagen: 1 },
+  "hang-snatch": { power: 0.5, coordination: 0.4, strength: 0.1, phosphagen: 1 },
+  "hang-power-snatch": { power: 0.5, coordination: 0.4, strength: 0.1, phosphagen: 1 },
+  // Named benchmarks
+  isabel: { power: 0.4, stamina: 0.4, coordination: 0.2, glycolytic: 1 },
+  diane: { stamina: 0.4, strength: 0.2, power: 0.2, coordination: 0.2, glycolytic: 1 },
+  elizabeth: { stamina: 0.4, power: 0.3, coordination: 0.3, glycolytic: 1 },
+  annie: { coordination: 0.4, stamina: 0.3, cardio: 0.3, glycolytic: 1 },
+  karen: { stamina: 0.5, cardio: 0.3, power: 0.2, glycolytic: 1 },
+  jackie: { cardio: 0.4, stamina: 0.4, power: 0.2, glycolytic: 0.5, oxidative: 0.5 },
+  nancy: { cardio: 0.5, stamina: 0.3, coordination: 0.2, glycolytic: 0.4, oxidative: 0.6 },
+  kelly: { cardio: 0.5, stamina: 0.5, oxidative: 1 },
+  cindy: { stamina: 0.5, cardio: 0.5, oxidative: 1 },
+  mary: { stamina: 0.5, coordination: 0.3, gymnastics: 0.2, oxidative: 1 },
+  murph: { stamina: 0.5, cardio: 0.5, oxidative: 1 },
+  dt: { stamina: 0.4, power: 0.3, strength: 0.3, glycolytic: 1 },
+  // Monostructural (the runs' weights: short ≈ 400 m, long ≈ 5 km)
+  "run-1-mile": { cardio: 0.7, stamina: 0.3, glycolytic: 0.3, oxidative: 0.7 },
+  "row-500m": { power: 0.4, cardio: 0.3, stamina: 0.3, glycolytic: 1 },
+  "row-1000m": { cardio: 0.6, stamina: 0.4, glycolytic: 0.5, oxidative: 0.5 },
+  "row-2000m": { cardio: 1, oxidative: 1 },
+  "row-5000m": { cardio: 1, oxidative: 1 },
+  "ski-500m": { power: 0.4, cardio: 0.3, stamina: 0.3, glycolytic: 1 },
+  "ski-1000m": { cardio: 0.6, stamina: 0.4, glycolytic: 0.5, oxidative: 0.5 },
+  "ski-2000m": { cardio: 1, oxidative: 1 },
+  "bike-max-cal-1min": { power: 0.6, stamina: 0.4, glycolytic: 1 },
+  "bike-50-cal": { power: 0.4, stamina: 0.3, cardio: 0.3, glycolytic: 1 },
+};
+
+/** The metric definition when the community table is a metric's primary source (D-106), or undefined. */
+export function communityPrimaryDef(slug: string): MetricDef | undefined {
+  const weights = COMMUNITY_WEIGHTS[slug];
+  const m = COMMUNITY_METRICS[slug];
+  if (!weights || !m || METRIC_MAP[slug]) return undefined;
+  return { class: m.class, primary: COMMUNITY_TABLE_ID, ...(m.singlesOnly ? { singlesOnly: true } : {}), weights };
+}
 
 /**
  * Gymnastics (D-043): the library's Movement.domains mapped onto the radar. Coordination and accuracy share

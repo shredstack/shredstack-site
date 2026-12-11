@@ -565,6 +565,10 @@ tools.push(
         a: "Yes. Answer about 15 quick questions at shredstack.net/tools/fitness-test/questions: a few lifts, a run, and where you are on some gymnastics movements. Each next question is the one that sharpens your profile most, \"I don't know\" and \"Never tried\" are always fine (they simply aren't counted), and answers you give yourself count a little less than logged results. Prefer to type everything at once? Use \"Enter your numbers\" instead.",
       },
       {
+        q: "Who am I compared with for rowing, front squats and other results with no published dataset?",
+        a: "With ShredStack athletes: people who said yes to saving and imported their logged training (numbers typed in don't count toward these). A percentile marked Community appears once at least 10 athletes of your sex have a result. Below 30 it's an early read, which can move a lot and doesn't count toward your profile yet. The table is rebuilt every night and holds group percentiles only, never anyone's id or individual result; your browser downloads it whole and looks you up on your device. Until enough people have saved, those results say there's no population data yet.",
+      },
+      {
         q: "When should I retest?",
         a: "CrossFit's reprint suggests spending three to six months practicing a weakness. The scorer suggests a retest date in that window and can add it to your calendar.",
       },

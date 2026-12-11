@@ -19,7 +19,7 @@ The population layer (Phase 2b) uses them: [scoring-model.md](scoring-model.md#p
 | Mangine et al. 2018 (`mangine-2018`) | CrossFit Games athletes (2017 profiles) | 1.0 | fran, grace, helen (recomputed, D-033), filthy-fifty, fight-gone-bad; age groups u18 / 18–34 / 35+ only | CC BY 4.0 |
 | Vickers & Vertosick 2016 (`vickers-vertosick-2016`) | Recreational runners who race | 0.7 | run-5k | Data CC0 (article CC BY 4.0) |
 
-Licence quotes, URLs, versions and the date terms were checked are in the registry rows. The methodology page's "Data sources & licenses" section is generated from the registry joined with the manifest.
+Licence quotes, URLs, versions and the date terms were checked are in the registry rows. ShredStack's own community table is the fifth source; it's built from saved data, not files ([below](#the-community-source-shredstack-community)). The methodology page's "Data sources & licenses" section is generated from the registry joined with the manifest.
 
 ### Built tables
 
@@ -50,7 +50,7 @@ Excluded sources aren't listed on the site (D-037).
 - **Powerlifters are 20–36% stronger** than CrossFitters at the same age ([research.md](research.md) §1). Their values are meet singles after a peak, with judged depth and a paused bench.
 - **Mangine's deciles are normal-curve values:** mean ± z·SD, which gets the tails of skewed times wrong. Table 2's Helen rows are misaligned in the paper, so Helen is recomputed from the text. The printed 80th and 20th percentiles sit about 0.05 SD nearer the mean than exact normal quantiles.
 - **Vickers' runners** are self-selected race-goers, faster than the general population. Women 50+ are served by a `35+` row.
-- **No reference source** covers rowing, ski or bike; 15 of the 20 library lifts; 12 named benchmarks; or the mile ([roadmap.md](roadmap.md#what-the-tool-still-cant-show)).
+- **No reference source** covers rowing, ski or bike; 15 of the 20 library lifts; 12 named benchmarks; or the mile ([roadmap.md](roadmap.md#what-the-tool-still-cant-show)). The community table fills these once enough athletes have saved ([below](#the-community-source-shredstack-community)).
 
 ## Table format
 
@@ -111,6 +111,21 @@ Constants are in `src/lib/reference-data/config.ts`. `MIN_N` and the age groups 
 - `tablesNeeded(metrics, failed)`: each metric's primary and context tables from `METRIC_MAP` (`src/lib/fitness-profile/population/config.ts`). The ~485 KB powerlifting table is needed only for a squat, deadlift or bench; Mangine only after the CrossFit table failed to load.
 - `loadReferenceTable(id)`: fetches the bundled manifest's latest version of that table from `/data/reference/<path>` once per page, validates it with `TableSchema`, and checks its id and version against the manifest. A failure isn't cached, so Retry fetches again. This is the population layer's only network call.
 - **Cache header** (`next.config.ts`): `/data/reference/:source/:file` is served `Cache-Control: public, max-age=31536000, immutable`, which is safe because a published version never changes (D-039). `manifest.json` isn't matched by that rule; the page uses the manifest bundled at build time anyway.
+
+## The community source (`shredstack-community`)
+
+**Built** (D-100 to D-109; plan [plans/community-percentiles.md](plans/community-percentiles.md), Done). ShredStack's own athletes, in this same table format, built nightly from saved data instead of raw files.
+
+- **Code:** `src/lib/fitness-profile/community/` (`config.ts` constants and `COMMUNITY_METRICS`, `aggregate.ts`, `format.ts` with `CommunityTableSchema` and `communityTableProblems`, `build.ts`, `handler.ts`, `client.ts`); Postgres side `src/lib/fitness-profile/community-store.ts`; registry row `COMMUNITY_SOURCE` in `src/data/reference-data/sources.ts` (found by `referenceSource()`, kept out of `REFERENCE_SOURCES`, whose rows are tables built from files).
+- **One table,** `community-profiles`, covering every library lift and every benchmark except the test week's (`COMMUNITY_METRICS`). Versions are `YYYY.MM.N`; `built` is the build date, the only date in it. `raw` is empty; `filters` records the rules below.
+- **Who and what counts:** athletes whose `consent_version` is in `COMMUNITY_CONSENT_VERSIONS` (the current card), with a sex, never under 13 (D-100); `logged` evidence in an `import` source, lift sets and benchmarks only (D-101).
+- **One value per person per bucket:** their best in the last `COMMUNITY_WINDOW_MONTHS` months. Lifts: the e1RM of a made, max-effort set of at most `COMMUNITY_E1RM_MAX_REPS` reps; Olympic lifts (cleans, snatches, jerks) singles only. Benchmarks: Rx, as written, single effort; rounds + reps become total reps from the library's reps per round; calories are a count (unit `reps`) (D-102).
+- **Buckets** are the ones above, built by the same `buildEmpiricalRows` (with per-call metric definitions). Every age, merged and bodyweight row needs `MIN_N`. Only a metric's all-ages row may be an **early read** (`EARLY_MIN_N` to `MIN_N` − 1). The tail rule applies, and a row with fewer than two storable points isn't written, so in practice early reads start at n = 12 (D-103). `communityTableProblems` re-checks all of this before a table is stored and again in the browser.
+- **Built** nightly by the daily cron, after retention (D-104); stored as snapshots in `fitness_community_snapshots` (migration `0026`); the newest `COMMUNITY_KEEP_SNAPSHOTS` kept, only the newest served. A build with nothing publishable stores an empty snapshot, so nothing older is served.
+- **Served** by `GET /api/fitness-profile/community`: no parameters, the whole table, `COMMUNITY_CACHE_CONTROL` with an ETag, 404 when there's no table yet (D-105). `loadCommunityTable` fetches it once per page with no cookies and no referrer; `useReferenceTables` asks for it only when a result would use it (`communityNeeded`).
+- **Quality weight** 0.7 in the registry (ShredStack judgment, D-106). How the population layer uses it: [scoring-model.md](scoring-model.md#community-percentiles).
+- **Run it by hand on dev:** `npx dotenv -e .env.local -- npx tsx scripts/fitness-profile-community-build.ts --dev` (prints the counts line only). Production builds only in the cron.
+- **Tests:** `tests/community/` (`aggregate`, `build`, `endpoint`; synthetic rows, in-memory stores, a fake clock) and the leak test there. The synthetic table the goldens use is `tests/fixtures/community/community-synthetic.json`, made by the aggregator from made-up athletes (`tests/community/fixture.ts`).
 
 ## Cleaning
 

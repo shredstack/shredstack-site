@@ -9,7 +9,7 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 | `/tools/fitness-test` | Landing: the path chooser (import, questions, manual entry) above the v1 test-week scorer | Built |
 | `/tools/fitness-test/import` | Upload a profile file (drag and drop `.json`) → review → results | Built |
 | `/tools/fitness-test/import/[token]` | Claim a profile the MCP sent ("Load my profile") → review → results. `noindex`, no referrer, `no-store` | Built |
-| `/tools/fitness-test/methodology` | Methodology, privacy, how imported profiles are compared (`#population-model`), "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built |
+| `/tools/fitness-test/methodology` | Methodology, privacy, how imported profiles are compared (`#population-model`), community percentiles (`#community-profile`), "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built |
 | `/tools/fitness-test/og` | Social image | Built |
 | `/tools/fitness-test/manual` | Enter or edit your numbers; `?view=results` shows the results. `noindex`, no referrer | Built (2c, D-058) |
 | `/health-data-privacy` | Consumer Health Data Privacy Policy (**draft**, pending legal review), linked from the site footer | Built (2c) |
@@ -111,7 +111,7 @@ Sections, in order:
    - two radars (skills, energy systems): low-confidence areas are hollow points, areas with no data are gaps, flexibility and speed are "not measured" (D-060);
    - a table alternative: each area's percentile, likely range and confidence, then a full-width "What fed this" line (every result with its percentile and share of the evidence).
 2. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
-3. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski and bike say "No population data for rowing, ski or bike yet". Interval pieces are history only.
+3. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski, bike and the mile get a community percentile once the community table has their bucket; until then they say "No population data for rowing, ski or bike yet". Interval pieces are history only.
 4. **Gymnastics & skills:** as before, plus the tier's model-estimate band.
 5. **Loads in workouts.**
 6. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
@@ -127,13 +127,14 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 | Badge | Meaning | Links to |
 |---|---|---|
 | Reference · n = … | a reference-table percentile; the "compared with" line under it names the population | `/tools/fitness-test/methodology#source-<source_id>` |
-| Community · n = … | ShredStack's own data (later) | `#community` |
+| Community · n = … | ShredStack's own data (D-106): primary where no reference exists, a context line under a reference result. "Community · early read · n = …" for 10–29 people (shown with a note, never in a domain) | `#community-profile` |
 | Model estimate | gymnastics bands, e1RM, domain scores, overall range | `#population-model` |
 | Your history | anything from the athlete's own data | none |
 | You told us | a self-reported entry (manual entry or the questionnaire) | the movement's picker, for a level |
 
 **Loading.**
 
+- The community table (one small table) is fetched once, only when a result would use it; a 404 (no table yet) changes nothing on the page. The profile caveat adds one line when a Community result shows.
 - Reference tables are fetched only when a result needs them ([reference-data.md](reference-data.md#loading-in-the-browser)). The ~485 KB powerlifting table loads only for a squat, deadlift or bench.
 - Half 1 content renders immediately, with "Loading comparison data…" placeholders. No area, overall or "most room to grow" is shown until every needed table has loaded or failed (D-066).
 - A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. Its results are left out, so a load failure never looks like a low score.

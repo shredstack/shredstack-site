@@ -98,8 +98,22 @@ export function matchNotes(o: {
 }
 
 /** Context lines (D-047): shown beside the primary percentile, never in a domain. */
-export const contextText = (populationLabel: string, headlineText: string) => `Among ${populationLabel.charAt(0).toLowerCase()}${populationLabel.slice(1)}: ${headlineText}`;
-export const contextLoadingText = (populationLabel: string) => `Among ${populationLabel.charAt(0).toLowerCase()}${populationLabel.slice(1)}: loading…`;
+/** "Raw powerlifters" → "raw powerlifters"; a name ("ShredStack athletes") keeps its capital. */
+const inSentence = (label: string) => (/^ShredStack\b/.test(label) ? label : `${label.charAt(0).toLowerCase()}${label.slice(1)}`);
+export const contextText = (populationLabel: string, headlineText: string) => `Among ${inSentence(populationLabel)}: ${headlineText}`;
+export const contextLoadingText = (populationLabel: string) => `Among ${inSentence(populationLabel)}: loading…`;
+
+// ── Community percentiles (D-106) ───────────────────────────────────────────────────────────
+
+const nCount = (n: number) => thousands(n);
+/** The badge on a community percentile: "Community · n = 45" or "Community · early read · n = 14". */
+export const communityBadge = (n: number, early: boolean) => `Community · ${early ? "early read · " : ""}n = ${nCount(n)}`;
+/** Under an early read. Says why it moves and that it doesn't count yet. */
+export const communityEarlyNote = (n: number) =>
+  `Early read: ${nCount(n)} ShredStack athletes so far, so this can move a lot as more people add results. It doesn't count toward your profile yet.`;
+/** Once, near the top of the profile, when community data feeds a result. */
+export const COMMUNITY_NOTE =
+  "Results marked Community compare you with ShredStack athletes who chose to save their logged results: a smaller group that grows every night.";
 
 /** A table that didn't load (product.md "Loading"). Never shown as a low score. */
 export const loadFailedText = (populationLabel: string) => `Couldn't load the ${populationLabel} comparison.`;

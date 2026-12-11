@@ -19,7 +19,7 @@ import { addData, domainScores, overall, roomToGrow } from "./model";
 import type { DomainKey, DomainScore, PopulationResult, ReferenceTables, ScoredProfile } from "./types";
 
 export * from "./types";
-export { metricsNeeded, tablePopulationLabel } from "./items";
+export { communityNeeded, metricsNeeded, tablePopulationLabel } from "./items";
 
 /**
  * `provenance` (Phase 2c, optional) marks self-reported results: they weigh SELF_REPORT_PRECISION, and a

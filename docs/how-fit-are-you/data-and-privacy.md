@@ -6,7 +6,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 
 ## Principles
 
-- **Scoring never needs the server.** Every result is computed in the browser from what the athlete gave us. The scorer makes no network calls besides fetching static reference tables: plain requests for versioned public files that carry nothing about the athlete, and only for the tables their results need.
+- **Scoring never needs the server.** Every result is computed in the browser from what the athlete gave us. The scorer makes no network calls besides fetching static reference tables and the community table: plain requests for whole tables that carry nothing about the athlete (no parameters, no cookies, no referrer for the community one), and only for the tables their results need.
 - **Nothing is saved without a yes** (D-055). Saving is a separate purpose from showing someone their result, so it waits for the consent card. "No" sends nothing at all.
 - **The tool never asks for a name or email.** Exceptions:
   - v1's optional sign-in uses the site's existing CrossFit account (`crossfit_users`).
@@ -64,6 +64,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 | `fitness_test_daily_counts` | funnel counts per day and event name: no identifiers | permanent |
 | `fitness_profile_imports` | a claim-link import: AES-256-GCM ciphertext under a key derived from the token, `sha256(token)`, `sha256(sender)`, size, library version | deleted on claim, or after 30 minutes (swept on every import and claim, plus a daily cron) |
 | `fitness_profile_import_sends` | `sha256(signature)`, `sha256(sender)`, time: replay detection and rate limits | 24 hours |
+| `fitness_community_snapshots` | each nightly community table: version, build date, counts (athletes counted, rows), sha256, and the published table (aggregates only, or NULL when nothing is publishable) | the newest `COMMUNITY_KEEP_SNAPSHOTS`; older ones are deleted by the next build |
 
 **What an import saves** (D-081, `evidenceFromImport` in `athlete/evidence.ts`): what counted after the review: lift sets (with their source as `quality` and `made` / `max_effort` flags), benchmark results matched to a library slug, every usable movement exposure (its step or load, division and confidence), and Open scores with a known rep total. Anything left out on the review screen, pain-flagged results, unmatched names and notes are not saved.
 
@@ -93,6 +94,17 @@ Thin routes (`src/app/api/fitness-profile/athlete/`) over pure handlers (`src/li
 - Single use; opening the link doesn't use it up (D-022).
 - `noindex` and `Referrer-Policy: no-referrer`; the token stays out of analytics.
 
+## Community percentiles
+
+**Built** (D-100 to D-109). How the table is built: [reference-data.md](reference-data.md#the-community-source-shredstack-community).
+
+- **What feeds it:** only athletes with a current "yes" (the current consent card), a sex, and no age under 13; only their logged results from an import, never self-reports. The card already names this purpose ("to build fairer comparisons for everyone, from real athletes") and the draft policy already says percentiles are published only for groups of at least `EARLY_MIN_N`, so `CONSENT_VERSION` didn't change (D-107). Earlier sharers who haven't answered the card, signed-in v1 rows and seed rows don't feed it (D-100).
+- **What's published:** group quantiles only. Never athlete ids, names, free text, workout ids, gym details or exact dates (the build date is the only date). No cell from fewer than `EARLY_MIN_N` people, and no stored value with fewer than `TAIL_K` people beyond it. A leak test checks it (`tests/community/aggregate.test.ts`).
+- **Deletion:** a deleted or expired athlete is left out of the next night's build (retention runs first). Older snapshots kept for rollback hold aggregates only and are never served (D-104, D-107).
+- **Serving:** `GET /api/fitness-profile/community` returns the whole newest table, publicly cached. It reads nothing from the request but `If-None-Match`, and stores or logs nothing about it. It's the only network call community percentiles add.
+- **Logs:** the cron logs counts only ("built 2026.12.3 (… athletes counted, … rows, …)"); failures log only that they failed.
+- **Known limits (D-109):** anyone holding an id can save plausible values, and daily tables could in principle be compared; mitigations are above, and outlier screening is on the plan's Later list.
+
 ## Retention
 
 **Built** (Phase 2d). Code: `src/lib/fitness-profile/athlete/retention.ts` (pure cutoff and selectors, `runRetention`), the Postgres store `postgresRetentionStore` in `athlete-store.ts`. Tests: `tests/fitness-profile/athlete-retention.test.ts` (in-memory store, fake clock).
@@ -106,7 +118,7 @@ Thin routes (`src/app/api/fitness-profile/athlete/`) over pure handlers (`src/li
 
 ## Policy page
 
-`/health-data-privacy` (**draft**, linked from the site footer next to the affiliate disclosure, from the consent card and from the saving line): categories, purposes, processors (Vercel, Neon), rights, retention and the under-13 rule. Written from research.md §7. It isn't in force until Sarah and a lawyer have reviewed it.
+`/health-data-privacy` (**draft**, linked from the site footer next to the affiliate disclosure, from the consent card and from the saving line): categories, purposes (including the nightly community percentiles: logged imports only, group percentiles only), processors (Vercel, Neon), rights, retention (a deleted id is out of the next night's percentiles) and the under-13 rule. Written from research.md §7. It isn't in force until Sarah and a lawyer have reviewed it.
 
 ## Accounts (later)
 
@@ -116,4 +128,4 @@ Linking an anonymous id to an email account asks for consent again.
 
 - **Any new stored field** updates this doc, the methodology page's privacy section and the privacy policy page in the same pull request. A change to what someone agrees to bumps `CONSENT_VERSION`.
 - **Never add** a third-party script, pixel or embed to a tool page.
-- **Community percentiles** built from stored data follow `MIN_N` / `EARLY_MIN_N` and never publish a cell from fewer people.
+- **Community percentiles** built from stored data follow `MIN_N` / `EARLY_MIN_N` and never publish a cell from fewer people; anything that would change who or what feeds them updates [Community percentiles](#community-percentiles), the methodology's `#community-profile` and the policy page.

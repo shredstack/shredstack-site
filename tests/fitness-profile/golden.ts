@@ -44,6 +44,8 @@ export function readFixtureProfile(name: string): FitnessProfile {
 
 export const half1Path = (fixture: string) => path.join(GOLDEN_DIR, `half1-${fixture}.json`);
 export const populationPath = (fixture: string) => path.join(GOLDEN_DIR, `population-${fixture}.json`);
+/** Community goldens (D-106): fixtures A and B scored with the synthetic community table loaded. */
+export const communityPath = (fixture: string) => path.join(GOLDEN_DIR, `population-community-${fixture}.json`);
 
 /** JSON round trip, so a result compares equal to its committed file. */
 export const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x));

@@ -63,3 +63,23 @@ test("rendered copy passes the no-shaming word list (the benchmark name 'Fight G
     assert.doesNotMatch(text(html).replace(/Fight Gone Bad/g, ""), banned);
   }
 });
+
+test("community (D-106): Community badges link to the methodology, early reads say so, context lines carry a badge", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parseCommunityTable } = await import("@/lib/fitness-profile/community/format");
+  const { COMMUNITY_TABLE_ID } = await import("@/lib/fitness-profile/community/config");
+  const { COMMUNITY_NOTE } = await import("@/lib/fitness-profile/population/copy");
+  const table = parseCommunityTable(JSON.parse(readFileSync("tests/fixtures/community/community-synthetic.json", "utf8")));
+  const html = render({ ...allTables(), [COMMUNITY_TABLE_ID]: { status: "ok", table } });
+  const t = text(html);
+  assert.match(html, /href="\/tools\/fitness-test\/methodology#community-profile"/);
+  assert.match(t, /Community · n = 36/, "row 2000 m: a full community percentile");
+  assert.match(t, /Community · early read · n = 15/, "Cindy: an early read");
+  assert.match(t, /Early read: 15 ShredStack athletes so far/);
+  assert.match(t, /Among ShredStack athletes: 44th percentile/, "a context line next to a reference result");
+  assert.match(t, /Reference tables used: .*community-profiles 2026\.12\.1/);
+  assert.equal(t.split(COMMUNITY_NOTE).length - 1, 1, "the community note shows once");
+  assert.doesNotMatch(t, /No population data for rowing, ski or bike yet/);
+  const without = text(render(allTables()));
+  assert.doesNotMatch(without, /Community ·|ShredStack athletes/, "nothing community without a table");
+});
