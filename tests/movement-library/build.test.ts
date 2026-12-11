@@ -34,7 +34,7 @@ test("the checksum file and latest.json match the bundle bytes", () => {
 test("the bundle validates and only contains published movements", () => {
   const bundle = BundleSchema.parse(JSON.parse(buildArtifacts(cloneLibrary(), LIBRARY_CONFIG)[p.bundle]));
   assert.equal(bundle.library, "shredstack.movement-library");
-  assert.equal(bundle.contracts.fitness_profile, "1.0");
+  assert.equal(bundle.contracts.fitness_profile, LIBRARY_CONFIG.fitness_profile_schema_version);
   assert.ok(bundle.movements.every((m) => m.status === "published"));
 
   const lib = cloneLibrary();

@@ -24,7 +24,8 @@ ladder:
     name: Timed double-under attempts
     difficulty: 40
     is_rx: false
-    aliases: [du attempts, double under attempts, du practice, double under practice]
+    # 2027.01: the practice aliases are member shorthand from PushPress notes (ShredStack judgment).
+    aliases: [du attempts, double under attempts, du practice, double under practice, practice du, practice dus, practice double under]
     cue: Spend the time practicing; count only the clean doubles.
   - id: du.ssd
     name: Single-single-double

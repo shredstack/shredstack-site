@@ -8,7 +8,8 @@
  *
  * Pure and deterministic: no clock (asOf is passed in), no I/O. Every judgment constant is in config.ts.
  */
-import type { FitnessProfile, FitnessProfileExposure } from "@/lib/contracts/fitness-profile.schema";
+import type { FitnessProfile, FitnessProfileExposure, FitnessProfileLoadBlock } from "@/lib/contracts/fitness-profile.schema";
+import type { LoadedMovement } from "@/lib/movement-library/schema";
 import { difficulty, rxStep, type LibraryView } from "../library";
 import { checkLayer2, type Layer2Result } from "../semantic";
 import * as C from "./config";
@@ -41,6 +42,25 @@ const AWAITING = { status: "awaiting_reference_data" } as const;
 /** Exposures the review screen asks about (needs your eyes). */
 export const needsEyes = (e: FitnessProfileExposure) => e.needs_review || e.confidence === "low" || e.scaling === "unknown";
 
+/**
+ * How an excluded exposure is counted, and whether it's offered back ("Count it anyway"): only pain is
+ * (D-026). A 1.1 file says why (`exclusion_reason`, D-142); without a reason, a pain note is the clue.
+ */
+export const exclusionKind = (e: FitnessProfileExposure): "pain" | "left_out" =>
+  (e.exclusion_reason != null ? e.exclusion_reason === "pain" : e.pain_signal) ? "pain" : "left_out";
+
+/**
+ * Whether a loaded exposure's workout had a heavy RX. The file's `heavy_rx`, except (D-143) when the export
+ * didn't know the athlete's sex but a 1.1 file has the workout's RX pair: then that sex's RX against the
+ * common RX (the block's own, else the library's default for that sex).
+ */
+export function heavyRx(load: FitnessProfileLoadBlock, sex: AthleteAnswers["sex"], def: LoadedMovement | undefined): boolean {
+  const pair = load.prescribed_rx_by_sex;
+  if (load.heavy_rx || load.prescribed_rx !== null || load.prescribed_rx_rule || !pair || !sex) return load.heavy_rx;
+  const commonLb = load.common_rx ? toLb(load.common_rx, load.unit) : (def?.common_rx_lb?.[sex] ?? null);
+  return commonLb !== null && toLb(pair[sex], load.unit) > C.HEAVY_RX_RATIO * commonLb;
+}
+
 export interface Effective {
   exposure: FitnessProfileExposure;
   slug: string;
@@ -59,7 +79,7 @@ export function effectiveLadderExposure(e: FitnessProfileExposure, slug: string,
   if (o === EXCLUDE) return { ...base, usable: false, reason: "left_out" };
   // The MCP sets exclude_from_competency for a pain note, a capped workout the movement wasn't reached in, or
   // a review question the member skipped in chat. Only pain is offered back ("count it anyway").
-  if (e.exclude_from_competency && o !== INCLUDE && !pickedStep) return { ...base, usable: false, reason: e.pain_signal ? "pain" : "left_out" };
+  if (e.exclude_from_competency && o !== INCLUDE && !pickedStep) return { ...base, usable: false, reason: exclusionKind(e) };
   if (pickedStep) return { ...base, performed: pickedStep, confidence: "high", usable: true, reason: null };
   if (needsEyes(e) && !e.exclude_from_competency && o !== INCLUDE) return { ...base, usable: false, reason: "needs_review" };
   if (!e.performed_step) return { ...base, usable: false, reason: "no_step" };
@@ -291,7 +311,7 @@ export function score(profile: FitnessProfile, overrides: Overrides, athlete: At
         continue;
       }
       if (e.exclude_from_competency && o !== INCLUDE) {
-        excluded[e.pain_signal ? "pain" : "left_out"]++;
+        excluded[exclusionKind(e)]++;
         continue;
       }
       if (!e.load) {
@@ -301,7 +321,8 @@ export function score(profile: FitnessProfile, overrides: Overrides, athlete: At
       used++;
       dates.push(e.date);
       if (e.scaling === "rx") rx++;
-      if (e.load.heavy_rx) heavy++;
+      const heavyWorkout = heavyRx(e.load, athlete.sex, def);
+      if (heavyWorkout) heavy++;
       let pct = e.load.pct_common;
       if (pct === null && e.load.common_rx) pct = e.load.used / e.load.common_rx;
       const fallback = athlete.sex ? def.common_rx_lb?.[athlete.sex] : undefined;
@@ -310,7 +331,7 @@ export function score(profile: FitnessProfile, overrides: Overrides, athlete: At
         recomputed++;
       }
       if (pct !== null) {
-        const heavyFactor = e.load.heavy_rx ? (e.scaling === "rx" ? C.HEAVY_RX_COMPLETED_WEIGHT : C.HEAVY_RX_SCALED_WEIGHT) : 1;
+        const heavyFactor = heavyWorkout ? (e.scaling === "rx" ? C.HEAVY_RX_COMPLETED_WEIGHT : C.HEAVY_RX_SCALED_WEIGHT) : 1;
         points.push({ date: e.date, value: pct, factor: heavyFactor * (e.gym_modified ? C.COMPARABILITY_GYM_MODIFIED : 1) });
       }
       const c = lensC(e, m.slug, liftMap, l2);

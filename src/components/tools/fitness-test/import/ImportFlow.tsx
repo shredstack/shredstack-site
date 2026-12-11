@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
-import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { bundledLibrary, libraryFor } from "@/lib/fitness-profile/bundled-library";
 import { checkUpload, parseProfileFile } from "@/lib/fitness-profile/pipeline";
 import { buildReview } from "@/lib/fitness-profile/review";
 import { canSave, emptySourceBody, mergeAbout, type About, type AthleteStore } from "@/lib/fitness-profile/athlete";
@@ -137,7 +137,7 @@ export function ImportFlow({ token }: { token?: string }) {
     return (
       <ReviewScreen
         key={stage.profile.generated_at}
-        model={buildReview(stage.profile, library)}
+        model={buildReview(stage.profile, libraryFor(stage.profile.generator.library_version))}
         initial={stage.answers}
         envelopeNote={stage.envelopeNote}
         onSubmit={(answers) => submitReview(stage.profile, stage.source, answers, stage.previous)}

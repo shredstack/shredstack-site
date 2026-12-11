@@ -11,13 +11,13 @@ What's next, in order, and what each phase needs. Status per phase is in the [RE
 2. **Ship community percentiles safely** ([plan](plans/community-percentiles.md), built): back up production before pushing (migration `0026` is additive, and `vercel-build` runs it); Sarah confirms D-100 to D-109 and the draft policy page's new lines. Until real buckets reach `EARLY_MIN_N` in production, the feature shows nothing. Then the plan's Later list: outlier screening before buckets get large (D-109), self-reports as their own table, the test week in the nightly table.
 3. **Ship accounts safely** ([plan](plans/accounts.md), built): back up production before pushing (migration `0027` is additive: two nullable columns and a unique index, and `vercel-build` runs it); Sarah confirms D-110 to D-122; the lawyer reviews the link card (`LINK_COPY`) and the policy page's account lines. Then the plan's Later list: deleting the sign-in account itself, and restoring an import's results without a re-import.
 4. **Confirm the movement pages** ([plan](plans/movement-pages.md), built; no migration, no database): Sarah confirms D-123 to D-134 and the page copy (`src/lib/movement-pages/copy.ts`, the `crossfit-movements` registry entry), and writes "Why I built it". After deploy, check the new URLs in Search Console. Then the plan's Later list.
-5. **The questionnaire's Later list** ([plans/questionnaire.md](plans/questionnaire.md#later-with-the-reason)): each item waits on what's named there (a reference table, Phase 4 or 5, or a scorer that uses it).
+5. **Ship contract 1.1 and library 2027.01** ([plan](plans/contract-1-1.md), built; no migration, no database change): deploy the site first, then merge the MCP's change (D-149); send one profile end to end in link mode; Sarah confirms D-140 to D-149. Then the plan's Later list.
+6. **The questionnaire's Later list** ([plans/questionnaire.md](plans/questionnaire.md#later-with-the-reason)): each item waits on what's named there (a reference table, Phase 4 or 5, or a scorer that uses it).
 
-Done (2026-12-11): Phase C, the movement pages (D-123 to D-134). Done (2026-12-11): accounts (D-110 to D-122). Done (2026-12-10): community percentiles (D-100 to D-109). Done in Phase 2d (2026-12-10): the copy fixes (D-085, D-086), the drop of the retired contribution tables (D-087) and the retention job (D-068, D-088, D-089). Done in Phase Q: the questionnaire (D-090 to D-099).
+Done (2026-12-11): contract 1.1 and library 2027.01 (D-140 to D-149), and MCP link mode with its file-mode note (D-150). Done (2026-12-11): Phase C, the movement pages (D-123 to D-134). Done (2026-12-11): accounts (D-110 to D-122). Done (2026-12-10): community percentiles (D-100 to D-109). Done in Phase 2d (2026-12-10): the copy fixes (D-085, D-086), the drop of the retired contribution tables (D-087) and the retention job (D-068, D-088, D-089). Done in Phase Q: the questionnaire (D-090 to D-099).
 
 ## Also queued
 
-- **MCP link mode** (PushPress MCP repo). It builds against the [contract](import-endpoint-contract.md). Also fix its file-mode note to point at `/tools/fitness-test/import`.
 - **Real-export review.** Run one real export through the import and re-check the MCP feedback findings. The file stays in `test_data/fitness-profile/`; fixtures come from `scripts/anonymize-fitness-profile.ts` and are reviewed before commit.
 
 ## Phase 4: Open readiness (planned)
@@ -75,4 +75,4 @@ CrossFit's "sickness–wellness–fitness" continuum, from optional health marke
 
 - **Concept2:** written consent for rankings data (D-031).
 - **A privacy lawyer:** the consent card's wording (D-055) and its questionnaire bump (D-095), the policy page (including its community-percentile lines, D-107, and its account lines), the account link card and its separate version (D-112), keeping earlier sharers' rows until they answer (D-070), and account sync regardless of the card (D-080).
-- **The MCP repo:** link mode, the note fix, and (later) contract 1.1.
+- **The MCP repo:** deploy its contract 1.1 change after the site's (D-149).

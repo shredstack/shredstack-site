@@ -13,11 +13,11 @@ import { z } from "zod";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import { SlugSchema, StepIdSchema } from "@/lib/movement-library/schema";
 import { difficulty, type LibraryView } from "../library";
-import { effectiveLadderExposure } from "../score";
+import { effectiveLadderExposure, heavyRx } from "../score";
 import { LB_PER_KG } from "../score/config";
 import { monthOf } from "../score/decay";
 import { benchmarkValue } from "../score/points";
-import { EXCLUDE, INCLUDE, type Overrides } from "../score/types";
+import { EXCLUDE, INCLUDE, type AthleteAnswers, type Overrides } from "../score/types";
 import { checkLayer2 } from "../semantic";
 import type { SelfReport } from "./local";
 import { PLAUSIBLE } from "./plausible";
@@ -184,7 +184,8 @@ const row = (r: Omit<EvidenceRow, "flags"> & { flags?: EvidenceRow["flags"] }): 
  * library slug, every usable ladder or loaded exposure, and Open scores with a known rep total. What the
  * review left out (pain-flagged, needs-review, "leave it out", couldn't use) is not saved.
  */
-export function evidenceFromImport(profile: FitnessProfile, overrides: Overrides, lib: LibraryView, latest: string): EvidenceRow[] {
+/** sex: the athlete's, from About you, for a 1.1 file's heavy RX when the export didn't know it (D-143). */
+export function evidenceFromImport(profile: FitnessProfile, overrides: Overrides, lib: LibraryView, latest: string, sex: AthleteAnswers["sex"] = null): EvidenceRow[] {
   const l2 = checkLayer2(profile, lib);
   const units = profile.athlete.units;
   const rows: EvidenceRow[] = [];
@@ -223,7 +224,7 @@ export function evidenceFromImport(profile: FitnessProfile, overrides: Overrides
       for (const e of m.exposures) {
         const o = overrides[e.exposure_id];
         if (o === EXCLUDE || (e.exclude_from_competency && o !== INCLUDE) || !e.load) continue;
-        const flags: EvidenceRow["flags"] = { heavy_rx: e.load.heavy_rx, under_fatigue: e.load.under_fatigue };
+        const flags: EvidenceRow["flags"] = { heavy_rx: heavyRx(e.load, sex, lib.loaded.get(m.slug)), under_fatigue: e.load.under_fatigue };
         if (e.gym_modified) flags.gym_modified = true;
         if (e.pr_signal) flags.pr = true;
         rows.push(row({ kind: "movement_exposure", key: m.slug, step_id: null, value: e.load.used, unit: e.load.unit, reps: e.reps, division: e.division, month: monthOf(e.date), confidence: e.confidence, provenance: "logged", quality: null, flags }));

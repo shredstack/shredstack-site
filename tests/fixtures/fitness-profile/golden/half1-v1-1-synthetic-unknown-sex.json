@@ -1,0 +1,3529 @@
+{
+  "asOf": "2026-12-11",
+  "results": {
+    "female-35-39-140lb": {
+      "libraryVersion": "2027.01",
+      "asOf": "2026-12-11",
+      "window": {
+        "start": "2025-12-11",
+        "end": "2026-12-11",
+        "extendedMovements": [
+          "ring-dip"
+        ]
+      },
+      "athlete": {
+        "sex": "female",
+        "age_group": "35-39",
+        "bodyweight": 140,
+        "units": "lb"
+      },
+      "movements": [
+        {
+          "kind": "ladder",
+          "slug": "double-under",
+          "name": "Double-under",
+          "tier": "not_enough_evidence",
+          "readiness": 85,
+          "currentStep": {
+            "id": "du.small-sets",
+            "name": "Small consecutive sets"
+          },
+          "currentBy": "pr",
+          "usable": 1,
+          "excluded": 0,
+          "rxCount": 0,
+          "newestDate": "2026-10-26",
+          "stale": false,
+          "confidence": "low",
+          "evidenceWeight": 0.7016818199634473,
+          "ladder": [
+            {
+              "id": "du.single",
+              "name": "Single-unders",
+              "difficulty": 20,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.attempts",
+              "name": "Timed double-under attempts",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.ssd",
+              "name": "Single-single-double",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.sd-alternating",
+              "name": "Single-double alternating",
+              "difficulty": 70,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.small-sets",
+              "name": "Small consecutive sets",
+              "difficulty": 85,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "du.consecutive",
+              "name": "Consecutive double-unders",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.unbroken-50",
+              "name": "50+ unbroken double-unders",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "du.crossover",
+              "name": "Crossover double-unders",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "du.triple",
+              "name": "Triple-unders",
+              "difficulty": 135,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "du.consecutive",
+                "name": "Consecutive double-unders",
+                "difficulty": 100
+              },
+              {
+                "id": "du.unbroken-50",
+                "name": "50+ unbroken double-unders",
+                "difficulty": 110
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Unbroken single-unders",
+                "target": "20+",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "du.single",
+                  "stepName": "Single-unders",
+                  "movement": "double-under"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "handstand-push-up",
+          "name": "Handstand push-up",
+          "tier": "close",
+          "readiness": 80,
+          "currentStep": {
+            "id": "hspu.abmat",
+            "name": "Handstand push-up to AbMats"
+          },
+          "currentBy": "count",
+          "usable": 4,
+          "excluded": 2,
+          "rxCount": 0,
+          "newestDate": "2026-11-20",
+          "stale": false,
+          "confidence": "high",
+          "evidenceWeight": 1.796641523684447,
+          "ladder": [
+            {
+              "id": "hspu.triceps-pushup",
+              "name": "Triceps (narrow) push-up",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-floor",
+              "name": "Pike push-up on the floor",
+              "difficulty": 25,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-box-knees",
+              "name": "Box pike HSPU, knees on the box",
+              "difficulty": 35,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-box-feet",
+              "name": "Box pike HSPU, feet on the box",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "hspu.pike-box-one-foot",
+              "name": "Box pike HSPU, one foot on the box",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.negative",
+              "name": "Handstand push-up negative",
+              "difficulty": 65,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.abmat",
+              "name": "Handstand push-up to AbMats",
+              "difficulty": 80,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "hspu.kipping",
+              "name": "Kipping handstand push-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "hspu.strict",
+              "name": "Strict handstand push-up",
+              "difficulty": 105,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "hspu.strict-deficit",
+              "name": "Strict deficit handstand push-up",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "hspu.wall-facing",
+              "name": "Wall-facing / freestanding handstand push-up",
+              "difficulty": 135,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "hspu.kipping",
+                "name": "Kipping handstand push-up",
+                "difficulty": 100
+              },
+              {
+                "id": "hspu.strict",
+                "name": "Strict handstand push-up",
+                "difficulty": 105
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": "deficit-hspu",
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "pull-up",
+          "name": "Pull-up",
+          "tier": "rx_reliable",
+          "readiness": 100,
+          "currentStep": {
+            "id": "pu.kipping",
+            "name": "Kipping pull-up"
+          },
+          "currentBy": "count",
+          "usable": 7,
+          "excluded": 1,
+          "rxCount": 4,
+          "newestDate": "2026-12-01",
+          "stale": false,
+          "confidence": "high",
+          "evidenceWeight": 2.821224451558308,
+          "ladder": [
+            {
+              "id": "pu.hang",
+              "name": "Dead / active hang",
+              "difficulty": 10,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.ring-row-feet-back",
+              "name": "Ring row (feet back)",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.ring-row-feet-under",
+              "name": "Ring row (feet under the rings)",
+              "difficulty": 25,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.band-heavy",
+              "name": "Heavy-band pull-up",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.jumping",
+              "name": "Jumping pull-up",
+              "difficulty": 35,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.negative",
+              "name": "Negative (eccentric) pull-up",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.band-light",
+              "name": "Light-band pull-up",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 3
+            },
+            {
+              "id": "pu.strict-1",
+              "name": "1 strict pull-up",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.strict-3-5",
+              "name": "3–5 strict pull-ups",
+              "difficulty": 75,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.kipping",
+              "name": "Kipping pull-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 4
+            },
+            {
+              "id": "pu.butterfly",
+              "name": "Butterfly pull-up",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "pu.strict-10",
+              "name": "10+ strict pull-ups",
+              "difficulty": 115,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "pu.butterfly",
+                "name": "Butterfly pull-up",
+                "difficulty": 110
+              },
+              {
+                "id": "pu.strict-10",
+                "name": "10+ strict pull-ups",
+                "difficulty": 115
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "ring-dip",
+          "name": "Ring dip",
+          "tier": "building",
+          "readiness": 55,
+          "currentStep": {
+            "id": "rd.banded",
+            "name": "Banded ring dip"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 0,
+          "rxCount": 0,
+          "newestDate": "2025-06-02",
+          "stale": true,
+          "confidence": "low",
+          "evidenceWeight": 0.018370780499417705,
+          "ladder": [
+            {
+              "id": "rd.box-foot-assisted",
+              "name": "Box / foot-assisted dip",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.jumping",
+              "name": "Jumping ring dip",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.banded",
+              "name": "Banded ring dip",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "rd.full",
+              "name": "Ring dip (full range)",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.strict-tempo",
+              "name": "Strict, slow-tempo ring dip",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "rd.full",
+                "name": "Ring dip (full range)",
+                "difficulty": 100
+              },
+              {
+                "id": "rd.strict-tempo",
+                "name": "Strict, slow-tempo ring dip",
+                "difficulty": 110
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": null,
+          "extended": true
+        },
+        {
+          "kind": "ladder",
+          "slug": "ring-muscle-up",
+          "name": "Ring muscle-up",
+          "tier": "building",
+          "readiness": 40,
+          "currentStep": {
+            "id": "rmu.banded",
+            "name": "Banded ring muscle-up"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 1,
+          "rxCount": 0,
+          "newestDate": "2026-08-24",
+          "stale": false,
+          "confidence": "medium",
+          "evidenceWeight": 0.5326884203372629,
+          "ladder": [
+            {
+              "id": "rmu.support-row",
+              "name": "Ring row + ring support hold",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.low-ring-transition",
+              "name": "Low-ring transition",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.banded",
+              "name": "Banded ring muscle-up",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "rmu.box",
+              "name": "Box / toe-assisted ring muscle-up",
+              "difficulty": 50,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "rmu.jumping",
+              "name": "Jumping / low-ring muscle-up",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.negative",
+              "name": "Ring muscle-up negative",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.kipping",
+              "name": "Kipping ring muscle-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.strict",
+              "name": "Strict ring muscle-up",
+              "difficulty": 130,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "rmu.box",
+                "name": "Box / toe-assisted ring muscle-up",
+                "difficulty": 50
+              },
+              {
+                "id": "rmu.jumping",
+                "name": "Jumping / low-ring muscle-up",
+                "difficulty": 55
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Good pull-ups (Glassman, 2002; \"decent guidelines but not absolute prerequisites\")",
+                "target": "15",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "pu.kipping",
+                  "stepName": "Kipping pull-up",
+                  "movement": "pull-up"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              },
+              {
+                "label": "Good dips (Glassman, 2002; \"decent guidelines but not absolute prerequisites\")",
+                "target": "15",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "rd.full",
+                  "stepName": "Ring dip (full range)",
+                  "movement": "ring-dip"
+                },
+                "status": "not_met",
+                "note": "Not in your history yet."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "toes-to-bar",
+          "name": "Toes-to-bar",
+          "tier": "close",
+          "readiness": 60,
+          "currentStep": {
+            "id": "t2b.knees-to-chest",
+            "name": "Knees-to-chest / knees-to-elbows"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 1,
+          "rxCount": 0,
+          "newestDate": "2026-08-03",
+          "stale": false,
+          "confidence": "medium",
+          "evidenceWeight": 0.499357515614288,
+          "ladder": [
+            {
+              "id": "t2b.situp",
+              "name": "AbMat sit-up / V-up",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knee-raise-strict",
+              "name": "Strict hanging knee raise",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knee-raise-kipping",
+              "name": "Kipping knee raise",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knees-to-chest",
+              "name": "Knees-to-chest / knees-to-elbows",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "t2b.alternating",
+              "name": "Alternating single-leg toes-to-bar",
+              "difficulty": 75,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.snap-down",
+              "name": "Snap-down toes-to-bar (singles)",
+              "difficulty": 85,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.kipping",
+              "name": "Kipping toes-to-bar",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.strict",
+              "name": "Strict toes-to-bar",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "t2b.alternating",
+                "name": "Alternating single-leg toes-to-bar",
+                "difficulty": 75
+              },
+              {
+                "id": "t2b.snap-down",
+                "name": "Snap-down toes-to-bar (singles)",
+                "difficulty": 85
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Unbroken AbMat sit-ups",
+                "target": "20+",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "t2b.situp",
+                  "stepName": "AbMat sit-up / V-up",
+                  "movement": "toes-to-bar"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              },
+              {
+                "label": "Active hang",
+                "target": "30 seconds",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "pu.hang",
+                  "stepName": "Dead / active hang",
+                  "movement": "pull-up"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        }
+      ],
+      "loaded": [
+        {
+          "kind": "loaded",
+          "slug": "back-squat",
+          "name": "Back squat",
+          "lensB": null,
+          "tier": null,
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-06-22",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": [
+            {
+              "exposureId": "ex_100000232826",
+              "date": "2026-06-22",
+              "lift": "back-squat",
+              "usedLb": 104,
+              "maxLb": 132,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.7878787878787878,
+              "maxSetReps": 12,
+              "sei": {
+                "expectedPct": 0.7142857142857143,
+                "verdict": "above_expected",
+                "message": "Your back squat max is probably out of date, or your back squat endurance is unusually strong (79% of your max for 12-rep sets, where about 71% is typical fresh). Worth retesting your 1RM."
+              },
+              "underFatigue": true
+            }
+          ]
+        },
+        {
+          "kind": "loaded",
+          "slug": "clean",
+          "name": "Clean (any variant in a metcon)",
+          "lensB": 0.895,
+          "tier": "close",
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-07-20",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 1,
+          "lensC": []
+        },
+        {
+          "kind": "loaded",
+          "slug": "thruster",
+          "name": "Thruster",
+          "lensB": 1,
+          "tier": "rx_ready",
+          "usable": 4,
+          "excluded": 0,
+          "heavyRxCount": 1,
+          "rxCount": 2,
+          "newestDate": "2026-11-23",
+          "stale": false,
+          "confidence": "medium",
+          "recomputed": 4,
+          "lensC": [
+            {
+              "exposureId": "ex_100000298c8a",
+              "date": "2026-11-23",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 15,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_10000027f371",
+              "date": "2026-08-17",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 5,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_100000265a58",
+              "date": "2026-05-04",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 21,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_10000024c13f",
+              "date": "2026-02-09",
+              "lift": "front-squat",
+              "usedLb": 55,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.39285714285714285,
+              "maxSetReps": 21,
+              "sei": null,
+              "underFatigue": true
+            }
+          ]
+        },
+        {
+          "kind": "loaded",
+          "slug": "wall-ball",
+          "name": "Wall-ball shot",
+          "lensB": 1,
+          "tier": "rx_ready",
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 1,
+          "newestDate": "2026-09-07",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 1,
+          "lensC": []
+        }
+      ],
+      "lifts": [
+        {
+          "lift": "back-squat",
+          "name": "Back squat",
+          "best": {
+            "reps": 5,
+            "loadLb": 116,
+            "date": "2026-06-08",
+            "source": "strength_part"
+          },
+          "e1rmLb": 135.33333333333334,
+          "tested1rmLb": 132,
+          "bodyweightRatio": 0.9666666666666668,
+          "newestDate": "2026-06-08",
+          "stale": true,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 125,
+              "date": "2026-06-08",
+              "made": false,
+              "source": "strength_part"
+            },
+            {
+              "reps": 5,
+              "loadLb": 116,
+              "date": "2026-06-08",
+              "made": true,
+              "source": "strength_part"
+            },
+            {
+              "reps": 1,
+              "loadLb": 132,
+              "date": "2026-05-04",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "clean",
+          "name": "Clean",
+          "best": {
+            "reps": 1,
+            "loadLb": 115,
+            "date": "2026-08-10",
+            "source": "lift_record"
+          },
+          "e1rmLb": 115,
+          "tested1rmLb": 115,
+          "bodyweightRatio": 0.8214285714285714,
+          "newestDate": "2026-08-10",
+          "stale": false,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 115,
+              "date": "2026-08-10",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "deadlift",
+          "name": "Deadlift",
+          "best": {
+            "reps": 3,
+            "loadLb": 190,
+            "date": "2026-11-02",
+            "source": "strength_part"
+          },
+          "e1rmLb": 209.00000000000003,
+          "tested1rmLb": 205,
+          "bodyweightRatio": 1.492857142857143,
+          "newestDate": "2026-11-02",
+          "stale": false,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 190,
+              "date": "2026-11-02",
+              "made": true,
+              "source": "strength_part"
+            },
+            {
+              "reps": 1,
+              "loadLb": 205,
+              "date": "2026-09-14",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "front-squat",
+          "name": "Front squat",
+          "best": {
+            "reps": 1,
+            "loadLb": 140,
+            "date": "2025-03-03",
+            "source": "lift_record"
+          },
+          "e1rmLb": 140,
+          "tested1rmLb": 140,
+          "bodyweightRatio": 1,
+          "newestDate": "2025-03-03",
+          "stale": true,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 140,
+              "date": "2025-03-03",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "strict-press",
+          "name": "Strict press",
+          "best": {
+            "reps": 3,
+            "loadLb": 75,
+            "date": "2026-10-05",
+            "source": "strength_part"
+          },
+          "e1rmLb": 82.5,
+          "tested1rmLb": null,
+          "bodyweightRatio": 0.5892857142857143,
+          "newestDate": "2026-10-05",
+          "stale": false,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 75,
+              "date": "2026-10-05",
+              "made": true,
+              "source": "strength_part"
+            }
+          ]
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Grace",
+          "slug": "grace",
+          "date": "2026-07-13",
+          "score": "4:55",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": true,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Murph",
+          "slug": "murph",
+          "date": "2026-05-25",
+          "score": "58:10",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": false,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Row 2000 m",
+          "slug": "row-2000m",
+          "date": "2026-05-11",
+          "score": "8:31",
+          "scoreType": "time",
+          "division": "rx",
+          "canonical": null,
+          "eligibleForNorms": true,
+          "format": "single"
+        },
+        {
+          "name": "Fran",
+          "slug": "fran",
+          "date": "2026-03-02",
+          "score": "7:12",
+          "scoreType": "time",
+          "division": "rx",
+          "canonical": true,
+          "eligibleForNorms": true,
+          "format": null
+        },
+        {
+          "name": "Open 24.1",
+          "slug": null,
+          "date": "2026-02-16",
+          "score": "152",
+          "scoreType": "reps",
+          "division": "scaled",
+          "canonical": null,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Fran",
+          "slug": "fran",
+          "date": "2025-11-03",
+          "score": "9:40",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": true,
+          "eligibleForNorms": false,
+          "format": null
+        }
+      ],
+      "open": [
+        {
+          "openId": "26.2",
+          "date": "2026-03-06",
+          "division": "rx",
+          "score": "15:00",
+          "totalReps": null,
+          "totalRepsSource": "unknown"
+        },
+        {
+          "openId": "26.1",
+          "date": "2026-02-27",
+          "division": "scaled",
+          "score": "156",
+          "totalReps": 156,
+          "totalRepsSource": "score"
+        },
+        {
+          "openId": "25.3",
+          "date": "2025-03-14",
+          "division": "rx",
+          "score": "20:00",
+          "totalReps": 150,
+          "totalRepsSource": "comment"
+        }
+      ],
+      "population": {
+        "percentiles": {
+          "status": "awaiting_reference_data"
+        },
+        "radar": {
+          "status": "awaiting_reference_data"
+        },
+        "overall": {
+          "status": "awaiting_reference_data"
+        },
+        "weakestLink": {
+          "status": "awaiting_reference_data"
+        }
+      },
+      "data": {
+        "exposures": {
+          "total": 31,
+          "used": 25,
+          "excluded": {
+            "left_out": 1,
+            "pain": 1,
+            "needs_review": 2,
+            "couldnt_use": 2,
+            "no_step": 0
+          }
+        },
+        "couldntUse": [
+          {
+            "kind": "related_lift",
+            "ref": "zercher-squat",
+            "path": "movements.1.exposures.0.load.related_lift",
+            "reason": "Not a lift in the library (no % of max for this result)"
+          },
+          {
+            "kind": "movement",
+            "ref": "sled-push",
+            "path": "movements.7.slug",
+            "reason": "Not a movement in library 2027.01"
+          },
+          {
+            "kind": "exposure",
+            "ref": "t2b.flying",
+            "path": "movements.9.exposures.2.performed_step",
+            "reason": "Not a step on the toes-to-bar ladder"
+          }
+        ],
+        "libraryMismatch": null,
+        "stale": [
+          {
+            "kind": "lift",
+            "key": "back-squat",
+            "newestDate": "2026-06-08"
+          },
+          {
+            "kind": "lift",
+            "key": "front-squat",
+            "newestDate": "2025-03-03"
+          },
+          {
+            "kind": "movement",
+            "key": "ring-dip",
+            "newestDate": "2025-06-02"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    "male-unknown-age-no-bw": {
+      "libraryVersion": "2027.01",
+      "asOf": "2026-12-11",
+      "window": {
+        "start": "2025-12-11",
+        "end": "2026-12-11",
+        "extendedMovements": [
+          "ring-dip"
+        ]
+      },
+      "athlete": {
+        "sex": "male",
+        "age_group": null,
+        "bodyweight": null,
+        "units": "lb"
+      },
+      "movements": [
+        {
+          "kind": "ladder",
+          "slug": "double-under",
+          "name": "Double-under",
+          "tier": "not_enough_evidence",
+          "readiness": 85,
+          "currentStep": {
+            "id": "du.small-sets",
+            "name": "Small consecutive sets"
+          },
+          "currentBy": "pr",
+          "usable": 1,
+          "excluded": 0,
+          "rxCount": 0,
+          "newestDate": "2026-10-26",
+          "stale": false,
+          "confidence": "low",
+          "evidenceWeight": 0.7016818199634473,
+          "ladder": [
+            {
+              "id": "du.single",
+              "name": "Single-unders",
+              "difficulty": 20,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.attempts",
+              "name": "Timed double-under attempts",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.ssd",
+              "name": "Single-single-double",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.sd-alternating",
+              "name": "Single-double alternating",
+              "difficulty": 70,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.small-sets",
+              "name": "Small consecutive sets",
+              "difficulty": 85,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "du.consecutive",
+              "name": "Consecutive double-unders",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.unbroken-50",
+              "name": "50+ unbroken double-unders",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "du.crossover",
+              "name": "Crossover double-unders",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "du.triple",
+              "name": "Triple-unders",
+              "difficulty": 135,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "du.consecutive",
+                "name": "Consecutive double-unders",
+                "difficulty": 100
+              },
+              {
+                "id": "du.unbroken-50",
+                "name": "50+ unbroken double-unders",
+                "difficulty": 110
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Unbroken single-unders",
+                "target": "20+",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "du.single",
+                  "stepName": "Single-unders",
+                  "movement": "double-under"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "handstand-push-up",
+          "name": "Handstand push-up",
+          "tier": "close",
+          "readiness": 80,
+          "currentStep": {
+            "id": "hspu.abmat",
+            "name": "Handstand push-up to AbMats"
+          },
+          "currentBy": "count",
+          "usable": 4,
+          "excluded": 2,
+          "rxCount": 0,
+          "newestDate": "2026-11-20",
+          "stale": false,
+          "confidence": "high",
+          "evidenceWeight": 1.796641523684447,
+          "ladder": [
+            {
+              "id": "hspu.triceps-pushup",
+              "name": "Triceps (narrow) push-up",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-floor",
+              "name": "Pike push-up on the floor",
+              "difficulty": 25,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-box-knees",
+              "name": "Box pike HSPU, knees on the box",
+              "difficulty": 35,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-box-feet",
+              "name": "Box pike HSPU, feet on the box",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "hspu.pike-box-one-foot",
+              "name": "Box pike HSPU, one foot on the box",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.negative",
+              "name": "Handstand push-up negative",
+              "difficulty": 65,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.abmat",
+              "name": "Handstand push-up to AbMats",
+              "difficulty": 80,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "hspu.kipping",
+              "name": "Kipping handstand push-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "hspu.strict",
+              "name": "Strict handstand push-up",
+              "difficulty": 105,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "hspu.strict-deficit",
+              "name": "Strict deficit handstand push-up",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "hspu.wall-facing",
+              "name": "Wall-facing / freestanding handstand push-up",
+              "difficulty": 135,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "hspu.kipping",
+                "name": "Kipping handstand push-up",
+                "difficulty": 100
+              },
+              {
+                "id": "hspu.strict",
+                "name": "Strict handstand push-up",
+                "difficulty": 105
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": "deficit-hspu",
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "pull-up",
+          "name": "Pull-up",
+          "tier": "rx_reliable",
+          "readiness": 100,
+          "currentStep": {
+            "id": "pu.kipping",
+            "name": "Kipping pull-up"
+          },
+          "currentBy": "count",
+          "usable": 7,
+          "excluded": 1,
+          "rxCount": 4,
+          "newestDate": "2026-12-01",
+          "stale": false,
+          "confidence": "high",
+          "evidenceWeight": 2.821224451558308,
+          "ladder": [
+            {
+              "id": "pu.hang",
+              "name": "Dead / active hang",
+              "difficulty": 10,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.ring-row-feet-back",
+              "name": "Ring row (feet back)",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.ring-row-feet-under",
+              "name": "Ring row (feet under the rings)",
+              "difficulty": 25,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.band-heavy",
+              "name": "Heavy-band pull-up",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.jumping",
+              "name": "Jumping pull-up",
+              "difficulty": 35,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.negative",
+              "name": "Negative (eccentric) pull-up",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.band-light",
+              "name": "Light-band pull-up",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 3
+            },
+            {
+              "id": "pu.strict-1",
+              "name": "1 strict pull-up",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.strict-3-5",
+              "name": "3–5 strict pull-ups",
+              "difficulty": 75,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.kipping",
+              "name": "Kipping pull-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 4
+            },
+            {
+              "id": "pu.butterfly",
+              "name": "Butterfly pull-up",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "pu.strict-10",
+              "name": "10+ strict pull-ups",
+              "difficulty": 115,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "pu.butterfly",
+                "name": "Butterfly pull-up",
+                "difficulty": 110
+              },
+              {
+                "id": "pu.strict-10",
+                "name": "10+ strict pull-ups",
+                "difficulty": 115
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "ring-dip",
+          "name": "Ring dip",
+          "tier": "building",
+          "readiness": 55,
+          "currentStep": {
+            "id": "rd.banded",
+            "name": "Banded ring dip"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 0,
+          "rxCount": 0,
+          "newestDate": "2025-06-02",
+          "stale": true,
+          "confidence": "low",
+          "evidenceWeight": 0.018370780499417705,
+          "ladder": [
+            {
+              "id": "rd.box-foot-assisted",
+              "name": "Box / foot-assisted dip",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.jumping",
+              "name": "Jumping ring dip",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.banded",
+              "name": "Banded ring dip",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "rd.full",
+              "name": "Ring dip (full range)",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.strict-tempo",
+              "name": "Strict, slow-tempo ring dip",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "rd.full",
+                "name": "Ring dip (full range)",
+                "difficulty": 100
+              },
+              {
+                "id": "rd.strict-tempo",
+                "name": "Strict, slow-tempo ring dip",
+                "difficulty": 110
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": null,
+          "extended": true
+        },
+        {
+          "kind": "ladder",
+          "slug": "ring-muscle-up",
+          "name": "Ring muscle-up",
+          "tier": "building",
+          "readiness": 40,
+          "currentStep": {
+            "id": "rmu.banded",
+            "name": "Banded ring muscle-up"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 1,
+          "rxCount": 0,
+          "newestDate": "2026-08-24",
+          "stale": false,
+          "confidence": "medium",
+          "evidenceWeight": 0.5326884203372629,
+          "ladder": [
+            {
+              "id": "rmu.support-row",
+              "name": "Ring row + ring support hold",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.low-ring-transition",
+              "name": "Low-ring transition",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.banded",
+              "name": "Banded ring muscle-up",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "rmu.box",
+              "name": "Box / toe-assisted ring muscle-up",
+              "difficulty": 50,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "rmu.jumping",
+              "name": "Jumping / low-ring muscle-up",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.negative",
+              "name": "Ring muscle-up negative",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.kipping",
+              "name": "Kipping ring muscle-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.strict",
+              "name": "Strict ring muscle-up",
+              "difficulty": 130,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "rmu.box",
+                "name": "Box / toe-assisted ring muscle-up",
+                "difficulty": 50
+              },
+              {
+                "id": "rmu.jumping",
+                "name": "Jumping / low-ring muscle-up",
+                "difficulty": 55
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Good pull-ups (Glassman, 2002; \"decent guidelines but not absolute prerequisites\")",
+                "target": "15",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "pu.kipping",
+                  "stepName": "Kipping pull-up",
+                  "movement": "pull-up"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              },
+              {
+                "label": "Good dips (Glassman, 2002; \"decent guidelines but not absolute prerequisites\")",
+                "target": "15",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "rd.full",
+                  "stepName": "Ring dip (full range)",
+                  "movement": "ring-dip"
+                },
+                "status": "not_met",
+                "note": "Not in your history yet."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "toes-to-bar",
+          "name": "Toes-to-bar",
+          "tier": "close",
+          "readiness": 60,
+          "currentStep": {
+            "id": "t2b.knees-to-chest",
+            "name": "Knees-to-chest / knees-to-elbows"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 1,
+          "rxCount": 0,
+          "newestDate": "2026-08-03",
+          "stale": false,
+          "confidence": "medium",
+          "evidenceWeight": 0.499357515614288,
+          "ladder": [
+            {
+              "id": "t2b.situp",
+              "name": "AbMat sit-up / V-up",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knee-raise-strict",
+              "name": "Strict hanging knee raise",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knee-raise-kipping",
+              "name": "Kipping knee raise",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knees-to-chest",
+              "name": "Knees-to-chest / knees-to-elbows",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "t2b.alternating",
+              "name": "Alternating single-leg toes-to-bar",
+              "difficulty": 75,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.snap-down",
+              "name": "Snap-down toes-to-bar (singles)",
+              "difficulty": 85,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.kipping",
+              "name": "Kipping toes-to-bar",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.strict",
+              "name": "Strict toes-to-bar",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "t2b.alternating",
+                "name": "Alternating single-leg toes-to-bar",
+                "difficulty": 75
+              },
+              {
+                "id": "t2b.snap-down",
+                "name": "Snap-down toes-to-bar (singles)",
+                "difficulty": 85
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Unbroken AbMat sit-ups",
+                "target": "20+",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "t2b.situp",
+                  "stepName": "AbMat sit-up / V-up",
+                  "movement": "toes-to-bar"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              },
+              {
+                "label": "Active hang",
+                "target": "30 seconds",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "pu.hang",
+                  "stepName": "Dead / active hang",
+                  "movement": "pull-up"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        }
+      ],
+      "loaded": [
+        {
+          "kind": "loaded",
+          "slug": "back-squat",
+          "name": "Back squat",
+          "lensB": null,
+          "tier": null,
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-06-22",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": [
+            {
+              "exposureId": "ex_100000232826",
+              "date": "2026-06-22",
+              "lift": "back-squat",
+              "usedLb": 104,
+              "maxLb": 132,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.7878787878787878,
+              "maxSetReps": 12,
+              "sei": {
+                "expectedPct": 0.7142857142857143,
+                "verdict": "above_expected",
+                "message": "Your back squat max is probably out of date, or your back squat endurance is unusually strong (79% of your max for 12-rep sets, where about 71% is typical fresh). Worth retesting your 1RM."
+              },
+              "underFatigue": true
+            }
+          ]
+        },
+        {
+          "kind": "loaded",
+          "slug": "clean",
+          "name": "Clean (any variant in a metcon)",
+          "lensB": 0.63,
+          "tier": "close",
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-07-20",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 1,
+          "lensC": []
+        },
+        {
+          "kind": "loaded",
+          "slug": "thruster",
+          "name": "Thruster",
+          "lensB": 0.684,
+          "tier": "close",
+          "usable": 4,
+          "excluded": 0,
+          "heavyRxCount": 1,
+          "rxCount": 2,
+          "newestDate": "2026-11-23",
+          "stale": false,
+          "confidence": "medium",
+          "recomputed": 4,
+          "lensC": [
+            {
+              "exposureId": "ex_100000298c8a",
+              "date": "2026-11-23",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 15,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_10000027f371",
+              "date": "2026-08-17",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 5,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_100000265a58",
+              "date": "2026-05-04",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 21,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_10000024c13f",
+              "date": "2026-02-09",
+              "lift": "front-squat",
+              "usedLb": 55,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.39285714285714285,
+              "maxSetReps": 21,
+              "sei": null,
+              "underFatigue": true
+            }
+          ]
+        },
+        {
+          "kind": "loaded",
+          "slug": "wall-ball",
+          "name": "Wall-ball shot",
+          "lensB": 0.7,
+          "tier": "close",
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 1,
+          "newestDate": "2026-09-07",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 1,
+          "lensC": []
+        }
+      ],
+      "lifts": [
+        {
+          "lift": "back-squat",
+          "name": "Back squat",
+          "best": {
+            "reps": 5,
+            "loadLb": 116,
+            "date": "2026-06-08",
+            "source": "strength_part"
+          },
+          "e1rmLb": 135.33333333333334,
+          "tested1rmLb": 132,
+          "bodyweightRatio": null,
+          "newestDate": "2026-06-08",
+          "stale": true,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 125,
+              "date": "2026-06-08",
+              "made": false,
+              "source": "strength_part"
+            },
+            {
+              "reps": 5,
+              "loadLb": 116,
+              "date": "2026-06-08",
+              "made": true,
+              "source": "strength_part"
+            },
+            {
+              "reps": 1,
+              "loadLb": 132,
+              "date": "2026-05-04",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "clean",
+          "name": "Clean",
+          "best": {
+            "reps": 1,
+            "loadLb": 115,
+            "date": "2026-08-10",
+            "source": "lift_record"
+          },
+          "e1rmLb": 115,
+          "tested1rmLb": 115,
+          "bodyweightRatio": null,
+          "newestDate": "2026-08-10",
+          "stale": false,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 115,
+              "date": "2026-08-10",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "deadlift",
+          "name": "Deadlift",
+          "best": {
+            "reps": 3,
+            "loadLb": 190,
+            "date": "2026-11-02",
+            "source": "strength_part"
+          },
+          "e1rmLb": 209.00000000000003,
+          "tested1rmLb": 205,
+          "bodyweightRatio": null,
+          "newestDate": "2026-11-02",
+          "stale": false,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 190,
+              "date": "2026-11-02",
+              "made": true,
+              "source": "strength_part"
+            },
+            {
+              "reps": 1,
+              "loadLb": 205,
+              "date": "2026-09-14",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "front-squat",
+          "name": "Front squat",
+          "best": {
+            "reps": 1,
+            "loadLb": 140,
+            "date": "2025-03-03",
+            "source": "lift_record"
+          },
+          "e1rmLb": 140,
+          "tested1rmLb": 140,
+          "bodyweightRatio": null,
+          "newestDate": "2025-03-03",
+          "stale": true,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 140,
+              "date": "2025-03-03",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "strict-press",
+          "name": "Strict press",
+          "best": {
+            "reps": 3,
+            "loadLb": 75,
+            "date": "2026-10-05",
+            "source": "strength_part"
+          },
+          "e1rmLb": 82.5,
+          "tested1rmLb": null,
+          "bodyweightRatio": null,
+          "newestDate": "2026-10-05",
+          "stale": false,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 75,
+              "date": "2026-10-05",
+              "made": true,
+              "source": "strength_part"
+            }
+          ]
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Grace",
+          "slug": "grace",
+          "date": "2026-07-13",
+          "score": "4:55",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": true,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Murph",
+          "slug": "murph",
+          "date": "2026-05-25",
+          "score": "58:10",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": false,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Row 2000 m",
+          "slug": "row-2000m",
+          "date": "2026-05-11",
+          "score": "8:31",
+          "scoreType": "time",
+          "division": "rx",
+          "canonical": null,
+          "eligibleForNorms": true,
+          "format": "single"
+        },
+        {
+          "name": "Fran",
+          "slug": "fran",
+          "date": "2026-03-02",
+          "score": "7:12",
+          "scoreType": "time",
+          "division": "rx",
+          "canonical": true,
+          "eligibleForNorms": true,
+          "format": null
+        },
+        {
+          "name": "Open 24.1",
+          "slug": null,
+          "date": "2026-02-16",
+          "score": "152",
+          "scoreType": "reps",
+          "division": "scaled",
+          "canonical": null,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Fran",
+          "slug": "fran",
+          "date": "2025-11-03",
+          "score": "9:40",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": true,
+          "eligibleForNorms": false,
+          "format": null
+        }
+      ],
+      "open": [
+        {
+          "openId": "26.2",
+          "date": "2026-03-06",
+          "division": "rx",
+          "score": "15:00",
+          "totalReps": null,
+          "totalRepsSource": "unknown"
+        },
+        {
+          "openId": "26.1",
+          "date": "2026-02-27",
+          "division": "scaled",
+          "score": "156",
+          "totalReps": 156,
+          "totalRepsSource": "score"
+        },
+        {
+          "openId": "25.3",
+          "date": "2025-03-14",
+          "division": "rx",
+          "score": "20:00",
+          "totalReps": 150,
+          "totalRepsSource": "comment"
+        }
+      ],
+      "population": {
+        "percentiles": {
+          "status": "awaiting_reference_data"
+        },
+        "radar": {
+          "status": "awaiting_reference_data"
+        },
+        "overall": {
+          "status": "awaiting_reference_data"
+        },
+        "weakestLink": {
+          "status": "awaiting_reference_data"
+        }
+      },
+      "data": {
+        "exposures": {
+          "total": 31,
+          "used": 25,
+          "excluded": {
+            "left_out": 1,
+            "pain": 1,
+            "needs_review": 2,
+            "couldnt_use": 2,
+            "no_step": 0
+          }
+        },
+        "couldntUse": [
+          {
+            "kind": "related_lift",
+            "ref": "zercher-squat",
+            "path": "movements.1.exposures.0.load.related_lift",
+            "reason": "Not a lift in the library (no % of max for this result)"
+          },
+          {
+            "kind": "movement",
+            "ref": "sled-push",
+            "path": "movements.7.slug",
+            "reason": "Not a movement in library 2027.01"
+          },
+          {
+            "kind": "exposure",
+            "ref": "t2b.flying",
+            "path": "movements.9.exposures.2.performed_step",
+            "reason": "Not a step on the toes-to-bar ladder"
+          }
+        ],
+        "libraryMismatch": null,
+        "stale": [
+          {
+            "kind": "lift",
+            "key": "back-squat",
+            "newestDate": "2026-06-08"
+          },
+          {
+            "kind": "lift",
+            "key": "front-squat",
+            "newestDate": "2025-03-03"
+          },
+          {
+            "kind": "movement",
+            "key": "ring-dip",
+            "newestDate": "2025-06-02"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    "sex-null": {
+      "libraryVersion": "2027.01",
+      "asOf": "2026-12-11",
+      "window": {
+        "start": "2025-12-11",
+        "end": "2026-12-11",
+        "extendedMovements": [
+          "ring-dip"
+        ]
+      },
+      "athlete": {
+        "sex": null,
+        "age_group": null,
+        "bodyweight": null,
+        "units": "lb"
+      },
+      "movements": [
+        {
+          "kind": "ladder",
+          "slug": "double-under",
+          "name": "Double-under",
+          "tier": "not_enough_evidence",
+          "readiness": 85,
+          "currentStep": {
+            "id": "du.small-sets",
+            "name": "Small consecutive sets"
+          },
+          "currentBy": "pr",
+          "usable": 1,
+          "excluded": 0,
+          "rxCount": 0,
+          "newestDate": "2026-10-26",
+          "stale": false,
+          "confidence": "low",
+          "evidenceWeight": 0.7016818199634473,
+          "ladder": [
+            {
+              "id": "du.single",
+              "name": "Single-unders",
+              "difficulty": 20,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.attempts",
+              "name": "Timed double-under attempts",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.ssd",
+              "name": "Single-single-double",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.sd-alternating",
+              "name": "Single-double alternating",
+              "difficulty": 70,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.small-sets",
+              "name": "Small consecutive sets",
+              "difficulty": 85,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "du.consecutive",
+              "name": "Consecutive double-unders",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "du.unbroken-50",
+              "name": "50+ unbroken double-unders",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "du.crossover",
+              "name": "Crossover double-unders",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "du.triple",
+              "name": "Triple-unders",
+              "difficulty": 135,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "du.consecutive",
+                "name": "Consecutive double-unders",
+                "difficulty": 100
+              },
+              {
+                "id": "du.unbroken-50",
+                "name": "50+ unbroken double-unders",
+                "difficulty": 110
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Unbroken single-unders",
+                "target": "20+",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "du.single",
+                  "stepName": "Single-unders",
+                  "movement": "double-under"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "handstand-push-up",
+          "name": "Handstand push-up",
+          "tier": "close",
+          "readiness": 80,
+          "currentStep": {
+            "id": "hspu.abmat",
+            "name": "Handstand push-up to AbMats"
+          },
+          "currentBy": "count",
+          "usable": 4,
+          "excluded": 2,
+          "rxCount": 0,
+          "newestDate": "2026-11-20",
+          "stale": false,
+          "confidence": "high",
+          "evidenceWeight": 1.796641523684447,
+          "ladder": [
+            {
+              "id": "hspu.triceps-pushup",
+              "name": "Triceps (narrow) push-up",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-floor",
+              "name": "Pike push-up on the floor",
+              "difficulty": 25,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-box-knees",
+              "name": "Box pike HSPU, knees on the box",
+              "difficulty": 35,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.pike-box-feet",
+              "name": "Box pike HSPU, feet on the box",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "hspu.pike-box-one-foot",
+              "name": "Box pike HSPU, one foot on the box",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.negative",
+              "name": "Handstand push-up negative",
+              "difficulty": 65,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "hspu.abmat",
+              "name": "Handstand push-up to AbMats",
+              "difficulty": 80,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "hspu.kipping",
+              "name": "Kipping handstand push-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "hspu.strict",
+              "name": "Strict handstand push-up",
+              "difficulty": 105,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "hspu.strict-deficit",
+              "name": "Strict deficit handstand push-up",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "hspu.wall-facing",
+              "name": "Wall-facing / freestanding handstand push-up",
+              "difficulty": 135,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "hspu.kipping",
+                "name": "Kipping handstand push-up",
+                "difficulty": 100
+              },
+              {
+                "id": "hspu.strict",
+                "name": "Strict handstand push-up",
+                "difficulty": 105
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": "deficit-hspu",
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "pull-up",
+          "name": "Pull-up",
+          "tier": "rx_reliable",
+          "readiness": 100,
+          "currentStep": {
+            "id": "pu.kipping",
+            "name": "Kipping pull-up"
+          },
+          "currentBy": "count",
+          "usable": 7,
+          "excluded": 1,
+          "rxCount": 4,
+          "newestDate": "2026-12-01",
+          "stale": false,
+          "confidence": "high",
+          "evidenceWeight": 2.821224451558308,
+          "ladder": [
+            {
+              "id": "pu.hang",
+              "name": "Dead / active hang",
+              "difficulty": 10,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.ring-row-feet-back",
+              "name": "Ring row (feet back)",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.ring-row-feet-under",
+              "name": "Ring row (feet under the rings)",
+              "difficulty": 25,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.band-heavy",
+              "name": "Heavy-band pull-up",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.jumping",
+              "name": "Jumping pull-up",
+              "difficulty": 35,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.negative",
+              "name": "Negative (eccentric) pull-up",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.band-light",
+              "name": "Light-band pull-up",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 3
+            },
+            {
+              "id": "pu.strict-1",
+              "name": "1 strict pull-up",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.strict-3-5",
+              "name": "3–5 strict pull-ups",
+              "difficulty": 75,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "pu.kipping",
+              "name": "Kipping pull-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 4
+            },
+            {
+              "id": "pu.butterfly",
+              "name": "Butterfly pull-up",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            },
+            {
+              "id": "pu.strict-10",
+              "name": "10+ strict pull-ups",
+              "difficulty": 115,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "pu.butterfly",
+                "name": "Butterfly pull-up",
+                "difficulty": 110
+              },
+              {
+                "id": "pu.strict-10",
+                "name": "10+ strict pull-ups",
+                "difficulty": 115
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "ring-dip",
+          "name": "Ring dip",
+          "tier": "building",
+          "readiness": 55,
+          "currentStep": {
+            "id": "rd.banded",
+            "name": "Banded ring dip"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 0,
+          "rxCount": 0,
+          "newestDate": "2025-06-02",
+          "stale": true,
+          "confidence": "low",
+          "evidenceWeight": 0.018370780499417705,
+          "ladder": [
+            {
+              "id": "rd.box-foot-assisted",
+              "name": "Box / foot-assisted dip",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.jumping",
+              "name": "Jumping ring dip",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.banded",
+              "name": "Banded ring dip",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "rd.full",
+              "name": "Ring dip (full range)",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rd.strict-tempo",
+              "name": "Strict, slow-tempo ring dip",
+              "difficulty": 110,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "rd.full",
+                "name": "Ring dip (full range)",
+                "difficulty": 100
+              },
+              {
+                "id": "rd.strict-tempo",
+                "name": "Strict, slow-tempo ring dip",
+                "difficulty": 110
+              }
+            ],
+            "prerequisites": []
+          },
+          "gymRxVariant": null,
+          "extended": true
+        },
+        {
+          "kind": "ladder",
+          "slug": "ring-muscle-up",
+          "name": "Ring muscle-up",
+          "tier": "building",
+          "readiness": 40,
+          "currentStep": {
+            "id": "rmu.banded",
+            "name": "Banded ring muscle-up"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 1,
+          "rxCount": 0,
+          "newestDate": "2026-08-24",
+          "stale": false,
+          "confidence": "medium",
+          "evidenceWeight": 0.5326884203372629,
+          "ladder": [
+            {
+              "id": "rmu.support-row",
+              "name": "Ring row + ring support hold",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.low-ring-transition",
+              "name": "Low-ring transition",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.banded",
+              "name": "Banded ring muscle-up",
+              "difficulty": 40,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "rmu.box",
+              "name": "Box / toe-assisted ring muscle-up",
+              "difficulty": 50,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 1
+            },
+            {
+              "id": "rmu.jumping",
+              "name": "Jumping / low-ring muscle-up",
+              "difficulty": 55,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.negative",
+              "name": "Ring muscle-up negative",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.kipping",
+              "name": "Kipping ring muscle-up",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "rmu.strict",
+              "name": "Strict ring muscle-up",
+              "difficulty": 130,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "rmu.box",
+                "name": "Box / toe-assisted ring muscle-up",
+                "difficulty": 50
+              },
+              {
+                "id": "rmu.jumping",
+                "name": "Jumping / low-ring muscle-up",
+                "difficulty": 55
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Good pull-ups (Glassman, 2002; \"decent guidelines but not absolute prerequisites\")",
+                "target": "15",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "pu.kipping",
+                  "stepName": "Kipping pull-up",
+                  "movement": "pull-up"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              },
+              {
+                "label": "Good dips (Glassman, 2002; \"decent guidelines but not absolute prerequisites\")",
+                "target": "15",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "rd.full",
+                  "stepName": "Ring dip (full range)",
+                  "movement": "ring-dip"
+                },
+                "status": "not_met",
+                "note": "Not in your history yet."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        },
+        {
+          "kind": "ladder",
+          "slug": "toes-to-bar",
+          "name": "Toes-to-bar",
+          "tier": "close",
+          "readiness": 60,
+          "currentStep": {
+            "id": "t2b.knees-to-chest",
+            "name": "Knees-to-chest / knees-to-elbows"
+          },
+          "currentBy": "count",
+          "usable": 2,
+          "excluded": 1,
+          "rxCount": 0,
+          "newestDate": "2026-08-03",
+          "stale": false,
+          "confidence": "medium",
+          "evidenceWeight": 0.499357515614288,
+          "ladder": [
+            {
+              "id": "t2b.situp",
+              "name": "AbMat sit-up / V-up",
+              "difficulty": 15,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knee-raise-strict",
+              "name": "Strict hanging knee raise",
+              "difficulty": 30,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knee-raise-kipping",
+              "name": "Kipping knee raise",
+              "difficulty": 45,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.knees-to-chest",
+              "name": "Knees-to-chest / knees-to-elbows",
+              "difficulty": 60,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 2
+            },
+            {
+              "id": "t2b.alternating",
+              "name": "Alternating single-leg toes-to-bar",
+              "difficulty": 75,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.snap-down",
+              "name": "Snap-down toes-to-bar (singles)",
+              "difficulty": 85,
+              "isRx": false,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.kipping",
+              "name": "Kipping toes-to-bar",
+              "difficulty": 100,
+              "isRx": true,
+              "beyondRx": false,
+              "seen": 0
+            },
+            {
+              "id": "t2b.strict",
+              "name": "Strict toes-to-bar",
+              "difficulty": 125,
+              "isRx": false,
+              "beyondRx": true,
+              "seen": 0
+            }
+          ],
+          "nextMilestone": {
+            "steps": [
+              {
+                "id": "t2b.alternating",
+                "name": "Alternating single-leg toes-to-bar",
+                "difficulty": 75
+              },
+              {
+                "id": "t2b.snap-down",
+                "name": "Snap-down toes-to-bar (singles)",
+                "difficulty": 85
+              }
+            ],
+            "prerequisites": [
+              {
+                "label": "Unbroken AbMat sit-ups",
+                "target": "20+",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "t2b.situp",
+                  "stepName": "AbMat sit-up / V-up",
+                  "movement": "toes-to-bar"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              },
+              {
+                "label": "Active hang",
+                "target": "30 seconds",
+                "evidence": "guideline",
+                "checks": {
+                  "kind": "step",
+                  "stepId": "pu.hang",
+                  "stepName": "Dead / active hang",
+                  "movement": "pull-up"
+                },
+                "status": "met",
+                "note": "Seen in your history (your log doesn't show how many unbroken yet)."
+              }
+            ]
+          },
+          "gymRxVariant": null,
+          "extended": false
+        }
+      ],
+      "loaded": [
+        {
+          "kind": "loaded",
+          "slug": "back-squat",
+          "name": "Back squat",
+          "lensB": null,
+          "tier": null,
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-06-22",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": [
+            {
+              "exposureId": "ex_100000232826",
+              "date": "2026-06-22",
+              "lift": "back-squat",
+              "usedLb": 104,
+              "maxLb": 132,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.7878787878787878,
+              "maxSetReps": 12,
+              "sei": {
+                "expectedPct": 0.7142857142857143,
+                "verdict": "above_expected",
+                "message": "Your back squat max is probably out of date, or your back squat endurance is unusually strong (79% of your max for 12-rep sets, where about 71% is typical fresh). Worth retesting your 1RM."
+              },
+              "underFatigue": true
+            }
+          ]
+        },
+        {
+          "kind": "loaded",
+          "slug": "clean",
+          "name": "Clean (any variant in a metcon)",
+          "lensB": null,
+          "tier": null,
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 0,
+          "newestDate": "2026-07-20",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": []
+        },
+        {
+          "kind": "loaded",
+          "slug": "thruster",
+          "name": "Thruster",
+          "lensB": null,
+          "tier": null,
+          "usable": 4,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 2,
+          "newestDate": "2026-11-23",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": [
+            {
+              "exposureId": "ex_100000298c8a",
+              "date": "2026-11-23",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 15,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_10000027f371",
+              "date": "2026-08-17",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 5,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_100000265a58",
+              "date": "2026-05-04",
+              "lift": "front-squat",
+              "usedLb": 65,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.4642857142857143,
+              "maxSetReps": 21,
+              "sei": null,
+              "underFatigue": true
+            },
+            {
+              "exposureId": "ex_10000024c13f",
+              "date": "2026-02-09",
+              "lift": "front-squat",
+              "usedLb": 55,
+              "maxLb": 140,
+              "maxKind": "tested_1rm",
+              "pctOfMax": 0.39285714285714285,
+              "maxSetReps": 21,
+              "sei": null,
+              "underFatigue": true
+            }
+          ]
+        },
+        {
+          "kind": "loaded",
+          "slug": "wall-ball",
+          "name": "Wall-ball shot",
+          "lensB": null,
+          "tier": null,
+          "usable": 1,
+          "excluded": 0,
+          "heavyRxCount": 0,
+          "rxCount": 1,
+          "newestDate": "2026-09-07",
+          "stale": false,
+          "confidence": "low",
+          "recomputed": 0,
+          "lensC": []
+        }
+      ],
+      "lifts": [
+        {
+          "lift": "back-squat",
+          "name": "Back squat",
+          "best": {
+            "reps": 5,
+            "loadLb": 116,
+            "date": "2026-06-08",
+            "source": "strength_part"
+          },
+          "e1rmLb": 135.33333333333334,
+          "tested1rmLb": 132,
+          "bodyweightRatio": null,
+          "newestDate": "2026-06-08",
+          "stale": true,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 125,
+              "date": "2026-06-08",
+              "made": false,
+              "source": "strength_part"
+            },
+            {
+              "reps": 5,
+              "loadLb": 116,
+              "date": "2026-06-08",
+              "made": true,
+              "source": "strength_part"
+            },
+            {
+              "reps": 1,
+              "loadLb": 132,
+              "date": "2026-05-04",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "clean",
+          "name": "Clean",
+          "best": {
+            "reps": 1,
+            "loadLb": 115,
+            "date": "2026-08-10",
+            "source": "lift_record"
+          },
+          "e1rmLb": 115,
+          "tested1rmLb": 115,
+          "bodyweightRatio": null,
+          "newestDate": "2026-08-10",
+          "stale": false,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 115,
+              "date": "2026-08-10",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "deadlift",
+          "name": "Deadlift",
+          "best": {
+            "reps": 3,
+            "loadLb": 190,
+            "date": "2026-11-02",
+            "source": "strength_part"
+          },
+          "e1rmLb": 209.00000000000003,
+          "tested1rmLb": 205,
+          "bodyweightRatio": null,
+          "newestDate": "2026-11-02",
+          "stale": false,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 190,
+              "date": "2026-11-02",
+              "made": true,
+              "source": "strength_part"
+            },
+            {
+              "reps": 1,
+              "loadLb": 205,
+              "date": "2026-09-14",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "front-squat",
+          "name": "Front squat",
+          "best": {
+            "reps": 1,
+            "loadLb": 140,
+            "date": "2025-03-03",
+            "source": "lift_record"
+          },
+          "e1rmLb": 140,
+          "tested1rmLb": 140,
+          "bodyweightRatio": null,
+          "newestDate": "2025-03-03",
+          "stale": true,
+          "history": [
+            {
+              "reps": 1,
+              "loadLb": 140,
+              "date": "2025-03-03",
+              "made": true,
+              "source": "lift_record"
+            }
+          ]
+        },
+        {
+          "lift": "strict-press",
+          "name": "Strict press",
+          "best": {
+            "reps": 3,
+            "loadLb": 75,
+            "date": "2026-10-05",
+            "source": "strength_part"
+          },
+          "e1rmLb": 82.5,
+          "tested1rmLb": null,
+          "bodyweightRatio": null,
+          "newestDate": "2026-10-05",
+          "stale": false,
+          "history": [
+            {
+              "reps": 3,
+              "loadLb": 75,
+              "date": "2026-10-05",
+              "made": true,
+              "source": "strength_part"
+            }
+          ]
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Grace",
+          "slug": "grace",
+          "date": "2026-07-13",
+          "score": "4:55",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": true,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Murph",
+          "slug": "murph",
+          "date": "2026-05-25",
+          "score": "58:10",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": false,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Row 2000 m",
+          "slug": "row-2000m",
+          "date": "2026-05-11",
+          "score": "8:31",
+          "scoreType": "time",
+          "division": "rx",
+          "canonical": null,
+          "eligibleForNorms": true,
+          "format": "single"
+        },
+        {
+          "name": "Fran",
+          "slug": "fran",
+          "date": "2026-03-02",
+          "score": "7:12",
+          "scoreType": "time",
+          "division": "rx",
+          "canonical": true,
+          "eligibleForNorms": true,
+          "format": null
+        },
+        {
+          "name": "Open 24.1",
+          "slug": null,
+          "date": "2026-02-16",
+          "score": "152",
+          "scoreType": "reps",
+          "division": "scaled",
+          "canonical": null,
+          "eligibleForNorms": false,
+          "format": null
+        },
+        {
+          "name": "Fran",
+          "slug": "fran",
+          "date": "2025-11-03",
+          "score": "9:40",
+          "scoreType": "time",
+          "division": "scaled",
+          "canonical": true,
+          "eligibleForNorms": false,
+          "format": null
+        }
+      ],
+      "open": [
+        {
+          "openId": "26.2",
+          "date": "2026-03-06",
+          "division": "rx",
+          "score": "15:00",
+          "totalReps": null,
+          "totalRepsSource": "unknown"
+        },
+        {
+          "openId": "26.1",
+          "date": "2026-02-27",
+          "division": "scaled",
+          "score": "156",
+          "totalReps": 156,
+          "totalRepsSource": "score"
+        },
+        {
+          "openId": "25.3",
+          "date": "2025-03-14",
+          "division": "rx",
+          "score": "20:00",
+          "totalReps": 150,
+          "totalRepsSource": "comment"
+        }
+      ],
+      "population": {
+        "percentiles": {
+          "status": "awaiting_reference_data"
+        },
+        "radar": {
+          "status": "awaiting_reference_data"
+        },
+        "overall": {
+          "status": "awaiting_reference_data"
+        },
+        "weakestLink": {
+          "status": "awaiting_reference_data"
+        }
+      },
+      "data": {
+        "exposures": {
+          "total": 31,
+          "used": 25,
+          "excluded": {
+            "left_out": 1,
+            "pain": 1,
+            "needs_review": 2,
+            "couldnt_use": 2,
+            "no_step": 0
+          }
+        },
+        "couldntUse": [
+          {
+            "kind": "related_lift",
+            "ref": "zercher-squat",
+            "path": "movements.1.exposures.0.load.related_lift",
+            "reason": "Not a lift in the library (no % of max for this result)"
+          },
+          {
+            "kind": "movement",
+            "ref": "sled-push",
+            "path": "movements.7.slug",
+            "reason": "Not a movement in library 2027.01"
+          },
+          {
+            "kind": "exposure",
+            "ref": "t2b.flying",
+            "path": "movements.9.exposures.2.performed_step",
+            "reason": "Not a step on the toes-to-bar ladder"
+          }
+        ],
+        "libraryMismatch": null,
+        "stale": [
+          {
+            "kind": "lift",
+            "key": "back-squat",
+            "newestDate": "2026-06-08"
+          },
+          {
+            "kind": "lift",
+            "key": "front-squat",
+            "newestDate": "2025-03-03"
+          },
+          {
+            "kind": "movement",
+            "key": "ring-dip",
+            "newestDate": "2025-06-02"
+          }
+        ],
+        "warnings": [
+          "Add your sex on the review screen so loads can be compared with women's or men's RX."
+        ]
+      }
+    }
+  }
+}

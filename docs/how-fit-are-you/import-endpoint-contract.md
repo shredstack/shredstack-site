@@ -2,7 +2,7 @@
 
 **Status:** contract, v1 (2026-12-10). Committed to the ShredStack repo; `tests/fitness-profile/contract-doc.test.ts` recomputes the worked example below and checks that every error code here matches the server, so this doc can't drift from the code.
 **Server code:** `src/lib/fitness-profile/` (`signing.ts`, `import-handler.ts`) in the ShredStack site.
-**Payload schema:** `shredstack.fitness-profile` 1.0, published at `https://www.shredstack.net/schemas/fitness-profile-1.0.json`.
+**Payload schema:** `shredstack.fitness-profile` 1.0 or 1.1 (since 2026-12-11, D-145), published at `https://www.shredstack.net/schemas/fitness-profile-1.0.json` and `https://www.shredstack.net/schemas/fitness-profile-1.1.json`. Each is checked against its own `schema_version`; any other version is `schema_rejected`. The endpoint itself is unchanged.
 
 This document is everything the MCP needs to build link mode: sign a profile, POST it, and hand the member the one-time `claim_url`.
 
@@ -29,7 +29,7 @@ POST https://www.shredstack.net/api/fitness-profile/imports
 
 **Sender derivation (recommended):** `"snd_" + base64url(HMAC-SHA256(mcp_sender_salt, member_id))[:32]`, where `mcp_sender_salt` is a secret only the MCP holds. It must be stable per member and must **never** be a raw PushPress id or an email. ShredStack stores only `sha256(sender)`, for rate limits.
 
-**Body:** the bare `shredstack.fitness-profile` v1.0 JSON (not the file-mode envelope), UTF-8, at most **2,097,152 bytes** (2 MiB) of raw body.
+**Body:** the bare `shredstack.fitness-profile` 1.0 or 1.1 JSON (not the file-mode envelope), UTF-8, at most **2,097,152 bytes** (2 MiB) of raw body.
 
 ## 3. Signing
 
@@ -108,7 +108,7 @@ The server runs these checks in order; **the first failure wins**:
 | 7 | Same signature already seen in the last 24 h | 409 | `replayed_request` |
 | 8 | Rate limit (10/h per sender, 300/h global) | 429 | `rate_limited` |
 | 9 | Body not valid UTF-8 JSON | 400 | `invalid_json` |
-| 10 | Schema (strict, shredstack.fitness-profile 1.0) | 422 | `schema_rejected` |
+| 10 | Schema (strict, shredstack.fitness-profile 1.0 or 1.1, by `schema_version`) | 422 | `schema_rejected` |
 | 11 | `consent.share_with_shredstack !== true` | 422 | `consent_required` |
 | 12 | Stored | 201 | (none) |
 | 13 | Anything unexpected | 500 | `server_error` |
@@ -172,7 +172,7 @@ Use `claim_url` **verbatim**: never build it yourself. Its origin is the deploym
 {
   "error": {
     "code": "schema_rejected",
-    "message": "The profile doesn't match the shredstack.fitness-profile 1.0 schema.",
+    "message": "The profile doesn't match the shredstack.fitness-profile 1.0 or 1.1 schema.",
     "issues": [
       { "path": "movements.0.exposures.3.confidence", "code": "invalid_value", "message": "Invalid option: expected one of \"high\"|\"medium\"|\"low\"" },
       { "path": "athlete", "code": "unrecognized_keys", "message": "Unrecognized key: \"name\"" }

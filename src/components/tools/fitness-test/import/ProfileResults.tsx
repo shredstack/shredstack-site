@@ -21,7 +21,7 @@ import {
 } from "@/lib/fitness-profile/athlete";
 import { CONSENT_COPY, SAVING_COPY } from "@/lib/fitness-profile/athlete/copy";
 import type { SourceBody } from "@/lib/fitness-profile/athlete/handlers";
-import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { bundledLibrary, libraryFor } from "@/lib/fitness-profile/bundled-library";
 import { communityNeeded, metricsNeeded, scorePopulation } from "@/lib/fitness-profile/population";
 import type { Overrides } from "@/lib/fitness-profile/score";
 import { scoreWithSelfReport } from "@/lib/fitness-profile/self-report";
@@ -39,11 +39,11 @@ export interface ImportedInput {
 
 /** Every source this page shows, as request bodies (an import, manual entries). */
 export function sourcesFor(a: AthleteStore, imported: ImportedInput | null, sr: SelfReport | null): SourceBody[] {
-  const lib = bundledLibrary();
   const now = Date.now();
   const out: SourceBody[] = [];
-  if (imported) out.push(importSourceBody(a, imported.profile, imported.overrides, lib, now));
-  if (sr) out.push(manualSourceBody(a, sr, lib, now));
+  // An import is read with its own library version (D-147); manual entries with the current one.
+  if (imported) out.push(importSourceBody(a, imported.profile, imported.overrides, libraryFor(imported.profile.generator.library_version), now));
+  if (sr) out.push(manualSourceBody(a, sr, bundledLibrary(), now));
   return out;
 }
 
@@ -78,7 +78,9 @@ export function ProfileResults({
   /** With an import: "Answer a few quick questions" next to "Add data to see …" (gap-filling, D-097). */
   gapFillHref?: string;
 }) {
-  const lib = useMemo(() => bundledLibrary(), []);
+  // The import's own library version when ShredStack accepts it (D-147), else the current library.
+  const libraryVersion = imported?.profile.generator.library_version;
+  const lib = useMemo(() => libraryFor(libraryVersion), [libraryVersion]);
   const asOf = useMemo(() => todayIso(), []);
   const [syncNote, setSyncNote] = useState<string | null>(null);
   const [linked, setLinked] = useState(false);

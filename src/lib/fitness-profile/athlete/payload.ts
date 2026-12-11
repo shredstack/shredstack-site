@@ -2,7 +2,7 @@
  * Request bodies for /api/fitness-profile/athlete*, built in the browser from the local stores. Pure:
  * `nowMs` bounds the months, and the library and model versions are passed in or imported.
  */
-import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
+import type { FitnessProfile, FitnessProfileSchemaVersion } from "@/lib/contracts/fitness-profile.schema";
 import type { LibraryView } from "../library";
 import { MODEL_VERSION } from "../score/config";
 import type { AthleteAnswers, Overrides } from "../score/types";
@@ -30,7 +30,7 @@ export function athleteBody(a: AthleteStore): AthleteBody {
   };
 }
 
-function source(a: AthleteStore, kind: SourceBody["kind"], generator: string, schemaVersion: "1.0" | null, lib: LibraryView, rows: EvidenceRow[]): SourceBody {
+function source(a: AthleteStore, kind: SourceBody["kind"], generator: string, schemaVersion: FitnessProfileSchemaVersion | null, lib: LibraryView, rows: EvidenceRow[]): SourceBody {
   return {
     athlete_id: a.athlete_id,
     kind,
@@ -40,9 +40,10 @@ function source(a: AthleteStore, kind: SourceBody["kind"], generator: string, sc
   };
 }
 
+/** lib: the library the profile scored against (libraryFor its own version, D-147). */
 export function importSourceBody(a: AthleteStore, profile: FitnessProfile, overrides: Overrides, lib: LibraryView, nowMs: number): SourceBody {
-  const rows = evidenceFromImport(profile, overrides, lib, latestMonth(nowMs));
-  return source(a, "import", generatorLabel(profile.generator.name, profile.generator.version), "1.0", lib, rows);
+  const rows = evidenceFromImport(profile, overrides, lib, latestMonth(nowMs), a.about.sex ?? null);
+  return source(a, "import", generatorLabel(profile.generator.name, profile.generator.version), profile.schema_version, lib, rows);
 }
 
 /** A source with no evidence: saving it removes that path's server copy (D-074). */

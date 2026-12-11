@@ -1,6 +1,10 @@
 # Ladder order: CrossFit "Strict Before Kipping?", "HSPU and You" and "Handstand Push-Up Variations".
 # CrossFit's own order puts strict before kipping; the ladder keeps kipping as RX (CrossFit default
 # standard) and strict just above it. Difficulty numbers are ShredStack judgment. Step ids are permanent.
+# 2027.01: hspu.abmat (HSPU to AbMats) is ShredStack judgment, not from the cited sources: a common gym
+# scale members write in PushPress notes ("to 2 abmats"), placed between the negative and kipping.
+# A bare "pike push-up" now means the floor version; "on a box" / "knees on box" say when it isn't
+# (member shorthand from PushPress notes, ShredStack judgment).
 slug: handstand-push-up
 prefix: hspu
 name: Handstand push-up
@@ -29,21 +33,21 @@ ladder:
     name: Pike push-up on the floor
     difficulty: 25
     is_rx: false
-    aliases: [floor pike push up, floor pike, pike hspu on floor, pike push up, pike hspu, pike]
+    aliases: [floor pike push up, floor pike, pike hspu on floor, pike push up, pike pushup, inverted push up, inverted pushup, pike hspu, pike]
     ambiguous_with: [hspu.pike-box-knees, hspu.pike-box-feet]
     cue: Hips high, head moves forward of the hands to make a tripod at the bottom.
   - id: hspu.pike-box-knees
     name: Box pike HSPU, knees on the box
     difficulty: 35
     is_rx: false
-    aliases: [kneeling box pike, kneeling pike hspu, knees on box pike, box pike knees on box, pike push up, pike hspu, pike]
+    aliases: [kneeling box pike, kneeling pike hspu, knees on box pike, box pike knees on box, knees on box, knees on the box, knees on a box, knees on box pu, knees on box pushups, pike push ups on box, pike pushups on box, pike push ups on a box, pike pushups on a box, pike hspu, pike]
     ambiguous_with: [hspu.pike-floor, hspu.pike-box-feet]
     cue: Knees on the box, hips stacked over the shoulders, head to a tripod at the bottom.
   - id: hspu.pike-box-feet
     name: Box pike HSPU, feet on the box
     difficulty: 45
     is_rx: false
-    aliases: [box pike hspu, box pike, box hspu, box pike push up, feet on box pike, elevated pike push up, pike push up, pike hspu, pike]
+    aliases: [box pike hspu, box pike, box hspu, box pike push up, feet on box pike, elevated pike push up, pike push ups on box, pike pushups on box, pike push ups on a box, pike pushups on a box, pike hspu, pike]
     ambiguous_with: [hspu.pike-floor, hspu.pike-box-knees]
     cue: Feet on the box and hips stacked over the hands; press straight up.
   - id: hspu.pike-box-one-foot
@@ -58,6 +62,12 @@ ladder:
     is_rx: false
     aliases: [negative hspu, hspu negative, negative handstand push up, handstand push up negative, eccentric hspu]
     cue: Kick up and lower the head to the mat as slowly as you can.
+  - id: hspu.abmat
+    name: Handstand push-up to AbMats
+    difficulty: 80
+    is_rx: false
+    aliases: [abmat hspu, hspu to abmat, hspu with abmat, abmat handstand push up, handstand push up to abmat]
+    cue: AbMats under the head shorten the range of motion; fewer AbMats is closer to RX.
   - id: hspu.kipping
     name: Kipping handstand push-up
     difficulty: 100

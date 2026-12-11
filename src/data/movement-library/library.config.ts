@@ -6,13 +6,13 @@
  */
 export const LIBRARY_CONFIG = {
   library: "shredstack.movement-library",
-  version: "2026.12",
+  version: "2027.01",
   /** Shape version of the bundle (the Zod schemas in src/lib/movement-library/schema.ts). */
   schema_version: "1.0",
   /** Fixed per version (not the clock) so rebuilding gives identical bytes. Set when you bump. */
-  generated_at: "2026-12-10T00:00:00Z",
+  generated_at: "2026-12-11T00:00:00Z",
   /** The fitness-profile contract this library pairs with (src/lib/contracts). */
-  fitness_profile_schema_version: "1.0",
+  fitness_profile_schema_version: "1.1",
   base_url: "https://www.shredstack.net",
   changelog: "src/data/movement-library/CHANGELOG.md",
 } as const;

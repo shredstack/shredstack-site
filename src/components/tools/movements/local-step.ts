@@ -4,7 +4,7 @@
  * movement's current step as the results page would state it.
  */
 import { ATHLETE_KEY, SELF_REPORT_KEY, answersFromAbout, parseAthleteStore, parseSelfReport } from "@/lib/fitness-profile/athlete";
-import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { libraryFor } from "@/lib/fitness-profile/bundled-library";
 import type { AthleteAnswers } from "@/lib/fitness-profile/score";
 import { currentStepFor, type CurrentStep } from "@/lib/movement-pages/current-step";
 import { loadImport, todayIso } from "../fitness-test/import/storage";
@@ -26,7 +26,7 @@ export function localCurrentStep(slug: string, ladderIds: string[]): CurrentStep
   const answers = athlete ? answersFromAbout(athlete.about) : (stored?.athlete ?? NO_ANSWERS);
   return currentStepFor(
     { imported: stored ? { profile: stored.profile, overrides: stored.overrides } : null, selfReport: parseSelfReport(read(SELF_REPORT_KEY)), answers },
-    bundledLibrary(),
+    libraryFor(stored?.profile.generator.library_version), // as the results page scores it (D-147)
     todayIso(),
     slug,
     ladderIds

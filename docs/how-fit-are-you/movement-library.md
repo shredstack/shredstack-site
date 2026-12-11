@@ -1,7 +1,8 @@
 # Movement library and the fitness-profile contract
 
 **Status:**
-- Data, schemas, build and the MCP sync tool: **built** (version 2026.12).
+- Data, schemas, build and the MCP sync tool: **built**. Current version **2027.01** (2026-12-11); 2026.12 is still published and accepted.
+- Contract `shredstack.fitness-profile` **1.1**: **built** (2026-12-11), alongside 1.0. Plan: [plans/contract-1-1.md](plans/contract-1-1.md) (Done; D-140 to D-150).
 - Browsable pages (`/tools/crossfit-movements`): **built** (Phase C, 2026-12-11; D-123 to D-134 are Proposed). Plan: [plans/movement-pages.md](plans/movement-pages.md) (Done).
 
 ## What it is
@@ -29,8 +30,9 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
 | Changelog | `src/data/movement-library/CHANGELOG.md` (every version gets an entry) |
 | Zod schemas (single source of truth for types and JSON Schema) | `src/lib/movement-library/schema.ts` |
 | Load, validate, build | `src/lib/movement-library/` (`load.ts`, `validate.ts`, `indexes.ts`, `build.ts`), CLI `scripts/build-movement-library.ts` |
-| Published output | `public/data/movement-library/2026.12.json`, `2026.12.sha256`, `latest.json`; `public/schemas/movement-library-2026.12.json` |
-| The import contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` |
+| Published output | `public/data/movement-library/<version>.json` and `.sha256` for 2026.12 and 2027.01, `latest.json` (2027.01); `public/schemas/movement-library-<version>.json` |
+| The import contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` and `fitness-profile-1.1.json` (the build writes every version) |
+| Which library a profile scores against | `src/lib/fitness-profile/bundled-library.ts` (`libraryFor`, `ACCEPTED_LIBRARY_VERSIONS`, D-147) |
 | MCP sync | `tools/sync/sync_movement_library.py` + `tools/sync/README.md` (Python, since the MCP repo is Python) |
 | Movement pages (Phase C) | page data `src/lib/movement-pages/` (`view.ts`, `copy.ts`, `current-step.ts`, `bundle.ts`, `sitemap.ts`); components `src/components/tools/movements/`; routes `src/app/tools/crossfit-movements/` |
 | Tests | `tests/movement-library/`; the pages: `tests/movement-pages/` |
@@ -47,13 +49,13 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
   - **New month:** new movements, new steps, changed difficulty values.
 - **Published files never change.** CI fails if they do; ship a new version instead.
 - **Step ids are permanent.** Retire a step with `deprecated: true` and `replaced_by`.
-- **The importer accepts the current and the previous minor version.** Older exports get "please re-export".
-- **The `shredstack.fitness-profile` 1.0 contract is immutable** once on main. Any change, even an additive one, is a new schema version (1.1). That version must stay backward compatible, and both repos must agree on it.
+- **The importer accepts the current and the previous library version** (2027.01 and 2026.12) and scores each profile against its own (D-147). Any other version is scored against the current library, with the review screen's mismatch notice ("please re-export").
+- **A published contract is immutable** once on main: 1.0 and 1.1 never change. Any change, even an additive one, is a new schema version, which must stay backward compatible, and both repos must agree on it. The importer reads 1.0 and 1.1; any other `schema_version` gets the "export it again" screen (D-145).
 
 ## The contract and the MCP
 
 - **Who produces it:** the MCP's `export_fitness_profile` tool builds the profile JSON deterministically, and `resolve_profile_items` applies the member's review answers. Claude never hand-writes the file (D-010).
-- **How it arrives:** file mode (download and upload) works today. Link mode (server-to-server POST and claim link) is built on ShredStack's side; the MCP side is still to do. Contract: [import-endpoint-contract.md](import-endpoint-contract.md).
+- **How it arrives:** file mode (download and upload) and link mode (a signed server-to-server POST, then a one-time claim link) both work; link mode is built on both sides (D-150). Contract: [import-endpoint-contract.md](import-endpoint-contract.md).
 - **Classification rules the MCP follows:**
   - Rx/Scaled is per workout.
   - A Scaled score whose comment names a different movement means this movement was probably Rx (medium confidence).
@@ -62,18 +64,25 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
   - Never upgrade a movement to RX without evidence.
 - **Pinned copy:** the MCP vendors the library with the sync script and verifies its checksum, never fetching it at runtime (D-029).
 
-**Proposed for contract 1.1** (from the Phase 3 review of the MCP code, and the questionnaire draft):
-- `exclusion_reason: "pain" | "not_reached" | "skipped" | null`;
-- the workout's RX pair by sex, so heavy-RX survives an unknown sex;
-- the corrected wording of `summary.current_step_candidate` (a plain count, not decayed);
-- `source` / `quality` on entries for self-report.
+**Contract 1.1** (D-140 to D-143) adds two optional fields to 1.0; a 1.0 file scores exactly as before:
+- **`exclusion_reason`** on each exposure: `"not_reached"`, `"skipped"` or `"pain"` (the first that applies), null when it counts. Only pain is offered back on the review screen; without a reason (1.0), a pain note is the clue, as before.
+- **`prescribed_rx_by_sex`** on each load block: the workout's `{female, male}` RX pair in the block's unit, or null. When the export didn't know the athlete's sex, ShredStack judges heavy RX from it once the athlete says (`heavyRx`, ratio 1.2 as the MCP's).
+- The corrected wording of `summary.current_step_candidate` (a plain count, not decayed).
+- Left out: `source` / `quality` on entries for self-report (manual entry doesn't send a profile).
 
 ## Open items
 
-- `pis.heel-wrapped` ("heel-wrapped pistol") isn't in the cited CrossFit sources: confirm what it means or retire it in the next version.
 - Open frequency per movement is left out until it's checked against games.crossfit.com.
 - The bike benchmarks (1-minute max calories, 50 calories) were ShredStack's choice.
-- `clean` and `squat-clean` overlap. Members usually mean a squat clean by "clean", but it can also mean a power clean (Sarah, 2026-12-10). Consider aliases or a note in the next patch. Population lookups never treat either as a clean and jerk (D-044).
+- `clean` and `squat-clean` overlap. Members usually mean a squat clean by "clean", but it can also mean a power clean (Sarah, 2026-12-10). 2027.01 leaves the data as it is (D-146): an unqualified "clean" stays `clean`, and population lookups never treat either as a clean and jerk (D-044).
+- The movement pages and the questionnaire's ladder pickers still read 2026.12 (D-148): moving them needs a way to show a retired step (`pis.heel-wrapped`) and a reviewed cue for `hspu.abmat`.
+
+## 2027.01 (2026-12-11, D-146)
+
+- **New step:** `hspu.abmat`, "Handstand push-up to AbMats", difficulty 80, between the negative and kipping on the HSPU ladder. ShredStack judgment: a common gym scale, not in the cited CrossFit progressions. Not on the strict HSPU ladder.
+- **Aliases** from how members write notes (labelled member shorthand): tuck holds, wall shoulder taps, pike push-ups on the floor or a box, foot locks on a legless climb, low-ring muscle-up transitions, practice double-unders, assisted and box pistols. A bare "pike push-up" now means the floor version.
+- **Retired:** `pis.heel-wrapped` (`deprecated`, `replaced_by: pis.assisted`): not in the cited sources, and its cue described the assisted step. Its id stays, so old profiles resolve.
+- Every entry is in `src/data/movement-library/CHANGELOG.md`.
 
 ## Phase C: the browsable pages
 
@@ -85,7 +94,7 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
   - **Next-step criteria per step:** none; one general sentence, labelled judgment, plus the profile's rule and the sourced prerequisites (D-125).
   - **Drills** belong to the movement, not to a step; each step's panel links to them.
   - **Open frequency** is absent in 2026.12 and **prevalence** waits on Phase 4: both show as "not yet" lines (D-126).
-  - **`pis.heel-wrapped`** keeps its place on the ladder, but its cue is held back until the open item above is settled (`CUE_NOT_YET`, D-126).
+  - **`pis.heel-wrapped`** keeps its place on the ladder (the pages still read 2026.12, D-148), with its cue held back (`CUE_NOT_YET`, D-126). 2027.01 retires it.
   - Not shown: `domains` weights, `ambiguous_with`, and the tables.
 - **The ladder** (`MovementLadder.tsx`): one button per step (`aria-expanded`, `aria-controls`, a visible focus ring), easiest first, the RX step open. Badges: RX standard, RX variant (`variant_of`), Beyond RX; a step shared from another ladder links to it. Each panel: the cue, other names, the next-step sentence and the difficulty (labelled judgment, D-134). Closed panels stay in the HTML.
 - **"You are here"** (D-127): the ladder takes an optional `currentStepId`. `LadderWithProfile.tsx` fills it after load from this browser's import and answer store, with the results page's scorer, only when one of them exists. Read-only, never sent; the static HTML has no mark.

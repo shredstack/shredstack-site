@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildIndexes } from "@/lib/movement-library/indexes";
-import { normalizePhrase, phraseVariants } from "@/lib/movement-library/normalize";
+import { normalizePhrase, phraseVariants, pluralize } from "@/lib/movement-library/normalize";
 import { cloneLibrary } from "./helpers";
 
 const { indexes } = buildIndexes(cloneLibrary());
@@ -48,4 +48,23 @@ test("normalization", () => {
   assert.equal(normalizePhrase("C&J"), "c and j");
   assert.equal(normalizePhrase("couldn't"), "couldnt");
   assert.deepEqual(phraseVariants("Box MU").sort(), ["box mu", "box mus", "box-mu", "box-mus", "boxmu", "boxmus"]);
+});
+
+test("plurals follow English spelling (2027.01 onward)", () => {
+  assert.equal(pluralize("pike push ups on box"), "pike push ups on boxes");
+  assert.equal(pluralize("squat snatch"), "squat snatches");
+  assert.equal(pluralize("bench"), "benches");
+  assert.equal(pluralize("hand slash"), "hand slashes");
+  assert.equal(pluralize("filthy fifty"), "filthy fifties");
+  assert.equal(pluralize("toes to bar"), "toes to bars");
+  assert.equal(pluralize("monkey"), "monkeys");
+  assert.equal(pluralize("pull ups"), null, "a word already ending in s gets no plural");
+  assert.equal(pluralize("row 500"), null, "a number gets no plural");
+  assert.ok(phraseVariants("knees on box").includes("kneesonboxes"));
+});
+
+test("the current library has no misspelled plural keys", () => {
+  for (const [name, index] of Object.entries(indexes))
+    for (const key of Object.keys(index))
+      assert.doesNotMatch(key, /(x|z|ch|sh)s$|[^aeiou]ys$/, `${name}: "${key}"`);
 });

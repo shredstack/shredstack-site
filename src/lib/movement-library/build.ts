@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { LIBRARY_CONFIG } from "@/data/movement-library/library.config";
-import { FitnessProfileSchema } from "../contracts/fitness-profile.schema";
+import { PROFILE_SCHEMAS, type FitnessProfileSchemaVersion } from "../contracts/fitness-profile.schema";
 import { buildIndexes } from "./indexes";
 import type { Library } from "./load";
 import { NORMALIZATION_DESCRIPTION, NORMALIZATION_STEPS } from "./normalize";
@@ -25,8 +25,11 @@ export const paths = (config: BuildConfig) => ({
   checksum: `${DATA_DIR}/${config.version}.sha256`,
   latest: `${DATA_DIR}/latest.json`,
   librarySchema: `${SCHEMA_DIR}/movement-library-${config.version}.json`,
-  profileSchema: `${SCHEMA_DIR}/fitness-profile-${config.fitness_profile_schema_version}.json`,
+  profileSchema: profileSchemaPath(config.fitness_profile_schema_version),
 });
+
+/** Where a fitness-profile contract version's JSON Schema is published. */
+export const profileSchemaPath = (version: string) => `${SCHEMA_DIR}/fitness-profile-${version}.json`;
 
 /** URL path a repo file under public/ is served at. */
 export const publicUrl = (config: BuildConfig, repoPath: string) => `${config.base_url}${repoPath.replace(/^public/, "")}`;
@@ -92,12 +95,13 @@ export function buildArtifacts(library: Library, config: BuildConfig): Record<st
     [p.librarySchema]: stableStringify(
       jsonSchema(BundleSchema, publicUrl(config, p.librarySchema), `ShredStack Movement Library ${config.version}`)
     ),
-    [p.profileSchema]: stableStringify(
-      jsonSchema(
-        FitnessProfileSchema,
-        publicUrl(config, p.profileSchema),
-        `ShredStack fitness profile ${config.fitness_profile_schema_version}`
-      )
+    // Every contract version, not only the one this library pairs with: the older files are immutable,
+    // so rebuilding them from Zod on every run catches any edit to an older version's shape (D-145).
+    ...Object.fromEntries(
+      (Object.keys(PROFILE_SCHEMAS) as FitnessProfileSchemaVersion[]).map((version) => {
+        const file = profileSchemaPath(version);
+        return [file, stableStringify(jsonSchema(PROFILE_SCHEMAS[version], publicUrl(config, file), `ShredStack fitness profile ${version}`))];
+      })
     ),
   };
 }

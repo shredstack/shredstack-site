@@ -27,14 +27,14 @@ test("syncs the bundle and schemas, verifies the checksum, and writes LOCK.json"
 
   const bundle = readFileSync(path.join(vendor, `movement-library-${version}.json`));
   assert.ok(bundle.equals(readFileSync(`public/data/movement-library/${version}.json`)), "vendored bundle is byte-identical");
-  assert.ok(existsSync(path.join(vendor, "fitness-profile-1.0.json")));
+  assert.ok(existsSync(path.join(vendor, `fitness-profile-${LIBRARY_CONFIG.fitness_profile_schema_version}.json`)));
   assert.ok(existsSync(path.join(vendor, `movement-library-${version}.schema.json`)));
 
   const lock = JSON.parse(readFileSync(path.join(vendor, "LOCK.json"), "utf8"));
   assert.equal(lock.version, version);
   assert.equal(lock.sha256, readFileSync(`public/data/movement-library/${version}.sha256`, "utf8").split(" ")[0]);
   assert.match(lock.synced_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
-  assert.equal(lock.fitness_profile_schema_version, "1.0");
+  assert.equal(lock.fitness_profile_schema_version, LIBRARY_CONFIG.fitness_profile_schema_version);
 
   assert.equal(run(["--verify", "--vendor-dir", vendor]).code, 0);
   appendFileSync(path.join(vendor, `movement-library-${version}.json`), " ");

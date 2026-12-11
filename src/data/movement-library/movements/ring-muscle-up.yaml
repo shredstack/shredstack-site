@@ -24,7 +24,8 @@ ladder:
     name: Low-ring transition
     difficulty: 30
     is_rx: false
-    aliases: [low ring transition, transition drill, low ring muscle up, low ring mu]
+    # 2027.01: the transition aliases are member shorthand from PushPress notes (ShredStack judgment).
+    aliases: [low ring transition, transition drill, low ring muscle up, low ring mu, muscle up transition, ring muscle up transition, low ring muscle up transition]
     ambiguous_with: [rmu.jumping]
     cue: With the feet on the floor and rings low, practice rolling from the pull into the dip.
   - id: rmu.banded

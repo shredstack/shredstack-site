@@ -32,7 +32,8 @@ ladder:
     name: Wall-facing shoulder taps
     difficulty: 45
     is_rx: false
-    aliases: [wall shoulder taps, shoulder taps, handstand shoulder taps, wall facing shoulder taps, pike shoulder taps]
+    # 2027.01: the inverted / upside-down / on-the-wall aliases are member shorthand from PushPress notes (ShredStack judgment).
+    aliases: [wall shoulder taps, shoulder taps, handstand shoulder taps, wall facing shoulder taps, pike shoulder taps, inverted shoulder taps, upside down shoulder taps, shoulder taps on wall, shoulder taps on the wall]
     cue: Shift the weight onto one hand and tap the opposite shoulder.
   - id: hsw.box-walk
     name: Box handstand walk

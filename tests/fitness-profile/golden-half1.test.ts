@@ -5,17 +5,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { libraryFor } from "@/lib/fitness-profile/bundled-library";
 import { score } from "@/lib/fitness-profile/score";
 import { GOLDEN_ATHLETES, HALF1_FIXTURES, half1Path, plain, readFixtureProfile } from "./golden";
-
-const lib = bundledLibrary();
 
 for (const fixture of HALF1_FIXTURES) {
   test(`Half 1 golden: ${fixture} × ${Object.keys(GOLDEN_ATHLETES).length} athletes is unchanged`, () => {
     const golden = JSON.parse(readFileSync(half1Path(fixture), "utf8")) as { asOf: string; results: Record<string, unknown> };
     assert.deepEqual(Object.keys(golden.results), Object.keys(GOLDEN_ATHLETES));
     const profile = readFixtureProfile(fixture);
+    // Each fixture scores against its own library version, as the import page does (D-147).
+    const lib = libraryFor(profile.generator.library_version);
     for (const [key, athlete] of Object.entries(GOLDEN_ATHLETES)) {
       const { modelVersion, ...rest } = score(profile, {}, athlete, lib, golden.asOf);
       assert.match(modelVersion, /^2\.0\.0-/);

@@ -7,6 +7,34 @@ and `public/schemas/` are immutable once on `main`; changes ship as a new versio
 - **Minor** (new month, `2027.01`): new movements, new steps, changed difficulty values.
 - Step IDs are permanent. Retire a step with `deprecated: true` and `replaced_by`.
 
+## 2027.01 (2026-12-11)
+
+A new month because it adds a step (D-146). 2026.12's files are unchanged and still served; the
+importer reads both (D-147).
+
+- **New step `hspu.abmat`**, "Handstand push-up to AbMats" (difficulty 80, between the negative and
+  kipping) on the handstand push-up ladder. **ShredStack judgment**, not from the cited CrossFit
+  progressions: a common gym scale that members write in PushPress notes ("to 2 abmats"). Not on the
+  strict HSPU ladder.
+- **Retired `pis.heel-wrapped`** (`deprecated`, `replaced_by: pis.assisted`): it isn't in the cited
+  CrossFit sources, and its cue described a little help at the bottom, which is the assisted step. The
+  id and difficulty stay, so profiles that name it still resolve; its aliases leave the indexes.
+- **New step aliases** (member shorthand the PushPress MCP reads in notes, ShredStack judgment):
+  knee holds → `ls.tuck`; inverted / upside-down / on-the-wall shoulder taps → `hsw.wall-shoulder-taps`;
+  "pike push-up(s)", "pike pushup(s)", "inverted push-up(s)" → `hspu.pike-floor` only (they matched all
+  three pike steps before); "pike push-ups on a box" → the two box pikes; "knees on box" →
+  `hspu.pike-box-knees`; foot lock, S lock, J hook, "with legs" → `lrc.rope-climb`; holding a post or
+  the rig → `pis.assisted`; to a box or bench → `pis.box-target`; muscle-up transitions →
+  `rmu.low-ring-transition`; DU practice → `du.attempts`.
+- **Plural index keys follow English spelling:** "es" after x, z, ch or sh, and "ies" after a
+  consonant then y ("on boxes", "squat snatches", "benches", "filthy fifties"). 2026.12 was built
+  with a plain "s" ("boxs", "snatchs"); its published indexes keep those keys. Each key maps to the
+  same steps, movements, lifts and benchmarks as before.
+- **`clean` and `squat-clean`** are unchanged. Members usually mean a squat clean by "clean", but it
+  can mean a power clean, so no alias joins them; neither is ever a clean and jerk (D-044).
+- Pairs with the `shredstack.fitness-profile` **1.1** contract (D-140). The 1.0 contract's schema is
+  unchanged and still accepted.
+
 ## 2026.12 (2026-12-10)
 
 First release.

@@ -1,6 +1,6 @@
 "use client";
 
-import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { libraryFor } from "@/lib/fitness-profile/bundled-library";
 import type { PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
 import { BENCHMARKS_LEAD, ENGINE_LEAD, modelEstimateText } from "@/lib/fitness-profile/population/copy";
 import type { LadderMovementResult, LoadedMovementResult, MovementTier, ProfileResult } from "@/lib/fitness-profile/score";
@@ -255,7 +255,7 @@ export function Results({
 }) {
   const units = result.athlete.units;
   const d = result.data;
-  const lib = bundledLibrary();
+  const lib = libraryFor(result.libraryVersion);
   const itemById = new Map(population.items.map((i) => [i.id, i]));
   const isEngine = (i: PopulationItem) => lib.benchmarks.get(i.key)?.kind === "monostructural";
   const benchmarkItems = population.items.filter((i) => i.kind === "benchmark");
