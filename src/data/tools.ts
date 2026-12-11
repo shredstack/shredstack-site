@@ -580,10 +580,79 @@ tools.push(
       "Anonymous use is local-first: nothing leaves the browser unless you opt in, and opting out deletes what you shared.",
     ],
     sources: sourcesFrom(FITNESS_TEST_SOURCES),
-    related: { tools: ["hyrox-readiness", "pushpress-ai-connector", "pushpress-analyzer"], posts: [] },
+    related: { tools: ["crossfit-movements", "hyrox-readiness", "pushpress-ai-connector", "pushpress-analyzer"], posts: [] },
     sarahsBox: null,
     sarahsBoxTodo:
       "[SARAH: your own test-week results (what you did RX vs scaled, which test surprised you, and what your weakest link turned out to be). Only what you're comfortable sharing.]",
+  },
+  {
+    // Phase C (docs/how-fit-are-you/plans/movement-pages.md, D-123). Every page is built from the published
+    // movement library bundle; `sources` is filled from the library by the page itself (it lists every source
+    // a movement cites), so this registry doesn't import the bundle.
+    slug: "crossfit-movements",
+    name: "CrossFit Movement Library: RX Standards and Scaling Ladders",
+    shortName: "CrossFit Movement Library",
+    pillar: "train",
+    emoji: "🤸",
+    tagline:
+      "Gymnastics and bodyweight movements, one page each: CrossFit's RX standard, the scaling ladder from the first step to beyond RX, coaching cues, and the CrossFit sources for each.",
+    metaTitle: "CrossFit Movement Library: RX Standards & Scaling Ladders",
+    metaDescription:
+      "RX standards and scaling ladders for CrossFit gymnastics movements: pull-ups, toes-to-bar, muscle-ups, HSPU, double-unders and more, with coaching cues and cited sources. Free.",
+    quickAnswer:
+      "Each movement page gives CrossFit's default RX standard and a scaling ladder: the versions of the movement from the easiest to RX and beyond, with coaching cues. The order follows CrossFit's published progressions and scaling guidance, cited on every page. The difficulty numbers (RX = 100) are ShredStack judgment.",
+    access: "open",
+    appHref: "/tools/crossfit-movements",
+    embedded: true,
+    customPage: true,
+    lastModified: "2026-12-11",
+    applicationCategory: "SportsApplication",
+    // Left empty on purpose: Sarah writes this (never invent her story). ToolPage skips an empty section.
+    whyIBuiltIt: [],
+    howTo: [
+      "Search for a movement by name or abbreviation (“t2b”, “HSPU”), or filter by category.",
+      "Open a movement to see its RX standard and its scaling ladder, easiest first.",
+      "Tap a step for its coaching cue, other names for it, and what comes next.",
+      "Not sure which step you're on? How Fit Are You? places you on every ladder from your PushPress history or a few quick questions, and this page then marks your step.",
+    ],
+    howItWorks: [
+      "Every page is built from ShredStack's movement library, the same data the How Fit Are You? profile and the PushPress connector read. The order of each ladder comes from CrossFit's published progressions and scaling guidance, cited per movement. The difficulty numbers (0–140, RX = 100) are ShredStack judgment, and will be recalibrated from real training data.",
+      "Prerequisites show how strong their evidence is: a guideline CrossFit has published, or a coach's rule of thumb that CrossFit quotes. Each one links to its source.",
+      "What it doesn't show yet: how often each movement comes up in the CrossFit Open, and how many athletes do it RX. Both are coming once Open results are added to the library.",
+    ],
+    faq: [
+      {
+        q: "What does RX mean for a CrossFit movement?",
+        a: "RX means the movement done as written, to CrossFit's default standard. A gym's own version of a workout is a close variant, not RX. Each movement page states the standard in plain language.",
+      },
+      {
+        q: "What is a scaling ladder?",
+        a: "The versions of a movement from easiest to hardest: scaled steps below RX, the RX standard, and for many movements harder steps beyond RX. Pick the step you can do for a workout's reps, and move up when it feels repeatable.",
+      },
+      {
+        q: "Where do the steps and difficulty numbers come from?",
+        a: "The steps and their order come from CrossFit's own progressions and scaling articles, cited on every page. The difficulty numbers are ShredStack judgment (RX = 100), labelled as such, and will be recalibrated from real training data.",
+      },
+      {
+        q: "How do I know which step I'm on?",
+        a: "Use How Fit Are You?: import your PushPress history or answer a few quick questions. After that, each movement page marks your step with “You are here”. That's read from your browser only and never sent.",
+      },
+      {
+        q: "Why isn't my movement here?",
+        a: "The library starts with gymnastics and bodyweight movements. Lifts and loaded movements are in the library's tables for the fitness profile, but don't have pages yet.",
+      },
+    ],
+    howIBuiltIt: [
+      "Every page is generated at build time from the published, checksum-pinned library bundle (YAML validated with Zod into versioned JSON), so a page can only show steps, cues and sources the library has.",
+      "Search and the category filter run in the browser over data already on the page: no requests.",
+      "The ladder is plain buttons with aria-expanded, so it works by keyboard and with a screen reader, and every cue is in the HTML even before JavaScript runs.",
+      "“You are here” reuses the fitness profile's scorer on data saved in this browser. Nothing is sent, and no analytics script loads on these pages.",
+    ],
+    sources: [],
+    related: { tools: ["fitness-test", "pushpress-ai-connector", "hyrox-readiness"], posts: [] },
+    sarahsBox: null,
+    sarahsBoxTodo:
+      "[SARAH: why you built the movement pages, in your words (\"Why I built it\" is empty until you write it), and optionally a box with the movement you're working on and the step you're at. Only what you're comfortable sharing.]",
   },
   {
     slug: "hyrox-division-standards",

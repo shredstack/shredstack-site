@@ -9,7 +9,7 @@ These docs are the source of truth for how a feature works and why. They're chec
 | Feature | Start here |
 |---|---|
 | "How Fit Are You?" (`/tools/fitness-test`) and the CrossFit movement library | [how-fit-are-you/README.md](how-fit-are-you/README.md) |
-| Automated Claude PR review (`.github/workflows/claude_pr_review.yml`) | [pr-review/README.md](pr-review/README.md) |
+| Automated PR review (`.github/workflows/claude_pr_review.yml`) | [pr-review/README.md](pr-review/README.md) |
 
 Other site features still have their specs in `claude_instructions/` and move here as they're worked on.
 

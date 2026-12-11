@@ -10,15 +10,15 @@ What's next, in order, and what each phase needs. Status per phase is in the [RE
    - confirm the Proposed decisions D-069 to D-099.
 2. **Ship community percentiles safely** ([plan](plans/community-percentiles.md), built): back up production before pushing (migration `0026` is additive, and `vercel-build` runs it); Sarah confirms D-100 to D-109 and the draft policy page's new lines. Until real buckets reach `EARLY_MIN_N` in production, the feature shows nothing. Then the plan's Later list: outlier screening before buckets get large (D-109), self-reports as their own table, the test week in the nightly table.
 3. **Ship accounts safely** ([plan](plans/accounts.md), built): back up production before pushing (migration `0027` is additive: two nullable columns and a unique index, and `vercel-build` runs it); Sarah confirms D-110 to D-122; the lawyer reviews the link card (`LINK_COPY`) and the policy page's account lines. Then the plan's Later list: deleting the sign-in account itself, and restoring an import's results without a re-import.
-4. **The questionnaire's Later list** ([plans/questionnaire.md](plans/questionnaire.md#later-with-the-reason)): each item waits on what's named there (a reference table, Phase 4 or 5, or a scorer that uses it).
+4. **Confirm the movement pages** ([plan](plans/movement-pages.md), built; no migration, no database): Sarah confirms D-123 to D-134 and the page copy (`src/lib/movement-pages/copy.ts`, the `crossfit-movements` registry entry), and writes "Why I built it". After deploy, check the new URLs in Search Console. Then the plan's Later list.
+5. **The questionnaire's Later list** ([plans/questionnaire.md](plans/questionnaire.md#later-with-the-reason)): each item waits on what's named there (a reference table, Phase 4 or 5, or a scorer that uses it).
 
-Done (2026-12-11): accounts (D-110 to D-122). Done (2026-12-10): community percentiles (D-100 to D-109). Done in Phase 2d (2026-12-10): the copy fixes (D-085, D-086), the drop of the retired contribution tables (D-087) and the retention job (D-068, D-088, D-089). Done in Phase Q: the questionnaire (D-090 to D-099).
+Done (2026-12-11): Phase C, the movement pages (D-123 to D-134). Done (2026-12-11): accounts (D-110 to D-122). Done (2026-12-10): community percentiles (D-100 to D-109). Done in Phase 2d (2026-12-10): the copy fixes (D-085, D-086), the drop of the retired contribution tables (D-087) and the retention job (D-068, D-088, D-089). Done in Phase Q: the questionnaire (D-090 to D-099).
 
 ## Also queued
 
 - **MCP link mode** (PushPress MCP repo). It builds against the [contract](import-endpoint-contract.md). Also fix its file-mode note to point at `/tools/fitness-test/import`.
 - **Real-export review.** Run one real export through the import and re-check the MCP feedback findings. The file stays in `test_data/fitness-profile/`; fixtures come from `scripts/anonymize-fitness-profile.ts` and are reviewed before commit.
-- **Phase C: movement pages** ([movement-library.md](movement-library.md#phase-c-the-browsable-pages-planned)).
 
 ## Phase 4: Open readiness (planned)
 
@@ -67,6 +67,7 @@ CrossFit's "sickness–wellness–fitness" continuum, from optional health marke
 | 15 of the 20 lifts, 12 named benchmarks, the mile | No reference table. The community table covers them once buckets fill | Enough saved athletes, or a future source |
 | Gymnastics percentiles from a real population | Needs Open prevalence data | Phase 4 |
 | Open readiness, Games profile | | Phase 4 |
+| Open frequency and RX prevalence on the movement pages | Open frequency isn't verified against games.crossfit.com yet; prevalence needs Open data | A library version with `open_frequency`; Phase 4 |
 | Estimated VO2max, health markers | Deferred (D-032) | Phase 5 |
 | Community percentiles in practice | Built, but a bucket needs `EARLY_MIN_N` consented athletes with logged imports (the dev database had 0 athletes on 2026-12-10 after the browser checks were cleaned up) | Once saved athletes fill buckets |
 

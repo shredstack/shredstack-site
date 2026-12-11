@@ -249,12 +249,16 @@ export function ToolPage({
 
           <div className="mt-8">{app}</div>
 
-          <SectionHeading>Why I built it</SectionHeading>
-          <div className="space-y-4 text-surface-300 leading-relaxed">
-            {tool.whyIBuiltIt.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
+          {tool.whyIBuiltIt.length > 0 && (
+            <>
+              <SectionHeading>Why I built it</SectionHeading>
+              <div className="space-y-4 text-surface-300 leading-relaxed">
+                {tool.whyIBuiltIt.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </>
+          )}
 
           <PersonalBox tool={tool} />
 

@@ -14,7 +14,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 - **Emails live only in `crossfit_users`:** never in a fitness table, a community table, a log line or an endpoint response other than the signed-in user's own session (D-117, D-121).
 - **Never stored server-side:** names, emails (outside a v1 account), free text (score comments, workout excerpts, evidence notes, typed benchmark names, gym notes), workout ids, gym names, PushPress ids, pain or struggle signals, exact dates (months only, D-057), IP addresses, raw import files after a claim.
 - **Nothing from anyone under 13** (D-056, COPPA).
-- **No third-party scripts on tool pages.** `/tools/fitness-test/*` renders no analytics script at all (D-077); the tool's funnel uses first-party counters with no identifiers (D-007). Checked against a production build.
+- **No third-party scripts on tool pages.** `/tools/fitness-test/*` and `/tools/crossfit-movements/*` (D-128) render no analytics script at all (D-077); the tool's funnel uses first-party counters with no identifiers (D-007). Checked against a production build.
 
 ## Consent
 
@@ -39,6 +39,8 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 | `shredstack:fitness-test:v1` | v1 state: `anonId` (= `athlete_id`), units, profile (sex, age, bodyweight, division), `contribute` (follows the consent answer), results per event | test week |
 | `ft.profileImport.v1` | the imported profile untouched, review overrides, the review's `athlete` answers, `imported_at`, `source` | import |
 | `shredstack_exclude_analytics` | set by `?analytics=off`: no funnel counts are sent | site analytics |
+
+**Read by the movement pages** (`/tools/crossfit-movements/[slug]`, D-127): `ft.profileImport.v1`, `ft.selfReport.v1` and `ft.athlete.v1`'s "About you", read-only, to mark "You are here" on the ladder. They're read only when the import or answer store exists; nothing is written (no migration) and nothing is sent.
 
 `sessionStorage` (this tab only): `ft.account.restored` holds the time of a restore and whether the account has a saved import, so the page can say so after it reloads. Nothing about the athlete.
 

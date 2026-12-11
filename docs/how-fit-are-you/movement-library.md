@@ -2,11 +2,11 @@
 
 **Status:**
 - Data, schemas, build and the MCP sync tool: **built** (version 2026.12).
-- Browsable pages (`/tools/crossfit-movements`): **planned** (Phase C).
+- Browsable pages (`/tools/crossfit-movements`): **built** (Phase C, 2026-12-11; D-123 to D-134 are Proposed). Plan: [plans/movement-pages.md](plans/movement-pages.md) (Done).
 
 ## What it is
 
-The data backbone that the fitness profile, the PushPress MCP's classifier and (later) the movement pages all read (D-009):
+The data backbone that the fitness profile, the PushPress MCP's classifier and the movement pages all read (D-009):
 
 - **Movements:** 20 gymnastics and bodyweight movements, each with a scaling **ladder** (stable step ids, easiest to hardest, including beyond-RX steps), the RX standard, prerequisites, drills, sources, and weights over CrossFit's 10 general skills (`domains`).
 - **Tables:**
@@ -32,7 +32,8 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and (
 | Published output | `public/data/movement-library/2026.12.json`, `2026.12.sha256`, `latest.json`; `public/schemas/movement-library-2026.12.json` |
 | The import contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` |
 | MCP sync | `tools/sync/sync_movement_library.py` + `tools/sync/README.md` (Python, since the MCP repo is Python) |
-| Tests | `tests/movement-library/` |
+| Movement pages (Phase C) | page data `src/lib/movement-pages/` (`view.ts`, `copy.ts`, `current-step.ts`, `bundle.ts`, `sitemap.ts`); components `src/components/tools/movements/`; routes `src/app/tools/crossfit-movements/` |
+| Tests | `tests/movement-library/`; the pages: `tests/movement-pages/` |
 
 **Commands:**
 
@@ -74,13 +75,19 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and (
 - The bike benchmarks (1-minute max calories, 50 calories) were ShredStack's choice.
 - `clean` and `squat-clean` overlap. Members usually mean a squat clean by "clean", but it can also mean a power clean (Sarah, 2026-12-10). Consider aliases or a note in the next patch. Population lookups never treat either as a clean and jerk (D-044).
 
-## Phase C: the browsable pages (planned)
+## Phase C: the browsable pages
 
-- `/tools/crossfit-movements`: an index with search and a category filter.
-- `/[slug]`: one page per movement, generated statically. Contents:
-  - quick answer, RX standard;
-  - an interactive ladder: tap a step for cues, drills and "you're ready to try the next step when…";
-  - prerequisites with the strength of evidence, Open frequency (once verified), population prevalence (Phase 4) and sources.
-- The pages match the existing tool-page structure: breadcrumbs, a "Free tool" badge, quick answer, FAQ, sources, related tools.
-- The ladder component takes an optional `currentStepId` for "You are here" when a profile is loaded.
-- SEO: one canonical page per movement, with structured data where it fits.
+**Built** (2026-12-11). Plan and how it went: [plans/movement-pages.md](plans/movement-pages.md). Decisions D-123 to D-134 (Proposed).
+
+- **`/tools/crossfit-movements`:** the index, a registered tool (`crossfit-movements` in `src/data/tools.ts`, D-123). Search and a category filter run in the browser over the page's own data (D-131); without JavaScript every movement is listed.
+- **`/tools/crossfit-movements/[slug]`:** one static page per published movement (`generateStaticParams` over the bundle, `dynamicParams = false`, so any other slug is a 404). In order: breadcrumbs, the "Free tool" badge, quick answer, the RX standard (and its notes), the ladder, "Find your step" (links to the fitness test), prerequisites with the strength of their evidence, drills, "Not here yet", FAQ, sources, more movements in the category, related tools.
+- **Content** comes only from the published bundle (`src/lib/movement-pages/bundle.ts`). Everything the library doesn't hold is in `src/lib/movement-pages/copy.ts`, labelled ShredStack judgment (D-124). Where the library is silent:
+  - **Next-step criteria per step:** none; one general sentence, labelled judgment, plus the profile's rule and the sourced prerequisites (D-125).
+  - **Drills** belong to the movement, not to a step; each step's panel links to them.
+  - **Open frequency** is absent in 2026.12 and **prevalence** waits on Phase 4: both show as "not yet" lines (D-126).
+  - **`pis.heel-wrapped`** keeps its place on the ladder, but its cue is held back until the open item above is settled (`CUE_NOT_YET`, D-126).
+  - Not shown: `domains` weights, `ambiguous_with`, and the tables.
+- **The ladder** (`MovementLadder.tsx`): one button per step (`aria-expanded`, `aria-controls`, a visible focus ring), easiest first, the RX step open. Badges: RX standard, RX variant (`variant_of`), Beyond RX; a step shared from another ladder links to it. Each panel: the cue, other names, the next-step sentence and the difficulty (labelled judgment, D-134). Closed panels stay in the HTML.
+- **"You are here"** (D-127): the ladder takes an optional `currentStepId`. `LadderWithProfile.tsx` fills it after load from this browser's import and answer store, with the results page's scorer, only when one of them exists. Read-only, never sent; the static HTML has no mark.
+- **SEO** (D-129, D-130): one canonical page per movement; `Article` + `BreadcrumbList` + `FAQPage` JSON-LD per movement, `ItemList` on the index; sitemap entries; share images from the og card code.
+- **No third-party script** on these pages (D-128).

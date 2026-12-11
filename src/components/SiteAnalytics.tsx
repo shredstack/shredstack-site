@@ -11,11 +11,12 @@ import type { BeforeSendEvent } from "@vercel/analytics/next";
 /**
  * Page views under these prefixes are never sent. "How Fit Are You?" pages handle consumer health data, so no
  * analytics script is rendered there at all (docs/how-fit-are-you/data-and-privacy.md, D-077); its funnel
- * uses first-party daily counters instead (D-007).
+ * uses first-party daily counters instead (D-007). The movement pages read this browser's saved profile for
+ * "You are here", so they get the same rule (D-128).
  */
-const PRIVATE_PATH_PREFIXES = ["/admin", "/api", "/tools/fitness-test"];
+const PRIVATE_PATH_PREFIXES = ["/admin", "/api", "/tools/fitness-test", "/tools/crossfit-movements"];
 /** Pages the analytics component isn't rendered on (so its script isn't loaded by them). */
-export const NO_SCRIPT_PREFIXES = ["/tools/fitness-test"];
+export const NO_SCRIPT_PREFIXES = ["/tools/fitness-test", "/tools/crossfit-movements"];
 
 /** Path segments that are secrets (one-time claim tokens), replaced before sending. */
 const REDACTED_PATHS: [RegExp, string][] = [[/^\/tools\/fitness-test\/import\/[^/]+/, "/tools/fitness-test/import/[token]"]];
