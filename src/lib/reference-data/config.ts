@@ -67,9 +67,10 @@ export const MAX_VALUE_RULE_DROP_SHARE = 0.05;
 export type Direction = "higher_is_better" | "lower_is_better";
 /**
  * Units a table can store. "mets": metabolic equivalents (1 MET = 3.5 mL/kg/min, Mandsager 2018 Table 2's
- * footnote). Adding a unit is additive: every committed table still validates, so FORMAT_VERSION stays 1 (D-176).
+ * footnote). "bpm": beats per minute (resting heart rate, Phase 5 PR B). Adding a unit is additive: every committed
+ * table still validates, so FORMAT_VERSION stays 1 (D-176).
  */
-export type MetricUnit = "lb" | "s" | "reps" | "mets";
+export type MetricUnit = "lb" | "s" | "reps" | "mets" | "bpm";
 export interface MetricDef {
   unit: MetricUnit;
   direction: Direction;
@@ -91,6 +92,11 @@ export const METRICS = {
   "run-5k": { unit: "s", direction: "lower_is_better", bodyweight: false },
   /** Peak estimated METs on a clinical treadmill test (Mandsager 2018). Phase 5 "Among everyone" cardio (D-173). */
   "peak-mets": { unit: "mets", direction: "higher_is_better", bodyweight: false },
+  /**
+   * Seated resting pulse (Ostchega 2011). Phase 5 PR B "Health and habits": compared on the device only, never a
+   * domain or a community table. "lower_is_better" only sets which way the lookup counts ("lower than X%").
+   */
+  "resting-hr": { unit: "bpm", direction: "lower_is_better", bodyweight: false },
 } as const satisfies Record<string, MetricDef>;
 export type MetricSlug = keyof typeof METRICS;
 
@@ -312,3 +318,40 @@ export const MANDSAGER = {
   /** Table 2's footnote: "1 metabolic equivalent equaling 3.5 mL/kg per minute of oxygen consumption". */
   mlKgMinPerMet: 3.5,
 } as const;
+
+// ── Ostchega et al. 2011 (source_id: ostchega-2011) ─────────────────────────────────────────
+
+/**
+ * Ostchega Y, Porter KS, Hughes J, Dillon CF, Nwankwo T. Resting pulse rate reference data for children,
+ * adolescents, and adults: United States, 1999–2008. National Health Statistics Reports no. 41. NCHS, 2011
+ * (public domain). Tables 2 (males) and 3 (females): resting pulse by age group, NHANES 1999–2008. Phase 5 PR B,
+ * "Health and habits" (resting heart rate, on the device only).
+ */
+export const OSTCHEGA = {
+  tableId: "nhanes-rhr",
+  metric: "resting-hr" as MetricSlug,
+  /** Each table's title, used to find it in the text pdftotext prints. */
+  tables: {
+    male: "Table 2. Resting pulse rate estimates for U.S. males, by age group",
+    female: "Table 3. Resting pulse rate estimates for U.S. females, by age group",
+  } as Record<"female" | "male", string>,
+  /** The percentile columns, left to right, after n, Mean and SE mean. */
+  percentiles: [1, 2.5, 5, 10, 25, 50, 75, 90, 95, 97.5, 99],
+  /** The adult rows (and 16–19, for exact ages 18–19) → our row label and age range. "80 and over" has no upper bound; 120 is ShredStack's cap, as for Mandsager. */
+  ages: {
+    "16–19 years": { label: "16-19", min: 16, max: 19 },
+    "20–39 years": { label: "20-39", min: 20, max: 39 },
+    "40–59 years": { label: "40-59", min: 40, max: 59 },
+    "60–79 years": { label: "60-79", min: 60, max: 79 },
+    "80 years and over": { label: "80+", min: 80, max: 120 },
+  } as Record<string, { label: string; min: number; max: number }>,
+  /** The tables' footnote: "† Standard error not calculated by SUDAAN." A † cell has no printed value; it's skipped, never filled in. */
+  notEstimated: "†",
+} as const;
+
+/**
+ * Tables that never feed a fitness score, area or overall (health and habits only, D-164). The population goldens
+ * record the versions of the tables the fitness model can read (`fitnessTableVersions`), so adding one of these
+ * leaves the goldens byte-identical and `MODEL_VERSION` unchanged (D-180).
+ */
+export const NOT_FOR_FITNESS_TABLES: readonly string[] = [OSTCHEGA.tableId];

@@ -134,7 +134,15 @@ Sections, in order:
 6. **Loads in workouts.**
 7. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
 8. **Open history.**
-9. **Data & confidence:** adds the reference tables used (with versions, the Mandsager table included when the cardio card used it), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
+9. **Health and habits** (optional; Phase 5 PR B, D-164 to D-167, D-180 to D-189; how answers are compared: [scoring-model.md](scoring-model.md#health-and-habits); saving: [data-and-privacy.md](data-and-privacy.md#health-and-habits)). Not shown under 18 (D-182). Lead: "Optional. Answer as much or as little as you like: every question has “I don't know”. These answers stay on this device unless you choose to save them, and they never change any fitness number on this page." Collapsed behind **Add health and habit answers** until chosen (D-183); then the questions sit inline, in groups, each with a readout under it once answered:
+   - **Heart and body:** resting heart rate and where it came from (watch or counted pulse), blood pressure (systolic and diastolic, when it was taken, on medication), waist (with how to measure) and height. Readouts: "58 beats per minute: lower than about 94% of US women aged 20–39" (synthetic), the blood-pressure category in the guideline's own words with "worth discussing with your doctor" above Normal (urgent wording only for a severe reading), the waist-to-height ratio and its NICE band.
+   - **Sleep and activity:** hours of sleep; exercise days, minutes and how hard; strength days. Readouts against the guidelines, each "Met" or "Not yet", plus the US share that meets both.
+   - **Nicotine:** use, and whether anyone smokes indoors at home.
+   - **Lab results** (optional): asked only after "I have recent results"; total and HDL cholesterol, cholesterol medication, diabetes, fasting glucose, HbA1c, in mg/dL and %.
+   - **Heart-health summary:** "*n* of 8 measures" and their average, each measure's points or what to add, "Scored using published AHA thresholds", and why it isn't compared with the US average.
+   - **Nutrition habits:** eight questions, each with a note citing a guideline once answered; no score, no targets. A static note, **Eating enough to train**, with support links (D-166).
+   - With saving switched on, a current main yes and at least one answer: **the health card** (a draft; two equal buttons, **Save my health answers** / **Keep them on this device**), then the model opt-in tick box and **Withdraw** after a yes. **Hide questions** closes the section; **Clear my health answers on this device** empties it.
+10. **Data & confidence:** adds the reference tables used (with versions, the Mandsager table included when the cardio card used it), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
 
 **The account box** (D-110 to D-120; `src/components/tools/fitness-test/Account.tsx`), titled "Your ShredStack account (optional)", sits under the saving line on every v2 results page and at the bottom of manual entry:
 
@@ -153,7 +161,7 @@ Self-reported results carry **You told us**: a lift whose best set was typed in,
 
 Each ladder movement card links to its movement page: "*Movement*: the full ladder, cues and RX standard" (D-133).
 
-Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's later PRs ([plan](plans/phase-5-fitness-level.md)) add "Your ten skills" between the two "Among" sections (PR C) and an optional "Health and habits" section before Data & confidence (PR B).
+Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's last PR ([plan](plans/phase-5-fitness-level.md)) adds "Your ten skills" between the two "Among" sections (PR C).
 
 **Source badges:**
 
@@ -169,6 +177,7 @@ Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's later PRs 
 
 - The community table (one small table) is fetched once, only when a result would use it; a 404 (no table yet) changes nothing on the page. The profile caveat adds one line when a Community result shows.
 - Reference tables are fetched only when a result needs them ([reference-data.md](reference-data.md#loading-in-the-browser)). The ~485 KB powerlifting table loads only for a squat, deadlift or bench.
+- The resting-heart-rate table (~5 KB) loads only when a resting heart rate is entered; until it arrives the line says "Loading the US comparison…", and a failed load has its own Retry.
 - The Mandsager table (~6 KB) loads only when the cardio card can use it: an eligible 5 km or mile, a sex and an adult age. The card waits and retries on its own; the CrossFitter sections never wait for it.
 - Half 1 content renders immediately, with "Loading comparison data…" placeholders. No area, overall or "most room to grow" is shown until every needed table has loaded or failed (D-066).
 - A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. Its results are left out, so a load failure never looks like a low score.
@@ -219,8 +228,9 @@ Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's later PRs 
   - "below table". Say "Outside the 2003 table" instead.
   - "weak", except in the methodology explanation of CrossFit's "weakest link".
 
-  `tests/fitness-profile/population-copy.test.ts` scans every string the population layer can produce, and `results-render.test.ts` scans the rendered page. The benchmark name "Fight Gone Bad" is the one allowed "bad". There are no other exceptions (Half 1's prerequisite note was reworded in Phase 2d, D-085).
+  `tests/fitness-profile/population-copy.test.ts` scans every string the population layer and the health section can produce, `health-copy.test.ts` scans the health copy module, and `results-render.test.ts` and `health-render.test.ts` scan the rendered page. The benchmark name "Fight Gone Bad" is the one allowed "bad". The other exception is the severe blood-pressure text, which keeps heart.org's symptom list ("numbness, weakness") word for word. Half 1's prerequisite note was reworded in Phase 2d (D-085).
 - **Point to "About you", not a screen.** Every path has an "About you" (the import's review screen, manual entry, the questionnaire), so a missing-sex message says "Add your sex in About you" (D-086).
 - **Missing-data messages say what to add:** they contain "yet" or "add".
 - **Say who the comparison group is** every time (the "compared with" line).
+- **Health and habits** (D-165, D-166): use each guideline's own category names; above Normal, say "worth discussing with your doctor"; never a diagnosis, never "anonymous" (say "not linked to your name or email"); no weight, calorie or body-fat targets, no good/bad food labels, no ranking of diets against other people. Every string lives in `src/lib/fitness-profile/health/copy.ts`.
 - **Mobile-first:** large inputs, numeric keyboards, `mm:ss` time input. Accessible labels on every input, a table alternative to every chart, Lighthouse mobile ≥ 90.

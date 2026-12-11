@@ -588,6 +588,27 @@ export const fitnessAthleteEvidence = pgTable('fitness_athlete_evidence', {
   index('fitness_athlete_evidence_source_idx').on(table.sourceId),
 ]);
 
+/**
+ * Health and habit answers (Phase 5 step 5d, D-167, D-184): saved only with their own consent
+ * (HEALTH_CONSENT_VERSION in src/lib/fitness-profile/health/consent.ts) on top of a current yes to the main card,
+ * and only while the server switch FITNESS_HEALTH_SAVING is "on". One row per athlete, keyed to the athlete row,
+ * so "Delete my data", retention and the account's own delete remove it with the athlete (cascade). Never read by
+ * the community build, analytics or any model; `model_opt_in` records the third, separate yes for later use.
+ */
+export const fitnessAthleteHealth = pgTable('fitness_athlete_health', {
+  athleteId: uuid('athlete_id').primaryKey(),
+  healthConsentVersion: varchar('health_consent_version', { length: 64 }).notNull(),
+  consentedAt: timestamp('consented_at', { withTimezone: true }).notNull(),
+  modelOptIn: boolean('model_opt_in').default(false).notNull(),
+  // HealthAnswersSchema (strict) in src/lib/fitness-profile/health/answers.ts: numbers and fixed option keys only, never free text.
+  answers: jsonb('answers').notNull(),
+  answersVersion: integer('answers_version').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  foreignKey({ name: 'fitness_athlete_health_athlete_fk', columns: [table.athleteId], foreignColumns: [fitnessAthletes.athleteId] }).onDelete('cascade'),
+]);
+
 // ============================================================
 // "HOW FIT ARE YOU?": COMMUNITY PERCENTILES (D-100 to D-109)
 // ============================================================

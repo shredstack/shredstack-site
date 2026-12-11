@@ -139,9 +139,31 @@ test("Vickers: 1,387 runners with a 5 km time, as the paper reports", () => {
   assert.equal(v.cleaning.find((c) => c.rule === "row.not_a_5000m_race")?.of, 1387);
 });
 
+test("Ostchega: 10 adult rows, each with the report's n, and the lookup returns Tables 2 and 3's printed percentiles", () => {
+  const t = committed(`${PUBLIC_DIR}/ostchega-2011/nhanes-rhr-2026.12.json`);
+  assert.equal(t.rows.length, 10);
+  assert.deepEqual([...new Set(t.rows.map((r) => r.age_group))], ["16-19", "20-39", "40-59", "60-79", "80+"]);
+  const n = Object.fromEntries(t.rows.map((r) => [`${r.sex} ${r.age_group}`, r.n]));
+  assert.deepEqual(n, {
+    "female 16-19": 2082, "female 20-39": 3061, "female 40-59": 2409, "female 60-79": 1163, "female 80+": 219,
+    "male 16-19": 2411, "male 20-39": 3445, "male 40-59": 2559, "male 60-79": 1147, "male 80+": 197,
+  });
+  const p = (sex: "female" | "male", ageGroup: "18-34" | "35-39" | "40-44" | "60+", v: number) => {
+    const r = percentileOf(t, { metric: "resting-hr", sex, ageGroup }, v);
+    return r.status === "ok" ? r.percentile : NaN;
+  };
+  // 18–34 and 60+ span two of the report's rows, so the lookup alone finds no containing row: the health layer picks one (HEALTH_RHR_AGE_ROW).
+  assert.equal(p("male", "18-34", 60), NaN);
+  assert.equal(p("female", "60+", 60), NaN);
+  assert.equal(p("male", "40-44", 68), 50); // Table 2, males 40–59: median 68
+  assert.equal(p("female", "35-39", 89), 10); // Table 3, females 20–39: 90th is 89 → lower than 10%
+  const fast = percentileOf(t, { metric: "resting-hr", sex: "male", ageGroup: "40-44" }, 40);
+  assert.ok(fast.status === "ok" && fast.clamped === "above_range" && fast.percentile === 99, "below the 1st is clamped, never extrapolated");
+});
+
 // ── Rebuild from raw (local only) ─────────────────────────────────────────────────────────────
 
-for (const sourceId of ["mangine-2018", "vickers-vertosick-2016", "kaggle-crossfit-athletes", "mandsager-2018"]) {
+for (const sourceId of ["mangine-2018", "vickers-vertosick-2016", "kaggle-crossfit-athletes", "mandsager-2018", "ostchega-2011"]) {
   test(`determinism on real data: rebuilding ${sourceId} from raw reproduces the committed bytes`, { skip: !rawAvailable(sourceId) && "raw data not present" }, () => {
     const entry = BUNDLED_MANIFEST.tables.find((t) => t.source_id === sourceId)!;
     const before = readFileSync(`${PUBLIC_DIR}/${entry.path}`, "utf8");

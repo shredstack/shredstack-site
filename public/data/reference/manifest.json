@@ -58,6 +58,20 @@
       "min_n": 30
     },
     {
+      "table_id": "nhanes-rhr",
+      "version": "2026.12",
+      "path": "ostchega-2011/nhanes-rhr-2026.12.json",
+      "sha256": "aa38826ec417d8257f33b3ae876abf2e8ff5455d7e6f9cd8207d579f20d1ae14",
+      "source_id": "ostchega-2011",
+      "kind": "published_percentiles",
+      "built": "2026-12-11",
+      "metrics": [
+        "resting-hr"
+      ],
+      "rows": 10,
+      "min_n": 30
+    },
+    {
       "table_id": "opl-raw-sbd",
       "version": "2026.12",
       "path": "openpowerlifting/opl-raw-sbd-2026.12.json",
@@ -92,6 +106,7 @@
     "crossfit-profiles-2015": "2026.12",
     "mandsager-2018-crf": "2026.12",
     "mangine-2018-benchmarks": "2026.12",
+    "nhanes-rhr": "2026.12",
     "opl-raw-sbd": "2026.12",
     "recreational-5k": "2026.12"
   }

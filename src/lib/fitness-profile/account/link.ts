@@ -11,6 +11,8 @@ import type { LibraryView } from "../library";
 import { LB_PER_KG } from "../score/config";
 import { CONSENT_VERSION, LINK_CONSENT_VERSION, ageGate } from "../athlete/consent";
 import { contractScoreType } from "../athlete/evidence";
+import { HealthAnswersSchema, NO_HEALTH_DECISION, emptyHealthStore, type HealthStore } from "../health/answers";
+import { HEALTH_CONSENT_VERSION } from "../health/consent";
 import {
   AboutSchema,
   PERSONAS,
@@ -90,6 +92,12 @@ export const RestoredAthleteSchema = z.strictObject({
   }),
   /** Whether an import is saved (its file never is, so it can't be rebuilt; the page says to import again). */
   import_saved: z.boolean(),
+  /**
+   * Saved health answers (D-167), present only when they were saved under the current HEALTH_CONSENT_VERSION (D-185).
+   * An older health yes isn't carried over: the health card asks again on the new device. Optional, so a restore
+   * without health answers is unchanged.
+   */
+  health: z.strictObject({ answers: HealthAnswersSchema, model_opt_in: z.boolean() }).optional(),
 });
 export type RestoredAthlete = z.infer<typeof RestoredAthleteSchema>;
 export const RestoreResponseSchema = z.strictObject({ athlete: RestoredAthleteSchema.nullable() });
@@ -106,6 +114,13 @@ export interface RestoreAthleteRow {
   trainingDays: number | null;
   trainingAge: string | null;
   consentVersion: string;
+}
+
+/** The health row as the restore store reads it (no timestamps). */
+export interface RestoreHealthRow {
+  healthConsentVersion: string;
+  modelOptIn: boolean;
+  answers: unknown;
 }
 
 /** A `manual` source evidence row as the restore store reads it. */
@@ -205,14 +220,38 @@ export function selfReportEntries(rows: readonly RestoreEvidenceRow[], lib: Libr
 }
 
 /** The restore response for a linked athlete (server side). */
-export function restoredAthlete(row: RestoreAthleteRow, manual: readonly RestoreEvidenceRow[], importSaved: boolean, lib: LibraryView): RestoredAthlete {
-  return {
+export function restoredAthlete(row: RestoreAthleteRow, manual: readonly RestoreEvidenceRow[], importSaved: boolean, lib: LibraryView, health: RestoreHealthRow | null = null): RestoredAthlete {
+  const out: RestoredAthlete = {
     athlete_id: row.athleteId,
     about: restoredAbout(row),
     consent_version: row.consentVersion,
     self_report: selfReportEntries(manual, lib),
     import_saved: importSaved,
   };
+  // D-185: health answers come back only under the current health card; answers the schema no longer reads are left out.
+  if (health && health.healthConsentVersion === HEALTH_CONSENT_VERSION) {
+    const answers = HealthAnswersSchema.safeParse(health.answers);
+    if (answers.success) out.health = { answers: answers.data, model_opt_in: health.modelOptIn };
+  }
+  return out;
+}
+
+/**
+ * The browser's health store after a restore (D-185): the account's saved health answers under the current health
+ * card when the restore carries them; otherwise this browser's own answers stay on the device, with the health card
+ * asking again before anything is saved under the restored id.
+ */
+export function healthFromRestore(r: RestoredAthlete, prior: HealthStore | null, nowIso: string): HealthStore {
+  if (r.health)
+    return {
+      version: 1,
+      opened: true,
+      answers: r.health.answers,
+      consent: { save: "yes", version: HEALTH_CONSENT_VERSION, decided_at: nowIso, model_opt_in: r.health.model_opt_in },
+      updated_at: nowIso,
+    };
+  const base = prior ?? emptyHealthStore(nowIso);
+  return { ...base, consent: { ...NO_HEALTH_DECISION }, updated_at: nowIso };
 }
 
 /**

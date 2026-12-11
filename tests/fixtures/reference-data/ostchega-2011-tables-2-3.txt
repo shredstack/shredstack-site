@@ -1,0 +1,51 @@
+Table 2. Resting pulse rate estimates for U.S. males, by age group: National Health and Nutrition Examination Survey, 1999–2008
+
+                                                                                                                                                         Percentile
+
+                                                                              SE
+           Age group                          n             Mean             mean             1st           2.5th            5th           10th   25th    50th        75th   90th   95th   97.5th   99th
+
+Under 1 year . . . . . . . . . . .            972            128              1.1             84              98            102            107    115     125         137    148    155     160     171
+1 year . . . . . . . . . . . . . . .          712            116              0.8              †              91             95            100    107     114         122    131    137     146     156
+2–3 years . . . . . . . . . . . . .         1,148            106              0.4             75              82             85             89     96     104         112    119    124     131     139
+4–5 years . . . . . . . . . . . . .           864             94              0.6             69              71             74             78     84      92         100    108    112     116     120
+6–8 years . . . . . . . . . . . . .         1,212             86              0.5             59              63             66             70     76      83          92    100    105     109     114
+9–11 years . . . . . . . . . . . .          1,130             80              0.5             56              59             61             66     70      78          86     94     97     102     110
+12–15 years. . . . . . . . . . . .          2,190             77              0.4             52              54             57             60     66      74          83     91     97     102     108
+16–19 years. . . . . . . . . . . .          2,411             72              0.4             46              50             52             56     61      69          78     87     92      95     104
+20–39 years. . . . . . . . . . . .          3,445             71              0.3             47              50             52             55     61      69          76     84     89      95     101
+40–59 years. . . . . . . . . . . .          2,559             71              0.3             46              49             52             55     61      68          77     85     90      95     104
+60–79 years. . . . . . . . . . . .          1,147             70              0.5             45              48             50             54     60      67          75     84     91      98     102
+80 years and over . . . . . . . .             197             71              1.1              †              48             51             54     61      68          78     86     94      97       †
+
+† Standard error not calculated by SUDAAN.
+NOTES: SE is standard error. Data exclude persons with a current medical condition or medication use that would affect the resting pulse rate.
+
+
+
+
+Table 3. Resting pulse rate estimates for U.S. females, by age group: National Health and Nutrition Examination Survey, 1999–2008
+
+                                                                                                                                                         Percentile                                          Page 14
+                                                                              SE
+           Age group                          n             Mean             mean             1st           2.5th            5th           10th   25th    50th        75th   90th   95th   97.5th   99th
+
+Under 1 year . . . . . . . . . . .            931            130                1             96              99            104            108    118     127         137    150    156     163     174
+1 year . . . . . . . . . . . . . . .          633            119              0.8             82              92             95            101    110     117         125    135    139     143     158
+2–3 years . . . . . . . . . . . . .         1,107            108              0.5             78              83             88             91     98     107         114    120    125     130     137
+4–5 years . . . . . . . . . . . . .           900             97              0.6             70              73             76             81     87      95         104    110    117     122     132
+6–8 years . . . . . . . . . . . . .         1,264             88              0.5             61              66             69             73     79      87          94    101    106     109     117
+9–11 years . . . . . . . . . . . .          1,236             85              0.5             58              63             66             69     76      83          91     98    103     107     113
+12–15 years. . . . . . . . . . . .          2,310             80              0.4             54              57             60             63     70      79          87     94     99     103     110
+16–19 years. . . . . . . . . . . .          2,082             79              0.4             50              54             58             62     69      77          85     94     99     103     108
+20–39 years. . . . . . . . . . . .          3,061             76              0.3             52              55             57             60     66      74          82     89     95      99     104
+40–59 years. . . . . . . . . . . .          2,409             73              0.3             51              53             56             59     64      71          79     86     92      97     101
+60–79 years. . . . . . . . . . . .          1,163             73              0.4             52              54             56             59     64      70          78     86     92      96     102
+80 years and over . . . . . . . .             219             73              0.9              †              53             56             59     64      71          77     85     93      98     100
+
+† Standard error not calculated by SUDAAN.
+NOTES: SE is standard error. Data excludes persons with a current medical condition or medication use that would affect the resting pulse rate.
+
+
+
+

@@ -5,7 +5,7 @@
  */
 import { and, eq, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
-import { fitnessAthleteEvidence, fitnessAthleteSources, fitnessAthletes } from "@/db/schema";
+import { fitnessAthleteEvidence, fitnessAthleteHealth, fitnessAthleteSources, fitnessAthletes } from "@/db/schema";
 import type { AccountStore } from "./account/handlers";
 
 /** Postgres unique_violation: the one-athlete-per-account index decided a race (D-110). */
@@ -92,10 +92,17 @@ export const postgresAccountStore: AccountStore = {
           .from(e)
           .where(eq(e.sourceId, manual.id))
       : [];
+    const h = fitnessAthleteHealth;
+    const [health] = await db
+      .select({ healthConsentVersion: h.healthConsentVersion, modelOptIn: h.modelOptIn, answers: h.answers })
+      .from(h)
+      .where(eq(h.athleteId, athlete.athleteId))
+      .limit(1);
     return {
       athlete,
       manual: rows.map((r) => ({ ...r, flags: r.flags ?? {} })),
       importSaved: sources.some((s) => s.kind === "import"),
+      health: health ?? null,
     };
   },
 };

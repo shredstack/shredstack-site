@@ -2,7 +2,7 @@
 
 What's stored, where, for how long, and with whose consent. Schema: `src/db/schema.ts`. Research and legal notes: [research.md](research.md) §7 (not legal advice).
 
-**The consent card's wording, the account link card and the Consumer Health Data Privacy Policy page are drafts** for Sarah and a privacy lawyer to review before launch (D-055, D-112). They're marked as drafts in the code (`src/lib/fitness-profile/athlete/copy.ts`, `src/app/health-data-privacy/page.tsx`) and on the policy page itself.
+**The consent card's wording, the account link card, the health card and the Consumer Health Data Privacy Policy page are drafts** for Sarah and a privacy lawyer to review before launch (D-055, D-112, D-167). They're marked as drafts in the code (`src/lib/fitness-profile/athlete/copy.ts`, `HEALTH_CONSENT_COPY` in `src/lib/fitness-profile/health/copy.ts`, `src/app/health-data-privacy/page.tsx`) and on the policy page itself. Saving health answers is also behind a server switch that is off unless set ([Health and habits](#health-and-habits)).
 
 ## Principles
 
@@ -38,6 +38,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 | `ft.questionnaire.v1` | the questionnaire's flow: item ids and their status (`answered`, `dont_know`, `never_tried`, `skipped`), gate picks, opened modules, visit order, gap-fill list. No values, never sent | the questionnaire |
 | `shredstack:fitness-test:v1` | v1 state: `anonId` (= `athlete_id`), units, profile (sex, age, bodyweight, division), `contribute` (follows the consent answer), results per event | test week |
 | `ft.profileImport.v1` | the imported profile untouched, review overrides, the review's `athlete` answers, `imported_at`, `source` | import |
+| `ft.health.v1` | Health and habits (D-165, D-166): whether the section is open, the answers (every one may be `"unknown"`; height lives here, not in About you), the health card's answer (`save`, `version`, `decided_at`, `model_opt_in`), `updated_at`. Never read by scoring, analytics or the community build | the results pages ([Health and habits](#health-and-habits)) |
 | `shredstack_exclude_analytics` | set by `?analytics=off`: no funnel counts are sent | site analytics |
 
 **Read by the movement pages** (`/tools/crossfit-movements/[slug]`, D-127): `ft.profileImport.v1`, `ft.selfReport.v1` and `ft.athlete.v1`'s "About you", read-only, to mark "You are here" on the ladder. They're read only when the import or answer store exists; nothing is written (no migration) and nothing is sent.
@@ -55,6 +56,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 - **Clear all entries** (manual entry) empties `ft.selfReport.v1`; with saving on, its server copy is removed too.
 - **Start over** (the questionnaire) clears the questionnaire's own entries and its flow state; manual entries and "About you" stay. With saving on, the `manual` source is re-saved without them.
 - v1's **Clear my data** clears v1's state and its server rows, but keeps the athlete id, so anything saved can still be deleted.
+- **Clear my health answers on this device** empties `ft.health.v1`, with the switch on or off; if a health copy was saved, it's deleted too.
 
 ## On the server
 
@@ -63,6 +65,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 | `fitness_athletes` | `athlete_id`, sex, age group, exact age, exact bodyweight in lb (D-067), units, questionnaire context (persona, training days, training age; collected by the questionnaire, D-095), `consent_version`, `consented_at`, the account link (`user_id`, `link_consent_version`, `linked_at`; [Accounts](#accounts)), `created_at`, `updated_at`, `last_active_at` | until deleted by the athlete, or after 36 months with no activity ([Retention](#retention)) |
 | `fitness_athlete_sources` | one row per athlete per path (`import`, `manual`, which also carries questionnaire answers: one store, one source, D-091; `test_week` and `questionnaire` reserved): generator label (D-073), contract schema version, model and library versions, window as months | with its athlete |
 | `fitness_athlete_evidence` | the athlete's inputs: kind, key (slug or Open id), step, value, unit, reps, division, **month**, confidence, provenance (`logged`, `self_report`, `tested_now`), quality, `flags` (a closed set of booleans, never text) | with its source |
+| `fitness_athlete_health` | one row per athlete, only after the health card's yes: `athlete_id` (the key, and a foreign key to `fitness_athletes` that cascades), `health_consent_version`, `consented_at`, `model_opt_in`, `answers` (JSON: numbers and fixed choices only, never free text), `answers_version`, `created_at`, `updated_at` (migration `0028`) | with its athlete, or until the health card is withdrawn or the answers are cleared |
 | `fitness_test_events` | test-week events (`crossfit-hfay-2026`) | permanent |
 | `fitness_test_submissions` | one per athlete per event: `user_id` or `anon_id` (= `athlete_id`), sex, age, age group, bodyweight, `contribute`, `source` (`user` / `seed:<label>`) | until deleted by the athlete; anonymous rows go with their athlete, or after 36 months without an update when there's no athlete row ([Retention](#retention)) |
 | `fitness_test_results` | per test: variant key, validated input (loads in lb), score, components, `flagged` | same as its submission |
@@ -116,14 +119,15 @@ Thin routes (`src/app/api/fitness-profile/athlete/`) over pure handlers (`src/li
 
 - Saved data stays until the athlete deletes it, or until the id has had no activity for `RETENTION_MONTHS` (D-068, ShredStack judgment).
 - **Athletes:** deleted when `last_active_at` is more than that many calendar months before the run (exactly 36 months is kept). `last_active_at` is updated on every save: "About you", any source, and the test week's once-a-visit re-save (D-078), and on linking, unlinking and restoring (D-116). A linked athlete expires the same way, and its link goes with it.
-- **Each deletion is the athlete's own Delete** (`deleteAthlete`): the athlete, its sources and evidence, and the v1 submissions and results with that `anon_id`.
+- **Each deletion is the athlete's own Delete** (`deleteAthlete`): the athlete, its sources and evidence, its health row (the foreign key cascades), and the v1 submissions and results with that `anon_id`.
+- **Saving health answers** counts as activity: it updates `last_active_at`.
 - **v1 rows with no athlete row** (a v1 sharer who hasn't answered the consent card, D-070) expire on their own: when the newest `updated_at` among that `anon_id`'s submissions passes the same cutoff (D-089). Rows tied to a signed-in account (`user_id`) and seed rows aren't touched by retention.
 - **When:** once a day, as part of the existing cron `src/app/api/cron/fitness-profile-sweep` (D-088), at most `RETENTION_MAX_DELETES_PER_RUN` ids per run, oldest first; anything over the cap waits for the next run.
 - **Logs** say how many were deleted, never which ids.
 
 ## Policy page
 
-`/health-data-privacy` (**draft**, linked from the site footer next to the affiliate disclosure, from the consent card and from the saving line): categories, purposes (including the nightly community percentiles: logged imports only, group percentiles only), linking to a ShredStack account (optional, its own yes, the email stays in the account), processors (Vercel, Neon), rights (including Unlink), retention (a deleted id is out of the next night's percentiles; a linked profile follows the same rule) and the under-13 rule. Written from research.md §7. It isn't in force until Sarah and a lawyer have reviewed it.
+`/health-data-privacy` (**draft**, linked from the site footer next to the affiliate disclosure, from the consent card and from the saving line): categories, purposes (including the nightly community percentiles: logged imports only, group percentiles only), linking to a ShredStack account (optional, its own yes, the email stays in the account), processors (Vercel, Neon), rights (including Unlink), retention (a deleted id is out of the next night's percentiles; a linked profile follows the same rule), the under-13 rule, and a separate draft section for health and habit answers (on the device by default, their own yes, the third opt-in, never in percentiles, analytics or ads). Written from research.md §7. It isn't in force until Sarah and a lawyer have reviewed it.
 
 ## Accounts
 
@@ -134,9 +138,9 @@ Thin routes (`src/app/api/fitness-profile/athlete/`) over pure handlers (`src/li
 - **One athlete per account, one account per athlete** (a unique index on `user_id`). Nothing merges: when the account already has a different profile than the one this browser holds, the athlete chooses between using the account's profile here (this browser's own saved copy is deleted through the usual Delete, and its local tool data is replaced) and keeping this browser's (nothing changes) (D-110).
 - **Proof of ownership:** linking and unlinking need the session and this browser's athlete id (the `x-ft-anon` header, never a cookie or the URL); restoring needs the session and returns only the account's own linked athlete. Anonymous saves and deletes still need only the id (D-111).
 - **Before a yes to saving,** the account box's status check carries no athlete id; it carries only the session cookie, if there is one.
-- **A new device** (D-119) gets back: the athlete id, "About you", the consent version agreed to, the manual and questionnaire entries, and whether an import is saved. An import's file is never stored, so its results need importing again. Test-week rows stay with v1's own signed-in sync (D-118).
+- **A new device** (D-119) gets back: the athlete id, "About you", the consent version agreed to, the manual and questionnaire entries, whether an import is saved, and the saved health answers and opt-in, only when they were saved under the current `HEALTH_CONSENT_VERSION` (D-185). An import's file is never stored, so its results need importing again. Test-week rows stay with v1's own signed-in sync (D-118).
 - **Sign-out** ends the session only. Local data, the athlete id and the link stay (D-113).
-- **Unlink** clears the link; the answers stay saved anonymously (D-114).
+- **Unlink** clears the link; the answers stay saved anonymously (D-114), health answers included.
 - **Delete my data** deletes the athlete and its link. The `crossfit_users` row (the site's sign-in account, shared with other tools) stays; deleting the account itself isn't built (D-115). A browser that got the profile by linking or restoring sends `existing_only` with its saves, so another device never re-creates a deleted profile; it asks the consent question again instead.
 - **Retention** is unchanged: 36 months from `last_active_at`. Linking, unlinking and restoring count as activity; signing in alone doesn't (D-116).
 - **Community percentiles** don't change: linking doesn't change who counts, and neither `user_id` nor an email reaches a community input row or table (D-117; leak tests in `tests/fitness-profile/account-handlers.test.ts`).
@@ -152,8 +156,28 @@ Every account endpoint is `no-store` and rate-limited per instance (`ACCOUNT_RAT
 
 **Known limits:** a signed-out second device holding a restored profile learns about a deletion only when it next saves; its v1 test-week sharing is switched off then too. The dev fallback of the existing login route prints the magic link and the address to the dev server's console when `RESEND_API_KEY` is empty (development only; unchanged).
 
+## Health and habits
+
+**Built, saving switched off** (Phase 5 PR B; D-164 to D-167, D-180 to D-189). Code: `src/lib/fitness-profile/health/` (answers, comparisons, summary, consent, handlers, copy), `health-store.ts`, `health-route.ts`, the route `src/app/api/fitness-profile/health/`; browser `src/components/tools/fitness-test/health/`. How answers are compared: [scoring-model.md](scoring-model.md#health-and-habits).
+
+- **On the device by default.** The section works with the answers in `ft.health.v1` and sends nothing. Comparisons run in the browser; the only request is the static resting-heart-rate table, fetched only when a resting heart rate is entered.
+- **Not shown under 18** (`MIN_AGE_FOR_HEALTH`, D-182), and the server refuses a save for an athlete under 18.
+- **The server switch** (D-188): saving needs `HEALTH_SAVING_ENV` set to `HEALTH_SAVING_ON` on the server (`src/lib/fitness-profile/health/config.ts`). Unset, there's no health card and `POST` answers `not_available`. The route reads it on every request; the results pages read it when they're built, so changing it takes effect on the next deploy. `DELETE` always works, so a copy saved while it was on can still be removed.
+- **The health card** (`HEALTH_CONSENT_COPY`, a draft, version `HEALTH_CONSENT_VERSION`): separate from the main card, which didn't change. It shows only with the switch on, a current main yes (D-184) and at least one answer. It says what's kept (the section's answers, numbers and choices only, with the browser's profile id), why (they come back on other devices after sign-in), that they're "not linked to your name or email", never in community percentiles, analytics or ads, never sold, and how to delete them. Two equal buttons, neither pre-selected. "No" sends nothing, and later changes send nothing.
+- **The model opt-in:** after a yes, a third, separate tick box, never pre-ticked, records whether the answers may be used, not linked to name or email, to improve how fitness is estimated. Nothing reads it yet (D-167). Saying no to the card clears it.
+- **What's saved:** after a yes, each change is saved (debounced) as one row in `fitness_athlete_health`. Loading the page sends nothing.
+- **Withdrawing** (the card's Withdraw) deletes the server copy and keeps the answers on the device. **Clear my health answers** deletes both. **Delete my data** deletes the athlete row, and the health row with it (cascade); the health card then asks again. Retention does the same after 36 months without activity.
+- **Never:** in the community build, the population tables, analytics or the funnel counters, or the account status and link responses. Health answers never change a fitness score (D-164). Leak tests: `tests/fitness-profile/health-saving.test.ts`.
+
+| Request | Needs | Returns |
+|---|---|---|
+| `POST /api/fitness-profile/health` `{ health_consent: { save, version }, model_opt_in, answers }` | the switch on, same origin, `x-ft-anon` of a saved athlete with a current main yes, aged 18 or over; a current health yes | `{ saved: true }` |
+| `DELETE /api/fitness-profile/health` | same origin, `x-ft-anon` | `{ deleted }` |
+
+Both are `no-store`, rate-limited per instance (`HEALTH_RATE_LIMIT`) and capped at `MAX_HEALTH_BODY` (`src/lib/fitness-profile/health/route-core.ts`). Strict schemas and `BOUNDS`; the id travels only in the header. Error responses name the field paths, never the values. Logs are fixed strings.
+
 ## Rules for changing anything here
 
-- **Any new stored field** updates this doc, the methodology page's privacy section and the privacy policy page in the same pull request. A change to what someone agrees to bumps `CONSENT_VERSION`, or `LINK_CONSENT_VERSION` for the link card.
+- **Any new stored field** updates this doc, the methodology page's privacy section and the privacy policy page in the same pull request. A change to what someone agrees to bumps `CONSENT_VERSION`, or `LINK_CONSENT_VERSION` for the link card, or `HEALTH_CONSENT_VERSION` for the health card.
 - **Never add** a third-party script, pixel or embed to a tool page.
-- **Community percentiles** built from stored data follow `MIN_N` / `EARLY_MIN_N` and never publish a cell from fewer people; anything that would change who or what feeds them updates [Community percentiles](#community-percentiles), the methodology's `#community-profile` and the policy page.
+- **Community percentiles** built from stored data follow `MIN_N` / `EARLY_MIN_N` and never publish a cell from fewer people; anything that would change who or what feeds them updates [Community percentiles](#community-percentiles), the methodology's `#community-profile` and the policy page. Health answers never feed them.

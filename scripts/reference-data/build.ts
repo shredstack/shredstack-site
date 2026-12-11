@@ -10,8 +10,10 @@
  *   npm run reference-data:check                    validate committed tables, manifest, registry and
  *                                                   immutability (no raw data needed)
  *
- * Sources: openpowerlifting, kaggle-crossfit-athletes, mangine-2018, vickers-vertosick-2016, mandsager-2018.
+ * Sources: openpowerlifting, kaggle-crossfit-athletes, mangine-2018, vickers-vertosick-2016, mandsager-2018,
+ * ostchega-2011 (a PDF: needs poppler's `pdftotext` on the PATH, e.g. `brew install poppler`; not an npm dependency).
  */
+import { execFileSync } from "node:child_process";
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { REFERENCE_SOURCES } from "@/data/reference-data/sources";
@@ -35,6 +37,7 @@ import { createKaggleBuilder } from "@/lib/reference-data/build/kaggle-crossfit-
 import { createVickersBuilder } from "@/lib/reference-data/build/vickers-vertosick-2016";
 import { buildMangine } from "@/lib/reference-data/build/mangine-2018";
 import { buildMandsager } from "@/lib/reference-data/build/mandsager-2018";
+import { buildOstchega } from "@/lib/reference-data/build/ostchega-2011";
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -87,7 +90,17 @@ async function build(sourceId: string, built: string, version: string): Promise<
   }
   if (sourceId === "mangine-2018") return buildMangine(readFileSync(input, "utf8"), meta);
   if (sourceId === "mandsager-2018") return buildMandsager(readFileSync(input, "utf8"), meta);
-  fail(`No builder for source "${sourceId}". Known: ${[...Object.keys(csv), "mangine-2018", "mandsager-2018"].join(", ")}`);
+  if (sourceId === "ostchega-2011") return buildOstchega(pdfText(input), meta);
+  fail(`No builder for source "${sourceId}". Known: ${[...Object.keys(csv), "mangine-2018", "mandsager-2018", "ostchega-2011"].join(", ")}`);
+}
+
+/** The PDF's text as `pdftotext -layout` prints it (poppler; a system tool, not an npm dependency). */
+function pdfText(file: string): string {
+  try {
+    return execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8", maxBuffer: 16 << 20 });
+  } catch {
+    fail("Couldn't run pdftotext. Install poppler (macOS: brew install poppler) and try again.");
+  }
 }
 
 async function main() {

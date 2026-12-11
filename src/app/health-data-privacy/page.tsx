@@ -51,7 +51,7 @@ export default function HealthDataPrivacyPage() {
               <Link href="/tools/fitness-test" className="text-accent-400 underline hover:text-accent-300">
                 &ldquo;How Fit Are You?&rdquo;
               </Link>{" "}
-              tool: the test week, a training history you import, numbers you type in, and a short questionnaire. Some of it can count as consumer health data under laws
+              tool: the test week, a training history you import, numbers you type in, a short questionnaire, and optional health and habit answers. Some of it can count as consumer health data under laws
               such as Washington&apos;s My Health My Data Act and Nevada&apos;s SB 370, so we treat all of it that way.
             </p>
           </Section>
@@ -113,6 +113,28 @@ export default function HealthDataPrivacyPage() {
             </p>
           </Section>
 
+          <Section title="Health and habit answers (optional, separate)">
+            <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-100">
+              Draft: this part describes saving that isn&apos;t switched on yet. It waits for the same legal review.
+            </p>
+            <p>
+              The &ldquo;Health and habits&rdquo; section (resting heart rate, blood pressure, waist and height, sleep, exercise, nicotine, optional lab results, and nutrition
+              habits) works in your browser and sends nothing by default. It isn&apos;t shown to anyone under 18. &ldquo;Clear my health answers on this device&rdquo; removes them
+              from your browser.
+            </p>
+            <p>
+              Saving them asks its own yes-or-no question, separate from the one above and only after a yes to it, with neither answer picked for you. With a yes we keep the
+              answers in that section (numbers and fixed choices only, never free text) under the same random id, not linked to your name or email, and the version of the question
+              you agreed to. A third, separate tick box, never pre-ticked, records whether you agree to them being used, not linked to your name or email, to improve how the tool
+              estimates fitness; nothing uses them for that yet, and we&apos;ll ask again before anything does. Health answers are never used in the community percentiles, never
+              sent to analytics or advertising, never sold, and never change your fitness results.
+            </p>
+            <p>
+              Stopping saving deletes the saved copy. &ldquo;Delete my data&rdquo; and the 36-month clean-up delete them with everything else. If you link an account, getting
+              your profile back on another device brings them back only if you agreed to the current version of the question.
+            </p>
+          </Section>
+
           <Section title="Who handles it for us">
             <p>Two service providers process it on our behalf: Vercel (hosting) and Neon (the database). No analytics or advertising scripts run on the tool&apos;s pages.</p>
           </Section>
@@ -136,7 +158,8 @@ export default function HealthDataPrivacyPage() {
                 <strong className="text-white">See what&apos;s kept:</strong> everything we save is also in your browser, on the pages where you entered it.
               </li>
               <li>
-                <strong className="text-white">Withdraw:</strong> turning saving off stops anything new from being saved.
+                <strong className="text-white">Withdraw:</strong> turning saving off stops anything new from being saved. Stopping saving health answers also deletes their
+                saved copy.
               </li>
               <li>
                 <strong className="text-white">Unlink:</strong> &ldquo;Unlink&rdquo; removes the link to your account; your answers stay saved, without your email. &ldquo;Delete

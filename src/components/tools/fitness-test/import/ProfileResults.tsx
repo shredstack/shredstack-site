@@ -28,6 +28,9 @@ import { scoreWithSelfReport } from "@/lib/fitness-profile/self-report";
 import { deleteRemote, saveRemote } from "../athlete-client";
 import { AccountPanel } from "../Account";
 import { ConsentCard, SavingLine } from "../Consent";
+import { HealthSection } from "../health/HealthSection";
+import { useHealth } from "../health/health-client";
+import { NO_HEALTH_DECISION } from "@/lib/fitness-profile/health";
 import { Results } from "./Results";
 import { todayIso } from "./storage";
 import { useReferenceTables } from "./useReferenceTables";
@@ -86,6 +89,8 @@ export function ProfileResults({
   const [linked, setLinked] = useState(false);
   const onLinkedChange = useCallback((v: boolean) => setLinked(v), []);
   const answers = answersFromAbout(athlete.about);
+  // Health and habits (Phase 5 PR B): its own store, on the device unless the athlete says yes to its own card.
+  const [health, updateHealth, clearHealth] = useHealth();
   const { result, provenance } = useMemo(
     () => scoreWithSelfReport(imported, selfReport, answers, lib, asOf),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- answers is rebuilt from athlete.about each render
@@ -146,6 +151,7 @@ export function ProfileResults({
       onEdit={onEdit}
       onDelete={onDelete}
       gapFillHref={gapFillHref}
+      health={<HealthSection athlete={athlete} health={health} updateHealth={updateHealth} clearHealth={clearHealth} />}
       top={
         banner || showCard ? (
           <>
@@ -171,6 +177,8 @@ export function ProfileResults({
               if (await deleteRemote(athlete)) {
                 // The link goes with the data (D-115); this browser no longer shares the id with an account.
                 updateAthlete((a) => ({ ...a, consent: decide("no", new Date().toISOString()), retired_ids: [], was_linked: false }));
+                // The health row went with the athlete (cascade); its card asks again before anything is saved.
+                updateHealth((h) => ({ ...h, consent: { ...NO_HEALTH_DECISION } }));
                 setSyncNote(SAVING_COPY.deleted);
               } else setSyncNote(SAVING_COPY.deleteFailed);
             }}

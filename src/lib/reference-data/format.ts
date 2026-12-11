@@ -53,8 +53,8 @@ export const CleaningSchema = z.strictObject({
 export type Cleaning = z.infer<typeof CleaningSchema>;
 
 export const MetricInfoSchema = z.strictObject({
-  /** "mets" added in Phase 5 (D-176): additive, so FORMAT_VERSION is unchanged and every older table still validates. */
-  unit: z.enum(["lb", "s", "reps", "mets"]),
+  /** "mets" (D-176) and "bpm" (Phase 5 PR B) are additive: FORMAT_VERSION is unchanged and every older table still validates. */
+  unit: z.enum(["lb", "s", "reps", "mets", "bpm"]),
   direction: z.enum(["higher_is_better", "lower_is_better"]),
   bodyweight: z.boolean(),
   /** What one value is, in plain words. */

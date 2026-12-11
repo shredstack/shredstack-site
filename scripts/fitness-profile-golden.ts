@@ -11,7 +11,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { scoreProfile, type ReferenceTables } from "@/lib/fitness-profile/population";
-import { BUNDLED_MANIFEST } from "@/lib/reference-data/attribution";
+import { BUNDLED_MANIFEST, fitnessTableVersions } from "@/lib/reference-data/attribution";
 import { PUBLIC_DIR } from "@/lib/reference-data/config";
 import { TableSchema } from "@/lib/reference-data/format";
 import { libraryFor } from "@/lib/fitness-profile/bundled-library";
@@ -57,7 +57,7 @@ if (args.has("--population") || args.has("--community")) {
     const out: Record<string, unknown> = {};
     for (const [key, athlete] of Object.entries(POPULATION_ATHLETES)) out[key] = scoreProfile(profile, {}, athlete, lib, GOLDEN_AS_OF, tables).population;
     if (args.has("--population")) {
-      writeFileSync(populationPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: BUNDLED_MANIFEST.latest, results: out }, null, 2)}\n`);
+      writeFileSync(populationPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: fitnessTableVersions(), results: out }, null, 2)}\n`);
       console.log(`wrote ${populationPath(fixture)}`);
     }
   }
@@ -69,7 +69,7 @@ if (args.has("--population") || args.has("--community")) {
       const lib = libraryFor(profile.generator.library_version);
       const out: Record<string, unknown> = {};
       for (const [key, athlete] of Object.entries(POPULATION_ATHLETES)) out[key] = scoreProfile(profile, {}, athlete, lib, GOLDEN_AS_OF, withCommunity).population;
-      writeFileSync(communityPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: { ...BUNDLED_MANIFEST.latest, [COMMUNITY_TABLE_ID]: community.version }, results: out }, null, 2)}\n`);
+      writeFileSync(communityPath(fixture), `${JSON.stringify({ asOf: GOLDEN_AS_OF, tables: { ...fitnessTableVersions(), [COMMUNITY_TABLE_ID]: community.version }, results: out }, null, 2)}\n`);
       console.log(`wrote ${communityPath(fixture)}`);
     }
   }

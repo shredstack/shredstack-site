@@ -234,6 +234,7 @@ export function Results({
   top,
   saving,
   gapFillHref,
+  health,
 }: {
   result: ProfileResult;
   population: PopulationResult;
@@ -252,6 +253,8 @@ export function Results({
   saving?: ReactNode;
   /** "Answer a few quick questions" next to "Add data to see …" (the questionnaire's gap-filling, D-097). */
   gapFillHref?: string;
+  /** "Health and habits" (Phase 5 PR B): optional, on the device by default, just before Data & confidence. Never changes a number above. */
+  health?: ReactNode;
 }) {
   const units = result.athlete.units;
   const d = result.data;
@@ -408,6 +411,8 @@ export function Results({
           </ul>
         </Section>
       )}
+
+      {health}
 
       <Section id="fp-data" title="Data & confidence">
         <ul className="space-y-1 text-sm text-surface-300">

@@ -304,6 +304,43 @@ Choices made while building PR A ("Among everyone your age", estimated VO2max). 
 
   *Alternative:* one percentile from the point estimate, with no range.
 
+## Phase 5 PR B build (2026-12-11)
+
+Choices made while building PR B (health and habits on the device, and saving them). How it works: [scoring-model.md](scoring-model.md#health-and-habits), [data-and-privacy.md](data-and-privacy.md#health-and-habits). Proposed unless marked.
+
+- **D-180 · Proposed (Sarah chose to defer HUNT, 2026-12-11).** **HUNT's non-exercise VO2max is deferred, and nothing is imputed.**
+  - The coefficients come only from the paper itself (Nes 2011), never from summaries or AI answers.
+  - A missing answer stays missing: no waist estimated from height and weight, and no resting heart rate from an age average.
+  - With no HUNT, health never feeds a fitness number, so `MODEL_VERSION` stays `2.0.0-alpha.5`. The resting-heart-rate table is listed in `NOT_FOR_FITNESS_TABLES`, so the population goldens stay byte-identical. The reference format gains the unit `bpm` without a `FORMAT_VERSION` bump, like D-176.
+  - The follow-up decides HUNT's band, its label and where it goes in the cardio card's status order (D-177).
+
+  *Alternative:* build HUNT now from secondary sources, or impute missing inputs.
+- **D-181 · Proposed (settles part of D-165).** **BMI is never scored in the heart-health summary,** so it counts at most 6 of 8 (diet isn't asked either, D-166), and it's never compared with the US mean. *Why:* BMI reads high for muscular athletes, and waist-to-height covers central adiposity. *Alternative:* score BMI from height and bodyweight with a note.
+- **D-182 · Proposed.** **No Health and habits section under 18** (`MIN_AGE_FOR_HEALTH`, ShredStack judgment). Every reference used is for adults. The server refuses a save under 18 too. *Alternative:* show the questions with youth references later.
+- **D-183 · Proposed.** **The questions sit inline on the results page, just before Data & confidence, collapsed until the athlete chooses to open them.** There's no separate page or questionnaire module. *Why:* optional, and visible where the athlete reads their results. *Alternative:* a questionnaire module.
+- **D-184 · Proposed (applies D-167).** **Saving health answers needs a current yes on the main card**, and the health row lives in its own table (`fitness_athlete_health`) keyed to the athlete row, with a cascading foreign key. Delete my data and retention remove it with the athlete, and saving it counts as activity. *Alternative:* allow health saving without the main card, under its own id.
+- **D-185 · Proposed.** **Restoring on a new device brings health answers back only if they were saved under the current `HEALTH_CONSENT_VERSION`.** Under an older card they stay on the server until the athlete answers the new one. *Alternative:* restore under any version and ask again.
+- **D-186 · Proposed.** **Resting heart rate:**
+  - **Reference:** a watch reading uses the same table as a counted pulse (Ostchega's seated pulse), plus a note that a watch's overnight value usually reads lower. There's no separate watch norm.
+  - **Age rows:** an exact age uses the report's row that holds it. Each age group uses `HEALTH_RHR_AGE_ROW`; 18–34 and 60+ span two rows and say so (ShredStack judgment, as in D-179).
+  - **The line:** "lower than about N% of US women aged 20–39". Beyond the outermost printed percentile, it says "at least", rounded toward the table.
+
+  *Alternative:* no comparison for watch readings.
+- **D-187 · Proposed (supersedes D-171's move of fitness age to PR B).** **Fitness age moves to Later.** Its source and terms aren't checked, and it depends on HUNT (D-180). *Alternative:* build it with HUNT in the follow-up.
+- **D-188 · Proposed.** **A server switch for saving health answers:**
+  - **On only** when `HEALTH_SAVING_ENV` is exactly `HEALTH_SAVING_ON` (`health/config.ts`). Unset or anything else is off.
+  - **When off:** no health card is shown, `POST` answers `not_available`, and `DELETE` still works.
+  - **Production stays off** until a privacy lawyer reviews the health card and the policy page's health section (D-167). Dev can turn it on.
+
+  *Alternative:* a dev-branch-only merge with no switch.
+- **D-189 · Proposed.** **Labs and scoring details** (ShredStack judgment where marked):
+  - **Units:** lab results in mg/dL and % only. There's no mmol/L entry yet.
+  - **Unscorable glucose:** glucose that LE8's Table 1 has no row for (at or above the prediabetes range without a diagnosis, or a diagnosis without HbA1c) is left out as "not scorable", never guessed.
+  - **Vigorous minutes:** "hard" and "near exhaustion" count as vigorous (`VIGOROUS_INTENSITIES`, ShredStack judgment).
+  - **Treated penalty:** the penalty for treated blood pressure and cholesterol is floored at 0 (ShredStack judgment).
+
+  *Alternative:* accept mmol/L, and score unscorable glucose as 0.
+
 ## Branding (2026-12-11)
 
 Sarah's direction (2026-12-11): the title "“How Fit Are You?” Test Scorer: CrossFit's 5 Tests, Scored for Every Athlete" sells a scorer for one test week, but the tool now answers "how fit am I?" for anyone who trains. Lead with the ten general physical skills ("What Is Fitness?", 2002), keep the five tests for search, and keep novice to advanced CrossFitters as the main audience.

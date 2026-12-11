@@ -36,6 +36,8 @@ import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 import { DataSources } from "@/components/tools/fitness-test/DataSources";
 import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
 import { EveryoneModel } from "@/components/tools/fitness-test/EveryoneModel";
+import { HealthModel } from "@/components/tools/fitness-test/HealthModel";
+import { MIN_AGE_FOR_HEALTH } from "@/lib/fitness-profile/health/config";
 import { COMMUNITY_KEEP_SNAPSHOTS, COMMUNITY_WINDOW_MONTHS } from "@/lib/fitness-profile/community/config";
 import { COMMUNITY_SOURCE } from "@/data/reference-data/sources";
 
@@ -397,6 +399,9 @@ export default function MethodologyPage() {
             </li>
           </ul>
 
+          <SectionHeading id="health-and-habits">How health answers are compared</SectionHeading>
+          <HealthModel />
+
           <SectionHeading id="data-sources">Data sources &amp; licenses</SectionHeading>
           <p className="mb-4 text-surface-300">
             Population comparisons for profiles imported from your training history use these published datasets (see{" "}
@@ -408,7 +413,11 @@ export default function MethodologyPage() {
               community percentiles
             </a>
             ). Only aggregate tables are kept: percentiles per group, never anyone&apos;s individual result, and only for
-            groups of at least {MIN_N} people. Your browser downloads only the tables your results need. This list and its build dates are generated from the data files themselves.
+            groups of at least {MIN_N} people. The resting heart rate table is used only by{" "}
+            <a href="#health-and-habits" className="text-accent-400 underline hover:text-accent-300">
+              Health and habits
+            </a>{" "}
+            and never feeds a fitness score. Your browser downloads only the tables your results need. This list and its build dates are generated from the data files themselves.
           </p>
           <DataSources />
 
@@ -460,6 +469,20 @@ export default function MethodologyPage() {
               &ldquo;Enter your numbers&rdquo; page. Each next question is the one that narrows your profile most for the time it takes, using the same uncertainty as the
               profile itself; the order is a starting guess from CrossFit&apos;s fitness definition and published research, and will be updated with real athlete data.
               &ldquo;I don&apos;t know&rdquo; and &ldquo;Never tried&rdquo; aren&apos;t counted or saved, so they never read as a low score.
+            </li>
+          </ul>
+          <h3 className="mt-6 text-lg font-semibold text-white">Health and habits</h3>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-surface-300">
+            <li>
+              <strong className="text-white">Kept on your device by default.</strong> The section works without sending anything, and &ldquo;Clear my health answers on this
+              device&rdquo; removes them from your browser. It isn&apos;t shown to anyone under {MIN_AGE_FOR_HEALTH}.
+            </li>
+            <li>
+              <strong className="text-white">Saved only with its own yes</strong> (a draft, not switched on yet). A separate card, after a yes to saving your profile, asks
+              whether to save your health answers: the numbers and choices only, under the same random id, not linked to your name or email. A third, separate tick box records
+              whether they may later be used, not linked to your name or email, to improve how fitness is estimated; it&apos;s never pre-ticked and nothing uses it yet. Saved
+              health answers are never in the community percentiles, analytics or ads, and never sold. Stopping saving deletes the saved copy; &ldquo;Delete my data&rdquo; and the
+              36-month clean-up delete it with everything else. Saving stays off until the wording is reviewed.
             </li>
           </ul>
 

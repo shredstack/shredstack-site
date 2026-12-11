@@ -1,6 +1,6 @@
 # Plan: Phase 5, a real fitness level (everyone, ten skills, health and habits)
 
-**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), PR B (5b + 5d) and PR C (5c) not started. See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
+**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), **PR B** (5b + 5d) **Done** (built 2026-12-11, saving switched off; its build choices are D-180 to D-189, Proposed), PR C (5c) not started. See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
 
 ## Why
 
@@ -244,8 +244,8 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 
   Height lives in the health answers, not About you.
 - **Resting heart rate** gets a `nhanes-rhr` table from Ostchega 2011 (public domain).
-- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164).
-- **Fitness age** only if its source and terms check out (D-169); otherwise it moves to Later.
+- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164). *(Deferred to a follow-up, D-180.)*
+- **Fitness age** only if its source and terms check out (D-169); otherwise it moves to Later. *(It moved to Later, D-187.)*
 - **Saving (5d):**
   - a separate health consent (`HEALTH_CONSENT_VERSION`), plus a third opt-in for model improvement, nothing pre-ticked;
   - an additive migration for a separate health table;
@@ -254,6 +254,17 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
   - leak tests: the community build and analytics never read it.
 
   The consent card and policy lines are drafts. **Dev branch only until the lawyer signs off** (D-167).
+
+**As built (2026-12-11, Done).** What's true now is in the topic docs: [scoring-model.md](../scoring-model.md#health-and-habits), [data-and-privacy.md](../data-and-privacy.md#health-and-habits), [product.md](../product.md#results-page-v2-profile) and [reference-data.md](../reference-data.md#built-tables). Differences from the plan above:
+
+- **HUNT VO2max is not built** (D-180). Its coefficients have to come from the paper itself, and missing answers are never imputed (no waist from height and weight, no resting heart rate from an average). A follow-up decides its band, its label and where it sits in the cardio card's status order.
+- **Fitness age moved to Later** (D-187, superseding D-171's move to PR B).
+- **No section under 18** (D-182); **BMI isn't scored**, so the summary counts at most 6 of 8 (D-181).
+- **The questions sit inline in the results page**, collapsed until chosen (D-183).
+- **Saving needs a current main yes**, and the health row is keyed to the athlete row and goes with it (D-184). Restore brings it back only under the current health card (D-185).
+- **A server switch** keeps saving off unless set (D-188); production stays off until the lawyer has reviewed the card and the policy lines.
+- **No `MODEL_VERSION` bump:** health never feeds a fitness score, and the goldens are byte-identical (`NOT_FOR_FITNESS_TABLES`, D-180).
+- **Checked:** the full test suite, lint and types; a headless Chrome run on the dev server with synthetic stores (switch off and on: no answers, full answers, "I don't know" everywhere, under 18, consent yes and no, the opt-in, withdraw, clear, Delete my data, and nothing sent before a yes), with the synthetic dev rows deleted afterwards.
 
 ### PR C: ten skills, micro-tests, "among everyone" overall (5c)
 
@@ -292,6 +303,7 @@ All are Proposed decisions in [decisions.md](../decisions.md):
 - D-168: Mandsager cut points with our own labels.
 - D-169: build order 5a → 5d, and fitness age as an option (superseded by D-171).
 - D-175 to D-179: PR A's build choices.
+- D-180 to D-189: PR B's build choices.
 
 ## Before building
 

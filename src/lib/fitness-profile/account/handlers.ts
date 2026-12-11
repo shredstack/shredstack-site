@@ -15,7 +15,7 @@ import { z } from "zod";
 import type { HandlerResult } from "../import-handler";
 import type { LibraryView } from "../library";
 import { CONSENT_VERSION, LINK_CONSENT_VERSION } from "../athlete/consent";
-import { LinkConsentSchema, restoredAthlete, type AccountStatus, type RestoreAthleteRow, type RestoreEvidenceRow } from "./link";
+import { LinkConsentSchema, restoredAthlete, type AccountStatus, type RestoreAthleteRow, type RestoreEvidenceRow, type RestoreHealthRow } from "./link";
 
 export interface AthleteLinkRow {
   /** The main card's version this athlete agreed to. */
@@ -44,8 +44,11 @@ export interface AccountStore {
   link(athleteId: string, userId: number, linkConsentVersion: string, now: Date): Promise<LinkOutcome>;
   /** Clear the link when this athlete is this account's; touches `last_active_at`. */
   unlink(athleteId: string, userId: number, now: Date): Promise<boolean>;
-  /** The linked athlete's row, its `manual` source evidence and whether an import is saved; touches `last_active_at`. */
-  restore(userId: number, now: Date): Promise<{ athlete: RestoreAthleteRow; manual: RestoreEvidenceRow[]; importSaved: boolean } | null>;
+  /**
+   * The linked athlete's row, its `manual` source evidence, whether an import is saved and its health row if any
+   * (D-185: the handler keeps it only under the current health card); touches `last_active_at`.
+   */
+  restore(userId: number, now: Date): Promise<{ athlete: RestoreAthleteRow; manual: RestoreEvidenceRow[]; importSaved: boolean; health?: RestoreHealthRow | null } | null>;
 }
 
 export interface AccountDeps {
@@ -172,7 +175,7 @@ export async function handleRestore(body: unknown, ctx: AccountContext, deps: Ac
     }
     const r = await deps.store.restore(ctx.userId!, now);
     if (!r) return { status: 200, body: { athlete: null } };
-    return { status: 200, body: { athlete: restoredAthlete(r.athlete, r.manual, r.importSaved, deps.lib) } };
+    return { status: 200, body: { athlete: restoredAthlete(r.athlete, r.manual, r.importSaved, deps.lib, r.health ?? null) } };
   } catch {
     return accountFail(500, "server_error");
   }

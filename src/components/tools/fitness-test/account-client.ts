@@ -9,6 +9,7 @@
 import {
   AccountStatusSchema,
   athleteFromRestore,
+  healthFromRestore,
   hasLocalData,
   linkBody,
   RestoreResponseSchema,
@@ -17,6 +18,7 @@ import {
   type RestoredAthlete,
 } from "@/lib/fitness-profile/account/link";
 import { ATHLETE_KEY, SELF_REPORT_KEY, type AthleteStore } from "@/lib/fitness-profile/athlete";
+import { HEALTH_KEY, parseHealthStore } from "@/lib/fitness-profile/health";
 import { QUESTIONNAIRE_KEY } from "@/lib/fitness-profile/questionnaire/flow";
 import { FITNESS_TEST_PATH, isSafeRedirect } from "@/lib/safe-redirect";
 import { deleteRemote, loadSelfReport, read, V1_KEY, write } from "./athlete-client";
@@ -131,5 +133,6 @@ export async function applyRestore(current: AthleteStore, r: RestoredAthlete): P
   const now = new Date().toISOString();
   write(SELF_REPORT_KEY, selfReportFromRestore(r, now));
   write(ATHLETE_KEY, athleteFromRestore(r, now));
+  write(HEALTH_KEY, healthFromRestore(r, parseHealthStore(read(HEALTH_KEY)), now));
   return true;
 }
