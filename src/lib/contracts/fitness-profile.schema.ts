@@ -1,5 +1,5 @@
 /**
- * shredstack.fitness-profile v1.0: the import contract between the ShredStack PushPress MCP
+ * shredstack.fitness-profile v1.0 and v1.1: the import contract between the ShredStack PushPress MCP
  * (export_fitness_profile) and ShredStack "How Fit Are You?" v2.
  *
  * Sources: fitness-profile-design-spec.md §9 (base shape) plus export-fitness-profile-mcp-spec.md
@@ -195,6 +195,61 @@ export const FitnessProfileSchema = z
   })
   .describe("ShredStack fitness profile import file (schema shredstack.fitness-profile v1.0).");
 
-export type FitnessProfile = z.infer<typeof FitnessProfileSchema>;
-export type FitnessProfileExposure = z.infer<typeof ExposureSchema>;
-export type FitnessProfileLoadBlock = z.infer<typeof LoadBlockSchema>;
+// ── 1.1 (D-140): additive. The 1.0 objects above are never edited; 1.1 extends them. ─────────────
+
+export const FITNESS_PROFILE_SCHEMA_VERSION_1_1 = "1.1";
+/** Every contract version ShredStack reads, oldest first (D-145). */
+export const FITNESS_PROFILE_SCHEMA_VERSIONS = [FITNESS_PROFILE_SCHEMA_VERSION, FITNESS_PROFILE_SCHEMA_VERSION_1_1] as const;
+export type FitnessProfileSchemaVersion = (typeof FITNESS_PROFILE_SCHEMA_VERSIONS)[number];
+
+export const EXCLUSION_REASONS = ["pain", "not_reached", "skipped"] as const;
+
+export const LoadBlockSchema11 = LoadBlockSchema.extend({
+  prescribed_rx_by_sex: z
+    .strictObject({ female: z.number().positive(), male: z.number().positive() })
+    .nullable()
+    .optional()
+    .describe("The workout's RX load for each sex, in `unit`, when it states a pair; null otherwise. Lets heavy RX be judged once the athlete's sex is known."),
+});
+
+export const ExposureSchema11 = ExposureSchema.extend({
+  load: LoadBlockSchema11.optional().describe("Loaded movements only."),
+  exclusion_reason: z
+    .enum(EXCLUSION_REASONS)
+    .nullable()
+    .optional()
+    .describe(
+      'Why exclude_from_competency is true: "not_reached" (a capped workout the movement wasn\'t surely reached in), "skipped" (the note says it was skipped, or its review question was skipped or not asked), "pain" (only a pain note). null when not excluded.'
+    ),
+});
+
+export const MovementSummarySchema11 = MovementSummarySchema.extend({
+  current_step_candidate: StepIdSchema.nullable()
+    .optional()
+    .describe("Highest step with ≥2 usable exposures at or above it (a plain count, not decayed), or one high-confidence exposure at that step with a PR signal."),
+});
+
+export const MovementEntrySchema11 = MovementEntrySchema.extend({
+  exposures: z.array(ExposureSchema11),
+  summary: MovementSummarySchema11,
+});
+
+export const FitnessProfileSchema11 = FitnessProfileSchema.extend({
+  schema_version: z.literal(FITNESS_PROFILE_SCHEMA_VERSION_1_1),
+  movements: z.array(MovementEntrySchema11),
+}).describe("ShredStack fitness profile import file (schema shredstack.fitness-profile v1.1).");
+
+/** The strict schema for each contract version. */
+export const PROFILE_SCHEMAS = {
+  [FITNESS_PROFILE_SCHEMA_VERSION]: FitnessProfileSchema,
+  [FITNESS_PROFILE_SCHEMA_VERSION_1_1]: FitnessProfileSchema11,
+} as const satisfies Record<FitnessProfileSchemaVersion, z.ZodType>;
+
+/**
+ * A parsed profile of either version. Every 1.1 field is optional, so a 1.0 profile fits the 1.1 shape;
+ * only `schema_version` says which file it was.
+ */
+export type FitnessProfile = Omit<z.infer<typeof FitnessProfileSchema11>, "schema_version"> & { schema_version: FitnessProfileSchemaVersion };
+export type FitnessProfileExposure = z.infer<typeof ExposureSchema11>;
+export type FitnessProfileLoadBlock = z.infer<typeof LoadBlockSchema11>;
+export type ProfileExclusionReason = (typeof EXCLUSION_REASONS)[number];

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
-import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
+import { ACCEPTED_LIBRARY_VERSIONS, bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import { currentStep, MODEL_VERSION, score, type AthleteAnswers, type Effective } from "@/lib/fitness-profile/score";
 import * as C from "@/lib/fitness-profile/score/config";
 import { decayedMedian, pyRound3 } from "@/lib/fitness-profile/score/decay";
@@ -32,7 +32,9 @@ const parity = read("mcp-parity.json") as {
 };
 
 test("D10 current level matches the MCP's _current_step on every generated case", () => {
-  assert.equal(parity.library_version, lib.version);
+  // Generated with a library version ShredStack still scores against (D-147).
+  assert.ok(ACCEPTED_LIBRARY_VERSIONS.includes(parity.library_version), parity.library_version);
+  const lib = bundledLibrary(parity.library_version);
   let withLevel = 0;
   for (const c of parity.current_step) {
     const usable = c.exposures

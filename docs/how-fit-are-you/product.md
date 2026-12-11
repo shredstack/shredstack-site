@@ -59,7 +59,7 @@ Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`):
 - With a yes, results feed the community percentiles under the athlete id (v1's `anonId` is that id, D-056), and "About you" is saved to the athlete tables.
 - **Save & privacy** shows "Saving: on · Delete my data" (or "Saving: off · Turn on") in place of the old pre-ticked box (D-003, superseded).
 - Optional sign-in with the existing ShredStack CrossFit account syncs history across devices.
-- Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` 1.0. Don't confuse the two.
+- Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` (1.0 and 1.1). Don't confuse the two.
 
 ## Import from PushPress (path A1)
 
@@ -69,7 +69,7 @@ Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`):
 2. **Copy a prompt** into Claude: "Use the ShredStack PushPress connector to export my fitness profile for ShredStack. Ask me about anything it marks as needs-review."
 3. **Open the link** Claude returns (single use, expires 30 minutes after it's made). Or upload the file.
 
-Link mode depends on the MCP's side, which isn't built yet ([roadmap.md](roadmap.md)). File mode works today.
+Link mode and file mode both work: the MCP signs and sends the profile, and falls back to the file if sending fails (D-150). The importer reads contract 1.0 and 1.1 (D-145).
 
 **Pipeline** (shared by upload and claim):
 

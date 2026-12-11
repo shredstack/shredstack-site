@@ -11,6 +11,7 @@
  * write and delete, like v1. Dependencies (store, clock, library) are injected so tests need no database.
  */
 import { z } from "zod";
+import { FITNESS_PROFILE_SCHEMA_VERSIONS } from "@/lib/contracts/fitness-profile.schema";
 import { LibraryVersionSchema } from "@/lib/movement-library/schema";
 import type { HandlerResult } from "../import-handler";
 import type { LibraryView } from "../library";
@@ -44,7 +45,7 @@ export const SourceBodySchema = z.strictObject({
   kind: z.enum(SOURCE_KINDS),
   versions: z.strictObject({
     generator: GeneratorSchema,
-    schema_version: z.literal("1.0").nullable(),
+    schema_version: z.enum(FITNESS_PROFILE_SCHEMA_VERSIONS).nullable(),
     model_version: ModelVersionSchema,
     library_version: LibraryVersionSchema,
   }),

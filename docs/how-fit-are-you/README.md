@@ -20,8 +20,9 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | Phase | What | Status |
 |---|---|---|
 | v1 | Test-week scorer: the 5 tests, original points, community percentiles | **Built**, live |
-| 1 | Movement library data: 20 movements, tables, published bundle and schemas, sync tool for the MCP | **Built** (2026.12) |
-| 3 | Profile import (upload + MCP claim link), review screen, Half 1 scorer, opt-in community points | **Built**. MCP link mode isn't built on the MCP side yet |
+| 1 | Movement library data: 20 movements, tables, published bundle and schemas, sync tool for the MCP | **Built** (2027.01; 2026.12 still accepted) |
+| 3 | Profile import (upload + MCP claim link), review screen, Half 1 scorer, opt-in community points | **Built**, link mode on both sides (D-150) |
+| 1.1 | Contract `shredstack.fitness-profile` 1.1 (`exclusion_reason`, `prescribed_rx_by_sex`) and library 2027.01 (`hspu.abmat`, member-shorthand aliases, `pis.heel-wrapped` retired) | **Built** (no migration; model unchanged, `2.0.0-alpha.4`). Deploy the site before the MCP. Proposed: D-140 to D-149. Plan: [plans/contract-1-1.md](plans/contract-1-1.md) (Done) |
 | 2a | Reference data: 4 versioned percentile tables, lookup, "Data sources & licenses" | **Built** (2026.12) |
 | 2b | Population layer: percentiles, domain radar, overall range, most room to grow | **Built** (model `2.0.0-alpha.2`; D-062 to D-066 approved as built). Plan: [plans/phase-2b-population-layer.md](plans/phase-2b-population-layer.md) (Done) |
 | 2c | One anonymous athlete per browser, saved from every path after a consent card; deletion; manual entry; self-report scoring | **Built** (model `2.0.0-alpha.3`; migrations `0023`, `0024`, dev branch only so far). Consent copy and the privacy policy are **drafts** pending legal review. Decisions made while building are Proposed (D-069 to D-084). Plan: [plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md) (Done) |
@@ -68,7 +69,7 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | Population layer (2b) | `src/lib/fitness-profile/population/` (`config.ts` constants, `items.ts`, `model.ts`, `copy.ts`); table loader `src/lib/reference-data/client.ts` |
 | Import UI | `src/components/tools/fitness-test/import/` (`ProfileResults.tsx` for 2c, `PopulationSections.tsx`, `useReferenceTables.ts` for 2b); methodology `#population-model` is `PopulationModel.tsx` |
 | Manual entry UI | `src/components/tools/fitness-test/manual/ManualEntry.tsx` |
-| Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` (immutable) |
+| Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` and `fitness-profile-1.1.json` (both immutable); which library a profile scores against: `src/lib/fitness-profile/bundled-library.ts` (`libraryFor`) |
 | Movement library | data `src/data/movement-library/`, code `src/lib/movement-library/`, output `public/data/movement-library/`, MCP sync `tools/sync/` |
 | Movement pages (C) | page data and copy `src/lib/movement-pages/` (`view.ts`, `copy.ts`, `current-step.ts`, `bundle.ts`, `sitemap.ts`); components `src/components/tools/movements/` (`MovementLadder.tsx`, `LadderWithProfile.tsx`, `local-step.ts`, `MovementIndex.tsx`, `MovementPage.tsx`); routes `src/app/tools/crossfit-movements/` (index, `[slug]`, both `og/`); registry entry `crossfit-movements` in `src/data/tools.ts` |
 | Reference data | code `src/lib/reference-data/`, registry `src/data/reference-data/sources.ts`, tables `public/data/reference/`, build `scripts/reference-data/` |

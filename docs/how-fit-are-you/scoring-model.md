@@ -22,6 +22,8 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 1. **Overrides and exclusions:**
    - review answers apply;
    - excluded, pain-flagged (unless "count it anyway"), layer-2 failures and `performed_step: null` are dropped;
+   - only pain is offered back for "count it anyway": a contract 1.1 file says why each exposure is excluded (`exclusion_reason`, D-142); a 1.0 file's pain note is the clue (`exclusionKind`);
+   - a profile scores against its own library version when ShredStack accepts it (2027.01, 2026.12), else the current one (D-147);
    - loads are converted to lb (`LB_PER_KG`).
 2. **Recency:** weight `0.5^(age_days / half-life)`.
    - Half-lives: `HALF_LIFE_DAYS_SKILLS`, `HALF_LIFE_DAYS_LOADED` (90 d) and `HALF_LIFE_DAYS_MONOSTRUCTURAL` (180 d).
@@ -39,6 +41,7 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
    - **B:** load ÷ common RX for the movement and sex (gym mode, else the library's `common_rx_lb`).
      - Score: the decayed weighted median.
      - Heavy-RX weighting: × `HEAVY_RX_SCALED_WEIGHT` (0.4) for Scaled, × `HEAVY_RX_COMPLETED_WEIGHT` (1.3) for Rx.
+     - Heavy RX is the file's `heavy_rx`, except (D-143) when the export didn't know the athlete's sex and a 1.1 file has the workout's RX pair: then that sex's RX above `HEAVY_RX_RATIO` (1.2) × the common RX (`heavyRx`).
      - Tiers: Building < `LENS_B_CLOSE_FROM` ≤ Close < `LENS_B_RX_READY_FROM` ≤ RX-ready.
      - A scaled workout whose comment gives only a load means the movement was done to standard at a lighter load.
    - **C:** load ÷ the athlete's max for the related lift.
@@ -51,7 +54,7 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
    - Below by `SEI_BELOW_EXPECTED`: "strength fades under fatigue".
    - *Example (synthetic):* 5 × 12 back squats at 150 lb with a logged 1RM of 190 lb is 79% for 12 reps, against 71% expected for 12 reps fresh. That's 8 points above in whole percents (`SEI_COMPARE_WHOLE_PERCENT`), so the "retest" message shows.
 7. **Benchmarks and Open history:** history lists. An Rx, standard-version result is marked eligible for population comparison. Scaled is never compared with Rx.
-8. **Population outputs** are typed but `status: "awaiting_reference_data"` inside `score()`. They stay that way: the population layer is a separate function (below). Golden snapshots in `tests/fixtures/fitness-profile/golden/half1-*.json`, taken before any 2b code, prove `score()` didn't change.
+8. **Population outputs** are typed but `status: "awaiting_reference_data"` inside `score()`. They stay that way: the population layer is a separate function (below). Golden snapshots in `tests/fixtures/fitness-profile/golden/half1-*.json`, taken before any 2b code, prove `score()` didn't change; `half1-v1-1-synthetic-unknown-sex.json` pins contract 1.1's fields.
 
 ---
 

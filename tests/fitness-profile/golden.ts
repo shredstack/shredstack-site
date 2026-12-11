@@ -22,6 +22,12 @@ export const GOLDEN_AS_OF = "2026-12-11";
 /** The committed synthetic fixtures Half 1 is pinned on (the envelope's inner profile). */
 export const HALF1_FIXTURES = ["synthetic-full", "synthetic-minimal-no-sex", "synthetic-envelope"] as const;
 
+/**
+ * Contract 1.1 fixtures (D-140): pinned the same way, with the same three athletes. They live in a
+ * subfolder so the 1.0 checks over every top-level fixture stay as they are.
+ */
+export const CONTRACT_1_1_FIXTURES = ["v1-1/synthetic-unknown-sex"] as const;
+
 /** The three athlete answers of the plan's step 0. */
 export const GOLDEN_ATHLETES: Record<string, AthleteAnswers> = {
   "female-35-39-140lb": { sex: "female", age_group: "35-39", bodyweight: 140, units: "lb" },
@@ -42,7 +48,7 @@ export function readFixtureProfile(name: string): FitnessProfile {
   return (raw.profile ?? raw) as FitnessProfile;
 }
 
-export const half1Path = (fixture: string) => path.join(GOLDEN_DIR, `half1-${fixture}.json`);
+export const half1Path = (fixture: string) => path.join(GOLDEN_DIR, `half1-${fixture.replace("/", "-")}.json`);
 export const populationPath = (fixture: string) => path.join(GOLDEN_DIR, `population-${fixture}.json`);
 /** Community goldens (D-106): fixtures A and B scored with the synthetic community table loaded. */
 export const communityPath = (fixture: string) => path.join(GOLDEN_DIR, `population-community-${fixture}.json`);

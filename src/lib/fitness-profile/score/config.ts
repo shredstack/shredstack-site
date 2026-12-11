@@ -59,6 +59,8 @@ export const NEXT_MILESTONE_STEPS = 2;
 // ── Loaded movements (lens B), design spec §6.3 ──────────────────────────────────────────────
 
 /** Weight of a scaled result in a "heavy RX" workout (prescribed > 120% of common RX): weak evidence of a gap. */
+/** The contract's own rule (LoadBlockSchema's heavy_rx, the MCP's exposures.HEAVY_RX_RATIO): a heavy RX is prescribed_rx > this × common_rx. */
+export const HEAVY_RX_RATIO = 1.2;
 export const HEAVY_RX_SCALED_WEIGHT = 0.4;
 /** Weight of an RX-completed "heavy RX" workout: strong evidence of strength. */
 export const HEAVY_RX_COMPLETED_WEIGHT = 1.3;

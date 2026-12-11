@@ -18,7 +18,8 @@ ladder:
     name: Rope climb with legs
     difficulty: 60
     is_rx: false
-    aliases: [rope climb, regular rope climb, rope climb with legs]
+    # 2027.01: foot-lock aliases are member shorthand from PushPress notes on a legless climb (ShredStack judgment).
+    aliases: [rope climb, regular rope climb, rope climb with legs, lock, foot lock, s lock, j hook, with legs, using legs]
     ambiguous_with: [rc.15ft]
     cue: A normal 15-ft climb using a foot lock.
   - id: lrc.partial-legless

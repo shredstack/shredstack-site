@@ -18,7 +18,8 @@ ladder:
     name: Tuck sit
     difficulty: 40
     is_rx: false
-    aliases: [tuck sit, tuck hold, tuck l sit, tucked l sit, l sit tuck]
+    # 2027.01: knee-hold aliases are member shorthand from PushPress notes (ShredStack judgment).
+    aliases: [tuck sit, tuck hold, tuck l sit, tucked l sit, l sit tuck, knee hold, bent knee hold, high knee hold, bent knee l sit]
     cue: Knees pulled to the chest, shoulders pushed down, hips off the floor.
   - id: ls.one-leg
     name: Single-leg L-sit

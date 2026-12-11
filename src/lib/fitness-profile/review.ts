@@ -5,7 +5,7 @@
  */
 import type { FitnessProfile, FitnessProfileExposure } from "@/lib/contracts/fitness-profile.schema";
 import type { LibraryView } from "./library";
-import { needsEyes } from "./score";
+import { exclusionKind, needsEyes } from "./score";
 import { checkLayer2, type CouldntUse, type Layer2Result } from "./semantic";
 
 export interface StepOption {
@@ -90,10 +90,10 @@ export function buildReview(profile: FitnessProfile, lib: LibraryView): ReviewMo
         confidence: e.confidence,
         scaling: e.scaling,
       };
-      // exclude_from_competency without a pain note = skipped in chat, or not reached in a capped workout:
-      // the export already decided, so it's neither offered back nor asked again.
+      // Excluded for anything but pain (skipped in chat, not reached in a capped workout): the export already
+      // decided, so it's neither offered back nor asked again. A 1.1 file says which (exclusionKind, D-142).
       if (e.exclude_from_competency) {
-        if (e.pain_signal) leftOut.push({ ...item, options });
+        if (exclusionKind(e) === "pain") leftOut.push({ ...item, options });
       } else if (needsEyes(e)) {
         const g = groups.get(m.slug) ?? { movement: m.slug, name, options, items: [], similar: [] };
         g.items.push(item);

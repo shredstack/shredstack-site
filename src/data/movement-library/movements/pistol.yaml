@@ -1,5 +1,7 @@
 # Ladder order: CrossFit "Single-Leg Squat | Scaling Tips" + "The Single-Leg Squat".
 # Difficulty numbers are ShredStack judgment (RX = 100). Step ids are permanent.
+# 2027.01: pis.heel-wrapped is retired (not in the cited sources; replaced by pis.assisted). The
+# post / rig / box aliases are member shorthand from PushPress notes (ShredStack judgment).
 slug: pistol
 prefix: pis
 name: Pistol
@@ -26,13 +28,13 @@ ladder:
     name: Pistol to a box or target
     difficulty: 45
     is_rx: false
-    aliases: [box pistol, pistol to box, target pistol, pistol to target, box target pistol, single leg box squat]
+    aliases: [box pistol, pistol to box, target pistol, pistol to target, box target pistol, single leg box squat, to a box, to a bench, to bench, pistols to a box]
     cue: Sit back to a box on one leg, then stand without rocking.
   - id: pis.assisted
     name: Assisted pistol (band, rig or upright)
     difficulty: 55
     is_rx: false
-    aliases: [assisted pistol, band assisted pistol, banded pistol, rig assisted pistol, pole assisted pistol, trx pistol]
+    aliases: [assisted pistol, band assisted pistol, banded pistol, rig assisted pistol, pole assisted pistol, trx pistol, hold post, holding post, holding a post, hold the rig, holding the rig, holding rig]
     cue: Hold an upright or band only as much as you need to reach full depth.
   - id: pis.heel-wrapped
     name: Heel-wrapped pistol
@@ -40,6 +42,8 @@ ladder:
     is_rx: false
     aliases: [heel wrapped pistol]
     cue: A nearly full pistol with a little help for balance at the bottom.
+    deprecated: true
+    replaced_by: pis.assisted
   - id: pis.unassisted
     name: Unassisted pistol
     difficulty: 100
