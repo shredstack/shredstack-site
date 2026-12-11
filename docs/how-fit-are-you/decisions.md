@@ -266,6 +266,27 @@ Sarah's direction (2026-12-11): the overall range ("about the 30th–55th percen
 - **D-168 · Proposed.** **General-population bands use Mandsager 2018's cut points** (25th, 50th, 75th, 97.7th) with ShredStack's labels: Building, Typical, Above typical, Well above typical, Exceptional. *Why:* sourced cut points with mortality data behind them; labels that follow the copy rules. *Alternative:* percentiles only.
 - **D-169 · Proposed.** **Build order 5a → 5d:** 5a relabel and estimated VO2max on the general population; 5b health and habits on the device; 5c the ten-skill radar, micro-tests and the "among everyone" overall; 5d saving health answers (additive migration). **Fitness age** (the HUNT group's idea) is an option for 5a once its source and licence are checked. *Alternative:* health and habits first.
 
+## Phase 5 implementation plan (2026-12-11)
+
+Sarah's answers (2026-12-11) to the questions PR A needed. Plan: [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md#implementation-plan-three-prs-d-171).
+
+- **D-171 · Decided (supersedes D-169's build order).** **Phase 5 ships as three PRs.**
+  - **A:** 5a.
+  - **B:** 5b and 5d together. Health answers on the device, then saving them with their own consent. The consent is a draft, so B stays on the dev branch until the lawyer has reviewed it.
+  - **C:** 5c.
+
+  Fitness age moves to PR B, because it uses the HUNT group's work, which B checks anyway. *Alternative:* 5c before health and habits, or 5a and 5b in one PR.
+- **D-172 · Decided (settles D-161's equation).** **Estimated VO2max comes from the Daniels–Gilbert race-time formula** (Daniels & Gilbert, *Oxygen Power*, 1979). It isn't peer-reviewed, but it's the standard one. Every value is shown as a band of ± `VO2_BAND_ML_KG_MIN` (5 mL/kg/min, ShredStack judgment) and labelled Model estimate.
+  - **Input:** the newest eligible 5 km from the last `VO2_MAX_AGE_MONTHS` (24, ShredStack judgment). With no eligible 5 km, the newest eligible 1-mile run. A mile leans more on anaerobic capacity, which CrossFitters tend to have, so it overstates more than a 5 km does (ShredStack judgment).
+  - **Never in a domain:** the same run already feeds Cardio among CrossFitters, and counting it twice would overweight it.
+
+  *Alternative:* 5 km only, or only the published field tests (Cooper's 12-minute run, Rockport walk) as new questions.
+- **D-173 · Decided (settles D-161's reference; approves D-168 for cardio).** **"Among everyone" cardio uses Mandsager 2018 Table 2 for now:** peak estimated METs by sex and decade, CC BY. Its group boundaries are the 25th, 50th, 75th and 97.7th percentiles, with ShredStack's labels (D-168). Its population label always names who the group is: adults referred for a clinical treadmill test. They're less fit than a healthy sample, so the copy must not call them "the average American". Sarah asks the FRIEND authors in parallel, and a FRIEND table would replace this one as a new table version.
+  - **Age rows:** an exact age uses its own decade. Each age group uses the decade that holds it. For 18–34 that's 20–29, and for 60+ it's 60–69, each with a note that the row may be younger, so the result can understate. Under 18 gets no adult comparison.
+
+  *Alternative:* add Loe 2013 (HUNT3) as a context line, or wait for FRIEND.
+- **D-174 · Decided.** **Phase 5 needs no contract change and no MCP change.** A 5 km and a mile are already benchmark results in every contract version. Health and habits asks about activity rather than prefilling it from an import, which would need a training-days count in a contract 1.3. *Alternative:* contract 1.3 with a training summary.
+
 ## Branding (2026-12-11)
 
 Sarah's direction (2026-12-11): the title "“How Fit Are You?” Test Scorer: CrossFit's 5 Tests, Scored for Every Athlete" sells a scorer for one test week, but the tool now answers "how fit am I?" for anyone who trains. Lead with the ten general physical skills ("What Is Fitness?", 2002), keep the five tests for search, and keep novice to advanced CrossFitters as the main audience.

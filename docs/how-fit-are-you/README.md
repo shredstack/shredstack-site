@@ -1,7 +1,7 @@
 # "How Fit Are You?": start here
 
 **Live at:** https://www.shredstack.net/tools/fitness-test · **Owner:** ShredStack LLC
-**Last reviewed:** 2026-12-11 (contract 1.2 and library 2027.02 built on the site; see [decisions.md](decisions.md) D-001 to D-170)
+**Last reviewed:** 2026-12-11 (contract 1.2 and library 2027.02 built on the site; see [decisions.md](decisions.md) D-001 to D-174)
 
 A free tool that tells an athlete how fit they are across CrossFit's ten general physical skills and three energy systems. It compares them with real populations and shows how ready they are for the RX standard on each gymnastics movement. It works from whatever evidence the athlete has: a CrossFit "How Fit Are You?" test week, their training history imported from PushPress, numbers they type in, or a short adaptive questionnaire. Every path ends on the same results page.
 
@@ -33,7 +33,7 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | A | Accounts: link the anonymous athlete to a ShredStack email account (existing magic-link sign-in) after a separate link card; restore on any device; unlink; the questionnaire's "save to my account" | **Built** (migration `0027`, additive, dev branch only so far). The link card, consent card and policy page are **drafts**. Proposed: D-110 to D-122. Plan: [plans/accounts.md](plans/accounts.md) (Done) |
 | C | Movement pages: `/tools/crossfit-movements` (index with search and a category filter) and one static page per movement (RX standard, interactive ladder, prerequisites, drills, sources), "You are here" from this browser's own profile | **Built** (no database, no library change). Open frequency and prevalence say "not yet". Proposed: D-123 to D-134. Plan: [plans/movement-pages.md](plans/movement-pages.md) (Done) |
 | 4 | Open catalog, gymnastics prevalence, Games profile, Open readiness | Planned ([roadmap.md](roadmap.md)) |
-| 5 | A real fitness level: "among everyone your age" (estimated VO2max on general-population norms), the ten skills, "among CrossFitters" relabelled, and an optional health and habits section (health markers, nutrition habits) that never changes a fitness score | **Draft**, waiting for decisions D-159 to D-169 (Proposed). Plan: [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md) |
+| 5 | A real fitness level: "among everyone your age" (estimated VO2max on general-population norms), the ten skills, "among CrossFitters" relabelled, and an optional health and habits section (health markers, nutrition habits) that never changes a fitness score | **Planned** as three PRs (D-171): A "among everyone" cardio (in progress), B health and habits, C ten skills and micro-tests. D-171 to D-174 Decided; the rest of D-159 to D-169 Proposed. Plan: [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md) |
 
 Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 
