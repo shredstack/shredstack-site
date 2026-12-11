@@ -82,6 +82,7 @@ export const COMMUNITY_WEIGHTS: Record<string, Partial<Record<DomainKey, number>
   thruster: { strength: 0.5, power: 0.5, phosphagen: 1 },
   "push-jerk": { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
   "split-jerk": { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
+  jerk: { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 }, // library 2027.02: style not stated (D-153)
   clean: { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
   "squat-clean": { power: 0.6, strength: 0.2, coordination: 0.2, phosphagen: 1 },
   "power-clean": { power: 0.7, coordination: 0.2, strength: 0.1, phosphagen: 1 },

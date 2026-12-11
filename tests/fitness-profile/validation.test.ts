@@ -83,21 +83,21 @@ test("layer 1: an unknown key is rejected at every nesting level", () => {
 test("layer 1 failures from a file: friendly result with paths", () => {
   assert.deepEqual(parseProfileFile("not json"), { ok: false, stage: "json", issues: [], truncated: false });
   // A version ShredStack doesn't read is the "export it again" path: one issue naming the versions it reads (D-145).
-  const r = parseProfileFile(JSON.stringify({ ...full(), schema_version: "1.2" }));
+  const r = parseProfileFile(JSON.stringify({ ...full(), schema_version: "1.3" }));
   assert.equal(r.ok, false);
   if (!r.ok) {
     assert.equal(r.stage, "schema");
-    assert.deepEqual(r.issues, [{ path: "schema_version", code: "invalid_value", message: 'Invalid option: expected one of "1.0"|"1.1"' }]);
+    assert.deepEqual(r.issues, [{ path: "schema_version", code: "invalid_value", message: 'Invalid option: expected one of "1.0"|"1.1"|"1.2"' }]);
   }
 });
 
 test("layer 2: unknown movement / step / lift / benchmark / related lift are 'couldn't use', and a library mismatch warns", () => {
   const p = full();
-  p.generator.library_version = "2027.02"; // neither the current nor the previous version
+  p.generator.library_version = "2099.01"; // not a published version
   p.lifts.push({ lift: "atlas-stone", reps: 1, load: 100, date: "2026-10-01", source: "lift_record", made: true });
   p.benchmarks.push({ name: "Mystery", slug: "mystery-wod", date: "2026-10-01", score: "10:00", score_type: "time", division: "rx" });
   const r = checkLayer2(p, bundledLibrary());
-  assert.deepEqual(r.libraryMismatch, { file: "2027.02", current: "2027.01" });
+  assert.deepEqual(r.libraryMismatch, { file: "2099.01", current: "2027.02" });
   assert.deepEqual(
     r.couldntUse.map((c) => [c.kind, c.ref, c.path]),
     [

@@ -6,7 +6,7 @@
  * `ladders` matches the PushPress MCP's Library.ladders exactly: every ladder entry in file order
  * (a { ref } reuses another ladder's step at THIS ladder's difficulty), deprecated steps included.
  */
-import type { Benchmark, LadderStep, Lift, LoadedMovement, Movement, Tables } from "@/lib/movement-library/schema";
+import type { BasicMovement, Benchmark, LadderStep, Lift, LoadedMovement, Movement, Tables } from "@/lib/movement-library/schema";
 
 export interface LibrarySource {
   version: string;
@@ -32,6 +32,8 @@ export interface LibraryView {
   /** step id → its own definition and owning movement. */
   steps: Map<string, { step: LadderStep; movement: string }>;
   loaded: Map<string, LoadedMovement>;
+  /** Basic movements (library 2027.02 on, D-151); empty for older bundles. */
+  basic: Map<string, BasicMovement>;
   lifts: Map<string, Lift>;
   benchmarks: Map<string, Benchmark>;
   alias_to_step: Record<string, string[]>;
@@ -62,6 +64,7 @@ export function buildLibraryView(src: LibrarySource & { indexes?: { alias_to_ste
     ladders,
     steps,
     loaded: new Map(src.tables.loaded_movements.map((l) => [l.slug, l])),
+    basic: new Map((src.tables.basic_movements ?? []).map((b) => [b.slug, b])),
     lifts: new Map(src.tables.lifts.map((l) => [l.slug, l])),
     benchmarks: new Map(src.tables.benchmarks.map((b) => [b.slug, b])),
     alias_to_step: src.indexes?.alias_to_step ?? {},

@@ -59,7 +59,7 @@ Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`):
 - With a yes, results feed the community percentiles under the athlete id (v1's `anonId` is that id, D-056), and "About you" is saved to the athlete tables.
 - **Save & privacy** shows "Saving: on · Delete my data" (or "Saving: off · Turn on") in place of the old pre-ticked box (D-003, superseded).
 - Optional sign-in with the existing ShredStack CrossFit account syncs history across devices.
-- Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` (1.0 and 1.1). Don't confuse the two.
+- Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` (1.0, 1.1 and 1.2). Don't confuse the two.
 
 ## Import from PushPress (path A1)
 
@@ -69,7 +69,7 @@ Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`):
 2. **Copy a prompt** into Claude: "Use the ShredStack PushPress connector to export my fitness profile for ShredStack. Ask me about anything it marks as needs-review."
 3. **Open the link** Claude returns (single use, expires 30 minutes after it's made). Or upload the file.
 
-Link mode and file mode both work: the MCP signs and sends the profile, and falls back to the file if sending fails (D-150). The importer reads contract 1.0 and 1.1 (D-145).
+Link mode and file mode both work: the MCP signs and sends the profile, and falls back to the file if sending fails (D-150). The importer reads contract 1.0, 1.1 and 1.2 (D-145, D-154).
 
 **Pipeline** (shared by upload and claim):
 
@@ -90,7 +90,7 @@ Link mode and file mode both work: the MCP signs and sends the profile, and fall
   - bodyweight, optional: it's used for ratios and size-matched comparisons.
 - **Needs your eyes:** low-confidence, needs-review and unknown-scaling exposures, grouped by movement. Each has a ladder picker plus **Leave it out** (the default), and "apply to all similar".
 - **Left out for safety:** pain-flagged items only, each with "Count it anyway" (D-026).
-- **From the export:** warnings, movements with too little evidence, movements not in the library.
+- **From the export:** warnings; movements with too little evidence; **Also in your training (counted, not scored yet)**, each basic movement with its workouts and totals ("Run: 112 workouts, 48.2 km", contract 1.2, D-157); then **Movements we couldn't match yet**, the export's `other_movements`, which we use to grow the library.
 - **Couldn't use**, then **Open history** found.
 
 There's no sharing toggle any more: saving is asked once, on the results (D-082). Answers are stored as overrides next to the untouched profile. **Delete imported profile** also deletes its saved copy when saving is on.

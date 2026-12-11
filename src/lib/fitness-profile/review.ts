@@ -46,6 +46,9 @@ export interface ReviewModel {
   fromExport: {
     warnings: string[];
     insufficient: { slug: string; name: string }[];
+    /** Basic movements (contract 1.2, D-155): shown with their totals, never scored. Most workouts first. */
+    basic: BasicSummary[];
+    /** What the export found but couldn't match to the library (other_movements). */
     other: { name: string; exposures: number }[];
     missingDescriptions: number;
     scoresTotal: number;
@@ -54,6 +57,41 @@ export interface ReviewModel {
   libraryMismatch: Layer2Result["libraryMismatch"];
   open: FitnessProfile["open_history"];
   consent: FitnessProfile["consent"];
+}
+
+export interface BasicSummary {
+  slug: string;
+  name: string;
+  modality: "cardio" | "gymnastics" | "weightlifting";
+  exposures: number;
+  reps: number | null;
+  distance_m: number | null;
+  calories: number | null;
+  duration_s: number | null;
+}
+
+/** The profile's basic movements that this library knows (unknown ones are under "Couldn't use"). */
+export function basicSummaries(profile: FitnessProfile, lib: LibraryView): BasicSummary[] {
+  return (profile.basic_movements ?? [])
+    .flatMap((b) => {
+      const def = lib.basic.get(b.slug);
+      if (!def) return [];
+      return [{ slug: b.slug, name: def.name, modality: def.modality, exposures: b.exposures, reps: b.reps, distance_m: b.distance_m, calories: b.calories, duration_s: b.duration_s }];
+    })
+    .sort((a, b) => b.exposures - a.exposures || (a.name < b.name ? -1 : 1));
+}
+
+const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+
+/** "Run: 112 workouts, 48.2 km" — the workouts, then whichever totals the export could compute. */
+export function basicLine(b: BasicSummary): string {
+  const parts = [count(b.exposures, "workout")];
+  if (b.distance_m !== null && b.distance_m > 0)
+    parts.push(b.distance_m >= 1000 ? `${(b.distance_m / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} km` : `${Math.round(b.distance_m).toLocaleString("en-US")} m`);
+  if (b.calories !== null && b.calories > 0) parts.push(`${b.calories.toLocaleString("en-US")} cal`);
+  if (b.reps !== null && b.reps > 0) parts.push(count(b.reps, "rep"));
+  if (b.duration_s !== null && b.duration_s > 0) parts.push(b.duration_s >= 120 ? `${Math.round(b.duration_s / 60).toLocaleString("en-US")} min` : `${b.duration_s} s`);
+  return `${b.name}: ${parts.join(", ")}`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -124,6 +162,7 @@ export function buildReview(profile: FitnessProfile, lib: LibraryView): ReviewMo
     fromExport: {
       warnings: profile.data_quality.warnings,
       insufficient: profile.data_quality.movements_insufficient.map((slug) => ({ slug, name: lib.movements.get(slug)?.name ?? slug })),
+      basic: basicSummaries(profile, lib),
       other: profile.other_movements.map((o) => ({ name: o.name, exposures: o.exposures })),
       missingDescriptions: profile.data_quality.scores_missing_description,
       scoresTotal: profile.data_quality.scores_total,

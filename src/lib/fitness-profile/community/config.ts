@@ -93,6 +93,7 @@ export const COMMUNITY_METRICS: Record<string, CommunityMetric> = {
   thruster: lift(),
   "push-jerk": lift(true),
   "split-jerk": lift(true),
+  jerk: lift(true), // library 2027.02: a jerk whose style wasn't stated (D-153)
   clean: lift(true),
   "power-clean": lift(true),
   "squat-clean": lift(true),

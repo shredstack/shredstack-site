@@ -224,6 +224,32 @@ The open questions of [plans/contract-1-1.md](plans/contract-1-1.md). Each is bu
 - **D-149 · Proposed.** **Cut-over: the site first, then the MCP.** The site ships accepting 1.0 and 1.1 and serving both library versions; then the MCP re-vendors 2027.01, emits 1.1 and deploys. An old MCP with the new site works as today (1.0, library 2026.12). A new MCP with the old site fails cleanly: the endpoint answers 422 `schema_rejected`, the MCP returns the file with a warning, and that file uploads once the site is deployed. *Alternative:* deploy both at once.
 - **D-150 · Decided (fact, 2026-12-11).** **MCP link mode is built** on the MCP side (`shredstack.py`, signing, one retry, file fallback), and its file-mode note points at `/tools/fitness-test/import`. The docs no longer call it "to do".
 
+## Contract 1.2 and library 2027.02: cardio and accessories (2026-12-11)
+
+Sarah's direction (2026-12-11): cardio and accessory work matter as much as gymnastics for overall fitness, so the library should know them. A real export had listed run (112 workouts), row (80), bike (42) and 25 more as "not in our library yet". Plan: [plans/contract-1-2.md](plans/contract-1-2.md).
+
+- **D-151 · Proposed.** **A `basic_movements` table** for movements ShredStack recognizes and counts but doesn't score on a ladder or by load: run, row, bike, ski, single-under; air squat, lunge, step-up, sit-up, V-up, hollow rock, plank, hip extension, ring row, jumping pull-up; carry, sled. Each has a slug (matching the benchmark catalog's plain slugs), aliases, a modality (cardio, gymnastics, weightlifting, as the MCP tags them), `measures`, domain weights (**ShredStack judgment**) and an optional `related_step`. Bundle shape 1.1; the field is optional, so 2026.12 and 2027.01 still parse. *Alternative:* a sourced ladder for each (we don't have the sources), or force them into loaded movements. Applied in `src/data/movement-library/tables/basic-movements.yaml`, `schema.ts`, `validate.ts`, `indexes.ts`.
+- **D-152 · Proposed.** **A prescribed movement that is also a lower ladder step is the basic movement, not ladder evidence.** A workout that prescribes ring rows, single-unders, jumping pull-ups, sit-ups or step-ups reports them under `basic_movements`, not as an exposure on the pull-up, double-under, GHD or box-jump ladder. Step aliases keep reading what was done when the ladder movement was prescribed ("ring rows" in a note on a pull-up workout is still `pu.ring-row-*`). *Why:* the scorer reads `performed_step`, so a prescribed ring row counted on the pull-up ladder would look like scaling a pull-up (principle 3). A basic alias may equal a step alias but never a ladder or loaded movement's name (a build rule). *Alternative:* map it to the ladder with `prescribed_step` set to that step.
+- **D-153 · Proposed.** **New loaded movements in 2027.02:**
+  - `clean-and-jerk`: common RX 135/95 lb, Grace's load (sourced);
+  - `jerk`: no common RX;
+  - `sumo-deadlift-high-pull`: 75/55 lb, Fight Gone Bad's load (sourced);
+  - `ground-to-overhead`: no common RX, no related lift;
+  - `kettlebell-generic`: KB clean, snatch, deadlift, goblet squat, press and SDHP, at 53/35 lb, the swing's load (ShredStack judgment);
+  - `turkish-get-up`: no common RX.
+
+  `dumbbell-generic` gains the press aliases. A new lift, `jerk`, covers a jerk whose style isn't stated, as `clean` does (D-146). It's a community metric of made singles only, with the other jerks' domain weights. Carries and sleds are basic movements, not loaded ones, because their loads can't be compared. *Alternative:* common RX loads for every new entry as ShredStack judgment. Applied in `loaded-movements.yaml`, `lifts.yaml`, `community/config.ts`, `population/config.ts`.
+- **D-154 · Proposed.** **Contract 1.2 adds a required `basic_movements` array**, otherwise 1.1 unchanged. Each entry has:
+  - the slug;
+  - `exposures` (workouts that prescribed it) and `last_seen`;
+  - totals `reps`, `distance_m`, `calories` and `duration_s`, each null unless every counted workout's value is computable.
+
+  It has no per-workout detail or text. `other_movements` keeps its meaning: what the export found but couldn't match. *Alternative:* per-exposure entries under `movements`, larger files for data nothing scores. Applied in `fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.2.json`.
+- **D-155 · Proposed.** **Basic movements aren't scored yet.** They're shown on the review screen with their totals. They aren't saved with the athlete and aren't in the community table, so `MODEL_VERSION` stays `2.0.0-alpha.4`, and a 1.2 profile scores exactly as the same history in 1.1. *Why:* how often someone runs says little about how well. Cardio capacity is already scored from monostructural benchmarks. *Alternative:* a training-volume signal in a domain now. Options are on the plan's Later list.
+- **D-156 · Proposed (supersedes D-147's two-version window).** **Every published library version stays accepted:** 2027.02, 2027.01 and 2026.12, newest first in `ACCEPTED_LIBRARY_VERSIONS`. A profile still scores against its own version, and any other version against the current one with the mismatch notice. *Why:* under D-147, 2026.12 profiles would have moved to 2027.02 with a mismatch notice, including imports a browser re-scores on every visit. *Cost:* three bundles ship with the import page. *Alternative:* keep "current and previous".
+- **D-157 · Proposed.** **Review-screen wording.** "From the export" adds "Also in your training (counted, not scored yet)", one line per basic movement with its workouts and totals ("Run: 112 workouts, 48.2 km"). The unmatched list becomes "Movements we couldn't match yet (workouts in brackets) … We use these names to grow the movement library." *Alternative:* keep "Not in our library yet", which read as if the movements didn't count.
+- **D-158 · Proposed.** **Cut-over: the site first, then the MCP** (as D-149). The site reads 1.0, 1.1 and 1.2 and serves 2027.02. An old MCP with the new site works as today. A new MCP with the old site gets 422 `schema_rejected` and falls back to the file. *Alternative:* deploy both at once.
+
 ## Docs (2026-12-10)
 
 - **D-061 · Decided.** Living docs: this folder is the source of truth for the tool, updated in the same pull request as the code (see `docs/README.md`). `claude_instructions/` is local scratch only. The earlier draft specs were consolidated here, and the import contract moved here from `claude_instructions/`.

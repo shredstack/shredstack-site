@@ -88,6 +88,19 @@ export function buildIndexes(library: Library): IndexBuild {
   for (const l of tables.loaded_movements) for (const p of [l.name, l.slug, ...l.aliases]) loadedIdx.add(p, l.slug, l.slug);
   for (const a of tables.abbreviations) if (a.loaded_slug) loadedIdx.add(a.abbr, a.loaded_slug, `abbreviations "${a.abbr}"`);
 
+  // Basic movements (D-151). A basic phrase may also be a step alias ("ring row"): a step alias reads what
+  // was done when a ladder movement was prescribed, a basic alias names what was prescribed (D-152). It
+  // must never also name a ladder movement or a loaded movement, or a prescription would be ambiguous.
+  const basicIdx = new SingleIndex("alias_to_basic_movement", conflicts);
+  const basic = tables.basic_movements ?? [];
+  for (const b of basic) for (const p of [b.name, b.slug, ...b.aliases]) basicIdx.add(p, b.slug, b.slug);
+  const movementKeys = movementIdx.toObject();
+  const loadedKeys = loadedIdx.toObject();
+  for (const [key, slug] of Object.entries(basicIdx.toObject())) {
+    if (movementKeys[key]) conflicts.push(`alias_to_basic_movement: "${key}" (${slug}) also names the ladder movement ${movementKeys[key]}`);
+    if (loadedKeys[key]) conflicts.push(`alias_to_basic_movement: "${key}" (${slug}) also names the loaded movement ${loadedKeys[key]}`);
+  }
+
   const liftIdx = new SingleIndex("alias_to_lift", conflicts);
   for (const l of tables.lifts) for (const p of [l.name, l.slug, ...l.aliases]) liftIdx.add(p, l.slug, l.slug);
   for (const a of tables.abbreviations) if (a.lift_slug) liftIdx.add(a.abbr, a.lift_slug, `abbreviations "${a.abbr}"`);
@@ -100,6 +113,7 @@ export function buildIndexes(library: Library): IndexBuild {
       alias_to_step,
       alias_to_movement: movementIdx.toObject(),
       alias_to_loaded_movement: loadedIdx.toObject(),
+      ...(tables.basic_movements ? { alias_to_basic_movement: basicIdx.toObject() } : {}),
       alias_to_lift: liftIdx.toObject(),
       alias_to_benchmark: benchmarkIdx.toObject(),
     },

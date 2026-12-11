@@ -79,12 +79,12 @@ test("every 1.0 fixture still validates as 1.0, and relabelled 1.1 with no new f
 });
 
 test("a version ShredStack doesn't read is one issue: the 'export it again' path", () => {
-  for (const v of ["1.2", "2.0", "0.9"]) {
+  for (const v of ["1.3", "2.0", "0.9"]) {
     const r = parseProfileFile(JSON.stringify({ ...unknownSex(), schema_version: v }));
     assert.equal(r.ok, false);
     if (!r.ok) {
       assert.equal(r.stage, "schema");
-      assert.deepEqual(r.issues, [{ path: "schema_version", code: "invalid_value", message: 'Invalid option: expected one of "1.0"|"1.1"' }]);
+      assert.deepEqual(r.issues, [{ path: "schema_version", code: "invalid_value", message: 'Invalid option: expected one of "1.0"|"1.1"|"1.2"' }]);
     }
   }
 });
@@ -141,13 +141,15 @@ test("heavyRx: the file's flag, or (1.1, sex known, no single RX) that sex's RX 
 });
 
 test("libraryFor: a profile's own accepted version, else the current one", () => {
-  assert.deepEqual(ACCEPTED_LIBRARY_VERSIONS, ["2027.01", "2026.12"]);
-  assert.equal(BUNDLED_LIBRARY_VERSION, "2027.01");
+  // D-156: every published version stays accepted (D-147 accepted the current and the previous).
+  assert.deepEqual(ACCEPTED_LIBRARY_VERSIONS, ["2027.02", "2027.01", "2026.12"]);
+  assert.equal(BUNDLED_LIBRARY_VERSION, "2027.02");
   assert.equal(libraryFor("2026.12").version, "2026.12");
   assert.equal(libraryFor("2027.01").version, "2027.01");
-  for (const other of ["2027.02", "2025.01", "", null, undefined]) assert.equal(libraryFor(other).version, BUNDLED_LIBRARY_VERSION);
+  assert.equal(libraryFor("2027.02").version, "2027.02");
+  for (const other of ["2099.01", "2025.01", "", null, undefined]) assert.equal(libraryFor(other).version, BUNDLED_LIBRARY_VERSION);
   assert.equal(libraryFor("2026.12"), bundledLibrary("2026.12"), "views are cached");
-  assert.throws(() => bundledLibrary("2027.02"));
+  assert.throws(() => bundledLibrary("2099.01"));
   // 2026.12 has no AbMat step; 2027.01 does.
   assert.equal(bundledLibrary("2026.12").ladders.get("handstand-push-up")!.some((s) => s.id === "hspu.abmat"), false);
   assert.equal(bundledLibrary("2027.01").ladders.get("handstand-push-up")!.some((s) => s.id === "hspu.abmat"), true);
@@ -172,10 +174,10 @@ test("saving a 1.1 import: the source records 1.1, and the heavy flag uses the a
   assert.equal(heavy(body.evidence), 1);
   assert.equal(heavy(importSourceBody(athlete(null), p, {}, lib, Date.UTC(2026, 11, 11)).evidence), 0);
   assert.equal(heavy(evidenceFromImport(p, {}, lib, "2026-12-01")), 0, "no sex given: the file's flag");
-  assert.equal(SourceBodySchema.safeParse({ ...body, versions: { ...body.versions, schema_version: "1.2" } }).success, false);
+  assert.equal(SourceBodySchema.safeParse({ ...body, versions: { ...body.versions, schema_version: "1.3" } }).success, false);
 });
 
-test("the import endpoint stores a signed 1.1 profile and refuses 1.2 as schema_rejected", async () => {
+test("the import endpoint stores a signed 1.1 profile and refuses 1.3 as schema_rejected", async () => {
   const deps = (): ImportDeps => ({ now: new FakeClock().now, secrets: { current: SECRET }, store: new MemoryStore() });
   const ok = deps();
   const r = await handleImport(signedRequest(new FakeClock(), { body: JSON.stringify(unknownSex()) }), ok);
@@ -183,7 +185,7 @@ test("the import endpoint stores a signed 1.1 profile and refuses 1.2 as schema_
   assert.equal([...(ok.store as MemoryStore).imports.values()][0].libraryVersion, "2027.01");
 
   const bad = deps();
-  const r2 = await handleImport(signedRequest(new FakeClock(), { body: JSON.stringify({ ...unknownSex(), schema_version: "1.2" }) }), bad);
+  const r2 = await handleImport(signedRequest(new FakeClock(), { body: JSON.stringify({ ...unknownSex(), schema_version: "1.3" }) }), bad);
   assert.equal(r2.status, 422);
   assert.equal((r2.body.error as { code: string }).code, "schema_rejected");
   assert.equal((bad.store as MemoryStore).imports.size, 0);

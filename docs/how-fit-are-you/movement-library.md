@@ -1,8 +1,9 @@
 # Movement library and the fitness-profile contract
 
 **Status:**
-- Data, schemas, build and the MCP sync tool: **built**. Current version **2027.01** (2026-12-11); 2026.12 is still published and accepted.
-- Contract `shredstack.fitness-profile` **1.1**: **built** (2026-12-11), alongside 1.0. Plan: [plans/contract-1-1.md](plans/contract-1-1.md) (Done; D-140 to D-150).
+- Data, schemas, build and the MCP sync tool: **built**. Current version **2027.02** (2026-12-11); 2027.01 and 2026.12 are still published and accepted (D-156).
+- Contract `shredstack.fitness-profile` **1.2**: **built on the site** (2026-12-11), alongside 1.0 and 1.1. The MCP doesn't emit it yet. Plan: [plans/contract-1-2.md](plans/contract-1-2.md) (D-151 to D-158, Proposed).
+- Contract **1.1**: **built** (2026-12-11). Plan: [plans/contract-1-1.md](plans/contract-1-1.md) (Done; D-140 to D-150).
 - Browsable pages (`/tools/crossfit-movements`): **built** (Phase C, 2026-12-11; D-123 to D-134 are Proposed). Plan: [plans/movement-pages.md](plans/movement-pages.md) (Done).
 
 ## What it is
@@ -13,12 +14,13 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
 - **Tables:**
   - abbreviations;
   - band vocabulary;
-  - loaded movements, with fallback common RX loads and the related lift;
-  - lifts (20 slugs);
+  - loaded movements, with fallback common RX loads and the related lift (19 in 2027.02);
+  - basic movements (2027.02 on, D-151): cardio, bodyweight accessories, carries and sleds, recognized and counted but not scored;
+  - lifts (21 slugs in 2027.02);
   - the benchmark catalog (17 named benchmarks, the 5 test-week tests, 12 monostructural tests);
   - comment signals (PR, struggle, pain);
   - the sources registry.
-- **Indexes** precomputed at build time (alias → step, alias → movement), so the MCP only does lookups.
+- **Indexes** precomputed at build time (alias → step, movement, loaded movement, basic movement, lift, benchmark), so the MCP only does lookups.
 
 **The honesty rule:** the ladder *order* comes from CrossFit's published progressions and scaling guidance, cited per movement. The *difficulty numbers* (0–140, RX = 100) are ShredStack judgment, labelled as such, and will be recalibrated from import data ([scoring-model.md](scoring-model.md#calibration-later)).
 
@@ -49,8 +51,9 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
   - **New month:** new movements, new steps, changed difficulty values.
 - **Published files never change.** CI fails if they do; ship a new version instead.
 - **Step ids are permanent.** Retire a step with `deprecated: true` and `replaced_by`.
-- **The importer accepts the current and the previous library version** (2027.01 and 2026.12) and scores each profile against its own (D-147). Any other version is scored against the current library, with the review screen's mismatch notice ("please re-export").
-- **A published contract is immutable** once on main: 1.0 and 1.1 never change. Any change, even an additive one, is a new schema version, which must stay backward compatible, and both repos must agree on it. The importer reads 1.0 and 1.1; any other `schema_version` gets the "export it again" screen (D-145).
+- **The importer accepts every published library version** (2027.02, 2027.01, 2026.12) and scores each profile against its own (D-147, D-156). Any other version is scored against the current library, with the review screen's mismatch notice ("please re-export").
+- **The bundle's own shape** has a version too (`schema_version`): 1.1 from 2027.02 adds the optional `tables.basic_movements` and `indexes.alias_to_basic_movement`, so older bundles still parse.
+- **A published contract is immutable** once on main: 1.0, 1.1 and 1.2 never change. Any change, even an additive one, is a new schema version, which must stay backward compatible, and both repos must agree on it. The importer reads 1.0, 1.1 and 1.2; any other `schema_version` gets the "export it again" screen (D-145).
 
 ## The contract and the MCP
 
@@ -70,12 +73,43 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
 - The corrected wording of `summary.current_step_candidate` (a plain count, not decayed).
 - Left out: `source` / `quality` on entries for self-report (manual entry doesn't send a profile).
 
+**Contract 1.2** (D-154, D-155) adds a required `basic_movements` array to 1.1: per basic-movement slug, the workouts that prescribed it, `last_seen`, and totals (`reps`, `distance_m`, `calories`, `duration_s`, each null unless computable). They're shown on the review screen and not scored. `other_movements` keeps its meaning: what the export found but couldn't match.
+
+**Which table a prescribed movement belongs to** (D-152), in order:
+1. a ladder movement's name;
+2. a loaded movement;
+3. a basic movement;
+4. otherwise, `other_movements`.
+
+Step aliases read what was done when a ladder movement was prescribed. So a prescribed ring row is the basic `ring-row`, while "ring rows" in the note on a pull-up workout is the `pu.ring-row-*` step.
+
 ## Open items
 
 - Open frequency per movement is left out until it's checked against games.crossfit.com.
 - The bike benchmarks (1-minute max calories, 50 calories) were ShredStack's choice.
 - `clean` and `squat-clean` overlap. Members usually mean a squat clean by "clean", but it can also mean a power clean (Sarah, 2026-12-10). 2027.01 leaves the data as it is (D-146): an unqualified "clean" stays `clean`, and population lookups never treat either as a clean and jerk (D-044).
 - The movement pages and the questionnaire's ladder pickers still read 2026.12 (D-148): moving them needs a way to show a retired step (`pis.heel-wrapped`) and a reviewed cue for `hspu.abmat`.
+
+## 2027.02 (2026-12-11, D-151 to D-153)
+
+- **Basic movements** (17):
+  - cardio: run, row, bike, ski, single-under;
+  - bodyweight: air squat, lunge, step-up, sit-up, V-up, hollow rock, plank, hip extension, ring row, jumping pull-up;
+  - carries and sleds.
+
+  Domain weights are ShredStack judgment. `related_step` links the five that are also ladder steps.
+- **Loaded movements:**
+  - clean and jerk (Grace's load);
+  - jerk;
+  - sumo deadlift high pull (Fight Gone Bad's load);
+  - ground-to-overhead;
+  - kettlebell movements (the swing's load, ShredStack judgment);
+  - Turkish get-up;
+  - dumbbell presses, folded into `dumbbell-generic`.
+
+  Where no source gives a common RX, there's none, and lens B is skipped.
+- **Lift `jerk`:** style not stated.
+- Every entry is in `src/data/movement-library/CHANGELOG.md`.
 
 ## 2027.01 (2026-12-11, D-146)
 

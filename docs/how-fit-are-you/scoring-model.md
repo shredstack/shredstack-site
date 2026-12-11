@@ -23,7 +23,8 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
    - review answers apply;
    - excluded, pain-flagged (unless "count it anyway"), layer-2 failures and `performed_step: null` are dropped;
    - only pain is offered back for "count it anyway": a contract 1.1 file says why each exposure is excluded (`exclusion_reason`, D-142); a 1.0 file's pain note is the clue (`exclusionKind`);
-   - a profile scores against its own library version when ShredStack accepts it (2027.01, 2026.12), else the current one (D-147);
+   - a profile scores against its own library version when ShredStack accepts it (every published one: 2027.02, 2027.01, 2026.12), else the current one (D-147, D-156);
+   - basic movements (contract 1.2's `basic_movements`: cardio, bodyweight accessories, carries, sleds) aren't scored; they're shown on the review screen only (D-155);
    - loads are converted to lb (`LB_PER_KG`).
 2. **Recency:** weight `0.5^(age_days / half-life)`.
    - Half-lives: `HALF_LIFE_DAYS_SKILLS`, `HALF_LIFE_DAYS_LOADED` (90 d) and `HALF_LIFE_DAYS_MONOSTRUCTURAL` (180 d).

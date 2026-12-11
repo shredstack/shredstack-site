@@ -1,7 +1,7 @@
 /**
  * Validation for imported fitness profiles (phase-3-import-spec.md §6.1, decision D8).
  *
- * Layer 1 (this file, strict): the contract's Zod schema for the file's own schema_version (1.0 or 1.1,
+ * Layer 1 (this file, strict): the contract's Zod schema for the file's own schema_version (1.0, 1.1 or 1.2,
  * D-145). Any violation rejects the file; so does a version ShredStack doesn't read.
  * Layer 2 (semantic.ts): references checked against the bundled movement library; misses are listed
  * as "Couldn't use" and excluded from scoring, never a rejection.

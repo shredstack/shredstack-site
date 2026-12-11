@@ -1,13 +1,13 @@
 /**
  * Layer 2 (decision D8): a layer-1-valid profile checked against the bundled movement library.
- * Nothing here rejects the file. Unknown movement, step, lift or benchmark references are listed as
+ * Nothing here rejects the file. Unknown movement, step, lift, benchmark or basic-movement references are listed as
  * "Couldn't use" (review screen, MCP feedback) and excluded from scoring. A library-version mismatch
  * is a warning; each reference is still checked. Pure.
  */
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import { difficulty, type LibraryView } from "./library";
 
-export type CouldntUseKind = "movement" | "exposure" | "lift" | "benchmark" | "related_lift";
+export type CouldntUseKind = "movement" | "exposure" | "lift" | "benchmark" | "related_lift" | "basic_movement";
 
 export interface CouldntUse {
   kind: CouldntUseKind;
@@ -79,6 +79,11 @@ export function checkLayer2(profile: FitnessProfile, lib: LibraryView): Layer2Re
       out.excludedBenchmarks.add(i);
       add({ kind: "benchmark", ref: b.slug, path: `benchmarks.${i}.slug`, reason: "Not a benchmark in the library" });
     }
+  });
+
+  // 1.2 (D-154): basic movements are only shown, so an unknown one is listed and otherwise ignored.
+  (profile.basic_movements ?? []).forEach((b, i) => {
+    if (!lib.basic.has(b.slug)) add({ kind: "basic_movement", ref: b.slug, path: `basic_movements.${i}.slug`, reason: `Not a basic movement in library ${lib.version}` });
   });
 
   return out;
