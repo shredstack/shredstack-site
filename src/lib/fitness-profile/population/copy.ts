@@ -7,9 +7,13 @@ import { AGE_GROUPS } from "@/lib/fitness-test/config";
 import type { Level } from "@/lib/reference-data/lookup";
 import type { ItemReason } from "./types";
 
-/** D-059, shown once at the top of the profile. */
+/** D-059 plus D-178's last sentence (Phase 5: it points up to "Among everyone your age"), shown once at the top of "Among CrossFitters". */
 export const POPULATION_CAVEAT =
-  "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.";
+  "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be. To see how you compare with all adults your age, see “Among everyone your age” above.";
+
+/** Section titles (D-159, D-178). */
+export const EVERYONE_TITLE = "Among everyone your age";
+export const CROSSFITTERS_TITLE = "Among CrossFitters";
 
 export const ROOM_TO_GROW_HEADING = "Most room to grow";
 export const LOADING_TEXT = "Loading comparison data…";
@@ -191,3 +195,70 @@ export function suggestionFor(slug: string, name: string, cls: "lift" | "benchma
   if (cls === "run") return `a ${name.replace(/^Run /, "")} run time`;
   return slug === "fight-gone-bad" ? `an Rx ${name} score` : `an Rx ${name} time`;
 }
+
+// ── Among everyone your age (Phase 5 PR A, D-168, D-172, D-173) ─────────────────────────────
+
+/** Under the section title. */
+export const EVERYONE_LEAD =
+  "How your cardio fitness compares with adults your age, not only with people who train. It's estimated from a run, so it's a band, not one number.";
+export const EVERYONE_CARDIO_TITLE = "Cardio fitness";
+
+/** D-168: ShredStack's labels for Mandsager's groups. Never a diagnosis. */
+export const EVERYONE_BAND_LABEL: Record<"building" | "typical" | "above_typical" | "well_above_typical" | "exceptional", string> = {
+  building: "Building",
+  typical: "Typical",
+  above_typical: "Above typical",
+  well_above_typical: "Well above typical",
+  exceptional: "Exceptional",
+};
+
+/** "Cardio fitness: well above typical" */
+export const everyoneHeadline = (label: string) => `${EVERYONE_CARDIO_TITLE}: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+
+const runWords = (slug: string) => (slug === "run-5k" ? "5 km" : "1-mile run");
+/** "Estimated VO2max about 33–43 mL/kg/min, from your 5 km (24:40)." Ends rounded to whole numbers for display. */
+export const everyoneEstimateText = (low: number, high: number, slug: string, valueText: string) =>
+  `Estimated VO2max about ${Math.round(low)}–${Math.round(high)} mL/kg/min, from your ${runWords(slug)} (${valueText}).`;
+
+const pctWords = (p: number) => (Number.isInteger(p) ? ordinal(p) : `${p}th`);
+/**
+ * The percentile range from both ends of the band (D-172), with Mandsager's outer cut points as bounds: "below the
+ * 25th" and "above the 97.7th" are written as bounds, never as a number the table doesn't have.
+ */
+export function everyoneRangeText(
+  r: { low: number; high: number; lowEnd: "below_range" | "above_range" | null; highEnd: "below_range" | "above_range" | null },
+  sex: Sex,
+  row: string,
+  bounds: readonly [number, number]
+): string {
+  const who = `${sexNoun(sex)} ${ageWords(row)} in this group`;
+  const [lo, hi] = [pctWords(bounds[0]), pctWords(bounds[1])];
+  if (r.highEnd === "below_range") return `Below the ${lo} percentile of ${who}.`;
+  if (r.lowEnd === "above_range") return `Above the ${hi} percentile of ${who}.`;
+  if (r.lowEnd && r.highEnd) return `From below the ${lo} to above the ${hi} percentile of ${who}.`;
+  if (r.lowEnd) return `From below the ${lo} to about the ${pctWords(r.high)} percentile of ${who}.`;
+  if (r.highEnd) return `From about the ${pctWords(r.low)} to above the ${hi} percentile of ${who}.`;
+  return `About the ${pctWords(r.low)}–${pctWords(r.high)} percentile of ${who}.`;
+}
+
+/** "women 30–39 · Adults referred for … · n = 122,007 (whole study)" (D-175: Table 2 gives no n per cell). */
+export const everyoneComparedWith = (sex: Sex, row: string, populationLabel: string, n: number) => `${sexNoun(sex)} ${ageWords(row)} · ${populationLabel} · n = ${thousands(n)} (whole study)`;
+
+/** D-173: who the group is, said every time. Never "the average American". */
+export const EVERYONE_GROUP_NOTE =
+  "This group is adults sent for a treadmill test at a clinic, who tend to be less fit than a healthy sample. So it shows where you sit among people your age in general, not among athletes.";
+
+/** D-173: 18–34 and 60+ use one decade of the study (20–29, 60–69). */
+export const everyoneSpansDecadesNote = (sex: Sex, row: string, ageGroup: string) =>
+  `Compared with ${sexNoun(sex)} ${ageWords(row)}: your age group (${ageWords(ageGroup)}) spans more than one of this study's decades. That decade may be a little younger than you, so if anything this understates you.`;
+
+/** D-172: a mile leans more on anaerobic capacity than a 5 km does. */
+export const EVERYONE_MILE_NOTE = "From a mile, which leans more on speed than a 5 km does, so this may read a little high. A 5 km time gives a steadier estimate.";
+
+/** Why there's no comparison. Missing-data messages say "yet" or "add" (product.md copy rules). */
+export const EVERYONE_NO_RUN = "Add a 5 km or 1-mile run time to see your cardio fitness among everyone your age.";
+export const EVERYONE_ADD_RUN_LINK = "Add a run time";
+export const EVERYONE_NEEDS_SEX = "Add your sex in About you to compare with women or men your age.";
+export const EVERYONE_NEEDS_AGE = "Add your age group in About you to compare with people your age.";
+export const EVERYONE_UNDER_18 = "The adult comparison starts at 18, so there's no comparison with everyone your age yet. Your results among CrossFitters are below.";
+export const EVERYONE_METHOD_LINK = "How this is estimated";

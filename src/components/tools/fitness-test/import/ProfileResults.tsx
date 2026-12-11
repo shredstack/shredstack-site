@@ -91,10 +91,12 @@ export function ProfileResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- answers is rebuilt from athlete.about each render
     [imported, selfReport, athlete.about, lib, asOf]
   );
-  const metrics = useMemo(() => metricsNeeded(result, lib, asOf), [result, lib, asOf]);
+  // Exact age, when About you has one, picks the athlete's own decade for "Among everyone" (D-173).
+  const age = athlete.about.age;
+  const metrics = useMemo(() => metricsNeeded(result, lib, asOf, { age, provenance }), [result, lib, asOf, age, provenance]);
   const wantsCommunity = useMemo(() => communityNeeded(result, lib, asOf), [result, lib, asOf]);
   const { tables, retry } = useReferenceTables(metrics, wantsCommunity);
-  const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance), [result, lib, tables, asOf, provenance]);
+  const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance, { age }), [result, lib, tables, asOf, provenance, age]);
 
   const save = async (a: AthleteStore, only?: SourceBody["kind"]) => {
     const r = await saveRemote(a, sourcesFor(a, imported, selfReport).filter((s) => !only || s.kind === only));

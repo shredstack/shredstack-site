@@ -5,7 +5,7 @@
  * Every source_id in a committed table must be here (tests/reference-data/registry.test.ts).
  *
  * Sources considered and left out (Strength Level: terms forbid it; Concept2: needs written consent;
- * FRIEND: deferred to Phase 5) are documented in the spec, not here.
+ * FRIEND: CC BY-NC-ND, used only with the authors' permission, D-173) are documented in reference-data.md, not here.
  */
 
 export interface ReferenceSource {
@@ -112,6 +112,31 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     quality_weight: 0.7,
     attribution: "Vickers AJ, Vertosick EA. An empirical study of race times in recreational endurance runners. BMC Sports Sci Med Rehabil. 2016;8:26.",
     caveats: ["Self-reported race times from a reader survey: faster than the general population.", "Older age groups are pooled (35+ for women over 50)."],
+  },
+  {
+    source_id: "mandsager-2018",
+    name: "Association of Cardiorespiratory Fitness With Long-term Mortality Among Adults Undergoing Exercise Treadmill Testing",
+    publisher: "Mandsager K, Harb S, Cremer P, Phelan D, Nissen SE, Jaber W. JAMA Network Open 1(6):e183605",
+    url: "https://doi.org/10.1001/jamanetworkopen.2018.3605",
+    source_version: "2018 (Table 2)",
+    license: {
+      // The article names no CC BY version; its link goes to JAMA Network Open's open-access terms.
+      name: "CC BY",
+      url: "https://jamanetwork.com/journals/jamanetworkopen/pages/instructions-for-authors#SecOpenAccess",
+      quote: "“This is an open access article distributed under the terms of the CC-BY License. © 2018 Mandsager K et al. JAMA Network Open.”",
+    },
+    terms_checked: "2026-12-11",
+    uses: "Cardio fitness among everyone your age: an estimated VO2max from a 5 km or 1-mile run, placed on the paper's fitness groups by sex and decade of age.",
+    population_label: "Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014)",
+    /** Not used: this table never feeds a domain (D-172). Set like the other non-CrossFit populations for completeness. */
+    quality_weight: 0.7,
+    attribution:
+      "Mandsager K, Harb S, Cremer P, Phelan D, Nissen SE, Jaber W. Association of Cardiorespiratory Fitness With Long-term Mortality Among Adults Undergoing Exercise Treadmill Testing. JAMA Netw Open. 2018;1(6):e183605.",
+    caveats: [
+      "Patients referred for a treadmill test, so less fit than a healthy sample: not the average adult.",
+      "Fitness is peak METs estimated from treadmill speed and grade, not measured oxygen uptake.",
+      "The paper gives no group size per age band, so the whole study (122,007 patients) is shown.",
+    ],
   },
 ];
 

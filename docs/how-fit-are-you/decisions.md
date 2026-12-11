@@ -287,6 +287,23 @@ Sarah's answers (2026-12-11) to the questions PR A needed. Plan: [plans/phase-5-
   *Alternative:* add Loe 2013 (HUNT3) as a context line, or wait for FRIEND.
 - **D-174 · Decided.** **Phase 5 needs no contract change and no MCP change.** A 5 km and a mile are already benchmark results in every contract version. Health and habits asks about activity rather than prefilling it from an import, which would need a training-days count in a contract 1.3. *Alternative:* contract 1.3 with a training summary.
 
+## Phase 5 PR A build (2026-12-11)
+
+Choices made while building PR A ("Among everyone your age", estimated VO2max). How it works: [scoring-model.md](scoring-model.md#among-everyone-your-age-cardio-fitness). Proposed unless marked.
+
+- **D-175 · Proposed.** **The Mandsager table (`mandsager-2018-crf`) is built from Table 2 as printed,** parsed from a cached copy of the PMC article (never typed). Each row is one sex × decade with four points: the lower bounds of Below average, Above average, High and Elite, at the 25th, 50th, 75th and 97.7th percentiles (the table's footnote). The last row, "≥80", is stored as 80+ with an upper age of 120 (ShredStack judgment, so it covers everyone). Table 2 gives no count per row, so every row's n is the whole study (122,007), and the badge says "n = 122,007 (whole study)" so it never reads as a count per row. Its `quality_weight` (0.7, ShredStack judgment) is recorded but unused, because the table never feeds a domain (D-172). *Alternative:* leave n out of the badge.
+- **D-176 · Proposed.** **The reference-table format gains the unit `"mets"` without a `FORMAT_VERSION` bump.** Adding an enum value is additive: every committed table still parses, and committed tables are immutable, so a bump would force rebuilding them for no change in meaning. *Alternative:* bump `FORMAT_VERSION` to 2 and rebuild every table.
+- **D-177 · Proposed.** **With no age at all, the cardio card says "Add your age group in About you" (status `needs_age`)** rather than guessing a decade. Table 2 has no all-ages row. The statuses are checked in this order: under 18, no eligible run, no sex, no age, then loading. *Alternative:* hide the card when there's no age.
+- **D-178 · Decided (direction: Sarah, D-159 and D-171; wording: Proposed; supersedes D-059's wording).** **The section titles are “Among everyone your age” (new, first) and “Among CrossFitters” (was "Your profile"), and the caveat gains one sentence pointing up:** "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be. To see how you compare with all adults your age, see “Among everyone your age” above." *Alternative:* keep "Your profile" and leave the caveat as it was.
+- **D-179 · Proposed.** **How a run is placed on the Mandsager row:**
+  - **Band label:** the point estimate in METs against the row's cut points, with D-168's labels.
+  - **Percentile range:** from both ends of the ±`VO2_BAND_ML_KG_MIN` band, rounded outward to `EVERYONE_ROUND_TO` (5, ShredStack judgment) and kept inside the stored 25th–97.7th. An end beyond the table says "below the 25th" or "above the 97.7th", never a number the table doesn't have.
+  - **Run choice:** the newest eligible run in the window wins; on the same day, the faster one. A future date is ignored. A mile result carries a note that it may read high (D-172).
+  - **Age-row note:** shown for the age groups 18–34 and 60+, with D-173's wording ("if anything this understates you"). **To check:** for 18- and 19-year-olds, the 20–29 row has *lower* cut points than Mandsager's own 18–19 row, so for them the result can read high instead. The age groups don't separate 18–19, so the note can't tell them apart.
+  - **Loading:** the table loads only when there's an eligible run and a sex. The card has its own loading state and Retry, so a failed load never holds up the CrossFitter sections. The table isn't listed in the CrossFitter result's `tables.used`; the card names it, and Data & confidence lists it.
+
+  *Alternative:* one percentile from the point estimate, with no range.
+
 ## Branding (2026-12-11)
 
 Sarah's direction (2026-12-11): the title "“How Fit Are You?” Test Scorer: CrossFit's 5 Tests, Scored for Every Athlete" sells a scorer for one test week, but the tool now answers "how fit am I?" for anyone who trains. Lead with the ten general physical skills ("What Is Fitness?", 2002), keep the five tests for search, and keep novice to advanced CrossFitters as the main audience.

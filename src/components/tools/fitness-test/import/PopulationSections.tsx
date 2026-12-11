@@ -8,10 +8,14 @@
 import Link from "next/link";
 import { referenceSource } from "@/data/reference-data/sources";
 import { UNMEASURED_SKILLS } from "@/lib/fitness-test/config";
-import type { DomainScore, PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
-import { domainLabel, ENERGY_DOMAINS, SKILL_DOMAINS, type DomainKey } from "@/lib/fitness-profile/population/config";
+import type { DomainScore, EveryoneCardio, PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
+import { domainLabel, ENERGY_DOMAINS, SKILL_DOMAINS, TABLE, type DomainKey } from "@/lib/fitness-profile/population/config";
 import {
   COMMUNITY_NOTE,
+  EVERYONE_ADD_RUN_LINK,
+  EVERYONE_CARDIO_TITLE,
+  EVERYONE_GROUP_NOTE,
+  EVERYONE_METHOD_LINK,
   communityBadge,
   communityEarlyNote,
   LEFT_OUT_UNTIL_LOADED,
@@ -34,6 +38,10 @@ import { Radar, type RadarAxis } from "../Radar";
 import { Tag } from "../ui";
 
 export const METHODOLOGY = "/tools/fitness-test/methodology";
+/** The methodology section on the VO2max estimate and Mandsager's groups (Phase 5). */
+export const EVERYONE_ANCHOR = "everyone-cardio";
+/** Manual entry's benchmarks panel, where a 5 km or mile time can be added. */
+export const ADD_RUN_HREF = "/tools/fitness-test/manual#mf-benchmarks";
 /** Where a Community badge links (the methodology section on community percentiles, D-106). */
 export const COMMUNITY_ANCHOR = "community-profile";
 
@@ -120,6 +128,79 @@ export function ComparisonBlock({ item, onRetry }: { item: PopulationItem | unde
   );
 }
 
+// ── Among everyone your age (Phase 5 PR A) ──────────────────────────────────────────────────
+
+/**
+ * The cardio card: estimated VO2max on Mandsager 2018's groups (D-172, D-173). A Reference badge for the table and
+ * a Model estimate badge for the VO2max, both linking to the methodology. Never a diagnosis; never feeds a domain.
+ */
+export function EveryoneSection({ cardio, onRetry }: { cardio: EveryoneCardio; onRetry: () => void }) {
+  const c = cardio.comparison;
+  return (
+    <article className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
+      <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-wide text-surface-400">
+        {EVERYONE_CARDIO_TITLE}
+        {c && (
+          <>
+            <Tag kind="reference" href={`${METHODOLOGY}#${sourceAnchor(c.source_id)}`}>
+              Reference · n = {c.n.toLocaleString("en-US")} (whole study)
+            </Tag>
+            <Tag kind="estimate" href={`${METHODOLOGY}#${EVERYONE_ANCHOR}`}>
+              Model estimate
+            </Tag>
+          </>
+        )}
+      </h3>
+      {cardio.status === "ok" && c ? (
+        <div className="mt-2 space-y-1 text-sm">
+          <p className="text-lg font-semibold text-white">{cardio.headline}</p>
+          <p className="text-surface-200">{cardio.rangeText}</p>
+          <p className="flex flex-wrap items-center gap-2 text-surface-300">
+            <span>
+              {cardio.estimateText}
+              {cardio.run && ` ${shortDate(cardio.run.date)}.`}
+            </span>
+            {cardio.run?.selfReported && <Tag kind="self_report">You told us</Tag>}
+          </p>
+          <p className="text-surface-300">Compared with {c.comparedWith}</p>
+          {cardio.notes.map((n) => (
+            <p key={n} className="text-surface-400">
+              {n}
+            </p>
+          ))}
+          <p className="text-surface-400">{EVERYONE_GROUP_NOTE}</p>
+          <p>
+            <a href={`${METHODOLOGY}#${EVERYONE_ANCHOR}`} className="text-accent-400 underline hover:text-accent-300">
+              {EVERYONE_METHOD_LINK}
+            </a>
+          </p>
+        </div>
+      ) : cardio.status === "loading" ? (
+        <p className="mt-2 text-sm text-surface-400" aria-live="polite">
+          {cardio.message}
+        </p>
+      ) : cardio.status === "load_failed" ? (
+        <p className="mt-2 text-sm text-surface-300" role="status">
+          {cardio.message}
+          <RetryButton onRetry={onRetry} />
+        </p>
+      ) : (
+        <p className="mt-2 text-sm text-surface-300">
+          {cardio.message}
+          {cardio.status === "no_run" && (
+            <>
+              {" "}
+              <Link href={ADD_RUN_HREF} className="font-medium text-accent-400 underline hover:text-accent-300">
+                {EVERYONE_ADD_RUN_LINK}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
+    </article>
+  );
+}
+
 // ── Your profile ──────────────────────────────────────────────────────────────────────────
 
 const axis = (domains: Record<DomainKey, DomainScore | null>, key: DomainKey): RadarAxis => {
@@ -173,7 +254,8 @@ function DomainRow({ d, k, items }: { d: DomainScore | null; k: DomainKey; items
 }
 
 export function ProfileSection({ population, onRetry, gapFillHref }: { population: PopulationResult; onRetry: () => void; gapFillHref?: string }) {
-  const failed = population.tables.failed;
+  // The "Among everyone" table says it didn't load on its own card; this line is about the CrossFitter tables.
+  const failed = population.tables.failed.filter((id) => id !== TABLE.everyone);
   return (
     <div className="space-y-5">
       <p className="rounded-xl border border-surface-700 bg-surface-800/60 p-4 text-sm text-surface-200">
@@ -298,12 +380,15 @@ export function BenchmarkCard({ item, onRetry }: { item: PopulationItem; onRetry
 
 export function PopulationDataLines({ population }: { population: PopulationResult }) {
   const t = population.tables;
-  const sources = [...new Set(t.used.map((u) => u.source_id))].map((id) => referenceSource(id)).filter((s) => s !== undefined);
+  // "Among everyone" records its own table (it never feeds a domain); list it with the rest.
+  const e = population.everyone.cardio.comparison;
+  const used = e ? [...t.used, { table_id: e.table_id, version: e.version, source_id: e.source_id }] : t.used;
+  const sources = [...new Set(used.map((u) => u.source_id))].map((id) => referenceSource(id)).filter((s) => s !== undefined);
   return (
     <>
       <li>
         Reference tables used:{" "}
-        {t.used.length ? t.used.map((u) => `${u.table_id} ${u.version}`).join(", ") : "none yet"}
+        {used.length ? used.map((u) => `${u.table_id} ${u.version}`).join(", ") : "none yet"}
         {t.failed.length > 0 && <> · didn&apos;t load: {t.failed.join(", ")}</>}
         {t.pending.length > 0 && <> · still loading</>}.
       </li>

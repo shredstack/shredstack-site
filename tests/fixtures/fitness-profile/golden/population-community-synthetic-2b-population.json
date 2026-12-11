@@ -2,6 +2,7 @@
   "asOf": "2026-12-11",
   "tables": {
     "crossfit-profiles-2015": "2026.12",
+    "mandsager-2018-crf": "2026.12",
     "mangine-2018-benchmarks": "2026.12",
     "opl-raw-sbd": "2026.12",
     "recreational-5k": "2026.12",
@@ -10,7 +11,54 @@
   "results": {
     "female-35-39-140lb": {
       "status": "ok",
-      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.",
+      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be. To see how you compare with all adults your age, see “Among everyone your age” above.",
+      "everyone": {
+        "cardio": {
+          "status": "ok",
+          "message": null,
+          "run": {
+            "slug": "run-5k",
+            "name": "Run 5 km",
+            "date": "2026-06-15",
+            "seconds": 1480,
+            "valueText": "24:40",
+            "selfReported": false
+          },
+          "vo2max": {
+            "point": 38.9,
+            "low": 33.9,
+            "high": 43.9
+          },
+          "mets": {
+            "point": 11.1,
+            "low": 9.7,
+            "high": 12.5
+          },
+          "comparison": {
+            "table_id": "mandsager-2018-crf",
+            "version": "2026.12",
+            "source_id": "mandsager-2018",
+            "populationLabel": "Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014)",
+            "row": "30-39",
+            "n": 122007,
+            "comparedWith": "women 30–39 · Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014) · n = 122,007 (whole study)",
+            "percentile": 78.2,
+            "clamped": null,
+            "range": {
+              "low": 55,
+              "high": 95,
+              "lowEnd": null,
+              "highEnd": null
+            },
+            "band": "well_above_typical",
+            "label": "Well above typical"
+          },
+          "headline": "Cardio fitness: well above typical",
+          "estimateText": "Estimated VO2max about 34–44 mL/kg/min, from your 5 km (24:40).",
+          "rangeText": "About the 55th–95th percentile of women 30–39 in this group.",
+          "notes": []
+        }
+      },
       "items": [
         {
           "id": "lift:back-squat",
@@ -2080,7 +2128,56 @@
     },
     "male-60plus-no-bw": {
       "status": "ok",
-      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.",
+      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be. To see how you compare with all adults your age, see “Among everyone your age” above.",
+      "everyone": {
+        "cardio": {
+          "status": "ok",
+          "message": null,
+          "run": {
+            "slug": "run-5k",
+            "name": "Run 5 km",
+            "date": "2026-06-15",
+            "seconds": 1480,
+            "valueText": "24:40",
+            "selfReported": false
+          },
+          "vo2max": {
+            "point": 38.9,
+            "low": 33.9,
+            "high": 43.9
+          },
+          "mets": {
+            "point": 11.1,
+            "low": 9.7,
+            "high": 12.5
+          },
+          "comparison": {
+            "table_id": "mandsager-2018-crf",
+            "version": "2026.12",
+            "source_id": "mandsager-2018",
+            "populationLabel": "Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014)",
+            "row": "60-69",
+            "n": 122007,
+            "comparedWith": "men 60–69 · Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014) · n = 122,007 (whole study)",
+            "percentile": 87.9,
+            "clamped": null,
+            "range": {
+              "low": 70,
+              "high": 97.7,
+              "lowEnd": null,
+              "highEnd": null
+            },
+            "band": "well_above_typical",
+            "label": "Well above typical"
+          },
+          "headline": "Cardio fitness: well above typical",
+          "estimateText": "Estimated VO2max about 34–44 mL/kg/min, from your 5 km (24:40).",
+          "rangeText": "About the 70th–97.7th percentile of men 60–69 in this group.",
+          "notes": [
+            "Compared with men 60–69: your age group (60 and over) spans more than one of this study's decades. That decade may be a little younger than you, so if anything this understates you."
+          ]
+        }
+      },
       "items": [
         {
           "id": "lift:back-squat",

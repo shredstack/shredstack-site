@@ -1,6 +1,6 @@
 # Plan: Phase 5, a real fitness level (everyone, ten skills, health and habits)
 
-**Status:** Planned as three PRs (2026-12-11, D-171): **PR A** (5a) in progress, PR B (5b + 5d) and PR C (5c) not started. See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
+**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), PR B (5b + 5d) and PR C (5c) not started. See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
 
 ## Why
 
@@ -179,6 +179,15 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 
 ### PR A: "Among everyone your age" (5a)
 
+**Status: Done (2026-12-11).** What's now true is in [scoring-model.md](../scoring-model.md#among-everyone-your-age-cardio-fitness), [reference-data.md](../reference-data.md) and [product.md](../product.md#results-page-v2-profile). Where the build differs from or adds to the steps below:
+
+- **Licence and n:** the article says CC BY with no version; Table 2 has no n per cell, so every row carries the whole study's 122,007, shown as "(whole study)" on the badge (D-175).
+- **Format:** the unit `mets` was added without a `FORMAT_VERSION` bump (D-176).
+- **A fifth status, `needs_age`,** for no age at all (D-177). The order is under 18, no run, no sex, no age, loading.
+- **Section titles and caveat:** D-178 quotes them word for word.
+- **Placement details** (D-179): the label from the point estimate, the range from both band ends; the Mandsager table isn't in the CrossFitter `tables.used` (the card records it); the 18–19 age-row note needs Sarah's check.
+- **Goldens:** the population goldens changed only by the `everyone` block, the caveat's new sentence and the Mandsager entry in the tables header. They don't carry `modelVersion`, and the Half 1 goldens drop it before comparing, so neither needed a version edit.
+
 **Settled by D-172 and D-173.** No new questions, no contract change, no migration.
 
 1. **Reference table** `mandsager-2018-crf`, source `mandsager-2018` (CC BY), built from the article's Table 2 by a builder like `build/mangine-2018.ts`. The builder parses a cached copy of the page; nothing is typed in by hand.
@@ -273,7 +282,7 @@ All are Proposed decisions in [decisions.md](../decisions.md):
 
 - D-159: the three-question results page and its order.
 - D-160: ten skills replace the six skill areas, and gymnastics becomes a lens.
-- D-161: estimated VO2max as the general-population headline, and which reference.
+- D-161: estimated VO2max as the general-population headline, and which reference (the equation and reference now settled by D-172 and D-173).
 - D-162: no conversion of CrossFit percentiles to the general population.
 - D-163: micro-tests, the readiness check and the tested-now weight.
 - D-164: health and habits never change a fitness score (one labelled exception: the HUNT estimate).
@@ -281,7 +290,8 @@ All are Proposed decisions in [decisions.md](../decisions.md):
 - D-166: nutrition as habits, not a score, with the safety rules.
 - D-167: separate consent, on the device by default.
 - D-168: Mandsager cut points with our own labels.
-- D-169: build order 5a → 5d, and fitness age as an option.
+- D-169: build order 5a → 5d, and fitness age as an option (superseded by D-171).
+- D-175 to D-179: PR A's build choices.
 
 ## Before building
 

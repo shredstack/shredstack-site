@@ -12,21 +12,38 @@ import type { LibraryView } from "../library";
 import { score } from "../score";
 import type { AthleteAnswers, Overrides, ProfileResult } from "../score/types";
 import type { Provenance } from "../self-report";
+import { MANDSAGER } from "@/lib/reference-data/config";
 import { SELF_REPORT_MAX_CONFIDENCE } from "./config";
 import { POPULATION_CAVEAT } from "./copy";
-import { extractItems } from "./items";
+import { everyoneNeeded, scoreEveryone, type EveryoneOptions } from "./everyone";
+import { extractItems, metricsNeeded as itemMetricsNeeded } from "./items";
 import { addData, domainScores, overall, roomToGrow } from "./model";
 import type { DomainKey, DomainScore, PopulationResult, ReferenceTables, ScoredProfile } from "./types";
 
 export * from "./types";
-export { communityNeeded, metricsNeeded, tablePopulationLabel } from "./items";
+export { communityNeeded, tablePopulationLabel } from "./items";
+export { danielsGilbertVo2max, everyoneNeeded, type EveryoneOptions } from "./everyone";
+
+/**
+ * Metric slugs whose tables the page should load (the lazy loader, `tablesNeeded`): the items' metrics, plus
+ * `peak-mets` (the "Among everyone" table) only when there's an eligible run, a sex and an adult decade (Phase 5).
+ */
+export function metricsNeeded(result: ProfileResult, lib: LibraryView, asOf: string, everyone: EveryoneOptions = {}): string[] {
+  const items = itemMetricsNeeded(result, lib, asOf);
+  return everyoneNeeded(result, asOf, everyone) ? [...items, MANDSAGER.metric].sort() : items;
+}
 
 /**
  * `provenance` (Phase 2c, optional) marks self-reported results: they weigh SELF_REPORT_PRECISION, and a
  * profile built only from self-report is capped at SELF_REPORT_MAX_CONFIDENCE. Without it, output is
  * exactly as in 2b (the population goldens).
+ *
+ * `about.age` (Phase 5, optional) is the athlete's exact age, which picks their own decade for "Among everyone"
+ * (D-173). The "everyone" block never changes the items, domains, overall or "most room to grow" (D-172), and it
+ * has its own loading state: the CrossFitter sections never wait for its table.
  */
-export function scorePopulation(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string, provenance?: Provenance): PopulationResult {
+export function scorePopulation(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string, provenance?: Provenance, about: { age?: number | null } = {}): PopulationResult {
+  const everyone = scoreEveryone(result, tables, asOf, { age: about.age ?? null, provenance });
   const raw = extractItems(result, lib, tables, asOf, provenance);
   const used = new Map<string, { table_id: string; version: string; source_id: string }>();
   for (const i of raw) {
@@ -45,7 +62,7 @@ export function scorePopulation(result: ProfileResult, lib: LibraryView, tables:
   };
   // Domains wait until every primary table they need has loaded or failed: a partial score would move.
   if (raw.some((i) => i.status === "loading")) {
-    return { status: "loading", caveat: POPULATION_CAVEAT, items: raw, domains: null, overall: null, roomToGrow: null, addData: null, tables: tablesOut };
+    return { status: "loading", caveat: POPULATION_CAVEAT, everyone, items: raw, domains: null, overall: null, roomToGrow: null, addData: null, tables: tablesOut };
   }
   const scored = domainScores(raw);
   const items = scored.items;
@@ -53,6 +70,7 @@ export function scorePopulation(result: ProfileResult, lib: LibraryView, tables:
   return {
     status: "ok",
     caveat: POPULATION_CAVEAT,
+    everyone,
     items,
     domains,
     overall: overall(domains, items, lib, result.athlete.sex, result.athlete.age_group),

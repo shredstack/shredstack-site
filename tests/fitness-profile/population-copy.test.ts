@@ -11,7 +11,7 @@ import * as T from "@/lib/fitness-profile/population/copy";
 import type { ItemReason } from "@/lib/fitness-profile/population";
 import type { Level } from "@/lib/reference-data/lookup";
 import { REFERENCE_SOURCES } from "@/data/reference-data/sources";
-import { allTables, fixture, lift, population, profileWith } from "./population-helpers";
+import { allTables, bench, fixture, lift, population, profileWith } from "./population-helpers";
 
 /** product.md "Copy rules": never these. ("weak" is allowed only in the methodology's "weakest link" note.) */
 const BANNED = /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b|below table/i;
@@ -76,19 +76,43 @@ function everyString(): { text: string; missingData: boolean }[] {
     const s = T.suggestionsText(suggestions.slice(0, n));
     if (s) add(s, true);
   }
+  // Among everyone your age (Phase 5 PR A): every label, range shape, note and status message.
+  for (const s of [T.EVERYONE_TITLE, T.CROSSFITTERS_TITLE, T.EVERYONE_LEAD, T.EVERYONE_CARDIO_TITLE, T.EVERYONE_GROUP_NOTE, T.EVERYONE_MILE_NOTE, T.EVERYONE_ADD_RUN_LINK, T.EVERYONE_METHOD_LINK]) add(s);
+  for (const s of [T.EVERYONE_NO_RUN, T.EVERYONE_NEEDS_SEX, T.EVERYONE_NEEDS_AGE, T.EVERYONE_UNDER_18]) add(s, true);
+  for (const l of Object.values(T.EVERYONE_BAND_LABEL)) [l, T.everyoneHeadline(l)].forEach((s) => add(s));
+  for (const slug of ["run-5k", "run-1-mile"]) add(T.everyoneEstimateText(33.3, 43.3, slug, "25:00"));
+  const ends = [null, "below_range", "above_range"] as const;
+  for (const sex of SEXES)
+    for (const row of ["18-19", "20-29", "30-39", "60-69", "80+"]) {
+      add(T.everyoneComparedWith(sex, row, "Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014)", 122007));
+      for (const lowEnd of ends) for (const highEnd of ends) add(T.everyoneRangeText({ low: 25, high: 95, lowEnd, highEnd }, sex, row, [25, 97.7]));
+      for (const g of ["18-34", "60+"]) add(T.everyoneSpansDecadesNote(sex, row, g));
+    }
   // And everything a real run produces, across several athletes and table states.
-  const profiles = [fixture("synthetic-full"), fixture("synthetic-2b-population"), profileWith([lift("snatch", 3, 95), lift("back-squat", 5, 150, "2026-12-01", "strength_part")])];
+  const runs = [bench("run-5k", "16:00"), bench("run-5k", "25:00"), bench("run-5k", "55:00")];
+  const profiles = [
+    fixture("synthetic-full"),
+    fixture("synthetic-2b-population"),
+    profileWith([lift("snatch", 3, 95), lift("back-squat", 5, 150, "2026-12-01", "strength_part")]),
+    ...runs.map((r) => profileWith([], [r])),
+    profileWith([], [bench("run-1-mile", "7:30")]),
+  ];
   const athletes = [
     { sex: "female", age_group: "35-39", bodyweight: 140, units: "lb" },
     { sex: "female", age_group: "60+", bodyweight: null, units: "lb" },
+    { sex: "male", age_group: "18-34", bodyweight: null, units: "lb" },
+    { sex: "female", age_group: "u18", bodyweight: null, units: "lb" },
     { sex: "male", age_group: null, bodyweight: null, units: "kg" },
     { sex: null, age_group: null, bodyweight: null, units: "lb" },
   ] as const;
   for (const p of profiles)
     for (const a of athletes)
-      for (const tables of [allTables(), allTables({ failed: [C.TABLE.crossfit, C.TABLE.powerlifting] })]) {
+      for (const tables of [allTables(), allTables({ failed: [C.TABLE.crossfit, C.TABLE.powerlifting, C.TABLE.everyone] }), allTables({ loading: [C.TABLE.everyone] })]) {
         const pop = population(p, { ...a }, tables);
         add(pop.caveat);
+        const e = pop.everyone.cardio;
+        if (e.message) add(e.message, ["no_run", "needs_sex", "needs_age", "under_18"].includes(e.status));
+        [e.headline, e.estimateText, e.rangeText, e.comparison?.comparedWith, e.comparison?.label, ...e.notes].forEach((s) => s && add(s));
         for (const i of pop.items) {
           if (i.message) add(i.message, i.status === "not_eligible");
           if (i.comparison) [i.comparison.headline, i.comparison.comparedWith, ...i.comparison.matchNotes].forEach((s) => add(s));
@@ -112,9 +136,11 @@ test("missing-data messages say 'yet' or 'add'", () => {
   for (const { text, missingData } of everyString()) if (missingData) assert.match(text, /\byet\b|\badd\b/i, text);
 });
 
-test("the caveat is D-059's wording and the heading is 'Most room to grow'", () => {
+test("the caveat is D-178's wording (D-059 plus a sentence pointing up), the section titles are D-178's, and the heading is 'Most room to grow'", () => {
   const decisions = readFileSync("docs/how-fit-are-you/decisions.md", "utf8");
-  assert.ok(decisions.includes(T.POPULATION_CAVEAT), "the caveat matches D-059 word for word");
+  assert.ok(decisions.includes(T.POPULATION_CAVEAT), "the caveat matches D-178 word for word");
+  const d178 = decisions.split("\n").find((l) => l.includes("**D-178"))!;
+  assert.ok(d178.includes(T.POPULATION_CAVEAT) && d178.includes(`“${T.EVERYONE_TITLE}”`) && d178.includes(`“${T.CROSSFITTERS_TITLE}”`), "D-178 quotes the caveat and both titles");
   assert.equal(T.ROOM_TO_GROW_HEADING, "Most room to grow");
 });
 

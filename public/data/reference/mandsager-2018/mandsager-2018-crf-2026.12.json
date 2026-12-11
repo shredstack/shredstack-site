@@ -1,0 +1,127 @@
+{
+  "format": "shredstack.reference-table",
+  "format_version": 1,
+  "table_id": "mandsager-2018-crf",
+  "version": "2026.12",
+  "source_id": "mandsager-2018",
+  "kind": "published_percentiles",
+  "interp": "z_linear",
+  "built": "2026-12-11",
+  "builder": "scripts/reference-data/build.ts --source mandsager-2018",
+  "builder_version": 1,
+  "raw": [
+    {
+      "file": "PMC6324439.html",
+      "sha256": "57abf2041f9f13cc5e32a41d567dff016224676a692d5b3a0ca0e94d90232b0d",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6324439/",
+      "source_version": "JAMA Netw Open 2018;1(6):e183605 (PMC6324439)",
+      "fetched": "2026-12-11",
+      "obtained": "PMC article page fetched once by Claude with curl (generic user agent); licence line on the page: open access under the CC-BY License"
+    }
+  ],
+  "filters": {
+    "table": "Table 2: Classification of Cardiorespiratory Fitness by Age and Sex",
+    "columns": [
+      {
+        "heading": "Low",
+        "lowerBoundPercentile": null
+      },
+      {
+        "heading": "Below Average",
+        "lowerBoundPercentile": 25
+      },
+      {
+        "heading": "Above Average",
+        "lowerBoundPercentile": 50
+      },
+      {
+        "heading": "High",
+        "lowerBoundPercentile": 75
+      },
+      {
+        "heading": "Elite",
+        "lowerBoundPercentile": 97.7
+      }
+    ],
+    "ages": {
+      "18-19": {
+        "label": "18-19",
+        "min": 18,
+        "max": 19
+      },
+      "20-29": {
+        "label": "20-29",
+        "min": 20,
+        "max": 29
+      },
+      "30-39": {
+        "label": "30-39",
+        "min": 30,
+        "max": 39
+      },
+      "40-49": {
+        "label": "40-49",
+        "min": 40,
+        "max": 49
+      },
+      "50-59": {
+        "label": "50-59",
+        "min": 50,
+        "max": 59
+      },
+      "60-69": {
+        "label": "60-69",
+        "min": 60,
+        "max": 69
+      },
+      "70-79": {
+        "label": "70-79",
+        "min": 70,
+        "max": 79
+      },
+      "≥80": {
+        "label": "80+",
+        "min": 80,
+        "max": 120
+      }
+    },
+    "n_whole_study": 122007,
+    "ml_kg_min_per_met": 3.5
+  },
+  "cleaning": [],
+  "min_n": 30,
+  "tail_k": null,
+  "metrics": {
+    "peak-mets": {
+      "unit": "mets",
+      "direction": "higher_is_better",
+      "bodyweight": false,
+      "measure": "Peak estimated METs on a symptom-limited clinical treadmill test, from treadmill speed and grade at peak exercise (1 MET = 3.5 mL/kg/min)"
+    }
+  },
+  "notes": [
+    "Each stored point is a performance group's lower bound from Table 2: below average starts at the 25th percentile, above average at the 50th, high at the 75th, elite at the 97.7th (the table's footnote).",
+    "Adults referred for a symptom-limited exercise treadmill test at the Cleveland Clinic, 1991–2014: a clinical, referred group, less fit than a healthy sample.",
+    "METs are estimated from treadmill speed and grade at peak exercise, not measured from expired gas.",
+    "Table 2 gives no n per cell, so every row carries the whole study's 122,007 patients: an upper bound for each cell.",
+    "Ages are the paper's decades (18–19, 20–29 … 70–79, 80 and over), not the Open's age groups."
+  ],
+  "rows": [
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"18-19","age_min":18,"age_max":19,"bw_band":null,"n":122007,"q":[[25,10],[50,11.1],[75,13],[97.7,15]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"20-29","age_min":20,"age_max":29,"bw_band":null,"n":122007,"q":[[25,8],[50,10],[75,11.5],[97.7,14.3]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"30-39","age_min":30,"age_max":39,"bw_band":null,"n":122007,"q":[[25,7.7],[50,9.4],[75,10.9],[97.7,13.7]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"40-49","age_min":40,"age_max":49,"bw_band":null,"n":122007,"q":[[25,7.4],[50,9],[75,10.4],[97.7,13.3]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"50-59","age_min":50,"age_max":59,"bw_band":null,"n":122007,"q":[[25,7],[50,8.1],[75,10],[97.7,13]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"60-69","age_min":60,"age_max":69,"bw_band":null,"n":122007,"q":[[25,6],[50,7],[75,8.5],[97.7,11.1]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"70-79","age_min":70,"age_max":79,"bw_band":null,"n":122007,"q":[[25,5],[50,6],[75,7],[97.7,10]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"female","age_group":"80+","age_min":80,"age_max":120,"bw_band":null,"n":122007,"q":[[25,4.4],[50,5.5],[75,6.3],[97.7,8.4]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"18-19","age_min":18,"age_max":19,"bw_band":null,"n":122007,"q":[[25,10.8],[50,13],[75,14],[97.7,16.3]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"20-29","age_min":20,"age_max":29,"bw_band":null,"n":122007,"q":[[25,10.3],[50,12],[75,13.7],[97.7,15.7]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"30-39","age_min":30,"age_max":39,"bw_band":null,"n":122007,"q":[[25,10],[50,11.2],[75,13],[97.7,15]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"40-49","age_min":40,"age_max":49,"bw_band":null,"n":122007,"q":[[25,9.8],[50,11],[75,12.5],[97.7,14.7]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"50-59","age_min":50,"age_max":59,"bw_band":null,"n":122007,"q":[[25,8.2],[50,10],[75,11.4],[97.7,14]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"60-69","age_min":60,"age_max":69,"bw_band":null,"n":122007,"q":[[25,7],[50,8.5],[75,10],[97.7,13]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"70-79","age_min":70,"age_max":79,"bw_band":null,"n":122007,"q":[[25,6],[50,7],[75,8.5],[97.7,11.5]]},
+    {"source_id":"mandsager-2018","metric":"peak-mets","sex":"male","age_group":"80+","age_min":80,"age_max":120,"bw_band":null,"n":122007,"q":[[25,5.1],[50,6.3],[75,7.3],[97.7,10]]}
+  ]
+}

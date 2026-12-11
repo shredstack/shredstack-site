@@ -2,6 +2,7 @@
   "asOf": "2026-12-11",
   "tables": {
     "crossfit-profiles-2015": "2026.12",
+    "mandsager-2018-crf": "2026.12",
     "mangine-2018-benchmarks": "2026.12",
     "opl-raw-sbd": "2026.12",
     "recreational-5k": "2026.12"
@@ -9,7 +10,21 @@
   "results": {
     "female-35-39-140lb": {
       "status": "ok",
-      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.",
+      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be. To see how you compare with all adults your age, see “Among everyone your age” above.",
+      "everyone": {
+        "cardio": {
+          "status": "no_run",
+          "message": "Add a 5 km or 1-mile run time to see your cardio fitness among everyone your age.",
+          "run": null,
+          "vo2max": null,
+          "mets": null,
+          "comparison": null,
+          "headline": null,
+          "estimateText": null,
+          "rangeText": null,
+          "notes": []
+        }
+      },
       "items": [
         {
           "id": "lift:back-squat",
@@ -1096,7 +1111,21 @@
     },
     "male-60plus-no-bw": {
       "status": "ok",
-      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be.",
+      "caveat": "You're compared with people who signed up for the CrossFit Open and kept a Games profile (2015), a keener crowd than most gyms, so the middle of this group is a solid place to be. To see how you compare with all adults your age, see “Among everyone your age” above.",
+      "everyone": {
+        "cardio": {
+          "status": "no_run",
+          "message": "Add a 5 km or 1-mile run time to see your cardio fitness among everyone your age.",
+          "run": null,
+          "vo2max": null,
+          "mets": null,
+          "comparison": null,
+          "headline": null,
+          "estimateText": null,
+          "rangeText": null,
+          "notes": []
+        }
+      },
       "items": [
         {
           "id": "lift:back-squat",
