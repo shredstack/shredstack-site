@@ -1,6 +1,6 @@
 # Scoring model
 
-**Status:** Half 1, the population layer (Phase 2b), self-reported evidence (Phase 2c) and the questionnaire's engine (Phase Q) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md); self-reports are D-046, D-075 and D-076. v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
+**Status:** Half 1, the population layer (Phase 2b), self-reported evidence (Phase 2c), the questionnaire's engine (Phase Q) and community percentiles (D-106) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md); self-reports are D-046, D-075 and D-076. v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
 
 ## Rules every part follows
 
@@ -76,7 +76,7 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 | `bench-press` | raw powerlifters (only source) | strength 1 · phosphagen 1 |
 | `clean-and-jerk` | CrossFit 2015 (singles only, D-049) | power 0.6 · strength 0.2 · coordination 0.2 · phosphagen 1 |
 | `snatch` (squat/full snatch) | CrossFit 2015 (singles only, D-049) | power 0.5 · coordination 0.4 · strength 0.1 · phosphagen 1 |
-| other 15 lifts, including `power-snatch`, `clean`, `squat-clean`, `power-clean`, `front-squat`, `strict-press`, `thruster` | none: "No population data for this lift yet" (no proxies, D-044) | none |
+| other 15 lifts, including `power-snatch`, `clean`, `squat-clean`, `power-clean`, `front-squat`, `strict-press`, `thruster` | the community table when one exists ([below](#community-percentiles)), else "No population data for this lift yet" (no proxies, D-044) | `COMMUNITY_WEIGHTS`; none without a community table |
 
 - A made set of more than 1 rep from a class strength part (`source: "strength_part"`) isn't a max effort. Its e1RM is a floor: the card says "At least the …th percentile", and it enters the domains at its own percentile, so it can only understate (D-062).
 - A lift with no made set of 5 reps or fewer, or a snatch or C&J with no made single, says what to add.
@@ -92,7 +92,7 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 | `fight-gone-bad` | same | reps | stamina 0.5 · cardio 0.3 · power 0.2 · glycolytic 0.5 · oxidative 0.5 |
 | `run-400m` | CrossFit 2015 | seconds | cardio 0.4 · stamina 0.3 · power 0.3 · glycolytic 1 |
 | `run-5k` | CrossFit 2015 → recreational runners | seconds | cardio 1 · oxidative 1 |
-| 12 other named benchmarks, row / ski / bike, 1-mile run | none yet | | none |
+| 12 other named benchmarks, row / ski / bike, 1-mile run | the community table when one exists ([below](#community-percentiles)), else none yet | `COMMUNITY_WEIGHTS` | none without a community table |
 
 **Gymnastics** (D-043): each movement with a tier (not "not enough evidence") becomes a model estimate. Its domains come from the library's `Movement.domains`, mapped onto the radar:
 
@@ -217,6 +217,17 @@ The model believes a measured result much more than the first draft did, because
 - **Cap:** with no imported profile (every result self-reported), no domain is more confident than `SELF_REPORT_MAX_CONFIDENCE`.
 - **Imported data scores exactly as before:** with no self-reports, the result equals `score()` and the population output equals 2b's (the goldens are byte-identical).
 
+### Community percentiles
+
+*Built (D-106).* The table and how it's built: [reference-data.md](reference-data.md#the-community-source-shredstack-community). Code: `population/items.ts` (lookups), `COMMUNITY_WEIGHTS` and `communityPrimaryDef` in `population/config.ts`, strings in `population/copy.ts`. Tests: `tests/fitness-profile/population-community.test.ts`, the community goldens.
+
+- **Primary only where no reference exists:** the metrics in `COMMUNITY_WEIGHTS` (row, ski, bike, the mile, 15 lifts, 12 named benchmarks). The same eligibility as a reference metric (Rx, as written, single effort; snatch-family and clean-family lifts from singles), with rounds + reps compared as total reps and the bike's calories as a count.
+- **Elsewhere a context line,** "Among ShredStack athletes: …", with its own Community badge; never in a domain.
+- **In domains:** a full community percentile (n ≥ `MIN_N`) counts like a reference one: the registry's `quality_weight` (0.7), `MATCH_MULTIPLIER`, `ITEM_VARIANCE` (monostructural pieces use the run variance) and the map weights in `COMMUNITY_WEIGHTS` (ShredStack judgment, by analogy with D-042). An **early read** (n from `EARLY_MIN_N` to `MIN_N` − 1, all ages only) is shown with its label and a note, and feeds no domain, so it moves no score or confidence.
+- **Kept out of `METRIC_MAP`:** the overall range's "most useful things to add" and the questionnaire's engine still use only reference-backed metrics.
+- **Loading:** the community table is fetched only when a result would use it. While it loads, community-primary results wait like any table (D-066); if it fails they say "Couldn't load the ShredStack athletes comparison." with a Retry and are left out. A 404 (no table yet) or no request at all scores exactly as before.
+- **Badges:** **Community · n = …** and **Community · early read · n = …**, linking to the methodology's `#community-profile`.
+
 ### The questionnaire's engine
 
 *Built in Phase Q (D-093, D-097).* Code: `src/lib/fitness-profile/questionnaire/engine.ts`; constants `RELEVANCE_MIN`, `SHARPEN_MAX`, `GAP_FILL_MAX` in `questionnaire/config.ts` (ShredStack judgment); items, `base_value`, persona relevance and `est_seconds` in `src/data/questionnaire/items.ts` (ShredStack judgment until calibration). Tests: `tests/questionnaire/`.
@@ -234,10 +245,11 @@ It decides what to ask, never what a score is: answers are scored by the code ab
 
 ### Versioning
 
-- `MODEL_VERSION` is `2.0.0-alpha.3` since self-reported evidence shipped (2c, D-076); `alpha.2` was the population layer. Imported-only scoring didn't change between them. Phase 2d reworded one Half 1 note without a bump (D-085), and the questionnaire changes no scoring (D-094).
+- `MODEL_VERSION` is `2.0.0-alpha.4` since community percentiles (D-106): with a community table, metrics without a reference get percentiles and feed domains; with none, output equals alpha.3's (the goldens are byte-identical). `alpha.3` was self-reported evidence (2c, D-076); `alpha.2` was the population layer. Imported-only scoring didn't change between them. Phase 2d reworded one Half 1 note without a bump (D-085), and the questionnaire changes no scoring (D-094).
 - The questionnaire's item bank has its own `QUESTIONNAIRE_VERSION` (`src/data/questionnaire/items.ts`).
 - Half 1's output for every committed fixture matches the golden snapshots taken **before** any 2b change, except `modelVersion` and the prerequisite note reworded in Phase 2d (D-085; the Half 1 goldens were regenerated for that string only) (`tests/fitness-profile/golden-half1.test.ts`).
 - The population output for fixtures A (`synthetic-full`) and B (`synthetic-2b-population`) is pinned in `golden/population-*.json`; regenerate with `npx tsx scripts/fitness-profile-golden.ts --population` and review the diff.
+- With the synthetic community table loaded, the same fixtures are pinned in `golden/population-community-*.json` (`--community`; the table itself with `--community-fixture`).
 - The population output records the table ids and versions it used.
 
 ---

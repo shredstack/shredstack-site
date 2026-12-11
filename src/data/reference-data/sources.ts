@@ -115,6 +115,35 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
   },
 ];
 
+/**
+ * ShredStack's own athletes (community percentiles, D-100 to D-109). Not in REFERENCE_SOURCES: that list is the
+ * tables built from files under public/data/reference (methodology "Data sources & licenses"). This table is
+ * built nightly from saved, consented data and served by /api/fitness-profile/community; the methodology's
+ * `#community-profile` section describes it. `referenceSource()` finds it, so badges and labels work the same way.
+ */
+export const COMMUNITY_SOURCE: ReferenceSource = {
+  source_id: "shredstack-community",
+  name: "ShredStack community",
+  publisher: "ShredStack LLC",
+  url: "https://www.shredstack.net/tools/fitness-test/methodology#community-profile",
+  source_version: "Rebuilt nightly",
+  license: {
+    name: "ShredStack's own aggregate data",
+    url: null,
+    quote: "Aggregates of results that athletes chose to save, published only for groups of at least 10 people.",
+  },
+  terms_checked: "2026-12-10",
+  uses: "Percentiles for lifts, benchmarks, runs, rows, ski and bike where no published dataset exists, and a context line where one does.",
+  population_label: "ShredStack athletes",
+  /** D-106, ShredStack judgment: a small, self-selected group, so it counts like the other non-CrossFit-Games populations. */
+  quality_weight: 0.7,
+  attribution: "ShredStack community: measured results from athletes who chose to save them (aggregates only).",
+  caveats: [
+    "A small, self-selected group that grows over time, so percentiles can move.",
+    "Early reads (10 to 29 people) can move a lot and don't count toward your profile.",
+  ],
+};
+
 export function referenceSource(sourceId: string): ReferenceSource | undefined {
-  return REFERENCE_SOURCES.find((s) => s.source_id === sourceId);
+  return REFERENCE_SOURCES.find((s) => s.source_id === sourceId) ?? (sourceId === COMMUNITY_SOURCE.source_id ? COMMUNITY_SOURCE : undefined);
 }

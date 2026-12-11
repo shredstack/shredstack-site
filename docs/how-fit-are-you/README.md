@@ -1,7 +1,7 @@
 # "How Fit Are You?": start here
 
 **Live at:** https://www.shredstack.net/tools/fitness-test · **Owner:** ShredStack LLC
-**Last reviewed:** 2026-12-10 (Phases 2d and Q built; see [decisions.md](decisions.md) D-001 to D-099)
+**Last reviewed:** 2026-12-10 (Phases 2d, Q and community percentiles built; see [decisions.md](decisions.md) D-001 to D-109)
 
 A free tool that tells an athlete how fit they are across CrossFit's ten general physical skills and three energy systems. It compares them with real populations and shows how ready they are for the RX standard on each gymnastics movement. It works from whatever evidence the athlete has: a CrossFit "How Fit Are You?" test week, their training history imported from PushPress, numbers they type in, or a short adaptive questionnaire. Every path ends on the same results page.
 
@@ -27,6 +27,7 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | 2c | One anonymous athlete per browser, saved from every path after a consent card; deletion; manual entry; self-report scoring | **Built** (model `2.0.0-alpha.3`; migrations `0023`, `0024`, dev branch only so far). Consent copy and the privacy policy are **drafts** pending legal review. Decisions made while building are Proposed (D-069 to D-084). Plan: [plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md) (Done) |
 | 2d | Finishing 2c: copy fixes, the retired contribution tables dropped (migration `0025`), the 36-month retention job in the daily cron | **Built** (dev branch only so far; back up production before pushing). Proposed: D-085 to D-089 |
 | Q | Questionnaire path ("Answer a few questions", `/tools/fitness-test/questions`): item bank, adaptive engine, flow, summary, resume, gap-filling after an import, landing question | **Built** (core, deep dives, gap-filling). Micro-tests, health markers and the rest are on the plan's Later list. Proposed: D-090 to D-099. Plan: [plans/questionnaire.md](plans/questionnaire.md) (Done) |
+| C2 | Community percentiles: a nightly table from saved, consented, logged data in the reference format (source `shredstack-community`), served whole by `/api/fitness-profile/community`, the **Community (n)** badge | **Built** (model `2.0.0-alpha.4`; migration `0026`, dev branch only so far). Shows nothing until real buckets reach `EARLY_MIN_N`. Consent card and policy page still **drafts**. Proposed: D-100 to D-109. Plan: [plans/community-percentiles.md](plans/community-percentiles.md) (Done) |
 | 4 | Open catalog, gymnastics prevalence, Games profile, Open readiness | Planned ([roadmap.md](roadmap.md)) |
 | 5 | Health markers card, estimated VO2max | Planned ([roadmap.md](roadmap.md)) |
 
@@ -55,7 +56,8 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | v1 UI | `src/components/tools/fitness-test/` (`FitnessTestApp.tsx`, `TestCard.tsx`, `Summary.tsx`, `Radar.tsx`, `ui.tsx`) |
 | v1 checks | `scripts/check-fitness-test.mjs`; seed scripts in `scripts/fitness-test/` |
 | Pages | `src/app/tools/fitness-test/` (landing, `import/`, `import/[token]/`, `manual/`, `questions/`, `methodology/`, `og/`); policy `src/app/health-data-privacy/`; landing paths `src/components/tools/fitness-test/PathChooser.tsx` |
-| API | `src/app/api/fitness-test/*` (v1), `src/app/api/fitness-profile/{imports,imports/claim}` (v2), `src/app/api/fitness-profile/athlete{,/source}` (2c); daily cron `src/app/api/cron/fitness-profile-sweep` |
+| API | `src/app/api/fitness-test/*` (v1), `src/app/api/fitness-profile/{imports,imports/claim}` (v2), `src/app/api/fitness-profile/athlete{,/source}` (2c), `src/app/api/fitness-profile/community` (community table); daily cron `src/app/api/cron/fitness-profile-sweep` (import sweep, retention, community build) |
+| Community percentiles | `src/lib/fitness-profile/community/` (`config.ts`, `aggregate.ts`, `format.ts`, `build.ts`, `handler.ts`, `client.ts`); server `community-store.ts`; weights `COMMUNITY_WEIGHTS` in `population/config.ts`; registry `COMMUNITY_SOURCE`; manual dev run `scripts/fitness-profile-community-build.ts` |
 | Athlete data and consent (2c, 2d) | `src/lib/fitness-profile/athlete/` (`consent.ts`, `local.ts` stores and migration, `evidence.ts`, `plausible.ts`, `about.ts`, `payload.ts`, `handlers.ts`, `manual.ts`, `copy.ts`, `retention.ts`); server `athlete-store.ts` (incl. `postgresRetentionStore`), `athlete-route.ts`; browser `src/components/tools/fitness-test/athlete-client.ts`, `Consent.tsx` |
 | Questionnaire (Q) | items `src/data/questionnaire/`; engine, flow state, answers and drafts `src/lib/fitness-profile/questionnaire/`; UI `src/components/tools/fitness-test/questions/` |
 | Self-report scoring (2c) | `src/lib/fitness-profile/self-report.ts`; constants `SELF_REPORT_*` in `population/config.ts` |
@@ -66,8 +68,8 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` (immutable) |
 | Movement library | data `src/data/movement-library/`, code `src/lib/movement-library/`, output `public/data/movement-library/`, MCP sync `tools/sync/` |
 | Reference data | code `src/lib/reference-data/`, registry `src/data/reference-data/sources.ts`, tables `public/data/reference/`, build `scripts/reference-data/` |
-| Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`); migrations `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables) |
-| Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`; fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
+| Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`, `fitness_community_snapshots`); migrations `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables), `drizzle/0026_add-fitness-community-snapshots.sql` (additive) |
+| Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`; `population-community.test.ts`), `tests/community/` (aggregation, build, endpoint, leak), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`; fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
 
 ## Glossary
 
@@ -92,3 +94,6 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 - **Likely range:** ±1 standard error (about 68%) around a domain score or the overall, shown instead of one sharp number.
 - **Floor (lower bound):** an e1RM from a class strength-part set that wasn't a max effort, shown as "at least".
 - **`MIN_N` / `EARLY_MIN_N`:** 30 people for a full percentile, 10 for an "early read" (community data only). Both are in `src/lib/fitness-test/config.ts`.
+- **Community table:** `community-profiles`, ShredStack's own percentiles (source `shredstack-community`), rebuilt nightly from consented athletes' logged imports. Primary where no reference table exists, a context line elsewhere.
+- **Early read (community):** an all-ages community bucket of 10–29 people (12–29 in practice, because of the tail rule). Shown with its n and a note; never counts toward a domain.
+- **Snapshot:** one stored nightly build of the community table (`fitness_community_snapshots`); only the newest is served.

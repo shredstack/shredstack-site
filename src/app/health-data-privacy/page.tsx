@@ -90,6 +90,10 @@ export default function HealthDataPrivacyPage() {
               To build fairer comparisons for everyone: percentiles from real athletes of your sex and age group, published only for groups of at least {EARLY_MIN_N} people, and to improve
               the tool. We don&apos;t sell it, use it for ads, or share it with anyone else.
             </p>
+            <p>
+              Those percentiles are rebuilt every night from logged results you imported, never from numbers you typed in. What&apos;s published is group percentiles only: no
+              random id, no individual result, no notes and no dates. Only the middle of a small group is published, so no published value has fewer than 5 people beyond it.
+            </p>
           </Section>
 
           <Section title="Who handles it for us">
@@ -98,7 +102,8 @@ export default function HealthDataPrivacyPage() {
 
           <Section title="How long we keep it">
             <p>
-              Until you delete it. A job that runs every day deletes everything saved under an id that has had no activity for 36 months. Test-week results saved before this
+              Until you delete it. A job that runs every day deletes everything saved under an id that has had no activity for 36 months. Once your data is deleted, the next
+              night&apos;s percentiles are built without it; the few earlier versions we keep for repairs hold group percentiles only, nothing that points to you. Test-week results saved before this
               question existed, and never confirmed since, are deleted 36 months after they were last updated.
             </p>
           </Section>

@@ -22,7 +22,7 @@ import {
 import { CONSENT_COPY, SAVING_COPY } from "@/lib/fitness-profile/athlete/copy";
 import type { SourceBody } from "@/lib/fitness-profile/athlete/handlers";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
-import { metricsNeeded, scorePopulation } from "@/lib/fitness-profile/population";
+import { communityNeeded, metricsNeeded, scorePopulation } from "@/lib/fitness-profile/population";
 import type { Overrides } from "@/lib/fitness-profile/score";
 import { scoreWithSelfReport } from "@/lib/fitness-profile/self-report";
 import { deleteRemote, saveRemote } from "../athlete-client";
@@ -87,7 +87,8 @@ export function ProfileResults({
     [imported, selfReport, athlete.about, lib, asOf]
   );
   const metrics = useMemo(() => metricsNeeded(result, lib, asOf), [result, lib, asOf]);
-  const { tables, retry } = useReferenceTables(metrics);
+  const wantsCommunity = useMemo(() => communityNeeded(result, lib, asOf), [result, lib, asOf]);
+  const { tables, retry } = useReferenceTables(metrics, wantsCommunity);
   const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance), [result, lib, tables, asOf, provenance]);
 
   const save = async (a: AthleteStore, only?: SourceBody["kind"]) => {

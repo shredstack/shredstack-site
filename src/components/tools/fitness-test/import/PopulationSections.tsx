@@ -11,6 +11,9 @@ import { UNMEASURED_SKILLS } from "@/lib/fitness-test/config";
 import type { DomainScore, PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
 import { domainLabel, ENERGY_DOMAINS, SKILL_DOMAINS, type DomainKey } from "@/lib/fitness-profile/population/config";
 import {
+  COMMUNITY_NOTE,
+  communityBadge,
+  communityEarlyNote,
   LEFT_OUT_UNTIL_LOADED,
   loadFailedText,
   LOADING_TEXT,
@@ -25,11 +28,30 @@ import {
 } from "@/lib/fitness-profile/population/copy";
 import { tablePopulationLabel } from "@/lib/fitness-profile/population";
 import { shortDate } from "@/lib/fitness-profile/review";
+import { COMMUNITY_SOURCE_ID } from "@/lib/fitness-profile/community/config";
 import { sourceAnchor } from "@/lib/reference-data/attribution";
 import { Radar, type RadarAxis } from "../Radar";
 import { Tag } from "../ui";
 
 export const METHODOLOGY = "/tools/fitness-test/methodology";
+/** Where a Community badge links (the methodology section on community percentiles, D-106). */
+export const COMMUNITY_ANCHOR = "community-profile";
+
+/** The source badge on a percentile: Reference, or Community with its n and early-read label. */
+function SourceBadge({ c }: { c: NonNullable<PopulationItem["comparison"]> }) {
+  if (c.source_id === COMMUNITY_SOURCE_ID) {
+    return (
+      <Tag kind="community" href={`${METHODOLOGY}#${COMMUNITY_ANCHOR}`}>
+        {communityBadge(c.n, Boolean(c.early))}
+      </Tag>
+    );
+  }
+  return (
+    <Tag kind="reference" href={`${METHODOLOGY}#${sourceAnchor(c.source_id)}`}>
+      Reference · n = {c.n.toLocaleString("en-US")}
+    </Tag>
+  );
+}
 
 function ConfidencePill({ level }: { level: "high" | "medium" | "low" }) {
   return <span className="rounded-full border border-surface-600 px-2 py-0.5 text-[11px] uppercase tracking-wide text-surface-300">{level} confidence</span>;
@@ -74,11 +96,10 @@ export function ComparisonBlock({ item, onRetry }: { item: PopulationItem | unde
     <div className="mt-3 rounded-lg border border-surface-700 bg-surface-900/40 p-3 text-sm">
       <p className="flex flex-wrap items-center gap-2">
         <strong className="text-base text-white">{c.headline}</strong>
-        <Tag kind="reference" href={`${METHODOLOGY}#${sourceAnchor(c.source_id)}`}>
-          Reference · n = {c.n.toLocaleString("en-US")}
-        </Tag>
+        <SourceBadge c={c} />
       </p>
       <p className="mt-1 text-surface-300">Compared with {c.comparedWith}</p>
+      {c.early && <p className="mt-1 text-surface-400">{communityEarlyNote(c.n)}</p>}
       {item.lowerBound && <p className="mt-1 text-surface-400">{LOWER_BOUND_NOTE}</p>}
       {item.message && <p className="mt-1 text-surface-400">{item.message}</p>}
       {c.matchNotes.map((n) => (
@@ -89,8 +110,9 @@ export function ComparisonBlock({ item, onRetry }: { item: PopulationItem | unde
       {item.context
         .filter((x) => x.text)
         .map((x) => (
-          <p key={x.table_id} className="mt-1 text-xs text-surface-400">
-            {x.text}
+          <p key={x.table_id} className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-surface-400">
+            <span>{x.text}</span>
+            {x.comparison && x.comparison.source_id === COMMUNITY_SOURCE_ID && <SourceBadge c={x.comparison} />}
             {x.status === "load_failed" && <RetryButton onRetry={onRetry} />}
           </p>
         ))}
@@ -154,7 +176,10 @@ export function ProfileSection({ population, onRetry, gapFillHref }: { populatio
   const failed = population.tables.failed;
   return (
     <div className="space-y-5">
-      <p className="rounded-xl border border-surface-700 bg-surface-800/60 p-4 text-sm text-surface-200">{population.caveat}</p>
+      <p className="rounded-xl border border-surface-700 bg-surface-800/60 p-4 text-sm text-surface-200">
+        {population.caveat}
+        {population.items.some((i) => i.badge === "community" || i.context.some((x) => x.comparison?.source_id === COMMUNITY_SOURCE_ID)) && <span className="mt-2 block">{COMMUNITY_NOTE}</span>}
+      </p>
 
       {failed.length > 0 && (
         <p className="text-sm text-surface-300" role="status">

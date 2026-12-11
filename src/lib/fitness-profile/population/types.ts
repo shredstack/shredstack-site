@@ -8,7 +8,13 @@ export type { DomainKey };
 
 /** What the page knows about each reference table. A table missing from the map counts as loading. */
 export type TableState = { status: "ok"; table: ReferenceTable } | { status: "loading" } | { status: "failed" };
-export type ReferenceTables = Partial<Record<string, TableState>>;
+/**
+ * The community table (D-105) is keyed by COMMUNITY_TABLE_ID in the same map. Unlike a reference table, a
+ * missing entry or "none" (no table built yet) means community data doesn't exist: results score exactly as
+ * they did before community percentiles.
+ */
+export type CommunityState = TableState | { status: "none" };
+export type ReferenceTables = Partial<Record<string, TableState | CommunityState>>;
 
 /** Why a result isn't compared with a population. */
 export type ItemReason =
@@ -43,6 +49,8 @@ export interface Comparison {
   matchNotes: string[];
   /** "52nd percentile", "Top 1%", "At least the 40th percentile"… */
   headline: string;
+  /** Community only (D-103, D-106): an early read (n from EARLY_MIN_N to MIN_N − 1). Shown, never in a domain. Absent otherwise. */
+  early?: true;
 }
 
 export interface ContextLine {
@@ -87,7 +95,7 @@ export interface PopulationItem {
   /** Precision per domain after every multiplier and the model-estimate cap; empty unless the item feeds domains. */
   precision: Partial<Record<DomainKey, number>>;
   /** Badge for the card. */
-  badge: "reference" | "estimate" | "history";
+  badge: "reference" | "community" | "estimate" | "history";
   /** Excluded results of the same benchmark (Scaled, modified…), for the history list. */
   excludedResults: { date: string; score: string; reason: ItemReason }[];
 }

@@ -21,12 +21,14 @@ import {
   TAIL_K,
   VALUE_DECIMALS,
   type AgeGroup,
+  type Direction,
   type MetricSlug,
 } from "./config";
 import type { Row, Sex } from "./format";
 
 export interface Observation {
-  metric: MetricSlug;
+  /** A METRICS slug for reference tables; any library slug when the caller passes its own metric definitions. */
+  metric: string;
   sex: Sex;
   /** null: age unknown or ambiguous; counts in the all-ages rows only. */
   ageGroup: AgeGroup | null;
@@ -85,8 +87,28 @@ const ALL_DEF: AgeRowDef = { label: ALL_AGES, min: AGE_GROUPS[0].min, max: AGE_G
 /** Groups that never merge (spec §4). */
 const NEVER_MERGE: ReadonlySet<string> = new Set(["u18", "18-34"]);
 
-function better(metric: MetricSlug, a: Observation, b: Observation): boolean {
-  if (a.value !== b.value) return METRICS[metric].direction === "higher_is_better" ? a.value > b.value : a.value < b.value;
+/** What the row builder needs to know about a metric. */
+export interface RowMetricDef {
+  direction: Direction;
+  /** Rows are also split into 10-lb bodyweight bands. */
+  bodyweight: boolean;
+}
+
+/**
+ * Per-call options. The defaults are the reference tables' rules exactly; the community build (D-103) passes
+ * its own metric definitions and lets the all-ages row be an early read.
+ */
+export interface EmpiricalOptions {
+  /** Metric facts; default: the reference METRICS. */
+  metricDef?: (metric: string) => RowMetricDef | undefined;
+  /** Minimum people for the all-ages row (default MIN_N). Age, merged and bodyweight rows always need MIN_N. */
+  allAgesMinN?: number;
+}
+
+const referenceDef = (metric: string): RowMetricDef | undefined => METRICS[metric as MetricSlug];
+
+function better(def: RowMetricDef, a: Observation, b: Observation): boolean {
+  if (a.value !== b.value) return def.direction === "higher_is_better" ? a.value > b.value : a.value < b.value;
   // Stable tie-break: the lighter bodyweight, unknown last.
   const aw = a.bodyweightLb ?? Infinity;
   const bw = b.bodyweightLb ?? Infinity;
@@ -94,16 +116,16 @@ function better(metric: MetricSlug, a: Observation, b: Observation): boolean {
 }
 
 /** Each person's best observation among `obs`. */
-function bestPerPerson(metric: MetricSlug, obs: Iterable<Observation>): Observation[] {
+function bestPerPerson(def: RowMetricDef, obs: Iterable<Observation>): Observation[] {
   const best = new Map<string, Observation>();
   for (const o of obs) {
     const cur = best.get(o.person);
-    if (!cur || better(metric, o, cur)) best.set(o.person, o);
+    if (!cur || better(def, o, cur)) best.set(o.person, o);
   }
   return [...best.values()];
 }
 
-function makeRow(sourceId: string, metric: MetricSlug, sex: Sex, def: AgeRowDef, band: string | null, people: Observation[]): Row {
+function makeRow(sourceId: string, metric: string, sex: Sex, def: AgeRowDef, band: string | null, people: Observation[]): Row {
   const values = people.map((p) => p.value).sort((a, b) => a - b);
   return {
     source_id: sourceId,
@@ -132,8 +154,13 @@ export function compareRows(a: Row, b: Row): number {
   );
 }
 
-/** All empirical rows for one source. */
-export function buildEmpiricalRows(sourceId: string, observations: Iterable<Observation>): Row[] {
+/**
+ * All empirical rows for one source. A row with fewer than two storable points (possible only below MIN_N,
+ * i.e. a community early read of 10 or 11 people) isn't written: the table format needs two (D-103).
+ */
+export function buildEmpiricalRows(sourceId: string, observations: Iterable<Observation>, opts: EmpiricalOptions = {}): Row[] {
+  const metricDef = opts.metricDef ?? referenceDef;
+  const allAgesMinN = opts.allAgesMinN ?? MIN_N;
   const byKey = new Map<string, Observation[]>();
   for (const o of observations) {
     const k = `${o.metric}\u0000${o.sex}`;
@@ -145,7 +172,9 @@ export function buildEmpiricalRows(sourceId: string, observations: Iterable<Obse
   const rows: Row[] = [];
   for (const list of byKey.values()) {
     const { metric, sex } = list[0];
-    const people = (def: AgeRowDef) => bestPerPerson(metric, def.groups === null ? list : list.filter((o) => o.ageGroup !== null && def.groups!.has(o.ageGroup)));
+    const mdef = metricDef(metric);
+    if (!mdef) throw new Error(`No metric definition for ${metric}`);
+    const people = (def: AgeRowDef) => bestPerPerson(mdef, def.groups === null ? list : list.filter((o) => o.ageGroup !== null && def.groups!.has(o.ageGroup)));
 
     const written: { def: AgeRowDef; people: Observation[] }[] = [];
     const usedMerges = new Set<string>();
@@ -168,11 +197,12 @@ export function buildEmpiricalRows(sourceId: string, observations: Iterable<Obse
       }
     }
     const all = people(ALL_DEF);
-    if (all.length >= MIN_N) written.push({ def: ALL_DEF, people: all });
+    if (all.length >= allAgesMinN) written.push({ def: ALL_DEF, people: all });
 
     for (const { def, people: ppl } of written) {
+      if (storedGrid(ppl.length).length < 2) continue;
       rows.push(makeRow(sourceId, metric, sex, def, null, ppl));
-      if (!METRICS[metric].bodyweight) continue;
+      if (!mdef.bodyweight) continue;
       const bands = new Map<string, Observation[]>();
       for (const p of ppl) {
         const b = bwBand(p.bodyweightLb);
