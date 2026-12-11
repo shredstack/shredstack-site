@@ -28,6 +28,7 @@ const TABLE_KEYS: Record<TableName, keyof Tables> = {
   abbreviations: "abbreviations",
   bands: "bands",
   "loaded-movements": "loaded_movements",
+  "basic-movements": "basic_movements",
   lifts: "lifts",
   benchmarks: "benchmarks",
   signals: "signals",

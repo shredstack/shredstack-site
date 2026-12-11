@@ -59,7 +59,7 @@ export const MESSAGES: Record<ImportErrorCode | ClaimErrorCode, string> = {
   replayed_request: "This signature was already used. Sign again with a fresh timestamp.",
   rate_limited: "Too many profile imports. Wait for Retry-After seconds, or use the file instead.",
   invalid_json: "The body isn't valid UTF-8 JSON.",
-  schema_rejected: "The profile doesn't match the shredstack.fitness-profile 1.0 or 1.1 schema.",
+  schema_rejected: "The profile doesn't match the shredstack.fitness-profile 1.0, 1.1 or 1.2 schema.",
   consent_required: "consent.share_with_shredstack must be true: send only after the member agrees.",
   server_error: "Something went wrong on ShredStack's side. Retry once with a fresh signature, or use the file instead.",
   invalid_request: "Send { \"token\": \"…\" }.",

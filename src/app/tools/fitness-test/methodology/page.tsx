@@ -43,9 +43,9 @@ const PATH = `${toolPath(tool)}/methodology`;
 const LAST_UPDATED = "2026-12-10";
 
 export const metadata: Metadata = buildMetadata({
-  title: "How Fit Are You? Scorer: Methodology & Sources",
+  title: "How Fit Are You?: Methodology & Sources",
   description:
-    "How the How Fit Are You? scorer works: the full 2003 CrossFit points table, which variations are comparable, how community percentiles and the fitness profile are calculated.",
+    "How the How Fit Are You? tool works: the full 2003 CrossFit points table, which variations are comparable, how community percentiles and the fitness profile are calculated.",
   path: PATH,
   ogImage: `${toolPath(tool)}/og`,
 });
@@ -107,7 +107,7 @@ export default function MethodologyPage() {
           <p className="text-lg text-surface-300">
             How the{" "}
             <Link href={toolPath(tool)} className="text-accent-400 hover:text-accent-300">
-              “How Fit Are You?” scorer
+              “How Fit Are You?” tool
             </Link>{" "}
             turns your five results into percentiles, points and a profile, and which parts are CrossFit&apos;s, which come from real data and which are my design choices.
           </p>

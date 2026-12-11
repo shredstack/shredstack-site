@@ -1,7 +1,7 @@
 {
-  "fitness_profile_schema_url": "https://www.shredstack.net/schemas/fitness-profile-1.1.json",
-  "schema_url": "https://www.shredstack.net/schemas/movement-library-2027.01.json",
-  "sha256": "50658f76fa24828c766dbd15fa6f472bec68a73c42a62d517a94c9a7af570dad",
-  "url": "https://www.shredstack.net/data/movement-library/2027.01.json",
-  "version": "2027.01"
+  "fitness_profile_schema_url": "https://www.shredstack.net/schemas/fitness-profile-1.2.json",
+  "schema_url": "https://www.shredstack.net/schemas/movement-library-2027.02.json",
+  "sha256": "a65f9fd9848c558df92b0b910201297ffe006bc866f7d76fd15940821c6aea1d",
+  "url": "https://www.shredstack.net/data/movement-library/2027.02.json",
+  "version": "2027.02"
 }

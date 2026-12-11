@@ -503,39 +503,51 @@ const sourcesFrom = (record: Record<string, { label: string; url: string; note?:
 tools.push(
   {
     slug: "fitness-test",
-    name: "“How Fit Are You?” Test Scorer: CrossFit's 5 Tests, Scored for Every Athlete",
-    shortName: "How Fit Are You? Scorer",
+    // Branding (D-170): lead with "how fit are you, skill by skill" on CrossFit's ten general physical skills;
+    // the 5 test-week tests stay as one path and in the meta/FAQ for search. Never claim all ten are scored:
+    // flexibility and speed are "Not measured" until Phase 5.
+    name: "How Fit Are You? A Free Fitness Test Built on the 10 Physical Skills",
+    shortName: "How Fit Are You?",
     pillar: "train",
     emoji: "🎯",
     tagline:
-      "Score CrossFit's five “How Fit Are You?” tests, scaled or RX: see how you compare with athletes of your sex, age and exact variation, get the original points only where they're fair, and find your weakest link.",
-    metaTitle: "How Fit Are You? CrossFit Test Scorer for Women, Masters & Scaled",
+      "Find out how fit you are, skill by skill: strength, power, stamina, cardio and more, compared with athletes like you. Start from your training logs, about 15 quick questions, or CrossFit's five test-week tests.",
+    metaTitle: "How Fit Are You? Free CrossFit Fitness Test & 5-Test Scorer",
     metaDescription:
-      "Score CrossFit's 5 “How Fit Are You?” tests, scaled or RX. Compare with athletes of your sex, age and variation, and find your weakest link. Free.",
+      "Your fitness level, skill by skill: strength, power, stamina, cardio and more. Start from PushPress logs, 15 quick questions or CrossFit's 5 “How Fit Are You?” tests. Free.",
     quickAnswer:
-      "CrossFit's “How Fit Are You?” points table dates from 2003 and was calibrated to elite men: there are no women's standards and scaled versions aren't scored, so most athletes land outside it. This scorer ranks each test against athletes of your sex, age group and exact variation, and maps your results to a profile that shows your weakest link.",
+      "How Fit Are You? is built on the ten general physical skills CrossFit uses to define fitness, from cardio and stamina to strength, power and coordination. Start from your PushPress logs, about 15 quick questions or CrossFit's five test-week tests. See your strongest areas, where you have the most room to grow, and how you compare with athletes your sex and age.",
     access: "open",
     appHref: "/tools/fitness-test",
     embedded: true,
     customPage: true,
-    lastModified: "2026-12-10",
+    lastModified: "2026-12-11",
     applicationCategory: "SportsApplication",
     whyIBuiltIt: [
       "My gym is running CrossFit's “How Fit Are You?” tests this week. The article's scoring table is the only yardstick it gives you, it was built for elite men, and most of us don't land in any of its zones. I have a hard time believing we're all just “not fit”.",
       "The article that actually resonated with me is CrossFit's own “What Is Fitness?” from 2002: fitness is competence across ten physical skills and three energy systems, measured “in relation to other individuals”. So that's what this does: it compares you with people doing the same version of each test, and shows you the shape of your fitness instead of one number.",
     ],
     howTo: [
-      "Tell it who to compare you with (women or men, age or age group) and, optionally, your bodyweight. Pick lb or kg.",
-      "Log each test as you do it, in any order across the week, with the exact variation you did: kipping or banded pull-ups, ring or bar muscle-ups, deficit HSPU or a strict press, 55 or 75 lb thrusters.",
-      "Read each test's results right after you save it: your community percentile, the original 2003 points (only when it's a fair comparison) and your bodyweight ratio.",
-      "After three tests your profile opens: your weakest link, a skills and energy-system chart, and a retest date you can add to your calendar.",
+      "Pick a starting point. Log workouts in PushPress? Import your training history. No logs? Answer about 15 quick questions (“I don't know” is always fine) or type in your numbers. Did CrossFit's “How Fit Are You?” test week? Score the five tests further down the page.",
+      "Tell it about you: your sex, and if you like your age group and bodyweight, so you're compared with the right people.",
+      "Read your profile: your skill areas and three energy systems on one chart, the area with the most room to grow, and a likely range for your overall fitness.",
+      "Add more whenever you like (a lift, a run, a benchmark) to sharpen it. CrossFit suggests three to six months working on an area before you test again.",
     ],
     howItWorks: [
-      "Each result gets up to four labeled layers. Community: your percentile among opted-in athletes of the same sex, age group and exact variation (a scaled variation is only ever ranked against itself), shown only once at least 30 results exist, otherwise falling back to all ages and saying so. Official: the 2003 points, shown only when you did the 2003 version. Bodyweight ratio: load ÷ bodyweight. Estimate (off by default): the 2003 points with women's load thresholds at 70%, clearly labeled as not a CrossFit standard.",
-      "The profile maps the five tests to six skills and three energy systems with weights I chose (they're published on the methodology page). Strength uses your bench and deadlift, gymnastics your pull-up, muscle-up and HSPU reps, and the weakest link is the lowest of those parts.",
-      "What it doesn't know: flexibility and speed aren't tested by this battery, so they show as not measured. Percentiles depend on who has added results, so early on many tests will say “not enough data yet”. The domain weights are a judgment call, not science.",
+      "The framework is CrossFit's own. “What Is Fitness?” (2002) defines fitness as competence in ten general physical skills (cardiovascular/respiratory endurance, stamina, strength, flexibility, power, speed, coordination, agility, balance and accuracy) and three energy systems. Your profile groups what it can measure into six areas (cardio, stamina, strength, power, coordination and accuracy, and gymnastics, where balance and agility show up) plus the three energy systems.",
+      "Every result is compared with a named group: athletes of your sex and age group from published datasets (CrossFit athletes, recreational runners, raw powerlifters) or, once enough people have saved results, ShredStack's own community. Scaled is never ranked against RX. Each number carries a badge that says where it came from: Reference, Community, Model estimate, Your history or You told us.",
+      "The five test-week tests get extra layers: your percentile among athletes who did the exact same variation, the original 2003 points (only when you did the 2003 version, because the table was calibrated to elite men) and a bodyweight ratio.",
+      "What it doesn't know yet: flexibility and speed aren't measured, so they show as “Not measured”. You're compared with people who train, not the general population; a comparison with everyone your age is planned. Answers you give yourself count a little less than logged results, and the area weights are ShredStack judgment, published on the methodology page.",
     ],
     faq: [
+      {
+        q: "What are the 10 general physical skills?",
+        a: "CrossFit's “What Is Fitness?” (2002) lists them: cardiovascular/respiratory endurance, stamina, strength, flexibility, power, speed, coordination, agility, balance and accuracy. It says “You are as fit as you are competent in each of these ten skills.” This tool scores cardio, stamina, strength and power directly, coordination and accuracy together, and balance and agility through gymnastics movements. Flexibility and speed aren't measured yet.",
+      },
+      {
+        q: "Do I need to do CrossFit to use it?",
+        a: "No. Anyone who lifts, runs or does bodyweight training can answer the questions or type in their numbers, and “I don't know” or “Never tried” is always fine. It's built with CrossFitters in mind, from beginners to competitive athletes, so the movements and benchmarks come from CrossFit, and today you're compared with people who train rather than with the general population.",
+      },
       {
         q: "What are CrossFit's 5 “How Fit Are You?” tests?",
         a: "1) A 1-rep-max bench press followed by a max set of pull-ups (bench × reps). 2) Max load for 15 touch-and-go clean and jerks. 3) Tabata squats, then 4 minutes of muscle-ups (lowest squat round × muscle-ups). 4) A 1-rep-max deadlift followed by a max set of handstand push-ups (deadlift × reps). 5) For time: 800 m run, 21 thrusters at 75 lb, 21 L pull-ups.",

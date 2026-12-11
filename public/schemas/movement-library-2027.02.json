@@ -1,0 +1,1173 @@
+{
+  "$id": "https://www.shredstack.net/schemas/movement-library-2027.02.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "ShredStack Movement Library bundle. Versioned files are immutable once published.",
+  "properties": {
+    "contracts": {
+      "additionalProperties": false,
+      "properties": {
+        "fitness_profile": {
+          "description": "The fitness-profile schema version this library pairs with.",
+          "pattern": "^\\d+\\.\\d+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fitness_profile"
+      ],
+      "type": "object"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+      "type": "string"
+    },
+    "indexes": {
+      "additionalProperties": false,
+      "description": "Precomputed lookups. Keys are lowercase, with spaced, hyphenated, joined and plural variants.",
+      "properties": {
+        "alias_to_basic_movement": {
+          "additionalProperties": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "description": "Bundle shape 1.1 (library 2027.02 on). A phrase may also be a step alias: prescribed, it's this movement (D-152).",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "alias_to_benchmark": {
+          "additionalProperties": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "alias_to_lift": {
+          "additionalProperties": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "alias_to_loaded_movement": {
+          "additionalProperties": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "alias_to_movement": {
+          "additionalProperties": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "alias_to_step": {
+          "additionalProperties": {
+            "items": {
+              "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "description": "Phrase → candidate step ids. More than one id means ambiguous: offer them for review, after narrowing to the prescribed movement's ladder.",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "alias_to_step",
+        "alias_to_movement",
+        "alias_to_loaded_movement",
+        "alias_to_lift",
+        "alias_to_benchmark"
+      ],
+      "type": "object"
+    },
+    "library": {
+      "const": "shredstack.movement-library",
+      "type": "string"
+    },
+    "movements": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A gymnastics / bodyweight movement with a scaling ladder.",
+        "properties": {
+          "abbreviations": {
+            "description": "\"t2b\", \"ttb\".",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "aliases": {
+            "description": "Full names people write (\"toes to bar\", \"toes-to-bars\").",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "category": {
+            "enum": [
+              "pull",
+              "push-inverted",
+              "core",
+              "jump-rope",
+              "climb",
+              "squat-unilateral",
+              "push",
+              "plyometric",
+              "hold",
+              "full-body"
+            ],
+            "type": "string"
+          },
+          "domains": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "description": "Weights 0–1 that sum to about 1.",
+            "propertyNames": {
+              "description": "One of CrossFit's 10 general physical skills.",
+              "enum": [
+                "cardio_endurance",
+                "stamina",
+                "strength",
+                "flexibility",
+                "power",
+                "speed",
+                "coordination",
+                "agility",
+                "balance",
+                "accuracy"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "drills": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "note": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "source_id": {
+                  "description": "An id from tables/sources.yaml.",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "ladder": {
+            "description": "Ordered easiest → hardest; may include beyond-RX steps.",
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "One rung on a movement's scaling ladder.",
+                  "properties": {
+                    "aliases": {
+                      "description": "Phrases that map to THIS step (\"box mu\", \"toe assisted mu\").",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "ambiguous_with": {
+                      "description": "Step ids to offer together when a phrase is ambiguous. Must be listed on both steps.",
+                      "items": {
+                        "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "beyond_rx": {
+                      "type": "boolean"
+                    },
+                    "cue": {
+                      "description": "One coaching cue for this step (page copy).",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "deprecated": {
+                      "type": "boolean"
+                    },
+                    "difficulty": {
+                      "description": "0–140, RX = 100. Ladder ORDER is sourced; the numbers are ShredStack judgment.",
+                      "maximum": 140,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "id": {
+                      "description": "Permanent. Never rename or reuse; retire with deprecated + replaced_by.",
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "is_rx": {
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "open_division_equivalent": {
+                      "enum": [
+                        "rx",
+                        "scaled",
+                        "foundations"
+                      ],
+                      "type": "string"
+                    },
+                    "replaced_by": {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "variant_of": {
+                      "description": "An alternative standard at the same level as the named step (e.g. bar-facing burpee). It may share that step's difficulty.",
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "difficulty",
+                    "is_rx",
+                    "aliases"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "description": "A step shared with another movement (e.g. strict HSPU reuses the HSPU progressions).",
+                  "properties": {
+                    "difficulty": {
+                      "description": "Difficulty of the referenced step on THIS ladder.",
+                      "maximum": 140,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "ref": {
+                      "description": "A step owned by another movement's ladder, reused here by id.",
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ref",
+                    "difficulty"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "open_frequency": {
+            "additionalProperties": false,
+            "properties": {
+              "appearances": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "of_opens": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "source_id": {
+                "description": "An id from tables/sources.yaml.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "through_year": {
+                "maximum": 9007199254740991,
+                "minimum": 2011,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "appearances",
+              "of_opens",
+              "through_year",
+              "source_id"
+            ],
+            "type": "object"
+          },
+          "prefix": {
+            "description": "Step-id prefix for this movement's own steps, e.g. \"pu\".",
+            "pattern": "^[a-z0-9]+$",
+            "type": "string"
+          },
+          "prerequisites": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "evidence": {
+                  "enum": [
+                    "guideline",
+                    "coach-consensus",
+                    "research"
+                  ],
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "source_id": {
+                  "description": "An id from tables/sources.yaml.",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "target": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "target",
+                "evidence",
+                "source_id"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rx": {
+            "additionalProperties": false,
+            "properties": {
+              "notes": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "standard": {
+                "description": "Plain-language movement standard.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "step_id": {
+                "description": "The ladder step that is RX (CrossFit default standard).",
+                "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "step_id",
+              "standard"
+            ],
+            "type": "object"
+          },
+          "slug": {
+            "description": "Permanent.",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "description": "An id from tables/sources.yaml.",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "published",
+              "draft"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "prefix",
+          "name",
+          "aliases",
+          "abbreviations",
+          "category",
+          "domains",
+          "rx",
+          "ladder",
+          "prerequisites",
+          "sources",
+          "status"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "normalization": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "pattern": "^\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "tables": {
+      "additionalProperties": false,
+      "properties": {
+        "abbreviations": {
+          "items": {
+            "additionalProperties": false,
+            "description": "At most one target; an abbreviation with no target is kept for expansion only (e.g. su).",
+            "properties": {
+              "abbr": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "expands_to": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "lift_slug": {
+                "description": "A lift from lifts.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "loaded_slug": {
+                "description": "A loaded movement from loaded_movements.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "movement_slug": {
+                "description": "A library movement.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "step_id": {
+                "description": "A specific ladder step, when the abbreviation names one (e.g. jmu).",
+                "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "abbr",
+              "expands_to"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "bands": {
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "source_ids": {
+              "items": {
+                "description": "An id from tables/sources.yaml.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "step_map": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "heavy": {
+                    "items": {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "light": {
+                    "items": {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "medium": {
+                    "items": {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "movement_slug": {
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  "unspecified": {
+                    "description": "\"banded\" with no size or color: offer these steps for review.",
+                    "items": {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "xheavy": {
+                    "items": {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "movement_slug",
+                  "light",
+                  "medium",
+                  "heavy",
+                  "xheavy",
+                  "unspecified"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "words": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "assistance": {
+                    "enum": [
+                      "light",
+                      "medium",
+                      "heavy",
+                      "xheavy"
+                    ],
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "color",
+                      "size"
+                    ],
+                    "type": "string"
+                  },
+                  "note": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "word": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "word",
+                  "kind",
+                  "assistance"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "note",
+            "source_ids",
+            "words",
+            "step_map"
+          ],
+          "type": "object"
+        },
+        "basic_movements": {
+          "description": "Bundle shape 1.1 (library 2027.02 on). Absent from 2026.12 and 2027.01.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A movement ShredStack recognizes and counts but doesn't score on a ladder or by load (library 2027.02, D-151).",
+            "properties": {
+              "aliases": {
+                "description": "Phrases that name this movement when a workout prescribes it.",
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "domains": {
+                "additionalProperties": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "description": "Weights 0–1 that sum to about 1. ShredStack judgment.",
+                "propertyNames": {
+                  "description": "One of CrossFit's 10 general physical skills.",
+                  "enum": [
+                    "cardio_endurance",
+                    "stamina",
+                    "strength",
+                    "flexibility",
+                    "power",
+                    "speed",
+                    "coordination",
+                    "agility",
+                    "balance",
+                    "accuracy"
+                  ],
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "measures": {
+                "description": "How a workout measures it: the totals an export may report.",
+                "items": {
+                  "enum": [
+                    "reps",
+                    "distance",
+                    "calories",
+                    "time"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "modality": {
+                "description": "CrossFit's three modalities, as the PushPress MCP tags them (cardio = monostructural).",
+                "enum": [
+                  "cardio",
+                  "gymnastics",
+                  "weightlifting"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "notes": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "related_step": {
+                "description": "A ladder step this movement also appears as (a ring row on the pull-up ladder). Prescribed on its own, it isn't evidence for that ladder (D-152).",
+                "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "slug": {
+                "description": "Permanent. Matches the plain slugs the benchmark catalog already uses (run, air-squat).",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "source_id": {
+                "description": "An id from tables/sources.yaml.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "aliases",
+              "modality",
+              "measures",
+              "domains",
+              "source_id"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "benchmarks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "aliases": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "duration_s": {
+                "description": "AMRAP / interval length, or a time cap.",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              "format": {
+                "enum": [
+                  "for-time",
+                  "amrap",
+                  "max-load",
+                  "max-reps",
+                  "intervals"
+                ],
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "girl",
+                  "hero",
+                  "classic",
+                  "test-week",
+                  "monostructural"
+                ],
+                "type": "string"
+              },
+              "movements": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "calories": {
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "distance_m": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    },
+                    "height_in": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "female": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "male": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "female",
+                        "male"
+                      ],
+                      "type": "object"
+                    },
+                    "load_lb": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "female": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "male": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "male"
+                      ],
+                      "type": "object"
+                    },
+                    "movement": {
+                      "description": "A library movement, loaded movement or plain movement slug (e.g. air-squat, run).",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "note": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "reps": {
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "target_ft": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "female": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "male": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "female",
+                        "male"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "movement"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "notes": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "rep_scheme": {
+                "description": "e.g. [21, 15, 9] applied to every movement.",
+                "items": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "rounds": {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              "score_type": {
+                "enum": [
+                  "time",
+                  "reps",
+                  "rounds_reps",
+                  "load",
+                  "calories",
+                  "distance",
+                  "product"
+                ],
+                "type": "string"
+              },
+              "slug": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "source_id": {
+                "description": "An id from tables/sources.yaml.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "aliases",
+              "kind",
+              "format",
+              "score_type",
+              "movements",
+              "source_id"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "lifts": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "aliases": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "family": {
+                "enum": [
+                  "squat",
+                  "hinge",
+                  "press",
+                  "jerk",
+                  "clean",
+                  "snatch",
+                  "clean-and-jerk",
+                  "squat-to-press"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "slug": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "aliases",
+              "family"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "loaded_movements": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "aliases": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "common_rx_lb": {
+                "additionalProperties": false,
+                "description": "Fallback common RX load. The MCP prefers the gym's own programming mode.",
+                "properties": {
+                  "female": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "male": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "female",
+                  "male"
+                ],
+                "type": "object"
+              },
+              "implement": {
+                "enum": [
+                  "barbell",
+                  "dumbbell",
+                  "kettlebell",
+                  "medicine-ball"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "notes": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "related_lift": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Lift slug for lens C (% of 1RM); null when none applies."
+              },
+              "rx_rules": {
+                "description": "Workouts sometimes prescribe a load by rule.",
+                "items": {
+                  "enum": [
+                    "bodyweight"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "slug": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "source_id": {
+                "description": "An id from tables/sources.yaml.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "target_ft": {
+                "additionalProperties": false,
+                "properties": {
+                  "female": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "male": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "female",
+                  "male"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "aliases",
+              "implement",
+              "source_id"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "signals": {
+          "additionalProperties": false,
+          "description": "Phrases in normalized form (see bundle.normalization). A phrase matches whole words; a trailing * matches any word starting with it.",
+          "properties": {
+            "note": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "pain": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "pr": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "struggle": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "note",
+            "pr",
+            "struggle",
+            "pain"
+          ],
+          "type": "object"
+        },
+        "sources": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "accessed": {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              "id": {
+                "description": "An id from tables/sources.yaml.",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "publisher": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "url": {
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "publisher",
+              "url",
+              "accessed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "abbreviations",
+        "bands",
+        "loaded_movements",
+        "lifts",
+        "benchmarks",
+        "signals",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "version": {
+      "pattern": "^\\d{4}\\.(0[1-9]|1[0-2])(?:\\.\\d+)?$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "library",
+    "version",
+    "schema_version",
+    "generated_at",
+    "contracts",
+    "normalization",
+    "movements",
+    "tables",
+    "indexes"
+  ],
+  "title": "ShredStack Movement Library 2027.02",
+  "type": "object"
+}

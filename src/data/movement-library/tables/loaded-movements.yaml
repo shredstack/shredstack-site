@@ -59,8 +59,8 @@
   related_lift: null
   source_id: shredstack-methodology
 - slug: dumbbell-generic
-  name: Dumbbell movements (snatch, clean, devil press, etc.)
-  aliases: [dumbbell snatch, db snatch, dumbbell clean, db clean, devil press, devils press, dumbbell thruster, db thruster]
+  name: Dumbbell movements (snatch, clean, press, devil press, etc.)
+  aliases: [dumbbell snatch, db snatch, dumbbell clean, db clean, devil press, devils press, dumbbell thruster, db thruster, dumbbell press, db press, dumbbell push press, db push press, dumbbell shoulder press, db shoulder press, dumbbell strict press, dumbbell bench press, db bench press]
   implement: dumbbell
   common_rx_lb: { female: 35, male: 50 }
   related_lift: null
@@ -90,4 +90,50 @@
   aliases: [bench press, bench]
   implement: barbell
   related_lift: bench-press
+  source_id: shredstack-methodology
+# ── Added in 2027.02 (D-153) ───────────────────────────────────────────────────────────────────
+- slug: clean-and-jerk
+  name: Clean and jerk (any variant in a metcon)
+  aliases: [clean and jerk, clean & jerk, squat clean and jerk, power clean and jerk, clean and push jerk, clean and split jerk]
+  implement: barbell
+  common_rx_lb: { female: 95, male: 135 }
+  related_lift: clean-and-jerk
+  notes: The common RX is Grace's load.
+  source_id: crossfit-wod-260921-grace
+- slug: jerk
+  name: Jerk (any variant in a metcon)
+  aliases: [jerk, push jerk, split jerk, power jerk]
+  implement: barbell
+  related_lift: jerk
+  notes: No common RX load; lens B is skipped until the gym's own programming supplies one.
+  source_id: shredstack-methodology
+- slug: sumo-deadlift-high-pull
+  name: Sumo deadlift high pull
+  aliases: [sumo deadlift high pull, sdhp, barbell sdhp]
+  implement: barbell
+  common_rx_lb: { female: 55, male: 75 }
+  related_lift: null
+  notes: The common RX is Fight Gone Bad's load. A kettlebell SDHP is a kettlebell movement (kettlebell-generic).
+  source_id: crossfit-wod-261106-fight-gone-bad
+- slug: ground-to-overhead
+  name: Ground-to-overhead
+  aliases: [ground to overhead, gtoh, g2oh, barbell ground to overhead]
+  implement: barbell
+  related_lift: null
+  notes: Either a snatch or a clean and jerk, so no related lift. No common RX load.
+  source_id: shredstack-methodology
+- slug: kettlebell-generic
+  name: Kettlebell movements (clean, snatch, deadlift, goblet squat, etc.)
+  aliases: [kettlebell clean, kb clean, kettlebell snatch, kb snatch, kettlebell deadlift, kb deadlift, goblet squat, kettlebell goblet squat, kb goblet squat, kettlebell press, kb press, kettlebell thruster, kb thruster, kettlebell sumo deadlift high pull, kettlebell sdhp, kb sdhp]
+  implement: kettlebell
+  common_rx_lb: { female: 35, male: 53 }
+  related_lift: null
+  notes: The common RX is the kettlebell swing's (ShredStack judgment). Swings and Turkish get-ups have their own entries.
+  source_id: shredstack-methodology
+- slug: turkish-get-up
+  name: Turkish get-up
+  aliases: [turkish get up, turkish getup, tgu, kettlebell turkish get up, kb turkish get up]
+  implement: kettlebell
+  related_lift: null
+  notes: No common RX load.
   source_id: shredstack-methodology

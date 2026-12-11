@@ -1,7 +1,7 @@
 # "How Fit Are You?": start here
 
 **Live at:** https://www.shredstack.net/tools/fitness-test · **Owner:** ShredStack LLC
-**Last reviewed:** 2026-12-11 (movement pages built; see [decisions.md](decisions.md) D-001 to D-134)
+**Last reviewed:** 2026-12-11 (contract 1.2 and library 2027.02 built on the site; see [decisions.md](decisions.md) D-001 to D-170)
 
 A free tool that tells an athlete how fit they are across CrossFit's ten general physical skills and three energy systems. It compares them with real populations and shows how ready they are for the RX standard on each gymnastics movement. It works from whatever evidence the athlete has: a CrossFit "How Fit Are You?" test week, their training history imported from PushPress, numbers they type in, or a short adaptive questionnaire. Every path ends on the same results page.
 
@@ -20,9 +20,10 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | Phase | What | Status |
 |---|---|---|
 | v1 | Test-week scorer: the 5 tests, original points, community percentiles | **Built**, live |
-| 1 | Movement library data: 20 movements, tables, published bundle and schemas, sync tool for the MCP | **Built** (2027.01; 2026.12 still accepted) |
+| 1 | Movement library data: 20 ladder movements, loaded and basic movements, lifts, benchmarks, tables, published bundle and schemas, sync tool for the MCP | **Built** (2027.02; 2027.01 and 2026.12 still accepted, D-156) |
 | 3 | Profile import (upload + MCP claim link), review screen, Half 1 scorer, opt-in community points | **Built**, link mode on both sides (D-150) |
 | 1.1 | Contract `shredstack.fitness-profile` 1.1 (`exclusion_reason`, `prescribed_rx_by_sex`) and library 2027.01 (`hspu.abmat`, member-shorthand aliases, `pis.heel-wrapped` retired) | **Built** (no migration; model unchanged, `2.0.0-alpha.4`). Deploy the site before the MCP. Proposed: D-140 to D-149. Plan: [plans/contract-1-1.md](plans/contract-1-1.md) (Done) |
+| 1.2 | Contract 1.2 (`basic_movements`) and library 2027.02: cardio, bodyweight accessories, carries and sleds as basic movements; clean and jerk, jerk, kettlebell, Turkish get-up, SDHP and ground-to-overhead as loaded movements; the review screen's "Also in your training" | **Built on the site** (no migration; model unchanged). The MCP side is still to build. Deploy the site first. Proposed: D-151 to D-158. Plan: [plans/contract-1-2.md](plans/contract-1-2.md) |
 | 2a | Reference data: 4 versioned percentile tables, lookup, "Data sources & licenses" | **Built** (2026.12) |
 | 2b | Population layer: percentiles, domain radar, overall range, most room to grow | **Built** (model `2.0.0-alpha.2`; D-062 to D-066 approved as built). Plan: [plans/phase-2b-population-layer.md](plans/phase-2b-population-layer.md) (Done) |
 | 2c | One anonymous athlete per browser, saved from every path after a consent card; deletion; manual entry; self-report scoring | **Built** (model `2.0.0-alpha.3`; migrations `0023`, `0024`, dev branch only so far). Consent copy and the privacy policy are **drafts** pending legal review. Decisions made while building are Proposed (D-069 to D-084). Plan: [plans/phase-2c-athlete-data.md](plans/phase-2c-athlete-data.md) (Done) |
@@ -32,7 +33,7 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | A | Accounts: link the anonymous athlete to a ShredStack email account (existing magic-link sign-in) after a separate link card; restore on any device; unlink; the questionnaire's "save to my account" | **Built** (migration `0027`, additive, dev branch only so far). The link card, consent card and policy page are **drafts**. Proposed: D-110 to D-122. Plan: [plans/accounts.md](plans/accounts.md) (Done) |
 | C | Movement pages: `/tools/crossfit-movements` (index with search and a category filter) and one static page per movement (RX standard, interactive ladder, prerequisites, drills, sources), "You are here" from this browser's own profile | **Built** (no database, no library change). Open frequency and prevalence say "not yet". Proposed: D-123 to D-134. Plan: [plans/movement-pages.md](plans/movement-pages.md) (Done) |
 | 4 | Open catalog, gymnastics prevalence, Games profile, Open readiness | Planned ([roadmap.md](roadmap.md)) |
-| 5 | Health markers card, estimated VO2max | Planned ([roadmap.md](roadmap.md)) |
+| 5 | A real fitness level: "among everyone your age" (estimated VO2max on general-population norms), the ten skills, "among CrossFitters" relabelled, and an optional health and habits section (health markers, nutrition habits) that never changes a fitness score | **Draft**, waiting for decisions D-159 to D-169 (Proposed). Plan: [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md) |
 
 Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 
@@ -49,14 +50,14 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | [decisions.md](decisions.md) | Every decision, numbered, with status |
 | [research.md](research.md) | Evidence behind the model's parameters and wording, with citations |
 | [roadmap.md](roadmap.md) | What's next, what the tool still can't show, external dependencies |
-| [plans/](plans/) | Build plans for unfinished phases |
+| [plans/](plans/) | Build plans, one per phase: most are Done and kept as the record; open ones carry their status |
 
 ## Code map
 
 | Area | Where |
 |---|---|
 | v1 test-week scoring (pure) | `src/lib/fitness-test/` (constants in `config.ts`; `scoring.ts`, `percentile.ts`, `summary.ts`) |
-| v1 UI | `src/components/tools/fitness-test/` (`FitnessTestApp.tsx`, `TestCard.tsx`, `Summary.tsx`, `Radar.tsx`, `ui.tsx`) |
+| v1 UI | `src/components/tools/fitness-test/` (`FitnessTestApp.tsx`, `TestCard.tsx`, `ResultPanel.tsx`, `Panels.tsx`, `Summary.tsx`, `Radar.tsx`, `EmailReport.tsx`, `ui.tsx`); methodology's "Data sources & licenses" is `DataSources.tsx` |
 | v1 checks | `scripts/check-fitness-test.mjs`; seed scripts in `scripts/fitness-test/` |
 | Pages | `src/app/tools/fitness-test/` (landing, `import/`, `import/[token]/`, `manual/`, `questions/`, `methodology/`, `og/`); policy `src/app/health-data-privacy/`; landing paths `src/components/tools/fitness-test/PathChooser.tsx` |
 | API | `src/app/api/fitness-test/*` (v1), `src/app/api/fitness-profile/{imports,imports/claim}` (v2), `src/app/api/fitness-profile/athlete{,/source}` (2c), `src/app/api/fitness-profile/community` (community table), `src/app/api/fitness-profile/account{,/link,/restore}` (accounts); sign-in `src/app/api/smart-cfd/auth/*`; daily cron `src/app/api/cron/fitness-profile-sweep` (import sweep, retention, community build) |
@@ -65,21 +66,22 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | Athlete data and consent (2c, 2d) | `src/lib/fitness-profile/athlete/` (`consent.ts`, `local.ts` stores and migration, `evidence.ts`, `plausible.ts`, `about.ts`, `payload.ts`, `handlers.ts`, `manual.ts`, `copy.ts`, `retention.ts`); server `athlete-store.ts` (incl. `postgresRetentionStore`), `athlete-route.ts`; browser `src/components/tools/fitness-test/athlete-client.ts`, `Consent.tsx` |
 | Questionnaire (Q) | items `src/data/questionnaire/`; engine, flow state, answers and drafts `src/lib/fitness-profile/questionnaire/`; UI `src/components/tools/fitness-test/questions/` |
 | Self-report scoring (2c) | `src/lib/fitness-profile/self-report.ts`; constants `SELF_REPORT_*` in `population/config.ts` |
-| Import, validation, Half 1 scorer | `src/lib/fitness-profile/` (`import-handler.ts`, `signing.ts`, `crypto.ts`, `validate.ts`, `semantic.ts`, `pipeline.ts`, `score/`) |
+| Import, validation, Half 1 scorer | `src/lib/fitness-profile/` (`review.ts` the review screen's view model, including basic-movement totals; `envelope.ts` file-mode unwrap; `library.ts`; `http.ts` same-origin check; `store.ts` the import handler's Postgres side; `import-handler.ts`, `signing.ts`, `crypto.ts`, `validate.ts`, `semantic.ts`, `pipeline.ts`, `score/`) |
 | Population layer (2b) | `src/lib/fitness-profile/population/` (`config.ts` constants, `items.ts`, `model.ts`, `copy.ts`); table loader `src/lib/reference-data/client.ts` |
-| Import UI | `src/components/tools/fitness-test/import/` (`ProfileResults.tsx` for 2c, `PopulationSections.tsx`, `useReferenceTables.ts` for 2b); methodology `#population-model` is `PopulationModel.tsx` |
+| Import UI | `src/components/tools/fitness-test/import/` (`ImportFlow.tsx`, `ImportPageShell.tsx`, `ImportEntryCard.tsx`, `storage.ts`; `ReviewScreen.tsx` "Here's what we found"; `Results.tsx`, `ProfileResults.tsx` for 2c, `PopulationSections.tsx`, `useReferenceTables.ts` for 2b); methodology `#population-model` is `PopulationModel.tsx` |
 | Manual entry UI | `src/components/tools/fitness-test/manual/ManualEntry.tsx` |
-| Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` and `fitness-profile-1.1.json` (both immutable); which library a profile scores against: `src/lib/fitness-profile/bundled-library.ts` (`libraryFor`) |
+| Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json`, `fitness-profile-1.1.json` and `fitness-profile-1.2.json` (all immutable); which library a profile scores against: `src/lib/fitness-profile/bundled-library.ts` (`libraryFor`) |
 | Movement library | data `src/data/movement-library/`, code `src/lib/movement-library/`, output `public/data/movement-library/`, MCP sync `tools/sync/` |
 | Movement pages (C) | page data and copy `src/lib/movement-pages/` (`view.ts`, `copy.ts`, `current-step.ts`, `bundle.ts`, `sitemap.ts`); components `src/components/tools/movements/` (`MovementLadder.tsx`, `LadderWithProfile.tsx`, `local-step.ts`, `MovementIndex.tsx`, `MovementPage.tsx`); routes `src/app/tools/crossfit-movements/` (index, `[slug]`, both `og/`); registry entry `crossfit-movements` in `src/data/tools.ts` |
 | Reference data | code `src/lib/reference-data/`, registry `src/data/reference-data/sources.ts`, tables `public/data/reference/`, build `scripts/reference-data/` |
-| Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`, `fitness_community_snapshots`); migrations `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables), `drizzle/0026_add-fitness-community-snapshots.sql` (additive), `drizzle/0027_add-fitness-athlete-links.sql` (accounts, additive) |
+| Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`, `fitness_community_snapshots`); migrations `drizzle/0021_add-fitness-test-scorer.sql` (v1), `drizzle/0022_fitness-profile-imports.sql` (imports), `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables), `drizzle/0026_add-fitness-community-snapshots.sql` (additive), `drizzle/0027_add-fitness-athlete-links.sql` (accounts, additive) |
 | Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`; `population-community.test.ts`; accounts: `account-link.test.ts`, `account-handlers.test.ts` with the email and community leak tests), `tests/community/` (aggregation, build, endpoint, leak), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`, `tests/movement-pages/` (page data, ladder render, every slug has a page, steps and source URLs from the library, the word list); fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
 
 ## Glossary
 
 - **Rx / Scaled:** whether a workout was done as written. Rx/Scaled is per workout, not per movement.
 - **RX standard:** CrossFit's default movement standard (D-011), not a gym's variant.
+- **Basic movement:** a movement the library recognizes and counts but doesn't score on a ladder or by load: cardio, bodyweight accessories, carries, sleds (D-151). A profile reports totals; the review screen shows them (D-155).
 - **Ladder / step:** a movement's scaling progression, easiest to hardest, with stable step ids. Difficulty runs 0–140 and RX = 100. The order is sourced; the numbers are ShredStack judgment.
 - **Readiness tier:** Not started, Building, Close, RX sometimes, RX reliable, Beyond RX.
 - **Lens A / B / C:** a load compared with that workout's prescribed RX, with the common RX load for the movement, or with the athlete's own max.

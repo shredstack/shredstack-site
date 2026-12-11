@@ -6,7 +6,7 @@ import { FitnessTestApp } from "@/components/tools/fitness-test/FitnessTestApp";
 import { PathChooser } from "@/components/tools/fitness-test/PathChooser";
 import { getPublishedPosts } from "@/lib/blog/posts";
 import { buildMetadata } from "@/lib/seo";
-import { ORIGINAL_MIN_SCORE, ORIGINAL_TOTAL_QUOTE, SOURCES } from "@/lib/fitness-test/config";
+import { ORIGINAL_MIN_SCORE, ORIGINAL_TOTAL_QUOTE, SOURCES, UNMEASURED_SKILLS } from "@/lib/fitness-test/config";
 import { formatNumber } from "@/lib/fitness-test/scoring";
 
 const tool = getTool("fitness-test")!;
@@ -22,10 +22,61 @@ export const metadata: Metadata = buildMetadata({
 // Re-render hourly so related-post links appear once a post is published.
 export const revalidate = 3600;
 
+/** Glassman's ten general physical skills, in the order "What Is Fitness?" (2002) lists them (SOURCES.whatIsFitness). */
+const TEN_SKILLS = [
+  { key: "cardio", label: "Cardiovascular/respiratory endurance" },
+  { key: "stamina", label: "Stamina" },
+  { key: "strength", label: "Strength" },
+  { key: "flexibility", label: "Flexibility" },
+  { key: "power", label: "Power" },
+  { key: "speed", label: "Speed" },
+  { key: "coordination", label: "Coordination" },
+  { key: "agility", label: "Agility" },
+  { key: "balance", label: "Balance" },
+  { key: "accuracy", label: "Accuracy" },
+] as const;
+
+const UNMEASURED = new Set<string>(UNMEASURED_SKILLS.map((s) => s.key));
+
+/** Under the quick answer: the framework the tool is built on, and which skills it doesn't measure yet (D-170). */
+function TenSkills() {
+  return (
+    <section aria-labelledby="ten-skills-heading" className="mt-6">
+      <h2 id="ten-skills-heading" className="text-sm font-semibold uppercase tracking-wider text-surface-300">
+        Built on the 10 general physical skills
+      </h2>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {TEN_SKILLS.map((s) => {
+          const unmeasured = UNMEASURED.has(s.key);
+          return (
+            <li
+              key={s.key}
+              className={`rounded-full border px-3 py-1 text-sm ${unmeasured ? "border-dashed border-surface-600 text-surface-400" : "border-accent-500/40 bg-accent-500/10 text-surface-100"}`}
+            >
+              {s.label}
+              {unmeasured && <span className="sr-only"> (not measured yet)</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-sm text-surface-400">
+        From CrossFit&apos;s{" "}
+        <a href={SOURCES.whatIsFitness.url} target="_blank" rel="noopener noreferrer" className="text-accent-400 underline hover:text-accent-300">
+          &ldquo;What Is Fitness?&rdquo;
+        </a>{" "}
+        (2002). Dashed: not measured yet. Balance and agility show up through gymnastics movements.{" "}
+        <a href="#faq" className="text-accent-400 underline hover:text-accent-300">
+          More in the FAQ
+        </a>
+      </p>
+    </section>
+  );
+}
+
 function WhyNotTheTable() {
   return (
     <section id="why-not-the-table" aria-labelledby="why-not-the-table-heading" className="scroll-mt-24">
-      <SectionHeading id="why-not-the-table-heading">Why the original table doesn&apos;t work for most athletes</SectionHeading>
+      <SectionHeading id="why-not-the-table-heading">CrossFit&apos;s 5 &ldquo;How Fit Are You?&rdquo; tests, and why the original table doesn&apos;t fit most athletes</SectionHeading>
       <div className="space-y-4 text-surface-300 leading-relaxed">
         <p>
           The points table in{" "}
@@ -66,6 +117,7 @@ export default async function Page() {
     <ToolPage
       tool={tool}
       publishedSlugs={publishedSlugs}
+      afterQuickAnswer={<TenSkills />}
       app={
         <>
           <PathChooser />

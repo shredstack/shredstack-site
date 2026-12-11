@@ -7,6 +7,37 @@ and `public/schemas/` are immutable once on `main`; changes ship as a new versio
 - **Minor** (new month, `2027.01`): new movements, new steps, changed difficulty values.
 - Step IDs are permanent. Retire a step with `deprecated: true` and `replaced_by`.
 
+## 2027.02 (2026-12-11)
+
+A new month because it adds movements (D-151, D-153). 2026.12 and 2027.01 are unchanged and still
+served; the importer reads all three (D-156). Bundle shape **1.1**: `tables.basic_movements` and
+`indexes.alias_to_basic_movement`, both optional, so the older bundles still parse.
+
+- **New table `basic_movements`** (17), movements ShredStack recognizes and counts but doesn't score
+  on a ladder or by load. Domain weights are **ShredStack judgment**.
+  - Cardio: run, row, bike, ski, single-under.
+  - Bodyweight: air squat, lunge, step-up, sit-up, V-up, hollow rock, plank, hip extension, ring row,
+    jumping pull-up.
+  - Carries and sleds.
+
+  Ring row, single-under, jumping pull-up, sit-up and step-up keep their ladder steps.
+  Prescribed on their own, they're the basic movement; done in place of the ladder movement, they're
+  the step (D-152).
+- **New loaded movements:**
+  - `clean-and-jerk`: Grace's 135/95 lb as the common RX;
+  - `jerk`: no common RX;
+  - `sumo-deadlift-high-pull`: Fight Gone Bad's 75/55 lb;
+  - `ground-to-overhead`: no common RX, no related lift;
+  - `kettlebell-generic`: KB clean, snatch, deadlift, goblet squat, press and SDHP, at the swing's
+    53/35 lb (ShredStack judgment);
+  - `turkish-get-up`: no common RX.
+- **`dumbbell-generic`:** new aliases for dumbbell presses (push, shoulder, strict, bench); its name now
+  says "press".
+- **New lift `jerk`:** a jerk whose style isn't stated, like `clean` (D-146).
+- **New rule:** a basic alias may equal a step alias, but never a ladder or loaded movement's name.
+- Pairs with the `shredstack.fitness-profile` **1.2** contract (D-154). 1.0 and 1.1 are unchanged and
+  still accepted.
+
 ## 2027.01 (2026-12-11)
 
 A new month because it adds a step (D-146). 2026.12's files are unchanged and still served; the

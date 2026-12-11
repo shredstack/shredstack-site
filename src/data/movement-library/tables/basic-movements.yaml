@@ -1,0 +1,141 @@
+# Basic movements (library 2027.02, D-151): movements ShredStack recognizes and counts but doesn't
+# score on a ladder or by load. Cardio (monostructural) pieces, bodyweight accessories, carries and
+# sleds. A profile reports them as totals (contract 1.2 `basic_movements`); they aren't scored yet (D-155).
+#
+# Slugs match the plain slugs the benchmark catalog already uses (run, row, air-squat, sit-up,
+# jumping-pull-up). `domains` weights are ShredStack judgment, like the ladder movements' weights.
+# `related_step` names the ladder step the movement also appears as: prescribed on its own, it's this
+# basic movement and not evidence for that ladder; done in place of the ladder movement, it's the step (D-152).
+
+# ── Cardio (monostructural) ──────────────────────────────────────────────────────────────────────
+- slug: run
+  name: Run
+  aliases: [run, running, shuttle run]
+  modality: cardio
+  measures: [distance, time]
+  domains: { cardio_endurance: 0.6, stamina: 0.3, speed: 0.1 }
+  source_id: shredstack-methodology
+- slug: row
+  name: Row
+  aliases: [row, rowing, rower, rowing machine, erg row, calorie row, cal row, concept2 row]
+  modality: cardio
+  measures: [distance, calories, time]
+  domains: { cardio_endurance: 0.55, stamina: 0.35, power: 0.1 }
+  source_id: shredstack-methodology
+- slug: bike
+  name: Bike
+  aliases: [bike, air bike, assault bike, echo bike, airdyne, bike erg, bikeerg, calorie bike, cal bike]
+  modality: cardio
+  measures: [distance, calories, time]
+  domains: { cardio_endurance: 0.55, stamina: 0.35, power: 0.1 }
+  source_id: shredstack-methodology
+- slug: ski
+  name: Ski
+  aliases: [ski, ski erg, skierg, calorie ski, cal ski]
+  modality: cardio
+  measures: [distance, calories, time]
+  domains: { cardio_endurance: 0.55, stamina: 0.35, power: 0.1 }
+  source_id: shredstack-methodology
+- slug: single-under
+  name: Single-under
+  aliases: [single under, single rope, jump rope, skipping]
+  modality: cardio
+  measures: [reps, time]
+  domains: { cardio_endurance: 0.4, coordination: 0.3, agility: 0.2, accuracy: 0.1 }
+  related_step: du.single
+  source_id: shredstack-methodology
+
+# ── Bodyweight accessories ───────────────────────────────────────────────────────────────────────
+- slug: air-squat
+  name: Air squat
+  aliases: [air squat, bodyweight squat]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.4, flexibility: 0.2, strength: 0.2, balance: 0.2 }
+  source_id: shredstack-methodology
+- slug: lunge
+  name: Lunge
+  aliases: [lunge, walking lunge, reverse lunge, forward lunge, alternating lunge, lunge step]
+  modality: gymnastics
+  measures: [reps, distance]
+  domains: { stamina: 0.35, balance: 0.25, strength: 0.25, flexibility: 0.15 }
+  notes: A lunge with a load named (front-rack, overhead) is counted here too; its load isn't scored.
+  source_id: shredstack-methodology
+- slug: step-up
+  name: Step-up
+  aliases: [step up, weighted step up, dumbbell step up]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.4, strength: 0.25, balance: 0.25, coordination: 0.1 }
+  related_step: bj.step-up
+  source_id: shredstack-methodology
+- slug: sit-up
+  name: Sit-up
+  aliases: [sit up, situp, abmat sit up, butterfly sit up]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.6, flexibility: 0.2, strength: 0.2 }
+  related_step: ghd.abmat
+  source_id: shredstack-methodology
+- slug: v-up
+  name: V-up
+  aliases: [v up, v sit up, tuck up]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.4, coordination: 0.25, strength: 0.2, flexibility: 0.15 }
+  source_id: shredstack-methodology
+- slug: hollow-rock
+  name: Hollow rock / hollow hold
+  aliases: [hollow rock, hollow body rock, hollow hold, hollow body hold]
+  modality: gymnastics
+  measures: [reps, time]
+  domains: { stamina: 0.4, strength: 0.3, coordination: 0.2, balance: 0.1 }
+  source_id: shredstack-methodology
+- slug: plank
+  name: Plank
+  aliases: [plank, plank hold, front plank, side plank]
+  modality: gymnastics
+  measures: [time]
+  domains: { stamina: 0.6, strength: 0.3, balance: 0.1 }
+  source_id: shredstack-methodology
+- slug: hip-extension
+  name: Hip extension / back extension
+  aliases: [hip extension, ghd hip extension, back extension, ghd back extension]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.5, strength: 0.3, flexibility: 0.2 }
+  source_id: shredstack-methodology
+- slug: ring-row
+  name: Ring row
+  aliases: [ring row, trx row]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.45, strength: 0.35, coordination: 0.2 }
+  notes: The pull-up ladder has two ring-row steps (feet back, feet under); a prescribed ring row doesn't say which.
+  source_id: shredstack-methodology
+- slug: jumping-pull-up
+  name: Jumping pull-up
+  aliases: [jumping pull up, jump pull up]
+  modality: gymnastics
+  measures: [reps]
+  domains: { stamina: 0.4, strength: 0.25, power: 0.2, coordination: 0.15 }
+  related_step: pu.jumping
+  source_id: shredstack-methodology
+
+# ── Carries and sleds ────────────────────────────────────────────────────────────────────────────
+- slug: carry
+  name: Carry
+  aliases: [carry, farmer carry, farmers carry, suitcase carry, front rack carry, overhead carry, sandbag carry, yoke carry, kettlebell carry, dumbbell carry]
+  modality: weightlifting
+  measures: [distance, time]
+  domains: { strength: 0.4, stamina: 0.4, balance: 0.2 }
+  notes: Loads vary too much by implement (one or two bells, a sandbag, a yoke) to score, so only the distance is counted.
+  source_id: shredstack-methodology
+- slug: sled
+  name: Sled push / pull / drag
+  aliases: [sled, sled push, sled pull, sled drag, prowler push]
+  modality: weightlifting
+  measures: [distance, time]
+  domains: { strength: 0.35, stamina: 0.35, power: 0.2, cardio_endurance: 0.1 }
+  notes: The sled's own weight and the floor change the effort, so only the distance is counted.
+  source_id: shredstack-methodology

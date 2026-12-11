@@ -198,8 +198,13 @@ export const FitnessProfileSchema = z
 // ── 1.1 (D-140): additive. The 1.0 objects above are never edited; 1.1 extends them. ─────────────
 
 export const FITNESS_PROFILE_SCHEMA_VERSION_1_1 = "1.1";
-/** Every contract version ShredStack reads, oldest first (D-145). */
-export const FITNESS_PROFILE_SCHEMA_VERSIONS = [FITNESS_PROFILE_SCHEMA_VERSION, FITNESS_PROFILE_SCHEMA_VERSION_1_1] as const;
+export const FITNESS_PROFILE_SCHEMA_VERSION_1_2 = "1.2";
+/** Every contract version ShredStack reads, oldest first (D-145, D-154). */
+export const FITNESS_PROFILE_SCHEMA_VERSIONS = [
+  FITNESS_PROFILE_SCHEMA_VERSION,
+  FITNESS_PROFILE_SCHEMA_VERSION_1_1,
+  FITNESS_PROFILE_SCHEMA_VERSION_1_2,
+] as const;
 export type FitnessProfileSchemaVersion = (typeof FITNESS_PROFILE_SCHEMA_VERSIONS)[number];
 
 export const EXCLUSION_REASONS = ["pain", "not_reached", "skipped"] as const;
@@ -239,17 +244,45 @@ export const FitnessProfileSchema11 = FitnessProfileSchema.extend({
   movements: z.array(MovementEntrySchema11),
 }).describe("ShredStack fitness profile import file (schema shredstack.fitness-profile v1.1).");
 
+// ── 1.2 (D-154): additive. 1.0 and 1.1 are never edited; 1.2 extends 1.1. ───────────────────────
+
+const Total = z.number().min(0).nullable();
+
+export const BasicMovementEntrySchema = z
+  .strictObject({
+    slug: SlugSchema.describe("A basic-movement slug from the movement library (tables.basic_movements, library 2027.02 on)."),
+    exposures: z.int().min(1).describe("Workouts in the window that prescribed it."),
+    last_seen: IsoDate.nullable(),
+    reps: z.int().min(0).nullable().describe("Total reps completed, when every counted workout's reps are computable; else null."),
+    distance_m: Total.describe("Total metres, when computable (runs, rows, carries, lunges by distance); else null."),
+    calories: z.int().min(0).nullable().describe("Total calories, when computable (calorie rows, bikes, skis); else null."),
+    duration_s: z.int().min(0).nullable().describe("Total seconds, when the workout measures it by time (plank holds, timed pieces); else null."),
+  })
+  .describe(
+    "A movement ShredStack recognizes but doesn't score on a ladder or by load: totals only, no per-workout detail (D-154). A workout that prescribes a ring row, single-unders or sit-ups reports it here, not as an exposure on the pull-up, double-under or GHD ladder (D-152)."
+  );
+
+export const FitnessProfileSchema12 = FitnessProfileSchema11.extend({
+  schema_version: z.literal(FITNESS_PROFILE_SCHEMA_VERSION_1_2),
+  basic_movements: z.array(BasicMovementEntrySchema).describe("Every basic movement the window's workouts prescribed (D-154). Empty when none."),
+}).describe("ShredStack fitness profile import file (schema shredstack.fitness-profile v1.2).");
+
 /** The strict schema for each contract version. */
 export const PROFILE_SCHEMAS = {
   [FITNESS_PROFILE_SCHEMA_VERSION]: FitnessProfileSchema,
   [FITNESS_PROFILE_SCHEMA_VERSION_1_1]: FitnessProfileSchema11,
+  [FITNESS_PROFILE_SCHEMA_VERSION_1_2]: FitnessProfileSchema12,
 } as const satisfies Record<FitnessProfileSchemaVersion, z.ZodType>;
 
 /**
- * A parsed profile of either version. Every 1.1 field is optional, so a 1.0 profile fits the 1.1 shape;
- * only `schema_version` says which file it was.
+ * A parsed profile of any version. Every 1.1 field is optional and 1.2's `basic_movements` is optional
+ * here, so a 1.0 or 1.1 profile fits this shape; only `schema_version` says which file it was.
  */
-export type FitnessProfile = Omit<z.infer<typeof FitnessProfileSchema11>, "schema_version"> & { schema_version: FitnessProfileSchemaVersion };
+export type FitnessProfile = Omit<z.infer<typeof FitnessProfileSchema12>, "schema_version" | "basic_movements"> & {
+  schema_version: FitnessProfileSchemaVersion;
+  basic_movements?: z.infer<typeof BasicMovementEntrySchema>[];
+};
+export type FitnessProfileBasicMovement = z.infer<typeof BasicMovementEntrySchema>;
 export type FitnessProfileExposure = z.infer<typeof ExposureSchema11>;
 export type FitnessProfileLoadBlock = z.infer<typeof LoadBlockSchema11>;
 export type ProfileExclusionReason = (typeof EXCLUSION_REASONS)[number];

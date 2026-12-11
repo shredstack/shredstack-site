@@ -50,11 +50,11 @@ export async function POST(request: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || request.nextUrl.origin;
     const verifyUrl = `${baseUrl}/api/smart-cfd/auth/verify?token=${token}`;
 
-    const emailTitle = isFitnessTest ? 'How Fit Are You? Test Scorer' : isHyrox ? 'HYROX Training Tracker' : 'Smart CFD Insights';
-    const emailSubject = isFitnessTest ? 'Your sign-in link for the How Fit Are You? scorer' : `Sign in to ${emailTitle}`;
+    const emailTitle = isFitnessTest ? 'How Fit Are You?' : isHyrox ? 'HYROX Training Tracker' : 'Smart CFD Insights';
+    const emailSubject = isFitnessTest ? 'Your sign-in link for How Fit Are You?' : `Sign in to ${emailTitle}`;
     // The scorer also has an "Email me my results" report; say plainly which one this is.
     const emailIntro = isFitnessTest
-      ? 'Click the button below to sign in and sync your test results across your devices. This link expires in 15 minutes. Looking for your results? Use "Email me my results" under your fitness profile on the scorer.'
+      ? 'Click the button below to sign in and sync your test results across your devices. This link expires in 15 minutes. Looking for your results? Use "Email me my results" under your fitness profile on the How Fit Are You? page.'
       : 'Click the link below to sign in. This link expires in 15 minutes.';
     const accentColor = isFitnessTest ? '#06b6d4' : isHyrox ? '#f97316' : '#6366f1';
 

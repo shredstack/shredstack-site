@@ -148,6 +148,21 @@ export function validateLibrary(library: Library): string[] {
   }
   for (const b of tables.benchmarks) checkSource(b.source_id, `benchmarks ${b.slug}`);
 
+  // Basic movements (D-151): a slug of its own, a source, domains that sum to about 1, and a related step that exists.
+  const basic = tables.basic_movements ?? [];
+  dupes(basic, (b) => b.slug, "basic-movements: slug");
+  for (const b of basic) {
+    const where = `basic-movements ${b.slug}`;
+    checkSource(b.source_id, where);
+    if (movementSlugs.has(b.slug)) issues.push(`${where}: slug is also a ladder movement`);
+    if (loadedSlugs.has(b.slug)) issues.push(`${where}: slug is also a loaded movement`);
+    if (b.related_step && !owned.has(b.related_step)) issues.push(`${where}: related_step "${b.related_step}" isn't a step`);
+    else if (b.related_step && owned.get(b.related_step)!.step.deprecated) issues.push(`${where}: related_step "${b.related_step}" is retired`);
+    dupes(b.measures.map((m) => ({ m })), (x) => x.m, `${where}: measures`);
+    const sum = Object.values(b.domains).reduce((a, c) => a + (c ?? 0), 0);
+    if (Math.abs(sum - 1) > DOMAIN_SUM_TOLERANCE) issues.push(`${where}: domains sum to ${sum.toFixed(2)}; they should sum to about 1`);
+  }
+
   for (const kind of ["pr", "struggle", "pain"] as const) {
     dupes(tables.signals[kind].map((p) => ({ p })), (x) => x.p, `signals.${kind}`);
     for (const phrase of tables.signals[kind])

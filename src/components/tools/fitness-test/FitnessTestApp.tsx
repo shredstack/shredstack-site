@@ -288,7 +288,7 @@ export function FitnessTestApp() {
       <div className="rounded-2xl border border-surface-700 bg-surface-800/60 p-5 md:p-6">
         {!profile && !started ? (
           <div>
-            <h2 className="text-2xl font-bold text-white">Score your test week honestly</h2>
+            <h2 className="text-2xl font-bold text-white">Score CrossFit&apos;s 5 &ldquo;How Fit Are You?&rdquo; tests</h2>
             <p className="mt-2 text-surface-300">
               Log the five &ldquo;How Fit Are You?&rdquo; tests, scaled or RX, in any order across the week. You&apos;ll see how you compare with athletes of your sex, age group
               and exact variation, the original CrossFit points only where they&apos;re a fair comparison, and the profile shape that points at your weakest link.

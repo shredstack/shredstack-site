@@ -9,6 +9,7 @@
 - { slug: push-press, name: Push press, family: press, aliases: [push press] }
 - { slug: push-jerk, name: Push jerk, family: jerk, aliases: [push jerk, power jerk] }
 - { slug: split-jerk, name: Split jerk, family: jerk, aliases: [split jerk] }
+- { slug: jerk, name: Jerk, family: jerk, aliases: [jerk] }
 - { slug: clean, name: Clean, family: clean, aliases: [clean, full clean] }
 - { slug: power-clean, name: Power clean, family: clean, aliases: [power clean] }
 - { slug: squat-clean, name: Squat clean, family: clean, aliases: [squat clean] }

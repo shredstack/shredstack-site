@@ -164,7 +164,7 @@ function verdict(input: TestInput, profile: AthleteProfile, r: PercentileResult,
   if (unavailable) {
     return {
       headline: "Community percentiles were unavailable when this was sent.",
-      detail: "Open the scorer to see them; your other results below don't need them.",
+      detail: "Open How Fit Are You? to see them; your other results below don't need them.",
       tag: { kind: "community", label: "Community" },
     };
   }
@@ -252,7 +252,7 @@ const BALANCE_EXPLAINER =
   "Tests 1, 3 and 4 multiply two numbers, so imbalance costs more than it would in a sum. Say a typical athlete benches 100 lb and does 10 pull-ups (1,000). An athlete with a 50% stronger bench and 50% fewer pull-ups scores 150 × 5 = 750. Added together they'd tie; multiplied, the lopsided athlete loses 25%.";
 
 const PRIVACY_FOOTER =
-  "You're getting this because this address was entered on the “How Fit Are You?” scorer at shredstack.net to send these results. It's a one-time email: ShredStack didn't save your address or add it to any list.";
+  "You're getting this because this address was entered on the “How Fit Are You?” tool at shredstack.net to send these results. It's a one-time email: ShredStack didn't save your address or add it to any list.";
 
 // ── Build ─────────────────────────────────────────────────────────────────────────────────
 
@@ -477,14 +477,14 @@ export function buildResultsEmail(r: ResultsEmailInput): ResultsEmail {
 
   html.push(
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 8px 0;"><tr><td align="center">` +
-      `<a href="${esc(r.links.tool)}" style="display:inline-block;background:${C.cyan};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:10px;">Open the scorer</a>` +
+      `<a href="${esc(r.links.tool)}" style="display:inline-block;background:${C.cyan};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:10px;">Open How Fit Are You?</a>` +
       `</td></tr></table>` +
       p(
         `Your results are saved in the browser you used, so open the scorer there to add or update tests. ${link(r.links.methodology, "How the scoring works, and why")}.`,
         `font-size:12px;color:${C.muted};text-align:center;margin:8px 0 0 0;`
       )
   );
-  text.push(`Open the scorer: ${r.links.tool}`, `How the scoring works: ${r.links.methodology}`, "");
+  text.push(`How Fit Are You?: ${r.links.tool}`, `How the scoring works: ${r.links.methodology}`, "");
 
   // More free tools
   if (r.moreTools.length) {

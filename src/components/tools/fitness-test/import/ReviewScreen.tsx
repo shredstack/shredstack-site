@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { AGE_GROUPS } from "@/lib/fitness-test/config";
-import { shortDate, type ReviewItem, type ReviewModel, type StepOption } from "@/lib/fitness-profile/review";
+import { basicLine, shortDate, type ReviewItem, type ReviewModel, type StepOption } from "@/lib/fitness-profile/review";
 import { EXCLUDE, INCLUDE, type AthleteAnswers, type Overrides } from "@/lib/fitness-profile/score";
 import { Checkbox, NumberField, Segmented, SelectField, inputClass, labelClass } from "../ui";
 
@@ -175,8 +175,20 @@ export function ReviewScreen({
             {model.fromExport.missingDescriptions > 0 && `; ${model.fromExport.missingDescriptions} had no workout description, so they couldn't be read`}.
           </li>
           {model.fromExport.insufficient.length > 0 && <li>Not enough evidence yet: {model.fromExport.insufficient.map((m) => m.name).join(", ")}.</li>}
+          {model.fromExport.basic.length > 0 && (
+            <li>
+              Also in your training (counted, not scored yet):
+              <ul className="mt-1 list-disc pl-5">
+                {model.fromExport.basic.map((b) => (
+                  <li key={b.slug}>{basicLine(b)}</li>
+                ))}
+              </ul>
+            </li>
+          )}
           {model.fromExport.other.length > 0 && (
-            <li>Not in our library yet: {model.fromExport.other.map((o) => `${o.name} (${o.exposures})`).join(", ")}.</li>
+            <li>
+              Movements we couldn&apos;t match yet (workouts in brackets): {model.fromExport.other.map((o) => `${o.name} (${o.exposures})`).join(", ")}. We use these names to grow the movement library.
+            </li>
           )}
           {model.fromExport.warnings.map((w) => (
             <li key={w}>{w}</li>

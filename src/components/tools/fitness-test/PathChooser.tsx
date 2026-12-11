@@ -42,6 +42,10 @@ export function PathChooser() {
   const questionsCard = <QuestionsEntryCard key="questions" badge={logs === "no" ? "Recommended for you" : "New · no logs needed"} highlighted={logs === "no"} />;
   return (
     <div className="mb-8 space-y-4">
+      <div>
+        <h2 className="text-2xl font-bold text-white">Find out where you&apos;re at</h2>
+        <p className="mt-1 text-surface-300">Pick whichever starting point fits you. Every path ends on the same results, and you can add more later.</p>
+      </div>
       <div className="max-w-md">
         <Segmented label={PATH_QUESTION} value={logs} options={[{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]} onChange={setLogs} />
         <p className="mt-2 text-sm text-surface-300" aria-live="polite">
@@ -49,7 +53,7 @@ export function PathChooser() {
         </p>
       </div>
       <div className="grid gap-4">{logs === "no" ? [questionsCard, importCard] : [importCard, questionsCard]}</div>
-      <p className="text-sm text-surface-400">Did the test week instead? Log it below, same as before.</p>
+      <p className="text-sm text-surface-400">Doing CrossFit&apos;s 5 &ldquo;How Fit Are You?&rdquo; tests at your gym? Score them below.</p>
     </div>
   );
 }

@@ -211,6 +211,26 @@ export const LoadedMovementSchema = z.strictObject({
 });
 export type LoadedMovement = z.infer<typeof LoadedMovementSchema>;
 
+export const BASIC_MODALITIES = ["cardio", "gymnastics", "weightlifting"] as const;
+export const BASIC_MEASURES = ["reps", "distance", "calories", "time"] as const;
+
+export const BasicMovementSchema = z
+  .strictObject({
+    slug: SlugSchema.describe("Permanent. Matches the plain slugs the benchmark catalog already uses (run, air-squat)."),
+    name: Text,
+    aliases: z.array(Text).describe("Phrases that name this movement when a workout prescribes it."),
+    modality: z.enum(BASIC_MODALITIES).describe("CrossFit's three modalities, as the PushPress MCP tags them (cardio = monostructural)."),
+    measures: z.array(z.enum(BASIC_MEASURES)).min(1).describe("How a workout measures it: the totals an export may report."),
+    domains: z.partialRecord(SkillDomainSchema, z.number().min(0).max(1)).describe("Weights 0–1 that sum to about 1. ShredStack judgment."),
+    related_step: StepIdSchema.optional().describe(
+      "A ladder step this movement also appears as (a ring row on the pull-up ladder). Prescribed on its own, it isn't evidence for that ladder (D-152)."
+    ),
+    notes: Text.optional(),
+    source_id: SourceIdSchema,
+  })
+  .describe("A movement ShredStack recognizes and counts but doesn't score on a ladder or by load (library 2027.02, D-151).");
+export type BasicMovement = z.infer<typeof BasicMovementSchema>;
+
 export const LiftSchema = z.strictObject({
   slug: SlugSchema,
   name: Text,
@@ -265,6 +285,7 @@ export const TableFileSchemas = {
   abbreviations: z.array(AbbreviationSchema),
   bands: BandsTableSchema,
   "loaded-movements": z.array(LoadedMovementSchema),
+  "basic-movements": z.array(BasicMovementSchema),
   lifts: z.array(LiftSchema),
   benchmarks: z.array(BenchmarkSchema),
   signals: SignalsTableSchema,
@@ -278,6 +299,9 @@ export const TablesSchema = z.strictObject({
   abbreviations: TableFileSchemas.abbreviations,
   bands: TableFileSchemas.bands,
   loaded_movements: TableFileSchemas["loaded-movements"],
+  basic_movements: TableFileSchemas["basic-movements"]
+    .optional()
+    .describe("Bundle shape 1.1 (library 2027.02 on). Absent from 2026.12 and 2027.01."),
   lifts: TableFileSchemas.lifts,
   benchmarks: TableFileSchemas.benchmarks,
   signals: TableFileSchemas.signals,
@@ -294,6 +318,9 @@ export const IndexesSchema = z
     ),
     alias_to_movement: PhraseIndex(SlugSchema),
     alias_to_loaded_movement: PhraseIndex(SlugSchema),
+    alias_to_basic_movement: PhraseIndex(SlugSchema)
+      .optional()
+      .describe("Bundle shape 1.1 (library 2027.02 on). A phrase may also be a step alias: prescribed, it's this movement (D-152)."),
     alias_to_lift: PhraseIndex(SlugSchema),
     alias_to_benchmark: PhraseIndex(SlugSchema),
   })

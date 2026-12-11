@@ -50,7 +50,7 @@ Excluded sources aren't listed on the site (D-037).
 - **Powerlifters are 20–36% stronger** than CrossFitters at the same age ([research.md](research.md) §1). Their values are meet singles after a peak, with judged depth and a paused bench.
 - **Mangine's deciles are normal-curve values:** mean ± z·SD, which gets the tails of skewed times wrong. Table 2's Helen rows are misaligned in the paper, so Helen is recomputed from the text. The printed 80th and 20th percentiles sit about 0.05 SD nearer the mean than exact normal quantiles.
 - **Vickers' runners** are self-selected race-goers, faster than the general population. Women 50+ are served by a `35+` row.
-- **No reference source** covers rowing, ski or bike; 15 of the 20 library lifts; 12 named benchmarks; or the mile ([roadmap.md](roadmap.md#what-the-tool-still-cant-show)). The community table fills these once enough athletes have saved ([below](#the-community-source-shredstack-community)).
+- **No reference source** covers rowing, ski or bike; 16 of the 21 library lifts; 12 named benchmarks; or the mile ([roadmap.md](roadmap.md#what-the-tool-still-cant-show)). The community table fills these once enough athletes have saved ([below](#the-community-source-shredstack-community)).
 
 ## Table format
 

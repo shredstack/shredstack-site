@@ -1,0 +1,1086 @@
+{
+  "$id": "https://www.shredstack.net/schemas/fitness-profile-1.2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "ShredStack fitness profile import file (schema shredstack.fitness-profile v1.2).",
+  "properties": {
+    "athlete": {
+      "additionalProperties": false,
+      "properties": {
+        "age_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bodyweight": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "games_athlete_id": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Passed through; ShredStack fetches Games data."
+        },
+        "gym_rx_profile": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Known gym-specific standards, e.g. { \"hspu\": \"deficit-sometimes\" }.",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "enum": [
+                "female",
+                "male"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only if known; never inferred from loads."
+        },
+        "units": {
+          "enum": [
+            "lb",
+            "kg"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "sex",
+        "age_group",
+        "bodyweight",
+        "units",
+        "gym_rx_profile"
+      ],
+      "type": "object"
+    },
+    "basic_movements": {
+      "description": "Every basic movement the window's workouts prescribed (D-154). Empty when none.",
+      "items": {
+        "additionalProperties": false,
+        "description": "A movement ShredStack recognizes but doesn't score on a ladder or by load: totals only, no per-workout detail (D-154). A workout that prescribes a ring row, single-unders or sit-ups reports it here, not as an exposure on the pull-up, double-under or GHD ladder (D-152).",
+        "properties": {
+          "calories": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total calories, when computable (calorie rows, bikes, skis); else null."
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total metres, when computable (runs, rows, carries, lunges by distance); else null."
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total seconds, when the workout measures it by time (plank holds, timed pieces); else null."
+          },
+          "exposures": {
+            "description": "Workouts in the window that prescribed it.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total reps completed, when every counted workout's reps are computable; else null."
+          },
+          "slug": {
+            "description": "A basic-movement slug from the movement library (tables.basic_movements, library 2027.02 on).",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "exposures",
+          "last_seen",
+          "reps",
+          "distance_m",
+          "calories",
+          "duration_s"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "benchmarks": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "canonical": {
+            "description": "false when the description differs from the canonical version (not compared to norms).",
+            "type": "boolean"
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "division": {
+            "enum": [
+              "rx",
+              "scaled",
+              "foundations"
+            ],
+            "type": "string"
+          },
+          "format": {
+            "description": "Monostructural: a single piece, or the first interval of a set.",
+            "enum": [
+              "single",
+              "interval"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Display name, e.g. \"Fran\" or \"row_2000m\".",
+            "minLength": 1,
+            "type": "string"
+          },
+          "score": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "score_type": {
+            "enum": [
+              "time",
+              "reps",
+              "rounds_reps",
+              "load",
+              "calories",
+              "distance",
+              "other"
+            ],
+            "type": "string"
+          },
+          "slug": {
+            "description": "The library benchmark slug (tables.benchmarks) when matched.",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "variant_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "date",
+          "score",
+          "score_type",
+          "division"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "consent": {
+      "additionalProperties": false,
+      "properties": {
+        "contribute_to_community": {
+          "description": "Defaults to false; only the user turns it on.",
+          "type": "boolean"
+        },
+        "share_with_shredstack": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "share_with_shredstack",
+        "contribute_to_community"
+      ],
+      "type": "object"
+    },
+    "data_quality": {
+      "additionalProperties": false,
+      "properties": {
+        "movements_insufficient": {
+          "items": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scores_missing_description": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "scores_total": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scores_total",
+        "scores_missing_description",
+        "movements_insufficient",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+      "type": "string"
+    },
+    "generator": {
+      "additionalProperties": false,
+      "properties": {
+        "library_version": {
+          "description": "The movement-library bundle version used, e.g. 2026.12.",
+          "pattern": "^\\d{4}\\.(0[1-9]|1[0-2])(?:\\.\\d+)?$",
+          "type": "string"
+        },
+        "name": {
+          "description": "e.g. \"shredstack-pushpress-mcp\"",
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "library_version"
+      ],
+      "type": "object"
+    },
+    "gym_modifications": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "movements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "note": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "workout_id": {
+            "description": "sha256(gym_salt + workout id), truncated. Never a raw PushPress id.",
+            "pattern": "^[a-f0-9]{12,64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "workout_id",
+          "note",
+          "movements"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "lifts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "lift": {
+            "description": "A lift slug from the movement library (tables.lifts).",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "load": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "made": {
+            "description": "false = a missed attempt (0-rep set); exported only for the most recent session.",
+            "type": "boolean"
+          },
+          "reps": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "lift_record",
+              "strength_part",
+              "test_week"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "lift",
+          "reps",
+          "load",
+          "date",
+          "source",
+          "made"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "movements": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "exposures": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "confidence": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                "date": {
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "division": {
+                  "enum": [
+                    "rx",
+                    "scaled",
+                    "foundations"
+                  ],
+                  "type": "string"
+                },
+                "evidence": {
+                  "description": "What justified the classification, e.g. \"comment: 'box pike HSPU'\".",
+                  "type": "string"
+                },
+                "exclude_from_competency": {
+                  "description": "true when pain_signal (or otherwise unsafe to count).",
+                  "type": "boolean"
+                },
+                "exclusion_reason": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "pain",
+                        "not_reached",
+                        "skipped"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Why exclude_from_competency is true: \"not_reached\" (a capped workout the movement wasn't surely reached in), \"skipped\" (the note says it was skipped, or its review question was skipped or not asked), \"pain\" (only a pain note). null when not excluded."
+                },
+                "exposure_id": {
+                  "description": "Stable id; review items refer to it.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "gym_modified": {
+                  "description": "The gym changed the programmed workout; treated as a close variant.",
+                  "type": "boolean"
+                },
+                "load": {
+                  "additionalProperties": false,
+                  "description": "Loaded movements only.",
+                  "properties": {
+                    "common_rx": {
+                      "anyOf": [
+                        {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "common_rx_source": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "gym",
+                            "default"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "heavy_rx": {
+                      "description": "prescribed_rx > 1.2 × common_rx",
+                      "type": "boolean"
+                    },
+                    "pct_common": {
+                      "anyOf": [
+                        {
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pct_prescribed": {
+                      "anyOf": [
+                        {
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "prescribed_rx": {
+                      "anyOf": [
+                        {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "For this athlete's sex; null if sex is unknown or the RX is a rule."
+                    },
+                    "prescribed_rx_by_sex": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "female": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            },
+                            "male": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "female",
+                            "male"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The workout's RX load for each sex, in `unit`, when it states a pair; null otherwise. Lets heavy RX be judged once the athlete's sex is known."
+                    },
+                    "prescribed_rx_rule": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "bodyweight"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "related_lift": {
+                      "anyOf": [
+                        {
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Lift slug for lens C (ShredStack computes % of 1RM)."
+                    },
+                    "sets": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Reps per set, if known."
+                    },
+                    "under_fatigue": {
+                      "description": "Inside a metcon (true) vs a strength part (false).",
+                      "type": "boolean"
+                    },
+                    "unit": {
+                      "enum": [
+                        "lb",
+                        "kg"
+                      ],
+                      "type": "string"
+                    },
+                    "used": {
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "used",
+                    "unit",
+                    "prescribed_rx",
+                    "common_rx",
+                    "common_rx_source",
+                    "pct_prescribed",
+                    "pct_common",
+                    "heavy_rx",
+                    "related_lift",
+                    "sets",
+                    "under_fatigue"
+                  ],
+                  "type": "object"
+                },
+                "needs_review": {
+                  "type": "boolean"
+                },
+                "pain_signal": {
+                  "type": "boolean"
+                },
+                "performed_step": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "null when unknown or for loaded movements."
+                },
+                "pr_signal": {
+                  "type": "boolean"
+                },
+                "prescribed_step": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The RX step or the stated variant; null for loaded movements."
+                },
+                "reps": {
+                  "anyOf": [
+                    {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Total reps of this movement completed, when computable."
+                },
+                "scaling": {
+                  "description": "What was done relative to the prescription (the MCP spec's load_status).",
+                  "enum": [
+                    "rx",
+                    "step_substituted",
+                    "load_scaled",
+                    "reps_scaled",
+                    "probably_rx",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "struggle_signal": {
+                  "type": "boolean"
+                },
+                "volume_ratio": {
+                  "anyOf": [
+                    {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "reps_scaled: fraction of prescribed volume, when computable."
+                },
+                "workout_excerpt": {
+                  "type": "string"
+                },
+                "workout_id": {
+                  "description": "sha256(gym_salt + workout id), truncated. Never a raw PushPress id.",
+                  "pattern": "^[a-f0-9]{12,64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "exposure_id",
+                "date",
+                "workout_id",
+                "workout_excerpt",
+                "division",
+                "prescribed_step",
+                "performed_step",
+                "scaling",
+                "reps",
+                "confidence",
+                "evidence",
+                "needs_review",
+                "pr_signal",
+                "struggle_signal",
+                "pain_signal",
+                "exclude_from_competency",
+                "gym_modified"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "gym_rx_variant": {
+            "description": "e.g. \"deficit-hspu\" when the gym's RX differs.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "description": "A library movement slug or a loaded-movement slug.",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "current_step_candidate": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Highest step with ≥2 usable exposures at or above it (a plain count, not decayed), or one high-confidence exposure at that step with a PR signal."
+              },
+              "exposures": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "heavy_rx_count": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "highest_step_seen": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9]+\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last_rx": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "load_lens_b_median": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Loaded movements: decayed median of pct_common."
+              },
+              "rx_count": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "exposures",
+              "rx_count",
+              "last_rx",
+              "highest_step_seen"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "slug",
+          "exposures",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "open_history": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "division": {
+            "enum": [
+              "rx",
+              "scaled",
+              "foundations"
+            ],
+            "type": "string"
+          },
+          "match": {
+            "enum": [
+              "title",
+              "description",
+              "title+description"
+            ],
+            "type": "string"
+          },
+          "open_id": {
+            "pattern": "^\\d{2}\\.\\d$",
+            "type": "string"
+          },
+          "score": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "score_type": {
+            "enum": [
+              "time",
+              "reps",
+              "rounds_reps",
+              "load",
+              "calories",
+              "distance",
+              "other"
+            ],
+            "type": "string"
+          },
+          "tiebreaks": {
+            "items": {
+              "pattern": "^\\d{1,3}:\\d{2}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "total_reps": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_reps_source": {
+            "enum": [
+              "comment",
+              "score",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "open_id",
+          "date",
+          "division",
+          "score",
+          "score_type",
+          "comment",
+          "total_reps",
+          "total_reps_source",
+          "match",
+          "tiebreaks"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "other_movements": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "exposures": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "description": "Raw movement name as written; ShredStack logs these to grow the library.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "exposures",
+          "last_seen"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "shredstack.fitness-profile",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.2",
+      "type": "string"
+    },
+    "test_week": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rx",
+                  "scaled",
+                  "foundations"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "test": {
+            "description": "\"How Fit Are You?\" test number (1–5).",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "test",
+          "date",
+          "score"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "type": "string"
+        },
+        "extended_movements": {
+          "description": "Movements re-scanned to 24 months because they had <3 exposures.",
+          "items": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "start": {
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "extended_movements"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "generated_at",
+    "generator",
+    "window",
+    "athlete",
+    "lifts",
+    "benchmarks",
+    "movements",
+    "other_movements",
+    "open_history",
+    "gym_modifications",
+    "test_week",
+    "data_quality",
+    "consent",
+    "basic_movements"
+  ],
+  "title": "ShredStack fitness profile 1.2",
+  "type": "object"
+}
