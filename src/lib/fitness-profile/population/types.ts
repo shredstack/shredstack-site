@@ -2,7 +2,7 @@
 import type { ReferenceTable } from "@/lib/reference-data/format";
 import type { Level } from "@/lib/reference-data/lookup";
 import type { MovementTier, ProfileResult } from "../score/types";
-import type { DomainKey, MetricClass, TableId } from "./config";
+import type { DomainKey, EveryoneBand, MetricClass, TableId, Vo2RunSlug } from "./config";
 
 export type { DomainKey };
 
@@ -139,9 +139,79 @@ export type RoomToGrowResult =
   | { status: "close_together"; domain: DomainKey; label: string; percentile: number; heading: string; text: string }
   | { status: "not_enough_data"; heading: string; text: string };
 
+// ── Among everyone your age (Phase 5 PR A, D-172, D-173) ─────────────────────────────────────
+
+/**
+ * Why the cardio card has (or hasn't) a comparison. `needs_age` (D-177) isn't in the plan's list: a comparison
+ * needs a decade, so with no age it asks for one instead of inventing an all-ages row.
+ */
+export type EveryoneStatus = "ok" | "needs_sex" | "needs_age" | "under_18" | "no_run" | "loading" | "load_failed";
+
+export interface EveryoneRun {
+  slug: Vo2RunSlug;
+  name: string;
+  date: string;
+  seconds: number;
+  /** "24:40" */
+  valueText: string;
+  /** The athlete typed it in (Phase 2c provenance): "You told us". */
+  selfReported: boolean;
+}
+
+export interface EveryoneComparison {
+  table_id: string;
+  version: string;
+  source_id: string;
+  populationLabel: string;
+  /** The Mandsager row: "30-39", "80+"… */
+  row: string;
+  /** Table 2 gives no n per cell: the whole study (D-175). */
+  n: number;
+  /** "women 30–39 · Adults referred … · n = 122,007 (whole study)" */
+  comparedWith: string;
+  /** The point estimate's percentile, and whether it's beyond the published 25th–97.7th. */
+  percentile: number;
+  clamped: "below_range" | "above_range" | null;
+  /**
+   * Both ends of the band (D-172): inside the published range, rounded outward to EVERYONE_ROUND_TO; beyond it,
+   * the outer cut point with `lowEnd` / `highEnd` saying which side.
+   */
+  range: { low: number; high: number; lowEnd: "below_range" | "above_range" | null; highEnd: "below_range" | "above_range" | null };
+  band: EveryoneBand;
+  /** "Well above typical" */
+  label: string;
+}
+
+export interface EveryoneCardio {
+  status: EveryoneStatus;
+  /** Copy for any status other than ok. */
+  message: string | null;
+  run: EveryoneRun | null;
+  /** Estimated VO2max (mL/kg/min) and its band, rounded to 0.1. Model estimate (D-172). */
+  vo2max: { point: number; low: number; high: number } | null;
+  /** The same in METs (÷ ML_KG_MIN_PER_MET), the unit the table is in. */
+  mets: { point: number; low: number; high: number } | null;
+  comparison: EveryoneComparison | null;
+  /** "Cardio fitness: well above typical" (status ok). */
+  headline: string | null;
+  /** "Estimated VO2max about 33–43 mL/kg/min, from your 5 km (24:40)." */
+  estimateText: string | null;
+  /** "About the 50th–95th percentile of women 30–39 in this group." */
+  rangeText: string | null;
+  /** Age-row and mile notes. */
+  notes: string[];
+}
+
+/** The "Among everyone your age" section. Cardio only in PR A; PR C adds more skills. Never feeds a domain (D-172). */
+export interface EveryoneResult {
+  cardio: EveryoneCardio;
+}
+
 export interface PopulationResult {
   status: "ok" | "loading";
   caveat: string;
+  /** Phase 5 PR A: "Among everyone your age". Its own loading state; it never changes a domain, the overall or "most room to grow". */
+  everyone: EveryoneResult;
   items: PopulationItem[];
   /** null: no items feed the domain ("No data yet"). Present only when status is ok. */
   domains: Record<DomainKey, DomainScore | null> | null;

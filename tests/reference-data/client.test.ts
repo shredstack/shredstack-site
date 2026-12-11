@@ -19,6 +19,7 @@ test("tablesNeeded: the powerlifting table only for a squat, deadlift or bench",
   assert.deepEqual(tablesNeeded(["bench-press"]), [OPL]);
   assert.deepEqual(tablesNeeded(["run-5k"]), [CF, RUN]);
   assert.deepEqual(tablesNeeded(["front-squat", "murph", "row-2000m"]), [], "no table for metrics without population data");
+  assert.deepEqual(tablesNeeded(["peak-mets"]), ["mandsager-2018-crf"], "Among everyone (Phase 5): only when the population layer asks for it");
 });
 
 test("tablesNeeded: Mangine only after the CrossFit table failed, and only for its benchmarks", () => {

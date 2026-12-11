@@ -1,6 +1,6 @@
 # Plan: Phase 5, a real fitness level (everyone, ten skills, health and habits)
 
-**Status:** Draft, waiting for decisions (2026-12-11). Every open question is a Proposed decision, D-159 to D-169 in [decisions.md](../decisions.md). The evidence is in [research.md](../research.md) §8 to §10. Nothing here is built. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
+**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), PR B (5b + 5d) and PR C (5c) not started. See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
 
 ## Why
 
@@ -167,13 +167,122 @@ Health markers are "consumer health data" under Washington's My Health My Data A
 
 5a is the fastest real improvement: most imported profiles already have a 5 km, and it adds the "among everyone" headline without asking anything new.
 
+## Implementation plan: three PRs (D-171)
+
+The steps above ship as three PRs, in this order. Each one leaves the tool working and its docs true.
+
+| PR | Steps | Migration | `MODEL_VERSION` | MCP change | Waiting on someone outside the code |
+|---|---|---|---|---|---|
+| **A** | 5a: "Among everyone your age" (cardio), "Among CrossFitters" relabel | None | `2.0.0-alpha.4` → `2.0.0-alpha.5` (new output; domain scores unchanged) | None (D-174) | Nothing. Email the FRIEND authors in parallel (D-173) |
+| **B** | 5b + 5d: health and habits on the device, then saving it with its own consent | Additive (a separate health table) | None (health never changes a fitness score, D-164) | None (D-174) | AHA answer on the LE8 name (else unbranded); lawyer review before production; HUNT equation and fitness-age terms checked |
+| **C** | 5c: ten skills, micro-tests, the "among everyone" overall | None expected (micro-test answers live in the existing answer store) | Bump with new goldens (D-160) | None | NHANES grip table built; Kjær, Springer, Araújo and Canadian survey values checked |
+
+### PR A: "Among everyone your age" (5a)
+
+**Status: Done (2026-12-11).** What's now true is in [scoring-model.md](../scoring-model.md#among-everyone-your-age-cardio-fitness), [reference-data.md](../reference-data.md) and [product.md](../product.md#results-page-v2-profile). Where the build differs from or adds to the steps below:
+
+- **Licence and n:** the article says CC BY with no version; Table 2 has no n per cell, so every row carries the whole study's 122,007, shown as "(whole study)" on the badge (D-175).
+- **Format:** the unit `mets` was added without a `FORMAT_VERSION` bump (D-176).
+- **A fifth status, `needs_age`,** for no age at all (D-177). The order is under 18, no run, no sex, no age, loading.
+- **Section titles and caveat:** D-178 quotes them word for word.
+- **Placement details** (D-179): the label from the point estimate, the range from both band ends; the Mandsager table isn't in the CrossFitter `tables.used` (the card records it); the 18–19 age-row note needs Sarah's check.
+- **Goldens:** the population goldens changed only by the `everyone` block, the caveat's new sentence and the Mandsager entry in the tables header. They don't carry `modelVersion`, and the Half 1 goldens drop it before comparing, so neither needed a version edit.
+
+**Settled by D-172 and D-173.** No new questions, no contract change, no migration.
+
+1. **Reference table** `mandsager-2018-crf`, source `mandsager-2018` (CC BY), built from the article's Table 2 by a builder like `build/mangine-2018.ts`. The builder parses a cached copy of the page; nothing is typed in by hand.
+   - **Metric:** peak estimated METs, stored as published.
+   - **Rows:** sex × the paper's age bands (18–19, 20–29 … 70–79, 80+).
+   - **Kind and interpolation:** `published_percentiles`, `z_linear`.
+   - **Points:** each group's lower bound is a percentile: [25, low/below-average boundary], [50, start of above average], [75, start of high], [97.7, start of elite].
+   - **Format:** `MetricInfoSchema.unit` gains a METs unit. Check whether `FORMAT_VERSION` must change; the committed-table test decides.
+   - **n:** if Table 2 gives no n per cell, use the study's total (122,007) and say "whole study" in the compared-with line (ShredStack judgment, recorded in the PR's decision entry).
+   - **Registry:** a row in `src/data/reference-data/sources.ts`, with the population label "Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014)" and the caveats: a referred group, less fit than a healthy sample; treadmill METs estimated from speed and grade.
+2. **Estimated VO2max** (pure, `population/`, new module), D-172:
+   - **Formula:** the Daniels–Gilbert race-time formula. VO2 at race speed ÷ the fraction of VO2max sustainable for that duration gives mL/kg/min; ÷ 3.5 gives METs.
+   - **Which result:** the 5 km first; the 1-mile run only with no eligible 5 km. Each must be an eligible result (Rx, as written, single effort: the population layer's existing rules) from the last `VO2_MAX_AGE_MONTHS` (24, ShredStack judgment). Use the newest result in that window.
+   - **The band:** ± `VO2_BAND_ML_KG_MIN` (5, ShredStack judgment). The percentile range comes from looking up both ends of the band, with the ends rounded outward to 5.
+   - **Never in a domain:** the same run already feeds Cardio among CrossFitters, so it would count twice.
+3. **Placing it** (D-173, D-168):
+   - **Age row:** an exact age uses its own decade. Each age group uses the decade that holds it: 35–39 → 30–39, 40–44 and 45–49 → 40–49, 50–54 and 55–59 → 50–59. 18–34 → 20–29 and 60+ → 60–69, each with a note that the row may be a little younger, so the result can understate you. Under 18: adult norms only, no comparison.
+   - **Sex** is required, as everywhere.
+   - **Label:** the band label (Building … Exceptional) comes from the point estimate, never a diagnosis. The percentile range is shown under it. Outside 25th–97.7th, use the clamped wording ("below the 25th", "above the 97.7th").
+4. **Output:** `PopulationResult` gains an "everyone" block with a cardio entry and its status:
+   - `ok`;
+   - `needs_sex`;
+   - `under_18`;
+   - `no_run`, with what to add: "a 5 km or 1-mile run time";
+   - `loading` / `load_failed`, the same rules as any table (D-066).
+
+   The table loads only when an eligible run and a sex exist (`metricsNeeded`).
+5. **Results page** (`PopulationSections.tsx`, `ProfileResults.tsx`): a new first section **Among everyone your age** (the cardio card: label, VO2max band, percentile range, compared-with line, Reference and Model estimate badges, a link to the methodology). "Your profile" becomes **Among CrossFitters**, with the caveat's new last sentence pointing up (D-159). With no run, the section shows the "add a run" line and a link to manual entry. Everything else on the page is unchanged.
+6. **Methodology:** a section on the VO2max estimate and Mandsager's groups. "Data sources & licenses" gets the new source from the registry automatically.
+7. **Landing copy (D-170):** the quick answer and FAQ can now say cardio is compared with adults your age. Everything else stays "athletes your sex and age".
+8. **Tests:**
+   - the formula against published race-time values (a synthetic 25:00 5 km is about 38 mL/kg/min);
+   - the builder and the committed table;
+   - age-row mapping, clamping and every status;
+   - the copy scan;
+   - `scoring-model-doc.test.ts` for any table the docs repeat;
+   - regenerated goldens, whose diff must show only the new block and `modelVersion`.
+9. **Docs in the same PR:**
+   - `scoring-model.md`: a new "Among everyone" section, and Versioning;
+   - `reference-data.md`: the source, the table, the unit, the caveats;
+   - `product.md`: the results page order and copy;
+   - `research.md`: the formula's citation, and Table 2 marked ✓;
+   - `README.md`: the status row and code map;
+   - `roadmap.md`;
+   - this plan: PR A marked Done.
+
+### PR B: health and habits (5b + 5d)
+
+- **On the device** (`ft.health.v1`):
+  - the health-marker questions (resting heart rate, blood pressure, waist and height, sleep, activity, nicotine, optional labs), every one with "I don't know";
+  - the eight nutrition-habit questions, with D-166's safety rules and the static REDs note;
+  - the partial heart-health summary, unbranded unless the AHA agrees;
+  - the section **Health and habits** before Data & confidence.
+
+  Height lives in the health answers, not About you.
+- **Resting heart rate** gets a `nhanes-rhr` table from Ostchega 2011 (public domain).
+- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164).
+- **Fitness age** only if its source and terms check out (D-169); otherwise it moves to Later.
+- **Saving (5d):**
+  - a separate health consent (`HEALTH_CONSENT_VERSION`), plus a third opt-in for model improvement, nothing pre-ticked;
+  - an additive migration for a separate health table;
+  - an API route;
+  - "Delete my data", retention and account unlink all cover it;
+  - leak tests: the community build and analytics never read it.
+
+  The consent card and policy lines are drafts. **Dev branch only until the lawyer signs off** (D-167).
+
+### PR C: ten skills, micro-tests, "among everyone" overall (5c)
+
+- **Ten-skill model** (D-160):
+  - coordination and accuracy split;
+  - speed and flexibility get the library's weights back as low-weight model estimates;
+  - balance and agility come out of gymnastics;
+  - gymnastics becomes a readiness lens.
+
+  A `MODEL_VERSION` bump with new goldens, and the decision on whether the CrossFitter overall moves to ten skills.
+- **Micro-tests** in the questionnaire:
+  - the readiness check first;
+  - timer screens for grip (optional dynamometer), push-ups, the one-leg stand with eyes closed, sitting-rising, toe touch, the deep-squat hold and the broad jump;
+  - a tested-now provenance at weight 0.9 (ShredStack judgment).
+- **New references:**
+  - an NHANES 2011–2014 grip table (microdata, a script in `scripts/`);
+  - Kjær 2016 push-up quartiles;
+  - Canadian sit-and-reach if its tables can be read;
+  - thresholds (not tables) for the one-leg stand and sitting-rising.
+- **The "among everyone" overall:** at least two skills against everyone, one of them cardio. The existing posterior, with each conversion's error in its variance.
+- **Ten-axis radar,** plus the landing page's ten-skills strip and movement pages updated where "not measured yet" changes.
+
 ## Open questions
 
 All are Proposed decisions in [decisions.md](../decisions.md):
 
 - D-159: the three-question results page and its order.
 - D-160: ten skills replace the six skill areas, and gymnastics becomes a lens.
-- D-161: estimated VO2max as the general-population headline, and which reference.
+- D-161: estimated VO2max as the general-population headline, and which reference (the equation and reference now settled by D-172 and D-173).
 - D-162: no conversion of CrossFit percentiles to the general population.
 - D-163: micro-tests, the readiness check and the tested-now weight.
 - D-164: health and habits never change a fitness score (one labelled exception: the HUNT estimate).
@@ -181,7 +290,8 @@ All are Proposed decisions in [decisions.md](../decisions.md):
 - D-166: nutrition as habits, not a score, with the safety rules.
 - D-167: separate consent, on the device by default.
 - D-168: Mandsager cut points with our own labels.
-- D-169: build order 5a → 5d, and fitness age as an option.
+- D-169: build order 5a → 5d, and fitness age as an option (superseded by D-171).
+- D-175 to D-179: PR A's build choices.
 
 ## Before building
 

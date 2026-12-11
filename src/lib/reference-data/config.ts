@@ -60,10 +60,18 @@ export const AGE_MERGES: readonly { key: string; groups: readonly AgeGroup[] }[]
  */
 export const MAX_VALUE_RULE_DROP_SHARE = 0.05;
 
-/** Metric metadata shared by every table that has the metric. Keys are movement-library slugs. */
+/**
+ * Metric metadata shared by every table that has the metric. Keys are movement-library slugs, plus
+ * `peak-mets` (Phase 5, D-173): a general-population cardio measure, not a library result.
+ */
 export type Direction = "higher_is_better" | "lower_is_better";
+/**
+ * Units a table can store. "mets": metabolic equivalents (1 MET = 3.5 mL/kg/min, Mandsager 2018 Table 2's
+ * footnote). Adding a unit is additive: every committed table still validates, so FORMAT_VERSION stays 1 (D-176).
+ */
+export type MetricUnit = "lb" | "s" | "reps" | "mets";
 export interface MetricDef {
-  unit: "lb" | "s" | "reps";
+  unit: MetricUnit;
   direction: Direction;
   /** Rows are also split into bodyweight bands. */
   bodyweight: boolean;
@@ -81,6 +89,8 @@ export const METRICS = {
   "fight-gone-bad": { unit: "reps", direction: "higher_is_better", bodyweight: false },
   "run-400m": { unit: "s", direction: "lower_is_better", bodyweight: false },
   "run-5k": { unit: "s", direction: "lower_is_better", bodyweight: false },
+  /** Peak estimated METs on a clinical treadmill test (Mandsager 2018). Phase 5 "Among everyone" cardio (D-173). */
+  "peak-mets": { unit: "mets", direction: "higher_is_better", bodyweight: false },
 } as const satisfies Record<string, MetricDef>;
 export type MetricSlug = keyof typeof METRICS;
 
@@ -253,4 +263,52 @@ export const VICKERS = {
   /** Same plausibility range as the Kaggle 5 km. */
   bounds: [780, 3600] as const,
   age: { min: 14, max: 90 },
+} as const;
+
+// ── Mandsager et al. 2018 (source_id: mandsager-2018) ───────────────────────────────────────
+
+/**
+ * Mandsager K, Harb S, Cremer P, et al. Association of Cardiorespiratory Fitness With Long-term Mortality Among
+ * Adults Undergoing Exercise Treadmill Testing. JAMA Netw Open. 2018;1(6):e183605 (CC BY). Table 2,
+ * "Classification of Cardiorespiratory Fitness by Age and Sex", gives each performance group's range of peak
+ * estimated METs by sex and age band. Phase 5 "Among everyone" cardio (D-173).
+ */
+export const MANDSAGER = {
+  tableId: "mandsager-2018-crf",
+  metric: "peak-mets" as MetricSlug,
+  /** Table 2's caption, used to find it in the page. */
+  caption: "Classification of Cardiorespiratory Fitness by Age and Sex",
+  /** Table 2's sex section rows → our sex. */
+  sexes: { Women: "female", Men: "male" } as Record<string, "female" | "male">,
+  /** Table 2's age labels → our row label (the format's published-band form) and its age range. "≥80" has no upper bound; 120 is ShredStack's cap. */
+  ages: {
+    "18-19": { label: "18-19", min: 18, max: 19 },
+    "20-29": { label: "20-29", min: 20, max: 29 },
+    "30-39": { label: "30-39", min: 30, max: 39 },
+    "40-49": { label: "40-49", min: 40, max: 49 },
+    "50-59": { label: "50-59", min: 50, max: 59 },
+    "60-69": { label: "60-69", min: 60, max: 69 },
+    "70-79": { label: "70-79", min: 70, max: 79 },
+    "≥80": { label: "80+", min: 80, max: 120 },
+  } as Record<string, { label: string; min: number; max: number }>,
+  /**
+   * Table 2's columns, left to right, and the percentile at each group's lower bound. From the table's footnote:
+   * "low (<25th percentile), below average (25th-49th percentile), above average (50th-74th percentile), high
+   * (75th-97.6th percentile), and elite (≥97.7th percentile)". Low has no lower bound, so it gives no point.
+   */
+  columns: [
+    { heading: "Low", lowerBoundPercentile: null },
+    { heading: "Below Average", lowerBoundPercentile: 25 },
+    { heading: "Above Average", lowerBoundPercentile: 50 },
+    { heading: "High", lowerBoundPercentile: 75 },
+    { heading: "Elite", lowerBoundPercentile: 97.7 },
+  ] as const,
+  /**
+   * Table 2 gives no n per cell. Every row uses the whole study: "The study population included 122 007 patients"
+   * (Results). ShredStack judgment (D-175): it's an upper bound for each cell, so the compared-with line says
+   * "whole study".
+   */
+  wholeStudyN: 122007,
+  /** Table 2's footnote: "1 metabolic equivalent equaling 3.5 mL/kg per minute of oxygen consumption". */
+  mlKgMinPerMet: 3.5,
 } as const;

@@ -2,7 +2,7 @@
 
 import { libraryFor } from "@/lib/fitness-profile/bundled-library";
 import type { PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
-import { BENCHMARKS_LEAD, ENGINE_LEAD, modelEstimateText } from "@/lib/fitness-profile/population/copy";
+import { BENCHMARKS_LEAD, CROSSFITTERS_TITLE, ENGINE_LEAD, EVERYONE_LEAD, EVERYONE_TITLE, modelEstimateText } from "@/lib/fitness-profile/population/copy";
 import type { LadderMovementResult, LoadedMovementResult, MovementTier, ProfileResult } from "@/lib/fitness-profile/score";
 import { shortDate, monthYear } from "@/lib/fitness-profile/review";
 import { LB_PER_KG } from "@/lib/fitness-profile/score/config";
@@ -10,7 +10,7 @@ import { benchmarkKey, liftSetKey, type Provenance } from "@/lib/fitness-profile
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Tag } from "../ui";
-import { BenchmarkCard, ComparisonBlock, PopulationDataLines, ProfileSection } from "./PopulationSections";
+import { BenchmarkCard, ComparisonBlock, EveryoneSection, PopulationDataLines, ProfileSection } from "./PopulationSections";
 
 const TIER: Record<MovementTier, { label: string; style: string }> = {
   not_enough_evidence: { label: "Not enough evidence", style: "border-surface-500 text-surface-300" },
@@ -287,7 +287,11 @@ export function Results({
         </div>
       )}
 
-      <Section id="fp-profile" title="Your profile">
+      <Section id="fp-everyone" title={EVERYONE_TITLE} lead={EVERYONE_LEAD}>
+        <EveryoneSection cardio={population.everyone.cardio} onRetry={onRetry} />
+      </Section>
+
+      <Section id="fp-profile" title={CROSSFITTERS_TITLE}>
         <ProfileSection population={population} onRetry={onRetry} gapFillHref={gapFillHref} />
       </Section>
 

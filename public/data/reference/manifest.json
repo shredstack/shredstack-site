@@ -26,6 +26,20 @@
       "min_n": 30
     },
     {
+      "table_id": "mandsager-2018-crf",
+      "version": "2026.12",
+      "path": "mandsager-2018/mandsager-2018-crf-2026.12.json",
+      "sha256": "0dec5b1b250142fec998c5897f45f0d1ad4c1c1538f727fcff972ce65e7258f1",
+      "source_id": "mandsager-2018",
+      "kind": "published_percentiles",
+      "built": "2026-12-11",
+      "metrics": [
+        "peak-mets"
+      ],
+      "rows": 16,
+      "min_n": 30
+    },
+    {
       "table_id": "mangine-2018-benchmarks",
       "version": "2026.12",
       "path": "mangine-2018/mangine-2018-benchmarks-2026.12.json",
@@ -76,6 +90,7 @@
   ],
   "latest": {
     "crossfit-profiles-2015": "2026.12",
+    "mandsager-2018-crf": "2026.12",
     "mangine-2018-benchmarks": "2026.12",
     "opl-raw-sbd": "2026.12",
     "recreational-5k": "2026.12"

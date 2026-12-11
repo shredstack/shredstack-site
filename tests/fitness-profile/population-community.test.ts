@@ -24,8 +24,8 @@ const withCommunity = (state: ReferenceTables[string] = { status: "ok", table: c
 const pop = (fixture: string, tables: ReferenceTables, athlete = FEMALE_35) => scoreProfile(readFixtureProfile(fixture), {}, athlete, lib, ASOF, tables).population;
 const BANNED = /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b|below table/i;
 
-test("MODEL_VERSION is 2.0.0-alpha.4 (D-106)", () => {
-  assert.equal(MODEL_VERSION, "2.0.0-alpha.4");
+test("MODEL_VERSION is 2.0.0-alpha.5 (community since alpha.4, D-106; Among everyone in alpha.5, Phase 5)", () => {
+  assert.equal(MODEL_VERSION, "2.0.0-alpha.5");
 });
 
 test("the synthetic community table is the aggregator's output for its made-up athletes, and passes the publish checks", () => {

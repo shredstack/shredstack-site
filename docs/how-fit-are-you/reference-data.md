@@ -1,6 +1,6 @@
 # Reference data
 
-**Status:** **Built** (Phase 2a, tables version 2026.12, built 2026-12-10).
+**Status:** **Built** (Phase 2a, tables version 2026.12, built 2026-12-10). Phase 5 PR A added the Mandsager 2018 table (built 2026-12-11, D-173, D-175).
 
 **Where things are:**
 - code: `src/lib/reference-data/`
@@ -18,8 +18,9 @@ The population layer (Phase 2b) uses them: [scoring-model.md](scoring-model.md#p
 | OpenPowerlifting (`openpowerlifting`) | Raw powerlifters, not CrossFitters | 0.7 | back-squat, bench-press, deadlift (with bodyweight bands) | Public domain; attribution requested |
 | Mangine et al. 2018 (`mangine-2018`) | CrossFit Games athletes (2017 profiles) | 1.0 | fran, grace, helen (recomputed, D-033), filthy-fifty, fight-gone-bad; age groups u18 / 18–34 / 35+ only | CC BY 4.0 |
 | Vickers & Vertosick 2016 (`vickers-vertosick-2016`) | Recreational runners who race | 0.7 | run-5k | Data CC0 (article CC BY 4.0) |
+| Mandsager et al. 2018 (`mandsager-2018`) | Adults referred for a clinical treadmill test (Cleveland Clinic, 1991–2014) | 0.7, unused | none: "Among everyone your age" cardio only (estimated VO2max from run-5k or run-1-mile, in METs), never a domain (D-172) | CC BY (the article page: "an open access article distributed under the terms of the CC-BY License"; no version given) |
 
-Licence quotes, URLs, versions and the date terms were checked are in the registry rows. ShredStack's own community table is the fifth source; it's built from saved data, not files ([below](#the-community-source-shredstack-community)). The methodology page's "Data sources & licenses" section is generated from the registry joined with the manifest.
+Licence quotes, URLs, versions and the date terms were checked are in the registry rows. ShredStack's own community table is the sixth source; it's built from saved data, not files ([below](#the-community-source-shredstack-community)). The methodology page's "Data sources & licenses" section is generated from the registry joined with the manifest.
 
 ### Built tables
 
@@ -31,13 +32,14 @@ From `public/data/reference/manifest.json`:
 | `opl-raw-sbd` | OpenPowerlifting | empirical, linear | 1,275 | ~485 KB (~70 KB gzipped) | 4,086,070 rows read; 1,216,351 raw full-power |
 | `mangine-2018-benchmarks` | Mangine | published percentiles, `z_linear` | 30 | ~11 KB | deciles from a normal model |
 | `recreational-5k` | Vickers | empirical, linear | 14 | ~8 KB | 1,335 runners |
+| `mandsager-2018-crf` | Mandsager | published percentiles, `z_linear` | 16 | ~6 KB | Table 2: peak estimated METs at the 25th, 50th, 75th and 97.7th percentiles, by sex × decade (18–19, 20–29 … 70–79, 80+); n = the whole study, 122,007, on every row (D-175) |
 
 ### Not used, and why
 
 | Source | Why |
 |---|---|
 | Concept2 online rankings | Its terms forbid commercial use of Logbook data without prior written consent. ShredStack runs affiliate links, so treat any use as commercial. Consent has been asked for and nothing is fetched until it arrives (D-031). Their ranking pages already print n and p25/p50/p75/p90, so a Concept2 table would be `published_percentiles` with `z_log` interpolation. |
-| FRIEND VO2max norms | Deferred to Phase 5 (D-032). The 2015 tables are publisher copyright; the 2022 update's tables couldn't be accessed. |
+| FRIEND VO2max norms | Not used yet (D-032, D-173). The 2015 tables are publisher copyright; the 2022 update is CC BY-NC-ND 4.0, so it waits for the authors' permission, which Sarah is asking for. If it comes, a FRIEND table replaces Mandsager for "Among everyone" as a new table version. |
 | Strength Level | Its terms forbid automated access and derived standards (D-035). |
 | parkrun, Running Level, RunRepeat, military tests | parkrun's and Running Level's terms prohibit this kind of reuse. RunRepeat gives only averages by sex, and the military tests are point scales, not percentiles. |
 
@@ -50,6 +52,7 @@ Excluded sources aren't listed on the site (D-037).
 - **Powerlifters are 20–36% stronger** than CrossFitters at the same age ([research.md](research.md) §1). Their values are meet singles after a peak, with judged depth and a paused bench.
 - **Mangine's deciles are normal-curve values:** mean ± z·SD, which gets the tails of skewed times wrong. Table 2's Helen rows are misaligned in the paper, so Helen is recomputed from the text. The printed 80th and 20th percentiles sit about 0.05 SD nearer the mean than exact normal quantiles.
 - **Vickers' runners** are self-selected race-goers, faster than the general population. Women 50+ are served by a `35+` row.
+- **Mandsager's group is a clinical one:** adults sent for a treadmill test at Cleveland Clinic (1991–2014), less fit than a healthy sample. Copy names the group every time and never calls it "the average American" (D-173). Its values are METs estimated from treadmill speed and grade at peak, not measured gas exchange, and Table 2 gives no count per row. Its rows are decades, not v1's age groups; the population layer maps one onto the other (`EVERYONE_AGE_ROW`, [scoring-model.md](scoring-model.md#among-everyone-your-age-cardio-fitness)).
 - **No reference source** covers rowing, ski or bike; 16 of the 21 library lifts; 12 named benchmarks; or the mile ([roadmap.md](roadmap.md#what-the-tool-still-cant-show)). The community table fills these once enough athletes have saved ([below](#the-community-source-shredstack-community)).
 
 ## Table format
@@ -70,7 +73,7 @@ The zod schema is `src/lib/reference-data/format.ts`. Every object is strict, so
   - `notes`.
 - **Rows:** `source_id, metric, sex, age_group, age_min, age_max, bw_band, n, q`.
   - `q` holds `[percentile, value]` pairs of the **value** distribution, ascending. The lookup applies direction: for times, faster is a higher percentile.
-- **Units:** loads in lb, times in seconds, reps as counts. Values are rounded to 0.1.
+- **Units:** loads in lb, times in seconds, reps as counts, fitness in METs (`mets`, added for Mandsager without a `FORMAT_VERSION` bump, D-176). Values are rounded to 0.1.
 - **Never in a table:** names, athlete ids, profile URLs, affiliates, teams, regions, free text, meet names, or single-person rows. Identity columns are dropped as each raw row is read. The leak test checks every committed table's keys and strings.
 
 ## Buckets, minimum n and the tail rule
@@ -108,7 +111,7 @@ Constants are in `src/lib/reference-data/config.ts`. `MIN_N` and the age groups 
 
 `src/lib/reference-data/client.ts`:
 
-- `tablesNeeded(metrics, failed)`: each metric's primary and context tables from `METRIC_MAP` (`src/lib/fitness-profile/population/config.ts`). The ~485 KB powerlifting table is needed only for a squat, deadlift or bench; Mangine only after the CrossFit table failed to load.
+- `tablesNeeded(metrics, failed)`: each metric's primary and context tables from `METRIC_MAP` (`src/lib/fitness-profile/population/config.ts`), plus the Mandsager table for the metric `peak-mets`, which the population layer asks for only when "Among everyone" can place a run. The ~485 KB powerlifting table is needed only for a squat, deadlift or bench; Mangine only after the CrossFit table failed to load.
 - `loadReferenceTable(id)`: fetches the bundled manifest's latest version of that table from `/data/reference/<path>` once per page, validates it with `TableSchema`, and checks its id and version against the manifest. A failure isn't cached, so Retry fetches again. This is the population layer's only network call.
 - **Cache header** (`next.config.ts`): `/data/reference/:source/:file` is served `Cache-Control: public, max-age=31536000, immutable`, which is safe because a published version never changes (D-039). `manifest.json` isn't matched by that rule; the page uses the manifest bundled at build time anyway.
 
@@ -129,7 +132,7 @@ Constants are in `src/lib/reference-data/config.ts`. `MIN_N` and the age groups 
 
 ## Cleaning
 
-Each rule is a named, labelled constant in `config.ts` (`OPL_*`, `KAGGLE`, `MANGINE`, `VICKERS`):
+Each rule is a named, labelled constant in `config.ts` (`OPL_*`, `KAGGLE`, `MANGINE`, `VICKERS`, `MANDSAGER`):
 
 - Values ≤ 0, non-numeric values or sentinels count as missing.
 - There is **no statistical trimming** (it would move the tails we're measuring), only plausibility bounds.
@@ -137,6 +140,7 @@ Each rule is a named, labelled constant in `config.ts` (`OPL_*`, `KAGGLE`, `MANG
 - OPL: Raw only, full-power (SBD) meets only, no DQ/DD/NS, tested and untested, all years (D-034). Age comes from `AgeClass` where it maps exactly onto a v1 group, otherwise from the integer age.
 - Kaggle: sex values `Female` / `Male`; age 14–90; bodyweight 60–500 lb; per-lift bounds and bodyweight-ratio caps (which catch lb typed into a kg profile); snatch > clean and jerk → drop both; time and rep bounds.
 - Vickers: races the runner called "very fast" or "very difficult" are excluded, as the authors did.
+- Mandsager: nothing is dropped. The builder (`src/lib/reference-data/build/mandsager-2018.ts`) reads Table 2 from the saved PMC article page, checks its caption and column headings, parses "<x", "a–b" and "≥x" cells, checks that the groups are in order (Low ends where Below average starts, and each range sits below the next), and fails unless all 16 sex × decade rows are there. Its test parses a saved excerpt of Table 2 (`tests/fixtures/reference-data/mandsager-2018-table2.html`, CC BY, attributed in the file).
 
 ## Building and checking
 

@@ -4,7 +4,7 @@
  * Design: docs/how-fit-are-you/scoring-model.md#population-layer-phase-2b.
  */
 import { DOMAINS } from "@/lib/fitness-test/config";
-import { KAGGLE, MANGINE, OPL, VICKERS } from "@/lib/reference-data/config";
+import { KAGGLE, MANDSAGER, MANGINE, OPL, VICKERS } from "@/lib/reference-data/config";
 import { COMMUNITY_METRICS, COMMUNITY_TABLE_ID } from "../community/config";
 import type { Level } from "@/lib/reference-data/lookup";
 import type { MovementTier } from "../score/types";
@@ -25,6 +25,8 @@ export const TABLE = {
   powerlifting: OPL.tableId,
   mangine: MANGINE.tableId,
   runners: VICKERS.tableId,
+  /** Phase 5 "Among everyone" cardio (D-173). Never a primary, fallback or context table of METRIC_MAP: it feeds no domain. */
+  everyone: MANDSAGER.tableId,
 } as const;
 export type TableId = (typeof TABLE)[keyof typeof TABLE];
 
@@ -232,3 +234,72 @@ export const ADD_SUGGESTIONS = 2;
 export const SELF_REPORT_PRECISION = 0.8;
 /** plans/questionnaire.md §2: a profile built only from self-report is capped at medium confidence. ShredStack judgment. */
 export const SELF_REPORT_MAX_CONFIDENCE = "medium" as const;
+
+// ── Among everyone your age: estimated VO2max (Phase 5 PR A, D-172, D-173) ─────────────────
+
+/**
+ * D-172: the runs an estimated VO2max is made from, in order of preference: the newest eligible 5 km; with
+ * none, the newest eligible 1-mile run. Distances in metres (a mile is 1,609.344 m by definition).
+ */
+export const VO2_RUNS = [
+  { slug: "run-5k", distanceM: 5000 },
+  { slug: "run-1-mile", distanceM: 1609.344 },
+] as const;
+export type Vo2RunSlug = (typeof VO2_RUNS)[number]["slug"];
+
+/** D-172, ShredStack judgment: only a run from the last 24 months is used (the newest one in that window). */
+export const VO2_MAX_AGE_MONTHS = 24;
+
+/**
+ * D-161 / D-172, ShredStack judgment: the estimate is shown as a band of ± this many mL/kg/min, because no
+ * peer-reviewed race-time → VO2max equation exists. The percentile range comes from both ends of the band.
+ */
+export const VO2_BAND_ML_KG_MIN = 5;
+
+/**
+ * Daniels–Gilbert race-time formula (Daniels J, Gilbert J. Oxygen Power: Performance Tables for Distance
+ * Runners, 1979; the same equations behind Daniels' Running Formula "VDOT" tables). Sourced, not judgment:
+ *   VO2 at race speed v (m/min)     = vo2[0] + vo2[1]·v + vo2[2]·v²
+ *   share of VO2max held for t min  = frac[0] + frac[1]·e^(frac[2]·t) + frac[3]·e^(frac[4]·t)
+ *   VO2max (mL/kg/min)              = VO2 ÷ share
+ * D-172: not peer-reviewed, but the standard one; every value is labelled Model estimate.
+ */
+export const DANIELS_GILBERT = {
+  vo2: [-4.6, 0.182258, 0.000104],
+  frac: [0.8, 0.1894393, -0.012778, 0.2989558, -0.1932605],
+} as const;
+
+/** Mandsager 2018 Table 2's footnote: 1 MET = 3.5 mL/kg/min. Read from the reference config, never retyped. */
+export const ML_KG_MIN_PER_MET = MANDSAGER.mlKgMinPerMet;
+
+/**
+ * D-173: which of Mandsager's decades each age group is compared with ("the decade that holds it"). 18–34 and 60+
+ * span more than one decade, so they use 20–29 and 60–69 with an "if anything this understates you" note. Under 18
+ * gets no adult comparison (null).
+ */
+export const EVERYONE_AGE_ROW: Record<string, { row: string; spansDecades: boolean } | null> = {
+  u18: null,
+  "18-34": { row: "20-29", spansDecades: true },
+  "35-39": { row: "30-39", spansDecades: false },
+  "40-44": { row: "40-49", spansDecades: false },
+  "45-49": { row: "40-49", spansDecades: false },
+  "50-54": { row: "50-59", spansDecades: false },
+  "55-59": { row: "50-59", spansDecades: false },
+  "60+": { row: "60-69", spansDecades: true },
+};
+
+/**
+ * D-168 / D-173: ShredStack's labels for Mandsager's groups, from the lowest. Each label starts at the group's lower
+ * bound, a percentile in the table (none for the first). The labels are ours; the cut points are the paper's.
+ */
+export const EVERYONE_BANDS = [
+  { key: "building", from: null },
+  { key: "typical", from: 25 },
+  { key: "above_typical", from: 50 },
+  { key: "well_above_typical", from: 75 },
+  { key: "exceptional", from: 97.7 },
+] as const;
+export type EveryoneBand = (typeof EVERYONE_BANDS)[number]["key"];
+
+/** ShredStack judgment, as for the overall range (D-051): the percentile range's ends are rounded outward to this step. */
+export const EVERYONE_ROUND_TO = 5;

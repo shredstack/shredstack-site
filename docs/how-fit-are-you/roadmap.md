@@ -13,7 +13,7 @@ What's next, in order, and what each phase needs. Status per phase is in the [RE
 4. **Confirm the movement pages** ([plan](plans/movement-pages.md), built; no migration, no database): Sarah confirms D-123 to D-134 and the page copy (`src/lib/movement-pages/copy.ts`, the `crossfit-movements` registry entry), and writes "Why I built it". After deploy, check the new URLs in Search Console. Then the plan's Later list.
 5. **Ship contract 1.1 and library 2027.01** ([plan](plans/contract-1-1.md), built; no migration, no database change): deploy the site first, then merge the MCP's change (D-149); send one profile end to end in link mode; Sarah confirms D-140 to D-149. Then the plan's Later list.
 6. **Ship contract 1.2 and library 2027.02** ([plan](plans/contract-1-2.md), built on the site; no migration): build the MCP side (the plan's "The MCP side"), deploy the site first, then the MCP (D-158); send one real profile end to end and check that run, row and the rest land under "Also in your training"; Sarah confirms D-151 to D-158. Then the plan's Later list, starting with whether and how basic movements should score (D-155).
-7. **Decide Phase 5** ([plan](plans/phase-5-fitness-level.md), draft): Sarah decides D-159 to D-169; ask for FRIEND permission (D-032) and the AHA's answer on Life's Essential 8; check every *(unverified)* number in research.md §8 to §10. Then build 5a.
+7. **Ship Phase 5 PR A** ([plan](plans/phase-5-fitness-level.md#pr-a-among-everyone-your-age-5a), built; no migration, no contract or MCP change, D-174): Sarah confirms D-175 to D-179 and the new copy (the caveat and section titles, D-178; the cardio card's strings in `population/copy.ts`), and checks the age-row note for 18- and 19-year-olds (D-179). Then PR B. In parallel: FRIEND permission (D-032), the AHA's answer on Life's Essential 8, and every *(unverified)* number in research.md §8 to §10.
 8. **The questionnaire's Later list** ([plans/questionnaire.md](plans/questionnaire.md#later-with-the-reason)): each item waits on what's named there (a reference table, Phase 4 or 5, or a scorer that uses it).
 
 Done (2026-12-11): contract 1.1 and library 2027.01 (D-140 to D-149), and MCP link mode with its file-mode note (D-150). Done (2026-12-11): Phase C, the movement pages (D-123 to D-134). Done (2026-12-11): accounts (D-110 to D-122). Done (2026-12-10): community percentiles (D-100 to D-109). Done in Phase 2d (2026-12-10): the copy fixes (D-085, D-086), the drop of the retired contribution tables (D-087) and the retention job (D-068, D-088, D-089). Done in Phase Q: the questionnaire (D-090 to D-099).
@@ -41,7 +41,7 @@ Done (2026-12-11): contract 1.1 and library 2027.01 (D-140 to D-149), and MCP li
 
 ## Phase 5: A real fitness level (draft)
 
-**Plan:** [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md) (Draft; D-159 to D-169, Proposed). It widens the original Phase 5 below into four answers: among everyone your age, the ten skills, among CrossFitters, and optional health and habits (including nutrition). The list below was the original sketch; where they differ, the plan wins.
+**Plan:** [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md) (three PRs, D-171; PR A built). PR A placed estimated VO2max from a 5 km or mile on Mandsager 2018 rather than FRIEND (D-173), and HUNT's non-exercise model is left for later. It widens the original Phase 5 below into four answers: among everyone your age, the ten skills, among CrossFitters, and optional health and habits (including nutrition). The list below was the original sketch; where they differ, the plan wins.
 
 CrossFit's "sickness–wellness–fitness" continuum, from optional health markers.
 
@@ -72,7 +72,8 @@ CrossFit's "sickness–wellness–fitness" continuum, from optional health marke
 | Gymnastics percentiles from a real population | Needs Open prevalence data | Phase 4 |
 | Open readiness, Games profile | | Phase 4 |
 | Open frequency and RX prevalence on the movement pages | Open frequency isn't verified against games.crossfit.com yet; prevalence needs Open data | A library version with `open_frequency`; Phase 4 |
-| Estimated VO2max, health markers, nutrition habits, the ten skills, how you compare with all adults | Deferred (D-032); now planned | Phase 5 ([plan](plans/phase-5-fitness-level.md), draft) |
+| Health markers, nutrition habits, the ten skills, how you compare with all adults beyond cardio | Planned | Phase 5 PRs B and C ([plan](plans/phase-5-fitness-level.md)) |
+| Cardio among everyone without a run, or from a row | Needs the HUNT non-exercise model (D-161, D-164) or a 2 km row equation; FRIEND norms need the authors' permission (D-032) | Phase 5 PR B or later |
 | Community percentiles in practice | Built, but a bucket needs `EARLY_MIN_N` consented athletes with logged imports (the dev database had 0 athletes on 2026-12-10 after the browser checks were cleaned up) | Once saved athletes fill buckets |
 
 ## Waiting on someone outside the code

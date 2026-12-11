@@ -10,8 +10,10 @@
  * imported data scores exactly as before (D-076).
  * alpha.4: community percentiles (D-106): with a community table loaded, metrics without a reference table get
  * percentiles and feed domains; with none, output is exactly alpha.3's (golden snapshots).
+ * alpha.5: "Among everyone your age" (Phase 5 PR A, D-172, D-173): a new `everyone` block with an estimated VO2max on
+ * Mandsager 2018's groups. Items, domains, the overall and "most room to grow" are unchanged (golden snapshots).
  */
-export const MODEL_VERSION = "2.0.0-alpha.4";
+export const MODEL_VERSION = "2.0.0-alpha.5";
 
 // ── Recency ───────────────────────────────────────────────────────────────────────────────────
 

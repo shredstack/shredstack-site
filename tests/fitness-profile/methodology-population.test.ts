@@ -6,6 +6,7 @@ import * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
+import { EveryoneModel } from "@/components/tools/fitness-test/EveryoneModel";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import * as C from "@/lib/fitness-profile/population/config";
 
@@ -34,4 +35,22 @@ test("the section lists every metric, links each table to its source anchor, and
   assert.equal((text.match(/\bweak\w*/gi) ?? []).length, 1);
   assert.match(text, /call this your “weakest link”/);
   assert.doesNotMatch(text.replace(/Fight Gone Bad/g, ""), /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking)\b/i);
+});
+
+test("#everyone-cardio (Phase 5 PR A): before the population model, its numbers from the config, the source linked, within the copy rules", () => {
+  const page = readFileSync("src/app/tools/fitness-test/methodology/page.tsx", "utf8");
+  assert.match(page, /<SectionHeading id="everyone-cardio">/);
+  assert.match(page, /<EveryoneModel \/>/);
+  assert.ok(page.indexOf('id="everyone-cardio"') < page.indexOf('id="population-model"'));
+  const html = renderToStaticMarkup(createElement(EveryoneModel));
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  assert.match(html, /href="#source-mandsager-2018"/);
+  assert.ok(text.includes(`last ${C.VO2_MAX_AGE_MONTHS} months`));
+  assert.ok(text.includes(`plus or minus ${C.VO2_BAND_ML_KG_MIN} mL/kg/min`));
+  assert.ok(text.includes("about 38.3 mL/kg/min"), "the 25:00 example comes from the formula");
+  for (const l of ["Building", "Typical", "Above typical", "Well above typical", "Exceptional"]) assert.ok(text.includes(l), l);
+  assert.match(text, /18–34 → 20–29/);
+  assert.match(text, /60\+ → 60–69|60 and over → 60–69/);
+  assert.match(text, /isn.t .the average American./);
+  assert.doesNotMatch(text, /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b/i);
 });

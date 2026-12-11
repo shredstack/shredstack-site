@@ -23,7 +23,7 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 
 Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`).
 
-**Positioning** (D-170): the page sells "find out how fit you are, skill by skill" on CrossFit's ten general physical skills, for novice to advanced CrossFitters first and anyone who trains. The five "How Fit Are You?" tests are one path, and they stay in the meta title, the FAQ and the 5-tests section heading for search. The copy says the tool is *built on* the ten skills and never that it scores all ten: flexibility and speed are not measured yet (`UNMEASURED_SKILLS` in `src/lib/fitness-test/config.ts`). Title, tagline, meta, quick answer, how-to, how-it-works and FAQ are the `fitness-test` entry in `src/data/tools.ts`.
+**Positioning** (D-170): the page sells "find out how fit you are, skill by skill" on CrossFit's ten general physical skills, for novice to advanced CrossFitters first and anyone who trains. The five "How Fit Are You?" tests are one path, and they stay in the meta title, the FAQ and the 5-tests section heading for search. The copy says the tool is *built on* the ten skills and never that it scores all ten: flexibility and speed are not measured yet (`UNMEASURED_SKILLS` in `src/lib/fitness-test/config.ts`). Title, tagline, meta, quick answer, how-to, how-it-works and FAQ are the `fitness-test` entry in `src/data/tools.ts`. Since Phase 5 PR A, the how-it-works limits paragraph and the "Do I need to do CrossFit?" answer say comparisons are with people who train *except cardio*, which is also compared with adults your age from a 5 km or mile time; the quick answer is unchanged.
 
 In order, under the title and quick answer:
 
@@ -115,20 +115,26 @@ There's no sharing toggle any more: saving is asked once, on the results (D-082)
 
 Sections, in order:
 
-1. **Your profile:**
-   - the population caveat (D-059), once;
+1. **Among everyone your age** (Phase 5 PR A; D-172, D-173, D-178; how it's scored: [scoring-model.md](scoring-model.md#among-everyone-your-age-cardio-fitness)). Lead: "How your cardio fitness compares with adults your age, not only with people who train. It's estimated from a run, so it's a band, not one number." One card, **Cardio fitness**:
+   - the label, e.g. "Cardio fitness: well above typical" (D-168's labels: Building, Typical, Above typical, Well above typical, Exceptional);
+   - the percentile range, e.g. "About the 50th–95th percentile of women 30–39 in this group", or "below the 25th" / "above the 97.7th" at the table's edges (D-179);
+   - the estimate, e.g. "Estimated VO2max about 33–43 mL/kg/min, from your 5 km (25:00)", with the run's date and **You told us** for a typed-in run;
+   - the "compared with" line naming the referred treadmill group, the **Reference · n = 122,007 (whole study)** and **Model estimate** badges, the group note (a clinical group, less fit than a healthy sample), the age-row note for 18–34 and 60+, the mile note, and "How this is estimated" (methodology `#everyone-cardio`);
+   - without a comparison, one line instead: "Add a 5 km or 1-mile run time…" with **Add a run time** (manual entry's benchmarks), "Add your sex in About you…", "Add your age group in About you…" (D-177), or, under 18, "The adult comparison starts at 18…". While its table loads: "Loading comparison data…"; if it fails, its own Retry.
+2. **Among CrossFitters** (was "Your profile", D-178):
+   - the population caveat (D-178, extending D-059), once, now ending "To see how you compare with all adults your age, see “Among everyone your age” above.";
    - the overall likely range, labelled Model estimate, with the areas it's built from, or what to add when there isn't enough data yet;
    - "Most room to grow" (D-053), or "Your areas are close together";
    - "Add data to see …" for skill areas with no data or low confidence, plus **"Answer a few quick questions"** when there's an import (gap-filling, D-097);
    - two radars (skills, energy systems): low-confidence areas are hollow points, areas with no data are gaps, flexibility and speed are "not measured" (D-060);
    - a table alternative: each area's percentile, likely range and confidence, then a full-width "What fed this" line (every result with its percentile and share of the evidence).
-2. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
-3. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski, bike and the mile get a community percentile once the community table has their bucket; until then they say "No population data for rowing, ski or bike yet". Interval pieces are history only.
-4. **Gymnastics & skills:** as before, plus the tier's model-estimate band.
-5. **Loads in workouts.**
-6. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
-7. **Open history.**
-8. **Data & confidence:** adds the reference tables used (with versions), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
+3. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
+4. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski, bike and the mile get a community percentile once the community table has their bucket; until then they say "No population data for rowing, ski or bike yet". Interval pieces are history only.
+5. **Gymnastics & skills:** as before, plus the tier's model-estimate band.
+6. **Loads in workouts.**
+7. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
+8. **Open history.**
+9. **Data & confidence:** adds the reference tables used (with versions, the Mandsager table included when the cardio card used it), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
 
 **The account box** (D-110 to D-120; `src/components/tools/fitness-test/Account.tsx`), titled "Your ShredStack account (optional)", sits under the saving line on every v2 results page and at the bottom of manual entry:
 
@@ -147,15 +153,15 @@ Self-reported results carry **You told us**: a lift whose best set was typed in,
 
 Each ladder movement card links to its movement page: "*Movement*: the full ladder, cues and RX standard" (D-133).
 
-Later: Open readiness after "Your profile" (Phase 4). Phase 5 (draft, [plan](plans/phase-5-fitness-level.md)) would reorder the page into "Among everyone your age", "Your ten skills" and "Among CrossFitters", with an optional "Health and habits" section before Data & confidence.
+Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's later PRs ([plan](plans/phase-5-fitness-level.md)) add "Your ten skills" between the two "Among" sections (PR C) and an optional "Health and habits" section before Data & confidence (PR B).
 
 **Source badges:**
 
 | Badge | Meaning | Links to |
 |---|---|---|
-| Reference · n = … | a reference-table percentile; the "compared with" line under it names the population | `/tools/fitness-test/methodology#source-<source_id>` |
+| Reference · n = … | a reference-table percentile; the "compared with" line under it names the population. On the cardio card it reads "Reference · n = 122,007 (whole study)": Mandsager gives no count per row (D-175) | `/tools/fitness-test/methodology#source-<source_id>` |
 | Community · n = … | ShredStack's own data (D-106): primary where no reference exists, a context line under a reference result. "Community · early read · n = …" for 10–29 people (shown with a note, never in a domain) | `#community-profile` |
-| Model estimate | gymnastics bands, e1RM, domain scores, overall range | `#population-model` |
+| Model estimate | gymnastics bands, e1RM, domain scores, overall range; the estimated VO2max band links to `#everyone-cardio` | `#population-model` |
 | Your history | anything from the athlete's own data | none |
 | You told us | a self-reported entry (manual entry or the questionnaire) | the movement's picker, for a level |
 
@@ -163,6 +169,7 @@ Later: Open readiness after "Your profile" (Phase 4). Phase 5 (draft, [plan](pla
 
 - The community table (one small table) is fetched once, only when a result would use it; a 404 (no table yet) changes nothing on the page. The profile caveat adds one line when a Community result shows.
 - Reference tables are fetched only when a result needs them ([reference-data.md](reference-data.md#loading-in-the-browser)). The ~485 KB powerlifting table loads only for a squat, deadlift or bench.
+- The Mandsager table (~6 KB) loads only when the cardio card can use it: an eligible 5 km or mile, a sex and an adult age. The card waits and retries on its own; the CrossFitter sections never wait for it.
 - Half 1 content renders immediately, with "Loading comparison data…" placeholders. No area, overall or "most room to grow" is shown until every needed table has loaded or failed (D-066).
 - A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. Its results are left out, so a load failure never looks like a low score.
 

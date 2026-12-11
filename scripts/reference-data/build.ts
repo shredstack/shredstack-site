@@ -10,7 +10,7 @@
  *   npm run reference-data:check                    validate committed tables, manifest, registry and
  *                                                   immutability (no raw data needed)
  *
- * Sources: openpowerlifting, kaggle-crossfit-athletes, mangine-2018, vickers-vertosick-2016.
+ * Sources: openpowerlifting, kaggle-crossfit-athletes, mangine-2018, vickers-vertosick-2016, mandsager-2018.
  */
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -34,6 +34,7 @@ import { createOplBuilder } from "@/lib/reference-data/build/openpowerlifting";
 import { createKaggleBuilder } from "@/lib/reference-data/build/kaggle-crossfit-athletes";
 import { createVickersBuilder } from "@/lib/reference-data/build/vickers-vertosick-2016";
 import { buildMangine } from "@/lib/reference-data/build/mangine-2018";
+import { buildMandsager } from "@/lib/reference-data/build/mandsager-2018";
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -85,7 +86,8 @@ async function build(sourceId: string, built: string, version: string): Promise<
     return b.finish(meta);
   }
   if (sourceId === "mangine-2018") return buildMangine(readFileSync(input, "utf8"), meta);
-  fail(`No builder for source "${sourceId}". Known: ${[...Object.keys(csv), "mangine-2018"].join(", ")}`);
+  if (sourceId === "mandsager-2018") return buildMandsager(readFileSync(input, "utf8"), meta);
+  fail(`No builder for source "${sourceId}". Known: ${[...Object.keys(csv), "mangine-2018", "mandsager-2018"].join(", ")}`);
 }
 
 async function main() {

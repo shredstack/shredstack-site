@@ -537,7 +537,7 @@ tools.push(
       "The framework is CrossFit's own. “What Is Fitness?” (2002) defines fitness as competence in ten general physical skills (cardiovascular/respiratory endurance, stamina, strength, flexibility, power, speed, coordination, agility, balance and accuracy) and three energy systems. Your profile groups what it can measure into six areas (cardio, stamina, strength, power, coordination and accuracy, and gymnastics, where balance and agility show up) plus the three energy systems.",
       "Every result is compared with a named group: athletes of your sex and age group from published datasets (CrossFit athletes, recreational runners, raw powerlifters) or, once enough people have saved results, ShredStack's own community. Scaled is never ranked against RX. Each number carries a badge that says where it came from: Reference, Community, Model estimate, Your history or You told us.",
       "The five test-week tests get extra layers: your percentile among athletes who did the exact same variation, the original 2003 points (only when you did the 2003 version, because the table was calibrated to elite men) and a bodyweight ratio.",
-      "What it doesn't know yet: flexibility and speed aren't measured, so they show as “Not measured”. You're compared with people who train, not the general population; a comparison with everyone your age is planned. Answers you give yourself count a little less than logged results, and the area weights are ShredStack judgment, published on the methodology page.",
+      "What it doesn't know yet: flexibility and speed aren't measured, so they show as “Not measured”. Apart from cardio, you're compared with people who train, not the general population. Cardio is also compared with adults your age: an estimated VO2max from a 5 km or mile time, shown as a band. Answers you give yourself count a little less than logged results, and the area weights are ShredStack judgment, published on the methodology page.",
     ],
     faq: [
       {
@@ -546,7 +546,7 @@ tools.push(
       },
       {
         q: "Do I need to do CrossFit to use it?",
-        a: "No. Anyone who lifts, runs or does bodyweight training can answer the questions or type in their numbers, and “I don't know” or “Never tried” is always fine. It's built with CrossFitters in mind, from beginners to competitive athletes, so the movements and benchmarks come from CrossFit, and today you're compared with people who train rather than with the general population.",
+        a: "No. Anyone who lifts, runs or does bodyweight training can answer the questions or type in their numbers, and “I don't know” or “Never tried” is always fine. It's built with CrossFitters in mind, from beginners to competitive athletes, so the movements and benchmarks come from CrossFit, and you're compared with people who train, except cardio, which is also compared with adults your age from a 5 km or mile time.",
       },
       {
         q: "What are CrossFit's 5 “How Fit Are You?” tests?",

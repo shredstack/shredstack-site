@@ -35,6 +35,7 @@ import {
 import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 import { DataSources } from "@/components/tools/fitness-test/DataSources";
 import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
+import { EveryoneModel } from "@/components/tools/fitness-test/EveryoneModel";
 import { COMMUNITY_KEEP_SNAPSHOTS, COMMUNITY_WINDOW_MONTHS } from "@/lib/fitness-profile/community/config";
 import { COMMUNITY_SOURCE } from "@/data/reference-data/sources";
 
@@ -355,6 +356,9 @@ export default function MethodologyPage() {
               calendar file.
             </li>
           </ul>
+
+          <SectionHeading id="everyone-cardio">Among everyone your age: cardio fitness</SectionHeading>
+          <EveryoneModel />
 
           <SectionHeading id="population-model">How an imported profile compares you with other athletes</SectionHeading>
           <PopulationModel />

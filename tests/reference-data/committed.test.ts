@@ -24,7 +24,7 @@ const files = readTableFiles();
 const tables = [...files.entries()].map(([rel, content]) => ({ rel, content, table: TableSchema.parse(JSON.parse(content)) }));
 
 test("there are committed tables, and the full check (schema, canonical form, registry, manifest, tail rule) passes", () => {
-  assert.ok(tables.length >= 4, `found ${tables.length}`);
+  assert.ok(tables.length >= 5, `found ${tables.length}`);
   assert.deepEqual(checkReferenceData(process.cwd(), null), []);
 });
 
@@ -118,6 +118,22 @@ test("OpenPowerlifting: 4,086,070 rows read, 1,966,395 of them Raw (counted from
   assert.deepEqual([row.n, row.q.find((x) => x[0] === 10)![1], row.q.find((x) => x[0] === 50)![1], row.q.find((x) => x[0] === 90)![1]], [12223, 230, 303.1, 391.3]);
 });
 
+test("Mandsager: every sex × decade, the whole study's n, and the lookup returns Table 2's cut points", () => {
+  const t = committed(`${PUBLIC_DIR}/mandsager-2018/mandsager-2018-crf-2026.12.json`);
+  assert.equal(t.rows.length, 16);
+  assert.deepEqual([...new Set(t.rows.map((r) => r.age_group))], ["18-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]);
+  for (const r of t.rows) assert.equal(r.n, 122007, "Results: 'The study population included 122 007 patients'");
+  const p = (sex: "female" | "male", ageGroup: "35-39" | "40-44" | "50-54", v: number) => {
+    const r = percentileOf(t, { metric: "peak-mets", sex, ageGroup }, v);
+    return r.status === "ok" ? r.percentile : NaN;
+  };
+  assert.equal(p("female", "35-39", 10.9), 75); // women 30–39: high starts at 10.9
+  assert.equal(p("male", "40-44", 11), 50); // men 40–49: above average starts at 11.0
+  assert.equal(p("female", "50-54", 13), 97.7); // women 50–59: elite starts at 13.0
+  const below = percentileOf(t, { metric: "peak-mets", sex: "female", ageGroup: "35-39" }, 5);
+  assert.ok(below.status === "ok" && below.clamped === "below_range" && below.percentile === 25, "below the 25th is clamped, never extrapolated");
+});
+
 test("Vickers: 1,387 runners with a 5 km time, as the paper reports", () => {
   const v = committed(`${PUBLIC_DIR}/vickers-vertosick-2016/recreational-5k-2026.12.json`);
   assert.equal(v.cleaning.find((c) => c.rule === "row.not_a_5000m_race")?.of, 1387);
@@ -125,7 +141,7 @@ test("Vickers: 1,387 runners with a 5 km time, as the paper reports", () => {
 
 // ── Rebuild from raw (local only) ─────────────────────────────────────────────────────────────
 
-for (const sourceId of ["mangine-2018", "vickers-vertosick-2016", "kaggle-crossfit-athletes"]) {
+for (const sourceId of ["mangine-2018", "vickers-vertosick-2016", "kaggle-crossfit-athletes", "mandsager-2018"]) {
   test(`determinism on real data: rebuilding ${sourceId} from raw reproduces the committed bytes`, { skip: !rawAvailable(sourceId) && "raw data not present" }, () => {
     const entry = BUNDLED_MANIFEST.tables.find((t) => t.source_id === sourceId)!;
     const before = readFileSync(`${PUBLIC_DIR}/${entry.path}`, "utf8");

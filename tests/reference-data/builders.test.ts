@@ -8,11 +8,13 @@ import { createOplBuilder } from "@/lib/reference-data/build/openpowerlifting";
 import { createKaggleBuilder } from "@/lib/reference-data/build/kaggle-crossfit-athletes";
 import { createVickersBuilder } from "@/lib/reference-data/build/vickers-vertosick-2016";
 import { buildMangine, normalDeciles } from "@/lib/reference-data/build/mangine-2018";
+import { buildMandsager, parseMandsagerTable2 } from "@/lib/reference-data/build/mandsager-2018";
 import { BuildError } from "@/lib/reference-data/build/common";
 import { serializeTable, TableSchema } from "@/lib/reference-data/format";
 import { tableProblems } from "@/lib/reference-data/files";
 import { percentileOf } from "@/lib/reference-data/lookup";
-import { MANGINE } from "@/lib/reference-data/config";
+import { MANDSAGER, MANGINE } from "@/lib/reference-data/config";
+import { readFileSync } from "node:fs";
 import { META, PLANTED, rng, shuffle } from "./helpers";
 
 type Rec = Record<string, string>;
@@ -178,4 +180,37 @@ test("Mangine: parses Table 2, stores times on the value scale, and the lookup r
 
 test("Mangine: the build refuses if the Teen girls Helen check doesn't reproduce", () => {
   assert.throws(() => buildMangine(mangineHtml({ "Teen girls": [1, 2, 3, 4, 5, 6, 7, 8, 9] }), META), BuildError);
+});
+
+// ── Mandsager 2018 Table 2 (Phase 5, D-173): a saved excerpt of the article's HTML ───────────────
+
+const MANDSAGER_HTML = readFileSync("tests/fixtures/reference-data/mandsager-2018-table2.html", "utf8");
+
+test("Mandsager: parses Table 2 from the saved page: 16 rows, each group's lower bound at its percentile", () => {
+  const t = buildMandsager(MANDSAGER_HTML, META);
+  assert.equal(serializeTable(buildMandsager(MANDSAGER_HTML, META)), serializeTable(t), "deterministic");
+  TableSchema.parse(JSON.parse(serializeTable(t)));
+  assert.deepEqual(tableProblems(`public/data/reference/mandsager-2018/${t.table_id}-${t.version}.json`, serializeTable(t), new Set(["mandsager-2018"])), []);
+  assert.equal(t.rows.length, 16);
+  assert.equal(t.kind, "published_percentiles");
+  assert.equal(t.interp, "z_linear");
+  assert.equal(t.metrics[MANDSAGER.metric].unit, "mets");
+  const row = (sex: "female" | "male", age: string) => t.rows.find((r) => r.sex === sex && r.age_group === age)!.q;
+  // Printed in Table 2: women 30–39 "<7.7 | 7.7-9.3 | 9.4-10.8 | 10.9-13.6 | ≥13.7"; men 80+ "<5.1 | 5.1-6.2 | 6.3-7.2 | 7.3-9.9 | ≥10.0".
+  assert.deepEqual(row("female", "30-39"), [[25, 7.7], [50, 9.4], [75, 10.9], [97.7, 13.7]]);
+  assert.deepEqual(row("male", "80+"), [[25, 5.1], [50, 6.3], [75, 7.3], [97.7, 10]]);
+  assert.deepEqual(row("female", "18-19"), [[25, 10], [50, 11.1], [75, 13], [97.7, 15]], "'10-11.0' parses as 10");
+  for (const r of t.rows) assert.equal(r.n, MANDSAGER.wholeStudyN, "no n per cell: the whole study (D-175)");
+  const p = percentileOf(t, { metric: MANDSAGER.metric, sex: "female", ageGroup: "35-39" }, 9.4);
+  assert.equal(p.status === "ok" && p.percentile, 50, "an age group inside a decade finds it");
+});
+
+test("Mandsager: the build refuses a table that doesn't add up, or no Table 2 at all", () => {
+  assert.throws(() => parseMandsagerTable2(MANDSAGER_HTML.replace("Classification of Cardiorespiratory Fitness by Age and Sex", "Something else")), BuildError);
+  // Low's "<7.7" must equal below average's start.
+  assert.throws(() => parseMandsagerTable2(MANDSAGER_HTML.replace("&lt;7.7", "&lt;7.6")), BuildError);
+  // A range that overlaps the next group.
+  assert.throws(() => parseMandsagerTable2(MANDSAGER_HTML.replace("9.4-10.8", "9.4-11.8")), BuildError);
+  // A missing row.
+  assert.throws(() => parseMandsagerTable2(MANDSAGER_HTML.replace(/>\s*70-79\s*</, ">70-89<")), BuildError);
 });

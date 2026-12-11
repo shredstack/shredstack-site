@@ -291,7 +291,7 @@ test("benchmarks and Open: history lists; only Rx + canonical library benchmarks
 test("data & confidence, and population outputs awaiting reference data", () => {
   const r = run();
   assert.equal(r.modelVersion, MODEL_VERSION);
-  assert.equal(r.modelVersion, "2.0.0-alpha.4");
+  assert.equal(r.modelVersion, "2.0.0-alpha.5");
   assert.equal(r.data.exposures.total, 29);
   assert.equal(r.data.exposures.excluded.couldnt_use, 2);
   assert.deepEqual(r.data.couldntUse.map((c) => c.ref), ["zercher-squat", "sled-push", "t2b.flying"]);
