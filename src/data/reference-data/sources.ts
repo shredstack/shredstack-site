@@ -138,6 +138,30 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
       "The paper gives no group size per age band, so the whole study (122,007 patients) is shown.",
     ],
   },
+  {
+    source_id: "ostchega-2011",
+    name: "Resting pulse rate reference data for children, adolescents, and adults: United States, 1999–2008",
+    publisher: "Ostchega Y, Porter KS, Hughes J, Dillon CF, Nwankwo T. National Center for Health Statistics, National Health Statistics Reports no. 41",
+    url: "https://www.cdc.gov/nchs/data/nhsr/nhsr041.pdf",
+    source_version: "2011 (Tables 2 and 3)",
+    license: {
+      name: "Public domain (US government work)",
+      url: "https://www.cdc.gov/nchs/data/nhsr/nhsr041.pdf",
+      quote: "“All material appearing in this report is in the public domain and may be reproduced or copied without permission; citation as to source, however, is appreciated.”",
+    },
+    terms_checked: "2026-12-11",
+    uses: "Health and habits: where your resting heart rate sits among US adults of your sex and age. Shown on your device only; never part of your fitness scores.",
+    population_label: "US adults without a condition or medication affecting pulse (NHANES 1999–2008)",
+    /** Not used: this table never feeds a domain or the questionnaire. Set like the other non-CrossFit populations for completeness. */
+    quality_weight: 0.7,
+    attribution:
+      "Ostchega Y, Porter KS, Hughes J, Dillon CF, Nwankwo T. Resting pulse rate reference data for children, adolescents, and adults: United States, 1999–2008. National Health Statistics Reports; no 41. Hyattsville, MD: National Center for Health Statistics. 2011.",
+    caveats: [
+      "A seated pulse counted at the wrist by a physician; a watch's overnight resting heart rate usually reads lower.",
+      "Excludes people with a current condition or medication that affects pulse, so it describes a fairly healthy US sample.",
+      "Data from 1999–2008. Ages are the report's bands (20–39, 40–59, 60–79), wider than the Open's age groups.",
+    ],
+  },
 ];
 
 /**

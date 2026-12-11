@@ -64,6 +64,7 @@ export class MemoryAccountStore extends MemoryAthleteStore implements AccountSto
       },
       manual: (manual?.evidence ?? []).map((r) => ({ kind: r.kind, key: r.key, stepId: r.step_id, value: r.value, unit: r.unit, reps: r.reps, division: r.division, month: r.month, flags: r.flags as Record<string, boolean> })),
       importSaved: this.sources.has(`${a.athleteId}|import`),
+      health: ((h) => (h ? { healthConsentVersion: h.healthConsentVersion, modelOptIn: h.modelOptIn, answers: h.answers } : null))(this.health.get(a.athleteId)),
     };
   }
   // The link lives on the athlete row: deleting the athlete deletes it (D-115); user_id is ON DELETE SET NULL the other way.

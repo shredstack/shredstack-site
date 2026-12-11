@@ -4,9 +4,15 @@
  */
 import manifestJson from "../../../public/data/reference/manifest.json";
 import { REFERENCE_SOURCES, type ReferenceSource } from "@/data/reference-data/sources";
+import { NOT_FOR_FITNESS_TABLES } from "./config";
 import type { Manifest } from "./format";
 
 export const BUNDLED_MANIFEST = manifestJson as Manifest;
+
+/** The latest version of every table the fitness model can read: the manifest without `NOT_FOR_FITNESS_TABLES`. Recorded in the goldens. */
+export function fitnessTableVersions(manifest: Manifest = BUNDLED_MANIFEST): Record<string, string> {
+  return Object.fromEntries(Object.entries(manifest.latest).filter(([id]) => !NOT_FOR_FITNESS_TABLES.includes(id)));
+}
 
 export interface DataSourceRow {
   source: ReferenceSource;

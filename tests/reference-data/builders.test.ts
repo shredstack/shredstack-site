@@ -9,11 +9,12 @@ import { createKaggleBuilder } from "@/lib/reference-data/build/kaggle-crossfit-
 import { createVickersBuilder } from "@/lib/reference-data/build/vickers-vertosick-2016";
 import { buildMangine, normalDeciles } from "@/lib/reference-data/build/mangine-2018";
 import { buildMandsager, parseMandsagerTable2 } from "@/lib/reference-data/build/mandsager-2018";
+import { buildOstchega, parseOstchegaTables } from "@/lib/reference-data/build/ostchega-2011";
 import { BuildError } from "@/lib/reference-data/build/common";
 import { serializeTable, TableSchema } from "@/lib/reference-data/format";
 import { tableProblems } from "@/lib/reference-data/files";
 import { percentileOf } from "@/lib/reference-data/lookup";
-import { MANDSAGER, MANGINE } from "@/lib/reference-data/config";
+import { MANDSAGER, MANGINE, OSTCHEGA } from "@/lib/reference-data/config";
 import { readFileSync } from "node:fs";
 import { META, PLANTED, rng, shuffle } from "./helpers";
 
@@ -213,4 +214,41 @@ test("Mandsager: the build refuses a table that doesn't add up, or no Table 2 at
   assert.throws(() => parseMandsagerTable2(MANDSAGER_HTML.replace("9.4-10.8", "9.4-11.8")), BuildError);
   // A missing row.
   assert.throws(() => parseMandsagerTable2(MANDSAGER_HTML.replace(/>\s*70-79\s*</, ">70-89<")), BuildError);
+});
+
+// ── Ostchega 2011 Tables 2 and 3 (Phase 5 PR B): a committed excerpt of the report's pdftotext output ──────
+
+const OSTCHEGA_TEXT = readFileSync("tests/fixtures/reference-data/ostchega-2011-tables-2-3.txt", "utf8");
+
+test("Ostchega: parses Tables 2 and 3 from the saved text: 10 adult rows, the printed percentiles, † skipped", () => {
+  const t = buildOstchega(OSTCHEGA_TEXT, META);
+  assert.equal(serializeTable(buildOstchega(OSTCHEGA_TEXT, META)), serializeTable(t), "deterministic");
+  TableSchema.parse(JSON.parse(serializeTable(t)));
+  assert.deepEqual(tableProblems(`public/data/reference/ostchega-2011/${t.table_id}-${t.version}.json`, serializeTable(t), new Set(["ostchega-2011"])), []);
+  assert.equal(t.rows.length, 10);
+  assert.equal(t.kind, "published_percentiles");
+  assert.equal(t.interp, "z_linear");
+  assert.equal(t.metrics[OSTCHEGA.metric].unit, "bpm");
+  assert.equal(t.metrics[OSTCHEGA.metric].direction, "lower_is_better");
+  const row = (sex: "female" | "male", age: string) => t.rows.find((r) => r.sex === sex && r.age_group === age)!;
+  // Printed in Table 3, females 20–39: n 3,061; 52 55 57 60 66 74 82 89 95 99 104.
+  assert.equal(row("female", "20-39").n, 3061);
+  assert.deepEqual(row("female", "20-39").q.map((x) => x[1]), [52, 55, 57, 60, 66, 74, 82, 89, 95, 99, 104]);
+  // Table 2, males 80 and over: "† 48 51 54 61 68 78 86 94 97 †" → the 1st and 99th are skipped.
+  assert.deepEqual(row("male", "80+").q, [[2.5, 48], [5, 51], [10, 54], [25, 61], [50, 68], [75, 78], [90, 86], [95, 94], [97.5, 97]]);
+  assert.equal(row("male", "80+").age_max, 120);
+  // Children's rows aren't read.
+  assert.ok(!t.rows.some((r) => r.age_min < 16));
+  // Lower pulse → higher percentile: a 66 bpm woman 20–39 sits at the 25th of the value distribution, so lower than 75%.
+  const p = percentileOf(t, { metric: OSTCHEGA.metric, sex: "female", ageGroup: "35-39" }, 66);
+  assert.equal(p.status === "ok" && p.percentile, 75);
+});
+
+test("Ostchega: the build refuses a missing table, a missing row, a changed column or a non-number", () => {
+  assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace(OSTCHEGA.tables.female, "Table 3. Something else")), BuildError);
+  assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace("40–59 years", "40–58 years")), BuildError);
+  assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace(/97\.5th/g, "97th")), BuildError);
+  assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace("3,061", "3.061")), BuildError);
+  // Descending values within a row.
+  assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace(/(20–39 years[^\n]*?)\b66\b/, "$1 99")), BuildError);
 });

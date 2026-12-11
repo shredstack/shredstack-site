@@ -18,7 +18,8 @@ export function DataSources({ rows = dataSourceRows() }: { rows?: DataSourceRow[
             </a>
           </h3>
           <p className="mt-1 text-surface-400">{s.publisher}</p>
-          <dl className="mt-3 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
+          {/* minmax(0,1fr) + overflow-wrap:anywhere: a long bare URL in a licence quote wraps instead of widening the page on a phone. */}
+          <dl className="mt-3 grid grid-cols-[auto,minmax(0,1fr)] gap-x-4 gap-y-1.5 [overflow-wrap:anywhere]">
             <dt className="text-surface-400">Version used</dt>
             <dd>{s.source_version}</dd>
             <dt className="text-surface-400">License or terms</dt>

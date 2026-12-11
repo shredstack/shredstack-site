@@ -40,3 +40,13 @@ test("the questionnaire and landing copy: no banned words; I don't know and Neve
   assert.match(src, /I don&apos;t know|I don't know/);
   assert.match(CONSENT_COPY.kept, /how you train/);
 });
+
+test("the health consent card (D-167, Phase 5 PR B): no banned words; 'not linked to your name or email', never 'anonymous'; marked as a draft", async () => {
+  const { HEALTH_CONSENT_COPY } = await import("@/lib/fitness-profile/health/copy");
+  for (const s of Object.values(HEALTH_CONSENT_COPY)) {
+    assert.doesNotMatch(s, BANNED, s);
+    assert.doesNotMatch(s, /anonym/i, s);
+  }
+  assert.match(HEALTH_CONSENT_COPY.notKept, /not linked to your name or email/i);
+  assert.match(HEALTH_CONSENT_COPY.draft, /Draft/);
+});

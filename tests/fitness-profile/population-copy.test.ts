@@ -147,3 +147,13 @@ test("the caveat is D-178's wording (D-059 plus a sentence pointing up), the sec
 test("ordinals", () => {
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(T.ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th"]);
 });
+
+test("Health and habits (Phase 5 PR B): every health string passes the same word list; missing data says what to add", async () => {
+  const { everyHealthString } = await import("./health-helpers");
+  const { BP_SEVERE_TEXT } = await import("@/lib/fitness-profile/health/copy");
+  for (const { text, missingData } of everyHealthString()) {
+    // heart.org's symptom list ("numbness, weakness") in the severe blood-pressure text is the one exemption.
+    assert.doesNotMatch(text === BP_SEVERE_TEXT ? text.replace("numbness, weakness,", "numbness,") : text, BANNED, text);
+    if (missingData) assert.match(text, /\byet\b|\badd\b/i, text);
+  }
+});

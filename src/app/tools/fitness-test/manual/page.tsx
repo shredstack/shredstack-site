@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HealthSavingProvider } from "@/components/tools/fitness-test/health/HealthSaving";
+import { healthSavingEnabled } from "@/lib/fitness-profile/health/config";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getTool, toolPath } from "@/data/tools";
@@ -30,7 +32,10 @@ export default function Page() {
             </Link>
           </p>
           <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl border border-surface-700 bg-surface-800/40" aria-label="Loading your entries" />}>
-            <ManualEntry />
+            {/* Saving health answers: off unless FITNESS_HEALTH_SAVING is "on" on the server (D-167, D-188). */}
+            <HealthSavingProvider enabled={healthSavingEnabled(process.env)}>
+              <ManualEntry />
+            </HealthSavingProvider>
           </Suspense>
         </article>
       </div>

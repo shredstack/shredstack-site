@@ -13,7 +13,7 @@ import { communityNeeded, scoreProfile, type ReferenceTables } from "@/lib/fitne
 import * as C from "@/lib/fitness-profile/population/config";
 import * as T from "@/lib/fitness-profile/population/copy";
 import { MODEL_VERSION, score } from "@/lib/fitness-profile/score";
-import { BUNDLED_MANIFEST } from "@/lib/reference-data/attribution";
+import { fitnessTableVersions } from "@/lib/reference-data/attribution";
 import { serializeTable } from "@/lib/reference-data/format";
 import { communityFixtureTable, COMMUNITY_FIXTURE_PATH } from "../community/fixture";
 import { communityPath, POPULATION_ATHLETES, POPULATION_FIXTURES, plain, readFixtureProfile } from "./golden";
@@ -38,7 +38,7 @@ test("the synthetic community table is the aggregator's output for its made-up a
 for (const fixture of POPULATION_FIXTURES) {
   test(`community golden: ${fixture}`, () => {
     const golden = JSON.parse(readFileSync(communityPath(fixture), "utf8")) as { asOf: string; tables: Record<string, string>; results: Record<string, unknown> };
-    assert.deepEqual(golden.tables, { ...BUNDLED_MANIFEST.latest, [COMMUNITY_TABLE_ID]: community.version });
+    assert.deepEqual(golden.tables, { ...fitnessTableVersions(), [COMMUNITY_TABLE_ID]: community.version });
     for (const [key, athlete] of Object.entries(POPULATION_ATHLETES)) {
       assert.deepEqual(plain(scoreProfile(readFixtureProfile(fixture), {}, athlete, lib, golden.asOf, withCommunity()).population), golden.results[key], `${fixture} / ${key}`);
     }
