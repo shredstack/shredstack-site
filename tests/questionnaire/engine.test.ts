@@ -301,6 +301,26 @@ test("gap mode: only thin areas, never what the import covers, at most GAP_FILL_
   assert.ok(SKILL_DOMAINS.some((d) => plan[d].hasData));
 });
 
+test("Back, then Next: a revisited question keeps its place, so Next walks forward and returns to new questions", () => {
+  // Answer About you, then go Back two questions and press Next each time, as the page does
+  // (Questionnaire.tsx: Back opens order[i - 1]; Next after Back opens order[i + 1] of the order before the answer).
+  let s = fresh();
+  for (const id of Object.keys(ABOUT_CF)) s = reply(s, item(id), ABOUT_CF[id]);
+  const firstNew = nextItems(input(s))[0].id;
+  let editing: string | null = s.flow.order[s.flow.order.length - 1];
+  editing = s.flow.order[s.flow.order.indexOf(editing) - 1];
+  const seen: string[] = [];
+  for (let guard = 0; editing && guard < 10; guard++) {
+    seen.push(editing);
+    const before = s.flow.order;
+    s = reply(s, item(editing), ABOUT_CF[editing]);
+    editing = before[before.indexOf(editing) + 1] ?? null;
+  }
+  assert.deepEqual(seen, ["training-days", "training-age"], "Next walks forward through the revisited questions once");
+  assert.deepEqual(s.flow.order, Object.keys(ABOUT_CF), "re-answering doesn't reorder the visit history");
+  assert.equal(nextItems(input(s))[0].id, firstNew, "then the flow continues with the new question");
+});
+
 test("flow state: a broken key is ignored, and keys missing from an older shape default", () => {
   assert.equal(parseFlow({ version: 2 }), null);
   assert.equal(parseFlow("nope"), null);

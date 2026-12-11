@@ -15,7 +15,7 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
   - abbreviations;
   - band vocabulary;
   - loaded movements, with fallback common RX loads and the related lift (19 in 2027.02);
-  - basic movements (2027.02 on, D-151): cardio, bodyweight accessories, carries and sleds, recognized and counted but not scored;
+  - basic movements (17 in 2027.02, D-151): cardio, bodyweight accessories, carries and sleds, recognized and counted but not scored;
   - lifts (21 slugs in 2027.02);
   - the benchmark catalog (17 named benchmarks, the 5 test-week tests, 12 monostructural tests);
   - comment signals (PR, struggle, pain);
@@ -32,9 +32,9 @@ The data backbone that the fitness profile, the PushPress MCP's classifier and t
 | Changelog | `src/data/movement-library/CHANGELOG.md` (every version gets an entry) |
 | Zod schemas (single source of truth for types and JSON Schema) | `src/lib/movement-library/schema.ts` |
 | Load, validate, build | `src/lib/movement-library/` (`load.ts`, `validate.ts`, `indexes.ts`, `build.ts`), CLI `scripts/build-movement-library.ts` |
-| Published output | `public/data/movement-library/<version>.json` and `.sha256` for 2026.12 and 2027.01, `latest.json` (2027.01); `public/schemas/movement-library-<version>.json` |
-| The import contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` and `fitness-profile-1.1.json` (the build writes every version) |
-| Which library a profile scores against | `src/lib/fitness-profile/bundled-library.ts` (`libraryFor`, `ACCEPTED_LIBRARY_VERSIONS`, D-147) |
+| Published output | `public/data/movement-library/<version>.json` and `.sha256` for 2026.12, 2027.01 and 2027.02, `latest.json` (2027.02); `public/schemas/movement-library-<version>.json` |
+| The import contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json`, `fitness-profile-1.1.json` and `fitness-profile-1.2.json` (the build writes every version) |
+| Which library a profile scores against | `src/lib/fitness-profile/bundled-library.ts` (`libraryFor`, `ACCEPTED_LIBRARY_VERSIONS`, D-147, D-156) |
 | MCP sync | `tools/sync/sync_movement_library.py` + `tools/sync/README.md` (Python, since the MCP repo is Python) |
 | Movement pages (Phase C) | page data `src/lib/movement-pages/` (`view.ts`, `copy.ts`, `current-step.ts`, `bundle.ts`, `sitemap.ts`); components `src/components/tools/movements/`; routes `src/app/tools/crossfit-movements/` |
 | Tests | `tests/movement-library/`; the pages: `tests/movement-pages/` |
@@ -97,7 +97,7 @@ Step aliases read what was done when a ladder movement was prescribed. So a pres
   - bodyweight: air squat, lunge, step-up, sit-up, V-up, hollow rock, plank, hip extension, ring row, jumping pull-up;
   - carries and sleds.
 
-  Domain weights are ShredStack judgment. `related_step` links the five that are also ladder steps.
+  Domain weights are ShredStack judgment. `related_step` links four of the five that are also ladder steps (single-under, step-up, sit-up, jumping pull-up); ring row has none because the pull-up ladder has two ring-row steps.
 - **Loaded movements:**
   - clean and jerk (Grace's load);
   - jerk;

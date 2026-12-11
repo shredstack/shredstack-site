@@ -42,12 +42,16 @@ export function parseFlow(raw: unknown): FlowState | null {
   return p.success ? p.data : null;
 }
 
-/** Record a visit: the status, and the item at the end of the visit order (moved there if it was earlier). */
+/**
+ * Record a visit: the status, and the item at the end of the visit order. A revisited item (Back, or Edit
+ * from the summary) keeps its place: Next after Back walks forward through that order, so moving the item
+ * to the end would send Next back to an earlier question, over and over.
+ */
 export function visit(flow: FlowState, itemId: string, status: FlowStatus, nowIso: string, gapMode = false): FlowState {
   return {
     ...flow,
     statuses: { ...flow.statuses, [itemId]: status },
-    order: [...flow.order.filter((x) => x !== itemId), itemId],
+    order: flow.order.includes(itemId) ? flow.order : [...flow.order, itemId],
     focus: flow.focus.filter((x) => x !== itemId),
     gap_asked: gapMode && !flow.gap_asked.includes(itemId) ? [...flow.gap_asked, itemId] : flow.gap_asked,
     updated_at: nowIso,

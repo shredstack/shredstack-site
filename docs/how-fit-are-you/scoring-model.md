@@ -80,7 +80,7 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 | `bench-press` | raw powerlifters (only source) | strength 1 · phosphagen 1 |
 | `clean-and-jerk` | CrossFit 2015 (singles only, D-049) | power 0.6 · strength 0.2 · coordination 0.2 · phosphagen 1 |
 | `snatch` (squat/full snatch) | CrossFit 2015 (singles only, D-049) | power 0.5 · coordination 0.4 · strength 0.1 · phosphagen 1 |
-| other 15 lifts, including `power-snatch`, `clean`, `squat-clean`, `power-clean`, `front-squat`, `strict-press`, `thruster` | the community table when one exists ([below](#community-percentiles)), else "No population data for this lift yet" (no proxies, D-044) | `COMMUNITY_WEIGHTS`; none without a community table |
+| other 16 lifts, including `power-snatch`, `jerk`, `clean`, `squat-clean`, `power-clean`, `front-squat`, `strict-press`, `thruster` | the community table when one exists ([below](#community-percentiles)), else "No population data for this lift yet" (no proxies, D-044) | `COMMUNITY_WEIGHTS`; none without a community table |
 
 - A made set of more than 1 rep from a class strength part (`source: "strength_part"`) isn't a max effort. Its e1RM is a floor: the card says "At least the …th percentile", and it enters the domains at its own percentile, so it can only understate (D-062).
 - A lift with no made set of 5 reps or fewer, or a snatch or C&J with no made single, says what to add.
@@ -225,7 +225,7 @@ The model believes a measured result much more than the first draft did, because
 
 *Built (D-106).* The table and how it's built: [reference-data.md](reference-data.md#the-community-source-shredstack-community). Code: `population/items.ts` (lookups), `COMMUNITY_WEIGHTS` and `communityPrimaryDef` in `population/config.ts`, strings in `population/copy.ts`. Tests: `tests/fitness-profile/population-community.test.ts`, the community goldens.
 
-- **Primary only where no reference exists:** the metrics in `COMMUNITY_WEIGHTS` (row, ski, bike, the mile, 15 lifts, 12 named benchmarks). The same eligibility as a reference metric (Rx, as written, single effort; snatch-family and clean-family lifts from singles), with rounds + reps compared as total reps and the bike's calories as a count.
+- **Primary only where no reference exists:** the metrics in `COMMUNITY_WEIGHTS` (row, ski, bike, the mile, 16 lifts, 12 named benchmarks). The same eligibility as a reference metric (Rx, as written, single effort; snatch-family and clean-family lifts from singles), with rounds + reps compared as total reps and the bike's calories as a count.
 - **Elsewhere a context line,** "Among ShredStack athletes: …", with its own Community badge; never in a domain.
 - **In domains:** a full community percentile (n ≥ `MIN_N`) counts like a reference one: the registry's `quality_weight` (0.7), `MATCH_MULTIPLIER`, `ITEM_VARIANCE` (monostructural pieces use the run variance) and the map weights in `COMMUNITY_WEIGHTS` (ShredStack judgment, by analogy with D-042). An **early read** (n from `EARLY_MIN_N` to `MIN_N` − 1, all ages only) is shown with its label and a note, and feeds no domain, so it moves no score or confidence.
 - **Kept out of `METRIC_MAP`:** the overall range's "most useful things to add" and the questionnaire's engine still use only reference-backed metrics.

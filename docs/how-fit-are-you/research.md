@@ -148,3 +148,91 @@ What this means:
   9. A fixed retention period.
   10. Suppress published cells with fewer than 10–30 people (we already use `MIN_N` 30 and `EARLY_MIN_N` 10).
   11. Get fresh consent when accounts with email arrive.
+
+---
+
+Sections 8 to 10 were researched on 2026-12-11 for [plans/phase-5-fitness-level.md](plans/phase-5-fitness-level.md) (D-159 to D-169, Proposed). A source marked ✓ was read in its primary text. One marked **(unverified)** came from a secondary summary or from memory: check it against the primary source before any number from it ships.
+
+## 8. Comparing athletes with the general population (D-159 to D-163, D-168)
+
+### 8.1 What CrossFit means by fitness
+
+- **Glassman, "What Is Fitness?", CFJ (Oct 2002)** ✓ ([PDF](https://library.crossfit.com/free/pdf/CFJ-trial.pdf)) sets three standards:
+  1. the ten general physical skills: "cardiovascular/respiratory endurance, stamina, strength, flexibility, power, speed, coordination, agility, balance, and accuracy". (The body text's sentence lists nine and leaves out speed; the sidebar "General Physical Skills" lists and defines all ten, e.g. speed: "minimize the time cycle of a repeated movement".) Cardio, stamina, strength and flexibility come through training; coordination, agility, balance and accuracy through practice; power and speed through both;
+  2. the hopper: performance at "any and every physical task imaginable";
+  3. the three metabolic pathways.
+- **Sickness–wellness–fitness:** "Fitness is and should be 'super-wellness.'" Its figure lists blood pressure, body fat, bone density, triglycerides, good and bad cholesterol, flexibility and muscle mass; the text adds HDL and resting heart rate and gives examples (blood pressure 160/95 pathological, 120/70 healthy, 105/55 athlete). Strength isn't on the marker list. It gives no protocols, cut-offs or norms.
+- **The hopper is relative to other people:** fitness "can be measured by your capacity to perform well at these tasks in relation to other individuals", which supports comparing with a population at all.
+- **Licence:** © CrossFit, no reuse licence: quote briefly only.
+- **Nutrition at the base:** CrossFit's "Theoretical Hierarchy of Development" (Glassman, "Foundations", CFJ 2002) puts nutrition at the bottom, under metabolic conditioning, gymnastics, weightlifting and sport **(unverified here; from the CrossFit Level 1 material, check the text before quoting)**.
+
+### 8.2 Tests with general-population norms, by skill
+
+| Skill | Best simple test | Adult population norms | Source and licence |
+|---|---|---|---|
+| Cardio | VO2max (lab) | Yes, by sex × decade, ages 20–89 | FRIEND: Kaminsky et al. 2015, *Mayo Clin Proc* 90:1515–23 ✓ ([doi](https://doi.org/10.1016/j.mayocp.2015.07.026)), publisher copyright; 2022 update (n = 22,379), *Mayo Clin Proc* 97(2):285–293 ✓ ([doi](https://doi.org/10.1016/j.mayocp.2021.08.020)), **CC BY-NC-ND 4.0** per Crossref: "no derivatives" probably rules out interpolated tables, and whether a free tool on a site with affiliate links is non-commercial is unclear, so ask the authors (D-032) |
+| Cardio | Estimated METs (treadmill) | Cut-points at the 25th, 50th, 75th and 97.7th percentile by sex and age (Table 2) | Mandsager et al. 2018, *JAMA Netw Open* ✓, **CC BY**. A clinically referred population (Cleveland Clinic), so it runs less fit than a healthy sample |
+| Cardio | VO2max (lab), Norway | Mean ± SD by sex and age | Loe et al. 2013, *PLoS One* 8:e64319 ✓ (HUNT3, CC BY). A healthy volunteer group, fitter than US samples |
+| Cardio | VO2max estimated without exercise | Equation (age, sex, waist, resting heart rate, activity); R² 0.61 women, 0.56 men; SEE 5.7 and 7.2 mL/kg/min | Nes et al. 2011, *Med Sci Sports Exerc* 43:2024–30 ✓ ([doi](https://doi.org/10.1249/MSS.0b013e31821d3f6f)). Implementing an equation is generally fine; the calculator's terms are unverified |
+| Cardio | Submaximal treadmill (estimated VO2max) | Yes, but ages 12–49 only | NHANES 1999–2004, public domain (US government). Summary paper Wang et al. 2010, *Arch Intern Med* **(unverified)** |
+| Cardio | Race time → VO2 | Equation only | **No peer-reviewed 5 km → VO2max equation was found.** The common Daniels–Gilbert "VDOT" formula is from a 1979 book; Concept2's 2 km row formula didn't validate well in the one test found. So a converted value is shown as a band (about ±5 mL/kg/min, ShredStack judgment), not one number. Equations for the 12-minute run (Cooper 1968, *JAMA* 203:201) and the 1-mile Rockport walk (Kline 1987, *Med Sci Sports Exerc* 19:253) are published |
+| Strength | Grip strength (dynamometer) | Yes, percentiles by sex × age | NHANES 2011–2014 microdata, public domain; Perna et al. 2016, *J Strength Cond Res* 30:867–74 (abstract ✓). UK centiles: Dodds et al. 2014, *PLoS One* 9:e113637 ✓ (CC BY) |
+| Stamina / strength | Push-ups in 40 s | Mean, SD and quartiles by sex and age, ages 20–65 (random Norwegian sample, n = 726; 32% took part, skewed to higher socioeconomic status) | Kjær et al. 2016, *BMC Sports Sci Med Rehabil* 8:37 ✓ (CC BY, data CC0). Also vertical jump and a back-extension hold |
+| Strength | Push-ups (outcome) | Thresholds only (men, firefighters) | Yang et al. 2019, *JAMA Netw Open* 2:e188341 ✓ (CC BY): ≥40 vs <10 push-ups, IRR 0.04 for cardiovascular events (37 events). ACSM and CSEP categories are copyrighted |
+| Stamina | Plank | **No population norms found** | — |
+| Strength | 1RM relative to bodyweight | **No population norms exist.** NHANES's only lower-body strength test (isokinetic knee extension, 1999–2002) covered ages 50+ only; powerlifting data (van den Hoek et al. 2024, *J Sci Med Sport*) is a trained group | — |
+| Power | Standing long jump, vertical jump | Youth and athletes; adult population data thin | — |
+| Flexibility | Sit-and-reach (also grip, jump height) | Percentiles, nationally representative Canadians 2016–17 (n = 5,188) | Hoffmann et al. 2019, *Health Rep* 30(10):14 (Canadian Health Measures Survey), **Statistics Canada Open Licence** (attribution); tables not yet seen. Flexibility had no health association in an earlier Canadian analysis: descriptive only |
+| Flexibility / strength / balance | Sitting-rising test (0–10) | Norms, Brazil, n = 6,141 (Araújo et al. 2020, *Eur J Prev Cardiol* 27:888, ©) | Outcome: Brito et al. 2014 (online 2012), *Eur J Prev Cardiol* 21:892, doi:10.1177/2047487312471759: score 0–3 vs 8–10, HR 5.44; each point about 21% better survival; ages 51–80 |
+| Balance | One-leg stand, eyes open and closed (45 s cap) | Mean and SD by decade, n = 549 | Springer et al. 2007, *J Geriatr Phys Ther* 30:8 ✓ (doi:10.1519/00139143-200704000-00003), ©. Eyes open hits the cap under 50; eyes closed separates people (women 18–39 about 13 s, 50–59 about 8 s) |
+| Balance | 10-second one-leg stand | Pass/fail, ages 51–75; failing: all-cause mortality HR 1.84 (1.23–2.78) | Araújo et al. 2022, *Br J Sports Med* 56:975–80 ✓ ([doi](https://doi.org/10.1136/bjsports-2021-105360)) |
+| Power | Vertical jump | Means (Kjær 2016, CC BY); percentiles, China ages 8–80 (He et al. 2023, licence **unverified**). Standing long jump: children only | App-measured jumps carry error |
+| Agility, coordination, speed | T-test, hexagon, wall toss, sprints | **No adult general-population norms**; youth, masters-athlete and elite data only | — |
+| Accuracy | — | **No normative field test** | — |
+
+### 8.3 Is there a bridge from CrossFit percentiles to the general population?
+
+- **No published bridge exists** for lifts or benchmarks. National surveys don't measure a 1RM or a CrossFit benchmark, and no large untrained-adult 1RM dataset exists.
+- **Studies of CrossFit participants:** elite CrossFit women (n = 11) had VO2max 55.7 ± 4.2 mL/kg/min (Sauvé et al. 2024, *Sports* 12:162, CC BY), far above FRIEND's 90th percentile for their age. Recreational CrossFitters' values are spread across many small studies **(unverified)**. Mangine et al. 2023 (*Sports* 11:24, CC BY) gives Open percentiles 2011–2022, still a self-selected group. That supports the caveat that the CrossFit 2015 group is fitter than most adults, but it's too thin to convert one athlete's percentile.
+- **Options considered:**
+  1. measure something with population norms (VO2max from a run, grip): measured and sourced. Later, athletes who log grip alongside their 1RMs would let ShredStack build its own empirical bridge;
+  2. assume where CrossFitters sit in the population and map quantiles: an invented standard, against principle 1;
+  3. threshold messages where only cut-offs exist (push-ups, one-leg stand).
+- **→ D-162:** option 1 where a shared measure exists, option 3 elsewhere, never option 2.
+
+### 8.4 What a general-population percentile means for health
+
+- **Mandsager et al. 2018**, *JAMA Netw Open* 1:e183605 ✓ ([doi](https://doi.org/10.1001/jamanetworkopen.2018.3605), CC BY): 122,007 treadmill tests. Groups by percentile of fitness for age and sex: low (<25th), below average (25th–49th), above average (50th–74th), high (75th–97.6th), elite (≥97.7th). Elite vs low: adjusted mortality HR 5.04; elite vs high: 1.29. No upper limit to the benefit. **→ D-168** uses these cut points with ShredStack's own labels.
+- **Kodama et al. 2009**, *JAMA* 301:2024–35 ✓: each 1 MET higher, all-cause mortality RR 0.87.
+- **Grip:** Leong et al. 2015, *Lancet* 386:266–73 ✓ (PURE, n = 139,691): HR 1.16 per 5 kg lower. Celis-Morales et al. 2018, *BMJ* 361:k1651 ✓ (UK Biobank): 1.20 (women), 1.16 (men) per 5 kg lower.
+
+## 9. Health markers (D-164, D-165, D-167)
+
+| Marker | Population reference | Outcome link | Self-report |
+|---|---|---|---|
+| Resting heart rate | Ostchega et al. 2011, NCHS *National Health Statistics Reports* 41 ✓ ([PDF](https://www.cdc.gov/nchs/data/nhsr/nhsr041.pdf), public domain): NHANES 1999–2008, seated 30-s pulse, percentiles by sex and age | Zhang et al. 2016, *CMAJ* 188:E53–63 ✓ ([doi](https://doi.org/10.1503/cmaj.150535)): RR 1.09 per +10 bpm, all-cause | Good. A wearable's overnight value reads lower than NHANES's seated pulse, so say so |
+| Blood pressure | 2025 AHA/ACC guideline: keeps the 2017 categories (Normal <120/<80; Elevated 120–129/<80; Stage 1 130–139 or 80–89; Stage 2 ≥140 or ≥90) ✓ ([AHA](https://professional.heart.org/en/science-news/2025-high-blood-pressure-guideline/top-things-to-know)). NHANES 2021–2023: 47.7% of adults have hypertension (NCHS Data Brief 511 ✓) | Strongest modifiable cardiovascular risk factor | Moderate: many people don't know their numbers |
+| Waist-to-height ratio | NICE NG246 ✓ ([link](https://www.nice.org.uk/guidance/NG246)): 0.4–0.49 healthy, 0.5–0.59 increased, ≥0.6 high | Better than BMI for central adiposity | Good with instructions (self vs measured r ≈ 0.97) |
+| Body-fat % | Kelly et al. 2009, *PLoS One* 4:e7038 ✓ (NHANES DXA, CC BY) | Weaker cut-off evidence | **Poor from consumer scales** (limits of agreement about −14 to +9 points): not asked |
+| Lipids, glucose | NHANES (public domain); ADA 2025 categories ✓ | Strong | Only with recent labs; recall is poor |
+| Sleep | AASM/SRS 2015 ✓: ≥7 h. CDC BRFSS 2020: 33.2% of adults sleep less ✓ | U-shaped | Moderate |
+| Physical activity | 2018 Physical Activity Guidelines; NHIS 2022: about 24% of adults meet both parts ✓. Exercise Vital Sign: Coleman et al. 2012, *Med Sci Sports Exerc* 44:2071–6 ✓ | Strong | Moderate (people over-report) |
+| Life's Essential 8 | Algorithm: Lloyd-Jones et al. 2022, *Circulation* 146:e18–e43 ✓ ([doi](https://doi.org/10.1161/CIR.0000000000001078)). NHANES 2013–2018: mean adult score 64.7 (women 67.0, men 62.5); 19.6% high (Lloyd-Jones et al. 2022, *Circulation*, status paper; pages **unverified**) | High vs low: about 8.9 more life-years at 50 (Ma et al. 2023, *Circulation*, details **unverified**); all-cause HR 0.42 (Sun et al. 2023, *BMC Med* ✓) | Diet, activity, nicotine, sleep and BMI are self-reportable; BP, lipids and glucose need numbers |
+| HRV | **No usable population norms across devices** | — | Device-specific: not asked |
+| Heart-rate recovery | Cole et al. 1999, *NEJM* 341:1351–7 ✓ (≤12 bpm at 1 min, adjusted RR 2.0) | Clinical protocol only | A post-workout watch reading isn't comparable: not asked |
+| Wearable VO2max | Apple Watch underestimates by about 6 mL/kg/min, MAPE about 13% (Lambe et al. 2025, *PLoS One* ✓); Garmin 7–18% in small studies | — | Shown as a device estimate, low precision |
+
+- **Life's Essential 8's licence:** the AHA owns the copyright and the "Life's Essential 8" name. For-profit educational uses follow its permission guidelines, and the advisory says the table shouldn't be the sole guide for individuals. The point thresholds need checking against the paper's Table 1 before coding. How missing components are scored is in the supplement (not read); the MIT-licensed `essential8` R package averages what's present. **→ D-165:** ask the AHA, or score without the brand, and always show "*n* of 8".
+- **Privacy:** Washington's My Health My Data Act covers "vital signs … or measurements" and needs separate consent to collect and to share (research §7). The FTC rule treats sharing through analytics pixels as a breach. GDPR treats health data as a special category. **→ D-167.** Not legal advice.
+
+## 10. Nutrition (D-166)
+
+- **No validated way to turn diet answers into a fitness percentile** was found. Diet quality is only weakly and inconsistently associated with fitness in cross-sectional data (Framingham: about 5% higher peak VO2 per 1 SD of AHEI, no causal claim; [PMC9934801](https://pmc.ncbi.nlm.nih.gov/articles/PMC9934801)), and the tool already measures performance directly.
+- **Protein:** Morton et al. 2018, *BJSM* 52:376–384 ([PMID 28698222](https://pubmed.ncbi.nlm.nih.gov/28698222/); 49 RCTs): gains in fat-free mass plateau at about 1.6 g/kg/day (upper CI about 2.2, **unverified**). Nunes et al. 2022, *J Cachexia Sarcopenia Muscle* 13:795–810: lean mass SMD 0.22, lower-body strength SMD 0.40 at ≥1.6 g/kg, low-to-moderate certainty. ISSN position stand (Jäger et al. 2017, *JISSN* 14:20): 1.4–2.0 g/kg/day, about 0.25 g/kg per dose. Real but small group effects: they can't be read back from one person's answers.
+- **Carbohydrate:** ACSM/AND/DC joint position (Thomas, Erdman & Burke 2016, *Med Sci Sports Exerc* 48:543–568): needs scale with training load (table values **unverified** here). Studies of CrossFitters find carbohydrate below recommendations with protein adequate (scoping review [PMC12143013](https://pmc.ncbi.nlm.nih.gov/articles/PMC12143013/); food records, n = 62, [PMC7369802](https://pmc.ncbi.nlm.nih.gov/articles/PMC7369802/)). This is the most actionable habit for this population.
+- **Self-report error:** athletes under-report energy intake by about 19% against doubly labelled water (Capling et al. 2017, *Nutrients* 9:1313). Hand-portion estimates are rough.
+- **Population comparisons:** 12.3% of US adults met the fruit recommendation and 10.0% the vegetable one in 2019 (Lee et al., *MMWR* 2022;71(1):1–9 ✓). Average HEI-2020 score 58/100 (USDA ✓). Fibre: about 7% meet the adequate intake (NHANES 2013–2018, from summaries, **unverified**).
+- **Health link:** top vs bottom diet quality, all-cause mortality RR about 0.78 (Schwingshackl & Hoffmann 2015 and 2018, *J Acad Nutr Diet*). Observational.
+- **Short screeners:** NCI's Dietary Screener (26 items, too long; NHANES comparisons; public-domain status **unverified**); MEPA (16 items, LE8's diet measure, no published reuse licence); MEDAS-14 (no US norms); Mini-EAT (9 items, predicts HEI-2015 with r = 0.71; Lara-Breitinger et al. 2023, *JAHA*; licence variant **unverified**). → D-166: our own wording citing guidelines, a validated block once licensed.
+- **Eating-disorder risk:** calorie-tracking apps were reported by 73% of people with eating disorders as contributing to symptoms (Levinson et al. 2017, *Eating Behaviors*); women in CrossFit report more restriction and drive for thinness than men (*J Bras Psiquiatr* 2022, n = 194). LEAF-Q, LEAM-Q, BEDA-Q and SCOFF are for clinician-supervised use and would give mostly false positives in an anonymous tool; the IOC's 2023 REDs consensus calls for clinical assessment (Mountjoy et al., *BJSM* 57:1073–97). → D-166: no screening, no weight or calorie numbers, a static REDs resource note.
+- **Sleep and alcohol:** sleep loss of 6 h or less lowers exercise performance by about 7.6% on average (Craven et al. 2022, *Sports Med*, from the abstract). Alcohol after exercise lowered muscle protein synthesis by 24% even with protein (Parr et al. 2014, *PLoS ONE*, n = 8 men).

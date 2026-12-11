@@ -21,7 +21,17 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 
 ## Landing
 
-Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`):
+Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`).
+
+**Positioning** (D-170): the page sells "find out how fit you are, skill by skill" on CrossFit's ten general physical skills, for novice to advanced CrossFitters first and anyone who trains. The five "How Fit Are You?" tests are one path, and they stay in the meta title, the FAQ and the 5-tests section heading for search. The copy says the tool is *built on* the ten skills and never that it scores all ten: flexibility and speed are not measured yet (`UNMEASURED_SKILLS` in `src/lib/fitness-test/config.ts`). Title, tagline, meta, quick answer, how-to, how-it-works and FAQ are the `fitness-test` entry in `src/data/tools.ts`.
+
+In order, under the title and quick answer:
+
+- **"Built on the 10 general physical skills":** a strip of the ten skills in the essay's order, the unmeasured ones dashed, with the source link (`TenSkills` in `src/app/tools/fitness-test/page.tsx`).
+- **"Find out where you're at":** the path chooser, below.
+- **The test week** (v1), headed "Score CrossFit's 5 “How Fit Are You?” tests", and further down the section "CrossFit's 5 “How Fit Are You?” tests, and why the original table doesn't fit most athletes" (anchor `#why-not-the-table`).
+
+The path chooser:
 
 - **A first question,** "Do you log workouts in PushPress?". Yes recommends the import, No the questions; the recommended card moves first and says "Recommended for you". The answer isn't stored or sent.
 - **From my training history:** links to the import page, with "Answer a few questions" and "Enter your numbers" under it.
@@ -137,7 +147,7 @@ Self-reported results carry **You told us**: a lift whose best set was typed in,
 
 Each ladder movement card links to its movement page: "*Movement*: the full ladder, cues and RX standard" (D-133).
 
-Later: Open readiness after "Your profile" (Phase 4), and Health markers before Data & confidence (Phase 5).
+Later: Open readiness after "Your profile" (Phase 4). Phase 5 (draft, [plan](plans/phase-5-fitness-level.md)) would reorder the page into "Among everyone your age", "Your ten skills" and "Among CrossFitters", with an optional "Health and habits" section before Data & confidence.
 
 **Source badges:**
 
@@ -176,7 +186,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 
 - **What's asked** (D-092): About you (training style, sex, age, bodyweight, training days, how long you've trained); Strength (deadlift, back squat, bench press); Engine (5 km, 400 m); Gymnastics (pull-up, push-up, handstand push-up, toes-to-bar, double-under, box jump, on the library's ladder picker); for CrossFitters, which of five benchmarks they know, then those scores. Deep dives when opened: Olympic lifts (snatch, clean & jerk) and more gymnastics. Only what the scorer uses today; the rest waits on the plan's Later list.
 - **Order:** About you first; then each next question is the one that narrows the profile most per second (D-093), with one question from each of Strength, Engine and Gymnastics before the rest, so results are ready after about nine.
-- **Screens:** one question per screen on mobile; on desktop up to three About you questions, or two others, share a screen (D-099). Each has its prompt, input, **Why we ask** (with its source, linked), and **I don't know** / **Never tried** (About you: **Skip**). On a shared screen those buttons are toggles applied on Next. **Back** reopens the previous question.
+- **Screens:** one question per screen on mobile; on desktop up to three About you questions, or two others, share a screen (D-099). Each has its prompt, input, **Why we ask** (with its source, linked), and **I don't know** / **Never tried** (About you: **Skip**). On a shared screen those buttons are toggles applied on Next. **Back** reopens the previous question; **Next** from there walks forward through the questions already seen, then on to new ones (a re-answered question keeps its place in the visit order).
 - **Inputs** match manual entry: a lift is reps (1 / 3 / 5), load, month and "Was this a max effort?" (snatch and clean & jerk say they compare from singles only); a run or benchmark is `mm:ss` (or reps for Fight Gone Bad) and month, with Rx / Scaled for benchmarks; a movement is the ladder picker, a radio group with the RX step marked "(RX standard)", plus "How often do you do it as written?" on the RX step.
 - **Top bar:** "Question 6 of about 17", "Your answers", and **See my results** once the stop rule is met.
 - **Summary** (`?view=summary`): every answered or skipped question by module, with **Edit** (back to the summary after Save). An answer typed in manual entry says "Edit in your entries". Also "Keep going", **Answer N more to sharpen *area***, deep dives to open, and **Start over** (clears the questionnaire's own answers; manual entries and About you stay).
