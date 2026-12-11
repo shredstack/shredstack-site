@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ATHLETE_KEY,
+  NO_DECISION,
   SELF_REPORT_KEY,
   athleteBody,
   canSave,
@@ -23,9 +24,9 @@ import {
 import type { SourceBody } from "@/lib/fitness-profile/athlete/handlers";
 import { IMPORT_KEY } from "./import/storage";
 
-const V1_KEY = "shredstack:fitness-test:v1";
+export const V1_KEY = "shredstack:fitness-test:v1";
 
-function read(key: string): unknown {
+export function read(key: string): unknown {
   try {
     const raw = window.localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
@@ -34,7 +35,7 @@ function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown) {
+export function write(key: string, value: unknown) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -82,16 +83,35 @@ export function saveSelfReport(s: SelfReport) {
   write(SELF_REPORT_KEY, { ...s, updated_at: new Date().toISOString() });
 }
 
-async function send(method: "POST" | "DELETE", url: string, body: unknown): Promise<boolean> {
+/** The response's status and error code ("network" when it didn't arrive). */
+async function request(method: "POST" | "DELETE", url: string, body: unknown): Promise<{ ok: boolean; code: string | null }> {
   try {
     const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: method === "DELETE" });
-    return res.ok;
+    if (res.ok) return { ok: true, code: null };
+    const err = (await res.json().catch(() => null)) as { error?: { code?: unknown } } | null;
+    return { ok: false, code: typeof err?.error?.code === "string" ? err.error.code : null };
   } catch {
-    return false;
+    return { ok: false, code: "network" };
   }
 }
 
-export type SaveOutcome = { status: "skipped" } | { status: "saved"; retiredCleared: boolean } | { status: "error" };
+async function send(method: "POST" | "DELETE", url: string, body: unknown): Promise<boolean> {
+  return (await request(method, url, body)).ok;
+}
+
+export type SaveOutcome = { status: "skipped" } | { status: "saved"; retiredCleared: boolean } | { status: "deleted" } | { status: "error" };
+
+/**
+ * This browser's profile was deleted on another device (D-115): forget the linked mark and the "yes", so the
+ * consent question is asked again before anything is saved. Local results stay. v1's sharing follows.
+ */
+export function forgetDeletedProfile(a: AthleteStore): AthleteStore {
+  const next: AthleteStore = { ...a, consent: { ...NO_DECISION }, was_linked: false };
+  saveAthleteLocal(next);
+  const v1 = read(V1_KEY) as Record<string, unknown> | null;
+  if (v1 && typeof v1 === "object" && v1.contribute) write(V1_KEY, { ...v1, contribute: false });
+  return next;
+}
 
 /**
  * Save "About you" and then each source, only when this browser may save. Afterwards, any retired id's server
@@ -99,7 +119,12 @@ export type SaveOutcome = { status: "skipped" } | { status: "saved"; retiredClea
  */
 export async function saveRemote(a: AthleteStore, sources: SourceBody[]): Promise<SaveOutcome> {
   if (!canSave(a.consent, a.about)) return { status: "skipped" };
-  if (!(await send("POST", "/api/fitness-profile/athlete", athleteBody(a)))) return { status: "error" };
+  const saved = await request("POST", "/api/fitness-profile/athlete", athleteBody(a));
+  if (saved.code === "profile_deleted") {
+    forgetDeletedProfile(a);
+    return { status: "deleted" };
+  }
+  if (!saved.ok) return { status: "error" };
   for (const s of sources) if (!(await send("POST", "/api/fitness-profile/athlete/source", s))) return { status: "error" };
   let retiredCleared = false;
   if (a.retired_ids.length) {

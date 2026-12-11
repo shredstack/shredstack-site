@@ -122,6 +122,8 @@ export function FitnessTestApp() {
     saveRemote(athlete, []).then((r) => {
       if (r.status === "error") lastAthleteSave.current = "";
       if (r.status === "saved" && r.retiredCleared) updateAthlete((a) => ({ ...a, retired_ids: [] }));
+      // Deleted on another device (D-115): ask again before saving anything.
+      if (r.status === "deleted") updateAthlete((a) => ({ ...a, consent: { save: null, version: null, decided_at: null }, was_linked: false }));
     });
   }, [athlete, state?.profile, updateAthlete]);
 
@@ -145,7 +147,7 @@ export function FitnessTestApp() {
     const consent = decide("no", new Date().toISOString());
     lastSync.current = "";
     lastAthleteSave.current = "";
-    updateAthlete((a) => ({ ...a, consent, retired_ids: [] }));
+    updateAthlete((a) => ({ ...a, consent, retired_ids: [], was_linked: false }));
     update((s) => ({ ...s, contribute: false, consentAt: consent.decided_at ?? undefined }));
     setSyncNote(SAVING_COPY.deleted);
   };

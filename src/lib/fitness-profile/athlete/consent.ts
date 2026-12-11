@@ -20,6 +20,15 @@
 // (persona, training days, training age), and the policy page promises to ask again when what's kept changes.
 export const CONSENT_VERSION = "2026-12-10.q.draft";
 
+/**
+ * Version of the link card's wording (accounts, D-112): the separate, fresh consent to link this browser's saved
+ * athlete to a ShredStack email account. Stored on the athlete row as `link_consent_version`. Bump it when the
+ * link card changes what someone agrees to; a linked athlete then sees the card again and restoring waits for
+ * the answer. Independent of CONSENT_VERSION: linking always also needs a current "yes" to the main card.
+ * DRAFT wording for Sarah and a privacy lawyer to review.
+ */
+export const LINK_CONSENT_VERSION = "2026-12-11.link.draft";
+
 /** COPPA: persistent identifiers from under-13s are personal information (research.md §7). */
 export const MIN_AGE_TO_SAVE = 13;
 

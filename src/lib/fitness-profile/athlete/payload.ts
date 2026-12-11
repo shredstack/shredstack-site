@@ -21,7 +21,13 @@ export function generatorLabel(name: string, version: string): string {
 }
 
 export function athleteBody(a: AthleteStore): AthleteBody {
-  return { athlete_id: a.athlete_id, about: aboutForSave(a.about), consent: { save: a.consent.save === "yes" ? "yes" : "no", version: a.consent.version ?? "" } };
+  return {
+    athlete_id: a.athlete_id,
+    about: aboutForSave(a.about),
+    consent: { save: a.consent.save === "yes" ? "yes" : "no", version: a.consent.version ?? "" },
+    // A profile other devices may hold (linked or restored) is only ever updated, never re-created (D-115).
+    ...(a.was_linked ? { existing_only: true as const } : {}),
+  };
 }
 
 function source(a: AthleteStore, kind: SourceBody["kind"], generator: string, schemaVersion: "1.0" | null, lib: LibraryView, rows: EvidenceRow[]): SourceBody {

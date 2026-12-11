@@ -533,11 +533,17 @@ export const fitnessAthletes = pgTable('fitness_athletes', {
   trainingAge: varchar('training_age', { length: 12 }), // questionnaire (Phase Q)
   consentVersion: varchar('consent_version', { length: 64 }).notNull(), // CONSENT_VERSION in src/lib/fitness-profile/athlete/consent.ts
   consentedAt: timestamp('consented_at', { withTimezone: true }).notNull(),
-  userId: integer('user_id').references(() => crossfitUsers.id, { onDelete: 'set null' }), // accounts, later
+  // Accounts (D-110 to D-122): set only after a yes on the link card, from a signed-in browser holding this id.
+  // One athlete per account (the unique index; NULLs don't collide). The email stays in crossfit_users.
+  userId: integer('user_id').references(() => crossfitUsers.id, { onDelete: 'set null' }),
+  linkConsentVersion: varchar('link_consent_version', { length: 64 }), // LINK_CONSENT_VERSION in src/lib/fitness-profile/athlete/consent.ts
+  linkedAt: timestamp('linked_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   lastActiveAt: timestamp('last_active_at', { withTimezone: true }).defaultNow().notNull(), // D-068 retention
-});
+}, (table) => [
+  uniqueIndex('fitness_athletes_user_idx').on(table.userId),
+]);
 
 /** One row per athlete per path. A save replaces that source's evidence. */
 export const fitnessAthleteSources = pgTable('fitness_athlete_sources', {

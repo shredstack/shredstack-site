@@ -32,6 +32,12 @@ export const AthleteBodySchema = z.strictObject({
   athlete_id: UUID,
   about: WireAboutSchema,
   consent: z.strictObject({ save: z.enum(["yes", "no"]), version: z.string().max(64) }),
+  /**
+   * Accounts (D-115): sent by a browser whose profile was linked to an account or restored from one, so other
+   * devices may hold the same id. The save then only updates an existing athlete: a profile deleted on another
+   * device is never re-created silently (404 `profile_deleted`, and the browser asks again).
+   */
+  existing_only: z.literal(true).optional(),
 });
 export const SourceBodySchema = z.strictObject({
   athlete_id: UUID,
@@ -99,6 +105,7 @@ export type AthleteErrorCode =
   | "under_13"
   | "age_question"
   | "not_saved"
+  | "profile_deleted"
   | "library_outdated"
   | "server_error";
 
@@ -110,6 +117,7 @@ const MESSAGES: Record<AthleteErrorCode, string> = {
   under_13: "Nothing is saved for anyone under 13.",
   age_question: "Answer \"Are you 13 or older?\" before saving.",
   not_saved: "Nothing is saved for this browser yet. Save \"About you\" first.",
+  profile_deleted: "This profile was deleted. Answer the saving question again to save it.",
   library_outdated: "This page is out of date. Reload it and try again.",
   server_error: "Couldn't save right now.",
 };
@@ -127,7 +135,7 @@ function shapeIssues(error: z.ZodError) {
 export async function handleAthleteSave(body: unknown, deps: AthleteDeps): Promise<HandlerResult> {
   const parsed = AthleteBodySchema.safeParse(body);
   if (!parsed.success) return fail(400, "invalid_request", { issues: shapeIssues(parsed.error) });
-  const { athlete_id, about, consent } = parsed.data;
+  const { athlete_id, about, consent, existing_only } = parsed.data;
   if (consent.save !== "yes") return fail(403, "no_consent");
   if (consent.version !== CONSENT_VERSION) return fail(409, "consent_outdated");
   const gate = ageGate(about);
@@ -137,6 +145,7 @@ export async function handleAthleteSave(body: unknown, deps: AthleteDeps): Promi
   if (issues.length) return fail(422, "invalid_values", { issues: issues.map((message) => ({ path: "about", message })) });
   const lb = bodyweightLb(about);
   try {
+    if (existing_only && !(await deps.store.touchAthlete(athlete_id, new Date(deps.now())))) return fail(404, "profile_deleted");
     await deps.store.upsertAthlete(
       {
         athleteId: athlete_id,

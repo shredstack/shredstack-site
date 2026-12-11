@@ -67,7 +67,22 @@ export function ConsentCard({ about, onAnswer, onAge }: { about: About; onAnswer
 }
 
 /** "Saving: on · Delete my data" or "Saving: off · Turn on". */
-export function SavingLine({ consent, about, onTurnOn, onDelete, note }: { consent: ConsentState; about: About; onTurnOn: () => void; onDelete: () => void; note?: string | null }) {
+export function SavingLine({
+  consent,
+  about,
+  onTurnOn,
+  onDelete,
+  note,
+  confirmText,
+}: {
+  consent: ConsentState;
+  about: About;
+  onTurnOn: () => void;
+  onDelete: () => void;
+  note?: string | null;
+  /** The Delete confirmation; when the profile is linked to an account it says the link goes too (D-115). */
+  confirmText?: string;
+}) {
   const under13 = ageGate(about) === "under_13";
   const on = canSave(consent, about);
   return (
@@ -90,7 +105,7 @@ export function SavingLine({ consent, about, onTurnOn, onDelete, note }: { conse
             <button
               type="button"
               onClick={() => {
-                if (window.confirm(S.confirmDelete)) onDelete();
+                if (window.confirm(confirmText ?? S.confirmDelete)) onDelete();
               }}
               className="font-medium text-surface-400 hover:text-red-300"
             >

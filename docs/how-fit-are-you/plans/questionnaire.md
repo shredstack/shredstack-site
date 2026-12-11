@@ -24,7 +24,7 @@ These were the draft's revision notes. Each is resolved here; the list is gone, 
 | `uncertainty = k / (k + weight)`, k = 2 (§5) | The population layer's domain posterior variance `V_D` (D-048, Decided). | D-093 |
 | Weights 0.8 / 0.6 / 0.9 (§2, §4.5) | 0.8 stays (`SELF_REPORT_PRECISION`). The questionnaire asks the **month** of every result, so the 0.6 "best guess" weight isn't stacked on top (D-075), and there's no "how sure?" question. 0.9 "tested now" arrives with micro-tests (Later). | D-094 |
 | Config in `data/questionnaire/`, YAML (§8) | `src/data/questionnaire/`, **TypeScript validated with zod** (no YAML, no new dependency). | D-092 |
-| Signed-in users save to their account (§7.4) | Accounts aren't built. Save and resume is local, plus 2c's anonymous saving. | Later |
+| Signed-in users save to their account (§7.4) | Built with accounts: the results page's account box signs in and shows the link card ([accounts.md](accounts.md)). Save and resume stay local, plus 2c's anonymous saving. | D-120 |
 | Health-marker module (§4.3) | Phase 5, with its own consent (D-056). | Later |
 | Calibration on "opted-in imports" (§9) | "Athletes who agreed to save" (D-055). Still data-gated. | Later |
 | Lift picker: reps 1/2/3/5/other, "when?" (§7.3) | Matches manual entry: reps 1, 3 or 5, load, month, "Was this a max effort?". Snatch and clean & jerk compare from singles only (D-049). A power snatch is never offered as a snatch (D-044). | D-092 |
@@ -74,7 +74,6 @@ The draft's box jump (heights 12–30+ in) becomes the library's box-jump ladder
 | Health markers | Phase 5, with its own consent (D-056) |
 | "Try it now" micro-tests (push-ups, air squats, dead hang, sit-and-reach) | Nothing to score them against yet; the push-up ladder covers push-ups |
 | "How sure?" (§4.5) | The month is asked instead (D-075, D-094) |
-| Save to an account | Accounts aren't built |
 | Calibration (§9) | Data-gated: at least 300 athletes who agreed to save (below) |
 
 ## Answer storage (D-091)
