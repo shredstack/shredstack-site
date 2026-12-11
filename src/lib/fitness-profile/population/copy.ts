@@ -120,7 +120,8 @@ export function reasonText(reason: ItemReason, o: { name: string; slug: string; 
       if (MONO_NO_DATA.test(o.slug)) return "No population data for rowing, ski or bike yet.";
       return "No population data for this benchmark yet.";
     case "needs_sex":
-      return "Add your sex on the review screen to compare with women or men.";
+      // Every path has an "About you" (import review, manual entry, questionnaire), so name that, not a screen (D-086).
+      return "Add your sex in About you to compare with women or men.";
     case "singles_only":
       return `${o.name} percentiles use 1-rep maxes only. Add a 1-rep max to compare it.`;
     case "no_short_set":

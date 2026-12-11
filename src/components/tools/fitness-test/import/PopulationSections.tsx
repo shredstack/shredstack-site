@@ -5,6 +5,7 @@
  * and benchmark cards, the Engine section and the Data & confidence additions. Every string comes from the
  * population copy module or this file; the design is docs/how-fit-are-you/product.md#results-page-v2-profile.
  */
+import Link from "next/link";
 import { referenceSource } from "@/data/reference-data/sources";
 import { UNMEASURED_SKILLS } from "@/lib/fitness-test/config";
 import type { DomainScore, PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
@@ -149,7 +150,7 @@ function DomainRow({ d, k, items }: { d: DomainScore | null; k: DomainKey; items
   );
 }
 
-export function ProfileSection({ population, onRetry }: { population: PopulationResult; onRetry: () => void }) {
+export function ProfileSection({ population, onRetry, gapFillHref }: { population: PopulationResult; onRetry: () => void; gapFillHref?: string }) {
   const failed = population.tables.failed;
   return (
     <div className="space-y-5">
@@ -167,13 +168,13 @@ export function ProfileSection({ population, onRetry }: { population: Population
           {LOADING_TEXT}
         </div>
       ) : (
-        <ProfileBody population={population} domains={population.domains} />
+        <ProfileBody population={population} domains={population.domains} gapFillHref={gapFillHref} />
       )}
     </div>
   );
 }
 
-function ProfileBody({ population, domains }: { population: PopulationResult; domains: Record<DomainKey, DomainScore | null> }) {
+function ProfileBody({ population, domains, gapFillHref }: { population: PopulationResult; domains: Record<DomainKey, DomainScore | null>; gapFillHref?: string }) {
   const o = population.overall!;
   const r = population.roomToGrow!;
   const skills: RadarAxis[] = [...SKILL_DOMAINS.map((k) => axis(domains, k)), ...UNMEASURED_SKILLS.map((s) => ({ key: s.key, label: s.label, value: null, unmeasured: true }))];
@@ -198,7 +199,19 @@ function ProfileBody({ population, domains }: { population: PopulationResult; do
           </p>
         </article>
       </div>
-      {population.addData && <p className="text-sm text-surface-300">{population.addData.text}</p>}
+      {population.addData && (
+        <p className="text-sm text-surface-300">
+          {population.addData.text}
+          {gapFillHref && (
+            <>
+              {" "}
+              <Link href={gapFillHref} className="font-medium text-accent-400 underline hover:text-accent-300">
+                Answer a few quick questions
+              </Link>
+            </>
+          )}
+        </p>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <Radar title="General physical skills" axes={skills} gaps noDataLabel={RADAR_NO_DATA} />

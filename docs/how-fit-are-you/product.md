@@ -6,27 +6,25 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 
 | Route | What | Status |
 |---|---|---|
-| `/tools/fitness-test` | Landing, plus the v1 test-week scorer and an entry card for "From my training history" | Built |
+| `/tools/fitness-test` | Landing: the path chooser (import, questions, manual entry) above the v1 test-week scorer | Built |
 | `/tools/fitness-test/import` | Upload a profile file (drag and drop `.json`) → review → results | Built |
 | `/tools/fitness-test/import/[token]` | Claim a profile the MCP sent ("Load my profile") → review → results. `noindex`, no referrer, `no-store` | Built |
 | `/tools/fitness-test/methodology` | Methodology, privacy, how imported profiles are compared (`#population-model`), "Data sources & licenses" (`#data-sources`, `#source-<id>`) | Built |
 | `/tools/fitness-test/og` | Social image | Built |
 | `/tools/fitness-test/manual` | Enter or edit your numbers; `?view=results` shows the results. `noindex`, no referrer | Built (2c, D-058) |
 | `/health-data-privacy` | Consumer Health Data Privacy Policy (**draft**, pending legal review), linked from the site footer | Built (2c) |
-| Questionnaire route | "Answer a few questions" | Draft ([plans/questionnaire.md](plans/questionnaire.md)) |
+| `/tools/fitness-test/questions` | "Answer a few questions": the adaptive flow, `?view=summary`, `?view=results`, `?mode=gaps`. `noindex`, no referrer | Built (Phase Q, D-090) |
 | `/tools/crossfit-movements`, `/[slug]` | Browsable movement library | Planned (Phase C, [movement-library.md](movement-library.md)) |
 | `/admin/fitness-test` | Seed import and flagged results (v1) | Built |
 
 ## Landing
 
-Retitled "How Fit Are You?". There are two cards today:
+Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`):
 
-- **From my training history** (recommended): links to the import page, with "No PushPress history? Enter your numbers" under it (manual entry, 2c).
-- **I did the test week**: the v1 flow.
-
-Planned:
-
-- The questionnaire adds a third path. A single first question ("Do you log workouts in PushPress?") recommends import or questionnaire, and all paths stay visible.
+- **A first question,** "Do you log workouts in PushPress?". Yes recommends the import, No the questions; the recommended card moves first and says "Recommended for you". The answer isn't stored or sent.
+- **From my training history:** links to the import page, with "Answer a few questions" and "Enter your numbers" under it.
+- **Answer a few questions:** the questionnaire, with "Enter your numbers" for people who'd rather type everything at once.
+- **I did the test week:** the v1 flow, below. Every path stays visible whatever the answer.
 
 ## Test week (v1)
 
@@ -100,6 +98,7 @@ There's no sharing toggle any more: saving is asked once, on the results (D-082)
 **Built** (Phase 2b; 2c added manual entries and saving). Components: `src/components/tools/fitness-test/import/ProfileResults.tsx` (scores the import and manual entries together), `Results.tsx` and `PopulationSections.tsx`. The same page shows on `/import` and on `/manual?view=results`.
 
 - **Header:** the window, RX loads, "Edit answers" (with an import) and **"Add or edit entries"** (manual entry).
+- **Banner** on the questionnaire's results without an import: "Based on your answers…" (D-091).
 - **Consent card** at the top until answered (D-055, D-078).
 
 Sections, in order:
@@ -108,7 +107,7 @@ Sections, in order:
    - the population caveat (D-059), once;
    - the overall likely range, labelled Model estimate, with the areas it's built from, or what to add when there isn't enough data yet;
    - "Most room to grow" (D-053), or "Your areas are close together";
-   - "Add data to see …" for skill areas with no data or low confidence;
+   - "Add data to see …" for skill areas with no data or low confidence, plus **"Answer a few quick questions"** when there's an import (gap-filling, D-097);
    - two radars (skills, energy systems): low-confidence areas are hollow points, areas with no data are gaps, flexibility and speed are "not measured" (D-060);
    - a table alternative: each area's percentile, likely range and confidence, then a full-width "What fed this" line (every result with its percentile and share of the evidence).
 2. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
@@ -131,7 +130,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 | Community · n = … | ShredStack's own data (later) | `#community` |
 | Model estimate | gymnastics bands, e1RM, domain scores, overall range | `#population-model` |
 | Your history | anything from the athlete's own data | none |
-| You told us | a self-reported entry (manual entry; the questionnaire later) | the movement's picker, for a level |
+| You told us | a self-reported entry (manual entry or the questionnaire) | the movement's picker, for a level |
 
 **Loading.**
 
@@ -141,7 +140,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 
 ## Manual entry ("Enter or edit your numbers")
 
-**Built** in 2c (D-058). Code: `src/components/tools/fitness-test/manual/ManualEntry.tsx`, helpers in `src/lib/fitness-profile/athlete/manual.ts`. The same answer store (`ft.selfReport.v1`) the questionnaire will use later; this page is its "edit all answers" table.
+**Built** in 2c (D-058). Code: `src/components/tools/fitness-test/manual/ManualEntry.tsx`, helpers in `src/lib/fitness-profile/athlete/manual.ts`. The same answer store (`ft.selfReport.v1`) the questionnaire writes (D-091); this page is its "edit all answers" table, so questionnaire answers show and can be edited or removed here.
 
 - **About you:** the shared answers (one set for every path, D-046): sex, age group, bodyweight and units.
 - **Lifts:** lift → reps (1 / 3 / 5) → load in your units → month → "Was this a max effort?" (a "No" counts as a floor, like a class strength-part set, D-062).
@@ -152,6 +151,21 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 - **Saving:** entries are kept on the device as you go. **See my results** shows the results (with an import, if there is one); the server gets the entries only after a yes on the card. **Clear all entries** empties the store.
 - **Precedence:** imported evidence beats a self-reported level, and self-reports fill gaps (D-046). Cards show **You told us** next to **Your history**.
 
+## Questionnaire ("Answer a few questions")
+
+**Built** in Phase Q (D-090 to D-099). Code: `src/components/tools/fitness-test/questions/` (`Questionnaire.tsx`, `QuestionCard.tsx`); engine and answers in `src/lib/fitness-profile/questionnaire/`; items in `src/data/questionnaire/items.ts`. How it chooses questions: [scoring-model.md](scoring-model.md#the-questionnaires-engine).
+
+- **What's asked** (D-092): About you (training style, sex, age, bodyweight, training days, how long you've trained); Strength (deadlift, back squat, bench press); Engine (5 km, 400 m); Gymnastics (pull-up, push-up, handstand push-up, toes-to-bar, double-under, box jump, on the library's ladder picker); for CrossFitters, which of five benchmarks they know, then those scores. Deep dives when opened: Olympic lifts (snatch, clean & jerk) and more gymnastics. Only what the scorer uses today; the rest waits on the plan's Later list.
+- **Order:** About you first; then each next question is the one that narrows the profile most per second (D-093), with one question from each of Strength, Engine and Gymnastics before the rest, so results are ready after about nine.
+- **Screens:** one question per screen on mobile; on desktop up to three About you questions, or two others, share a screen (D-099). Each has its prompt, input, **Why we ask** (with its source, linked), and **I don't know** / **Never tried** (About you: **Skip**). On a shared screen those buttons are toggles applied on Next. **Back** reopens the previous question.
+- **Inputs** match manual entry: a lift is reps (1 / 3 / 5), load, month and "Was this a max effort?" (snatch and clean & jerk say they compare from singles only); a run or benchmark is `mm:ss` (or reps for Fight Gone Bad) and month, with Rx / Scaled for benchmarks; a movement is the ladder picker, a radio group with the RX step marked "(RX standard)", plus "How often do you do it as written?" on the RX step.
+- **Top bar:** "Question 6 of about 17", "Your answers", and **See my results** once the stop rule is met.
+- **Summary** (`?view=summary`): every answered or skipped question by module, with **Edit** (back to the summary after Save). An answer typed in manual entry says "Edit in your entries". Also "Keep going", **Answer N more to sharpen *area***, deep dives to open, and **Start over** (clears the questionnaire's own answers; manual entries and About you stay).
+- **Autosave** on every answer; a later visit offers **Pick up where you left off**.
+- **Results** (`?view=results`): the shared results page with "Based on your answers. Import your logs or do the test week to raise confidence." when there's no import, and the medium cap. Answers carry **You told us** and appear on the manual entry page.
+- **Gap-filling** (`?mode=gaps`, D-097): from import results, "Answer a few quick questions" asks at most a few questions for the thin areas, never what the import already has.
+- **Consent and under 13:** exactly as on the other paths: the card on the results, nothing sent before "Yes".
+
 ## Copy rules (all paths)
 
 - **Lead with the plain-language verdict**, then the detail. For example: "Top 35% of women 35–39 doing ring muscle-ups (n = 84)".
@@ -160,7 +174,8 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
   - "below table". Say "Outside the 2003 table" instead.
   - "weak", except in the methodology explanation of CrossFit's "weakest link".
 
-  `tests/fitness-profile/population-copy.test.ts` scans every string the population layer can produce, and `results-render.test.ts` scans the rendered page. The benchmark name "Fight Gone Bad" is the one allowed "bad". One Half 1 note ("the data can't show how many unbroken") predates the scan and is queued for rewording ([roadmap.md](roadmap.md)).
+  `tests/fitness-profile/population-copy.test.ts` scans every string the population layer can produce, and `results-render.test.ts` scans the rendered page. The benchmark name "Fight Gone Bad" is the one allowed "bad". There are no other exceptions (Half 1's prerequisite note was reworded in Phase 2d, D-085).
+- **Point to "About you", not a screen.** Every path has an "About you" (the import's review screen, manual entry, the questionnaire), so a missing-sex message says "Add your sex in About you" (D-086).
 - **Missing-data messages say what to add:** they contain "yet" or "add".
 - **Say who the comparison group is** every time (the "compared with" line).
 - **Mobile-first:** large inputs, numeric keyboards, `mm:ss` time input. Accessible labels on every input, a table alternative to every chart, Lighthouse mobile ≥ 90.

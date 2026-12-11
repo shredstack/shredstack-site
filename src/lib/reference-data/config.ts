@@ -29,7 +29,7 @@ export const QUANTILE_GRID = [1, 2.5, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55,
  */
 export const TAIL_K = 5;
 
-/** Bodyweight bands: 10 lb, the same "150-159lb" strings Phase 3 contributions use. */
+/** Bodyweight bands: 10 lb, "150-159lb" (stored bodyweights are exact, D-067; bands are derived when aggregating). */
 export const BW_BAND_LB = 10;
 /** Bodyweight outside this range → the row still counts, but in no bodyweight band. v1 HARD_LIMITS. */
 export const BODYWEIGHT_LB = HARD_LIMITS.bodyweightLb;

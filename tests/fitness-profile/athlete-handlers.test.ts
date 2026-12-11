@@ -1,59 +1,20 @@
 /**
  * Phase 2c step 3: the athlete endpoints through their pure handlers, with an in-memory store that has the
- * Postgres store's semantics (athlete-store.ts) and a fake clock. No test touches a database.
+ * Postgres store's semantics (athlete-memory-store.ts) and a fake clock. No test touches a database.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONSENT_VERSION, evidenceFromImport, latestMonth, windowOf, type EvidenceRow } from "@/lib/fitness-profile/athlete";
-import {
-  handleAthleteDelete,
-  handleAthleteSave,
-  handleSourceSave,
-  type AthleteDeps,
-  type AthleteRow,
-  type AthleteStore,
-  type SourceRow,
-} from "@/lib/fitness-profile/athlete/handlers";
+import { handleAthleteDelete, handleAthleteSave, handleSourceSave, type AthleteDeps, type AthleteStore } from "@/lib/fitness-profile/athlete/handlers";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import { MODEL_VERSION } from "@/lib/fitness-profile/score";
+import { MemoryAthleteStore } from "./athlete-memory-store";
 import { FakeClock } from "./helpers";
 import { readFixtureProfile } from "./golden";
 
 const lib = bundledLibrary();
 const ID = "44444444-4444-4444-8444-444444444444";
 const OTHER = "55555555-5555-4555-8555-555555555555";
-
-class MemoryAthleteStore implements AthleteStore {
-  athletes = new Map<string, AthleteRow & { consentedAt: Date; createdAt: Date; updatedAt: Date; lastActiveAt: Date }>();
-  sources = new Map<string, SourceRow & { evidence: EvidenceRow[] }>();
-  /** v1 submissions and retired contributions, by anon_id / contribution_id. */
-  v1 = new Map<string, number>();
-  contributions = new Set<string>();
-
-  async upsertAthlete(row: AthleteRow, now: Date) {
-    const prior = this.athletes.get(row.athleteId);
-    const consentedAt = prior && prior.consentVersion === row.consentVersion ? prior.consentedAt : now;
-    this.athletes.set(row.athleteId, { ...row, consentedAt, createdAt: prior?.createdAt ?? now, updatedAt: now, lastActiveAt: now });
-  }
-  async touchAthlete(id: string, now: Date) {
-    const a = this.athletes.get(id);
-    if (a) a.lastActiveAt = now;
-    return Boolean(a);
-  }
-  async replaceSource(source: SourceRow, evidence: EvidenceRow[]) {
-    const key = `${source.athleteId}|${source.kind}`;
-    if (evidence.length) this.sources.set(key, { ...source, evidence });
-    else this.sources.delete(key);
-    if (source.kind === "import") this.contributions.delete(source.athleteId);
-  }
-  async deleteAthlete(id: string) {
-    const athlete = this.athletes.delete(id);
-    for (const k of [...this.sources.keys()]) if (k.startsWith(`${id}|`)) this.sources.delete(k);
-    const testWeek = this.v1.get(id) ?? 0;
-    this.v1.delete(id);
-    return { athlete, testWeek, contribution: this.contributions.delete(id) };
-  }
-}
 
 function setup() {
   const clock = new FakeClock(Date.UTC(2026, 11, 10, 18));
@@ -136,11 +97,9 @@ test("POST source: needs a saved athlete; replaces that path's evidence; months 
   // A second save replaces, never appends.
   await handleSourceSave(importBody(saved.evidence.slice(0, 3)), deps);
   assert.equal(store.sources.get(`${ID}|import`)!.evidence.length, 3);
-  // No evidence removes the source (D-074) and the retired contribution under the same id.
-  store.contributions.add(ID);
+  // No evidence removes the source (D-074).
   await handleSourceSave(importBody([]), deps);
   assert.equal(store.sources.has(`${ID}|import`), false);
-  assert.equal(store.contributions.has(ID), false);
 });
 
 test("POST source: free text, future months, unknown slugs, too many rows and stale pages are refused", async () => {
@@ -167,20 +126,18 @@ test("POST source: free text, future months, unknown slugs, too many rows and st
   assert.equal(store.sources.size, 0);
 });
 
-test("DELETE: removes the athlete, every source, v1 rows with that anon_id and a retired contribution; others untouched", async () => {
+test("DELETE: removes the athlete, every source and v1 rows with that anon_id; others untouched", async () => {
   const { store, deps } = setup();
   await handleAthleteSave(athleteBody(), deps);
   await handleSourceSave(importBody(), deps);
   await handleSourceSave({ ...importBody(), kind: "manual", versions: { ...importBody().versions, generator: "shredstack-manual@1", schema_version: null } }, deps);
   await handleAthleteSave(athleteBody({ athlete_id: OTHER }), deps);
-  store.v1.set(ID, 1);
-  store.contributions.add(ID);
+  store.v1.push({ anonId: ID, userId: null, updatedAt: new Date(deps.now()) });
   const r = await handleAthleteDelete({ athlete_id: ID }, deps);
   assert.deepEqual(r, { status: 200, body: { deleted: true } });
   assert.equal(store.athletes.has(ID), false);
   assert.deepEqual([...store.sources.keys()], []);
-  assert.equal(store.v1.size, 0);
-  assert.equal(store.contributions.size, 0);
+  assert.equal(store.v1.length, 0);
   assert.equal(store.athletes.has(OTHER), true);
   assert.deepEqual((await handleAthleteDelete({ athlete_id: ID }, deps)).body, { deleted: false });
   assert.equal(code(await handleAthleteDelete({ athlete_id: ID, also: 1 }, deps)), "invalid_request");

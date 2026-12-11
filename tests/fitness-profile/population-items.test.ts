@@ -196,7 +196,7 @@ test("no sex: nothing is compared, and the message says what to add", () => {
     assert.match(item(pop.items, id).message!, /^Add your sex/);
   }
   assert.equal(pop.overall?.status, "not_enough_data");
-  assert.equal(pop.overall?.text, "Not enough data for an overall range yet. Add your sex on the review screen to compare with women or men.", "suggest sex, not results the athlete already has");
+  assert.equal(pop.overall?.text, "Not enough data for an overall range yet. Add your sex in About you to compare with women or men.", "suggest sex, not results the athlete already has");
 });
 
 // ── 3. Buckets and messages ─────────────────────────────────────────────────────────────────

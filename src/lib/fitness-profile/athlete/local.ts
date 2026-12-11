@@ -4,7 +4,7 @@
  *
  *   ft.athlete.v1     one anonymous athlete id per browser (D-056), "About you" shared by every path,
  *                     and the consent answer (D-055)
- *   ft.selfReport.v1  manual entries now, questionnaire answers later (D-058)
+ *   ft.selfReport.v1  manual entries and questionnaire answers, one answer store (D-058, D-091)
  *
  * Pure: parsing, defaults and the migration. The browser wrapper that reads and writes localStorage is
  * src/components/tools/fitness-test/athlete-storage.ts.
@@ -21,7 +21,7 @@ export const SELF_REPORT_KEY = "ft.selfReport.v1";
 const AGE_GROUP_KEYS = AGE_GROUPS.map((g) => g.key) as [string, ...string[]];
 const UUID = z.uuid();
 
-/** Questionnaire context fields (plans/questionnaire.md §4.1). Nothing collects them yet. */
+/** Questionnaire context fields (plans/questionnaire.md "Item bank", About you). Collected by the questionnaire (Phase Q). */
 export const PERSONAS = ["crossfit", "gym", "endurance", "sport", "new"] as const;
 export const TRAINING_AGES = ["lt_6mo", "6_24mo", "2_5yr", "5yr_plus"] as const;
 
@@ -66,6 +66,11 @@ export type AthleteStore = z.infer<typeof AthleteStoreSchema>;
 
 /** "YYYY-MM": the month an entry is from (D-057: months, never days). */
 export const MonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "must look like 2026-11");
+/**
+ * Which path wrote an entry (Phase Q, D-091). Optional, so entries stored before it existed still parse; an
+ * entry without it came from manual entry. Kept on the device only: evidence rows don't carry it.
+ */
+export const OriginSchema = z.enum(["manual", "questionnaire"]).optional();
 /** Manual entry offers 1, 3 and 5 reps (product.md, manual entry): ≤ E1RM_MAX_REPS, so every entry gets an e1RM. */
 export const SELF_REPORT_REPS = [1, 3, 5] as const;
 
@@ -78,6 +83,7 @@ export const SelfReportLiftSchema = z.object({
   month: MonthSchema,
   /** "Was this a max effort?" No → treated like a class strength-part set: a floor (D-062). */
   max_effort: z.boolean(),
+  origin: OriginSchema,
 });
 export const SelfReportBenchmarkSchema = z.object({
   id: z.string().min(1).max(40),
@@ -86,6 +92,7 @@ export const SelfReportBenchmarkSchema = z.object({
   /** As typed, in the benchmark's score type: "3:45", "12+5" or "312". */
   score: z.string().trim().min(1).max(20),
   month: MonthSchema,
+  origin: OriginSchema,
 });
 export const SelfReportLevelSchema = z.object({
   slug: SlugSchema,
@@ -93,6 +100,7 @@ export const SelfReportLevelSchema = z.object({
   /** Asked only when the RX step is picked: "How often do you do it as written?" */
   rx_frequency: z.enum(["sometimes", "most"]).nullable(),
   month: MonthSchema,
+  origin: OriginSchema,
 });
 export type SelfReportLift = z.infer<typeof SelfReportLiftSchema>;
 export type SelfReportBenchmark = z.infer<typeof SelfReportBenchmarkSchema>;
@@ -103,7 +111,10 @@ export interface SelfReport {
   lifts: SelfReportLift[];
   benchmarks: SelfReportBenchmark[];
   levels: SelfReportLevel[];
-  /** Questionnaire item id → answer (Phase Q). Not written by anything yet. */
+  /**
+   * Reserved for questionnaire answers that aren't entries. Unused: the questionnaire writes entries above,
+   * and keeps its flow state in its own key (ft.questionnaire.v1, D-091).
+   */
   answers: Record<string, unknown>;
   updated_at: string;
 }

@@ -10,7 +10,7 @@ export const POLICY_PATH = "/health-data-privacy";
 
 export const CONSENT_COPY = {
   heading: "Can we save your answers?",
-  kept: "What we keep: your answers and results, without your name or email.",
+  kept: "What we keep: your answers and results (including how you train, if you tell us), without your name or email.",
   why: "Why: to build fairer comparisons for everyone, from real athletes.",
   notKept: "What we never keep: your comments, exact dates (we keep the month only) or anything that identifies you.",
   delete: "Delete it any time from your results. Your results show either way: saving only adds yours to the data.",

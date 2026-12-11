@@ -163,7 +163,7 @@ function LoadedCard({ m, units }: { m: LoadedMovementResult; units: "lb" | "kg" 
           Your usual load is <strong className="text-white">{pct(m.lensB)}</strong> of the common RX load <span className="text-surface-400">(recent results weigh more)</span>
         </p>
       ) : (
-        <p className="mt-2 text-surface-300">No common RX load to compare with{m.usable ? " (add your sex on the review screen, or this movement has no standard load)" : ""}.</p>
+        <p className="mt-2 text-surface-300">No common RX load to compare with{m.usable ? " (add your sex in About you, or this movement has no standard load)" : ""}.</p>
       )}
       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-surface-400">
         <Tag kind="history">Your history</Tag>
@@ -227,6 +227,7 @@ export function Results({
   syncNote,
   top,
   saving,
+  gapFillHref,
 }: {
   result: ProfileResult;
   population: PopulationResult;
@@ -243,6 +244,8 @@ export function Results({
   top?: ReactNode;
   /** "Saving: on/off · Delete my data", in Data & confidence. */
   saving?: ReactNode;
+  /** "Answer a few quick questions" next to "Add data to see …" (the questionnaire's gap-filling, D-097). */
+  gapFillHref?: string;
 }) {
   const units = result.athlete.units;
   const d = result.data;
@@ -279,7 +282,7 @@ export function Results({
       )}
 
       <Section id="fp-profile" title="Your profile">
-        <ProfileSection population={population} onRetry={onRetry} />
+        <ProfileSection population={population} onRetry={onRetry} gapFillHref={gapFillHref} />
       </Section>
 
       {result.lifts.length > 0 && (
