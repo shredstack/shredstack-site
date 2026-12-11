@@ -28,6 +28,24 @@ export async function readCapped(stream: ReadableStream<Uint8Array> | null, cap:
 
 export const NO_STORE = { "Cache-Control": "no-store" } as const;
 
+/**
+ * Whether a request comes from one of the site's own pages (accounts, D-121). Browsers send `Sec-Fetch-Site`;
+ * without it, the `Origin` header must name this host. A request with neither is refused. Defense in depth on
+ * top of the SameSite=Lax session cookie.
+ */
+export function isSameOrigin(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin";
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export function toResponse(result: HandlerResult): Response {
   return Response.json(result.body, { status: result.status, headers: { ...NO_STORE, ...(result.headers ?? {}) } });
 }

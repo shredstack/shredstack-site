@@ -1,7 +1,7 @@
 # "How Fit Are You?": start here
 
 **Live at:** https://www.shredstack.net/tools/fitness-test · **Owner:** ShredStack LLC
-**Last reviewed:** 2026-12-10 (Phases 2d, Q and community percentiles built; see [decisions.md](decisions.md) D-001 to D-109)
+**Last reviewed:** 2026-12-11 (accounts built; see [decisions.md](decisions.md) D-001 to D-122)
 
 A free tool that tells an athlete how fit they are across CrossFit's ten general physical skills and three energy systems. It compares them with real populations and shows how ready they are for the RX standard on each gymnastics movement. It works from whatever evidence the athlete has: a CrossFit "How Fit Are You?" test week, their training history imported from PushPress, numbers they type in, or a short adaptive questionnaire. Every path ends on the same results page.
 
@@ -28,6 +28,7 @@ A free tool that tells an athlete how fit they are across CrossFit's ten general
 | 2d | Finishing 2c: copy fixes, the retired contribution tables dropped (migration `0025`), the 36-month retention job in the daily cron | **Built** (dev branch only so far; back up production before pushing). Proposed: D-085 to D-089 |
 | Q | Questionnaire path ("Answer a few questions", `/tools/fitness-test/questions`): item bank, adaptive engine, flow, summary, resume, gap-filling after an import, landing question | **Built** (core, deep dives, gap-filling). Micro-tests, health markers and the rest are on the plan's Later list. Proposed: D-090 to D-099. Plan: [plans/questionnaire.md](plans/questionnaire.md) (Done) |
 | C2 | Community percentiles: a nightly table from saved, consented, logged data in the reference format (source `shredstack-community`), served whole by `/api/fitness-profile/community`, the **Community (n)** badge | **Built** (model `2.0.0-alpha.4`; migration `0026`, dev branch only so far). Shows nothing until real buckets reach `EARLY_MIN_N`. Consent card and policy page still **drafts**. Proposed: D-100 to D-109. Plan: [plans/community-percentiles.md](plans/community-percentiles.md) (Done) |
+| A | Accounts: link the anonymous athlete to a ShredStack email account (existing magic-link sign-in) after a separate link card; restore on any device; unlink; the questionnaire's "save to my account" | **Built** (migration `0027`, additive, dev branch only so far). The link card, consent card and policy page are **drafts**. Proposed: D-110 to D-122. Plan: [plans/accounts.md](plans/accounts.md) (Done) |
 | 4 | Open catalog, gymnastics prevalence, Games profile, Open readiness | Planned ([roadmap.md](roadmap.md)) |
 | 5 | Health markers card, estimated VO2max | Planned ([roadmap.md](roadmap.md)) |
 
@@ -56,7 +57,8 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | v1 UI | `src/components/tools/fitness-test/` (`FitnessTestApp.tsx`, `TestCard.tsx`, `Summary.tsx`, `Radar.tsx`, `ui.tsx`) |
 | v1 checks | `scripts/check-fitness-test.mjs`; seed scripts in `scripts/fitness-test/` |
 | Pages | `src/app/tools/fitness-test/` (landing, `import/`, `import/[token]/`, `manual/`, `questions/`, `methodology/`, `og/`); policy `src/app/health-data-privacy/`; landing paths `src/components/tools/fitness-test/PathChooser.tsx` |
-| API | `src/app/api/fitness-test/*` (v1), `src/app/api/fitness-profile/{imports,imports/claim}` (v2), `src/app/api/fitness-profile/athlete{,/source}` (2c), `src/app/api/fitness-profile/community` (community table); daily cron `src/app/api/cron/fitness-profile-sweep` (import sweep, retention, community build) |
+| API | `src/app/api/fitness-test/*` (v1), `src/app/api/fitness-profile/{imports,imports/claim}` (v2), `src/app/api/fitness-profile/athlete{,/source}` (2c), `src/app/api/fitness-profile/community` (community table), `src/app/api/fitness-profile/account{,/link,/restore}` (accounts); sign-in `src/app/api/smart-cfd/auth/*`; daily cron `src/app/api/cron/fitness-profile-sweep` (import sweep, retention, community build) |
+| Accounts | `src/lib/fitness-profile/account/` (`link.ts` view states and restore shapes, `handlers.ts`, `route-core.ts`); server `account-store.ts`, `account-route.ts`; link consent `LINK_CONSENT_VERSION` in `athlete/consent.ts`, `LINK_COPY` / `ACCOUNT_COPY` in `athlete/copy.ts`; redirect allowlist `src/lib/safe-redirect.ts`; browser `src/components/tools/fitness-test/Account.tsx`, `account-client.ts` |
 | Community percentiles | `src/lib/fitness-profile/community/` (`config.ts`, `aggregate.ts`, `format.ts`, `build.ts`, `handler.ts`, `client.ts`); server `community-store.ts`; weights `COMMUNITY_WEIGHTS` in `population/config.ts`; registry `COMMUNITY_SOURCE`; manual dev run `scripts/fitness-profile-community-build.ts` |
 | Athlete data and consent (2c, 2d) | `src/lib/fitness-profile/athlete/` (`consent.ts`, `local.ts` stores and migration, `evidence.ts`, `plausible.ts`, `about.ts`, `payload.ts`, `handlers.ts`, `manual.ts`, `copy.ts`, `retention.ts`); server `athlete-store.ts` (incl. `postgresRetentionStore`), `athlete-route.ts`; browser `src/components/tools/fitness-test/athlete-client.ts`, `Consent.tsx` |
 | Questionnaire (Q) | items `src/data/questionnaire/`; engine, flow state, answers and drafts `src/lib/fitness-profile/questionnaire/`; UI `src/components/tools/fitness-test/questions/` |
@@ -68,8 +70,8 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 | Contract | `src/lib/contracts/fitness-profile.schema.ts` → `public/schemas/fitness-profile-1.0.json` (immutable) |
 | Movement library | data `src/data/movement-library/`, code `src/lib/movement-library/`, output `public/data/movement-library/`, MCP sync `tools/sync/` |
 | Reference data | code `src/lib/reference-data/`, registry `src/data/reference-data/sources.ts`, tables `public/data/reference/`, build `scripts/reference-data/` |
-| Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`, `fitness_community_snapshots`); migrations `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables), `drizzle/0026_add-fitness-community-snapshots.sql` (additive) |
-| Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`; `population-community.test.ts`), `tests/community/` (aggregation, build, endpoint, leak), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`; fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
+| Database | `src/db/schema.ts` (`fitness_test_*`, `fitness_profile_*`, `fitness_athlete*`, `fitness_community_snapshots`); migrations `drizzle/0023_add-fitness-athletes.sql`, `drizzle/0024_copy-fitness-contributions.sql`, `drizzle/0025_drop-fitness-contributions.sql` (2d, drops the retired contribution tables), `drizzle/0026_add-fitness-community-snapshots.sql` (additive), `drizzle/0027_add-fitness-athlete-links.sql` (accounts, additive) |
+| Tests | `tests/fitness-profile/` (2c: `athlete-*.test.ts`, `self-report.test.ts`; 2d: `athlete-retention.test.ts`; `population-community.test.ts`; accounts: `account-link.test.ts`, `account-handlers.test.ts` with the email and community leak tests), `tests/community/` (aggregation, build, endpoint, leak), `tests/questionnaire/`, `tests/reference-data/`, `tests/movement-library/`; fixtures in `tests/fixtures/` (synthetic only), golden snapshots in `tests/fixtures/fitness-profile/golden/` (`scripts/fitness-profile-golden.ts`) |
 
 ## Glossary
 
@@ -97,3 +99,7 @@ Phase numbers are historical: the build order was 1 → 3 → 2a → 2b (D-015).
 - **Community table:** `community-profiles`, ShredStack's own percentiles (source `shredstack-community`), rebuilt nightly from consented athletes' logged imports. Primary where no reference table exists, a context line elsewhere.
 - **Early read (community):** an all-ages community bucket of 10–29 people (12–29 in practice, because of the tail rule). Shown with its n and a note; never counts toward a domain.
 - **Snapshot:** one stored nightly build of the community table (`fitness_community_snapshots`); only the newest is served.
+- **Account:** the site's existing magic-link sign-in (`crossfit_users`, the only place an email is kept).
+- **Link / link card:** the athlete's saved profile tied to one account (`fitness_athletes.user_id`), after a yes on the separate link card (`LINK_CONSENT_VERSION`). One athlete per account; nothing merges (D-110).
+- **Restore:** a signed-in browser getting the linked profile back: id, About you and the typed-in answers (D-119).
+- **`was_linked`:** a local mark that this id has been linked or restored, so other devices only update it and never re-create a deleted profile (D-115).

@@ -18,7 +18,7 @@ test("consent and saving copy: no banned words; the card says what's kept, why, 
 });
 
 test("manual entry and the new results strings: no banned words; missing-data messages say what to add", () => {
-  const src = ["src/components/tools/fitness-test/manual/ManualEntry.tsx", "src/components/tools/fitness-test/Consent.tsx"].map((p) => readFileSync(p, "utf8")).join("\n");
+  const src = ["src/components/tools/fitness-test/manual/ManualEntry.tsx", "src/components/tools/fitness-test/Consent.tsx", "src/components/tools/fitness-test/Account.tsx"].map((p) => readFileSync(p, "utf8")).join("\n");
   // Visible text: JSX text nodes and string literals.
   const strings = [...src.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g), ...src.matchAll(/"([^"\n]*[A-Za-z ][^"\n]*)"/g)].map((m) => m[1]);
   for (const s of strings) assert.doesNotMatch(s.replace(/&apos;/g, "'"), BANNED, s);

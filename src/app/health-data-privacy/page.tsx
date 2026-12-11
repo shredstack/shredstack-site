@@ -12,7 +12,7 @@ import { EARLY_MIN_N } from "@/lib/fitness-test/config";
  */
 
 // Bump when the policy text below changes.
-const LAST_UPDATED = "2026-12-10";
+const LAST_UPDATED = "2026-12-11";
 
 export const metadata: Metadata = buildMetadata({
   title: "Consumer Health Data Privacy Policy",
@@ -75,13 +75,14 @@ export default function HealthDataPrivacyPage() {
                 scaling ladder, each with the <strong className="text-white">month</strong> only, never the day.
               </li>
               <li>Which way you used the tool (test week, import, or answers you typed in or gave to the questionnaire), and the versions of our scoring model and movement library.</li>
+              <li>If you link your profile to a ShredStack account (optional, below): which account it&apos;s linked to, and when you agreed to the link.</li>
             </ul>
           </Section>
 
           <Section title="What we never keep">
             <p>
-              Your name or email (unless you choose to create an account later, which asks again), comments or notes, workout descriptions, workout ids, gym names, PushPress ids,
-              exact dates, or your IP address. A training file you import is read in your browser; only the results listed above are saved.
+              Your name, your email with your answers (if you link a ShredStack account, your email stays in that account and is never copied into your answers, results or the
+              community percentiles), comments or notes, workout descriptions, workout ids, gym names, PushPress ids, exact dates, or your IP address. A training file you import is read in your browser; only the results listed above are saved.
             </p>
           </Section>
 
@@ -96,6 +97,22 @@ export default function HealthDataPrivacyPage() {
             </p>
           </Section>
 
+          <Section title="Linking to a ShredStack account (optional)">
+            <p>
+              If you sign in with your email (we send you a sign-in link; there&apos;s no password), you can link your saved profile to your ShredStack account, so you can get it
+              back on another device. Linking asks its own yes-or-no question first, and only once saving is on. Your email stays in your account: it&apos;s never added to your
+              answers or results, and linking doesn&apos;t change what counts in the community percentiles.
+            </p>
+            <p>
+              Each account links to one profile. If your account already has a different one, nothing is combined: you choose which profile to keep on that browser. Signing out
+              keeps everything on your device and keeps the link. Answers you save later from a linked browser are linked too.
+            </p>
+            <p>
+              On another device, signing in gets back your saved answers and &ldquo;About you&rdquo;. An imported training history isn&apos;t stored as a file, so you import it again
+              there to see its results.
+            </p>
+          </Section>
+
           <Section title="Who handles it for us">
             <p>Two service providers process it on our behalf: Vercel (hosting) and Neon (the database). No analytics or advertising scripts run on the tool&apos;s pages.</p>
           </Section>
@@ -104,7 +121,8 @@ export default function HealthDataPrivacyPage() {
             <p>
               Until you delete it. A job that runs every day deletes everything saved under an id that has had no activity for 36 months. Once your data is deleted, the next
               night&apos;s percentiles are built without it; the few earlier versions we keep for repairs hold group percentiles only, nothing that points to you. Test-week results saved before this
-              question existed, and never confirmed since, are deleted 36 months after they were last updated.
+              question existed, and never confirmed since, are deleted 36 months after they were last updated. A profile linked to an account follows the same rule (signing in and
+              getting your profile back count as activity), and its link is deleted with it.
             </p>
           </Section>
 
@@ -119,6 +137,10 @@ export default function HealthDataPrivacyPage() {
               </li>
               <li>
                 <strong className="text-white">Withdraw:</strong> turning saving off stops anything new from being saved.
+              </li>
+              <li>
+                <strong className="text-white">Unlink:</strong> &ldquo;Unlink&rdquo; removes the link to your account; your answers stay saved, without your email. &ldquo;Delete
+                my data&rdquo; deletes them and the link. If you got your profile on another device, that device stops saving it once it&apos;s deleted, and asks you again first.
               </li>
               <li>
                 Questions, or a request we should handle for you (for example, an appeal under Washington or Nevada law):{" "}

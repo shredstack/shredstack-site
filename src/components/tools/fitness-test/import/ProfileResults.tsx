@@ -5,7 +5,7 @@
  * together (src/lib/fitness-profile/self-report.ts), with the consent card before the first save and the
  * "Saving: on/off · Delete my data" line (D-055). Used by /tools/fitness-test/import, /manual and /questions.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
 import {
   NO_DECISION,
@@ -26,6 +26,7 @@ import { communityNeeded, metricsNeeded, scorePopulation } from "@/lib/fitness-p
 import type { Overrides } from "@/lib/fitness-profile/score";
 import { scoreWithSelfReport } from "@/lib/fitness-profile/self-report";
 import { deleteRemote, saveRemote } from "../athlete-client";
+import { AccountPanel } from "../Account";
 import { ConsentCard, SavingLine } from "../Consent";
 import { Results } from "./Results";
 import { todayIso } from "./storage";
@@ -80,6 +81,8 @@ export function ProfileResults({
   const lib = useMemo(() => bundledLibrary(), []);
   const asOf = useMemo(() => todayIso(), []);
   const [syncNote, setSyncNote] = useState<string | null>(null);
+  const [linked, setLinked] = useState(false);
+  const onLinkedChange = useCallback((v: boolean) => setLinked(v), []);
   const answers = answersFromAbout(athlete.about);
   const { result, provenance } = useMemo(
     () => scoreWithSelfReport(imported, selfReport, answers, lib, asOf),
@@ -94,6 +97,11 @@ export function ProfileResults({
   const save = async (a: AthleteStore, only?: SourceBody["kind"]) => {
     const r = await saveRemote(a, sourcesFor(a, imported, selfReport).filter((s) => !only || s.kind === only));
     if (r.status === "error") setSyncNote(SAVING_COPY.saveFailed);
+    if (r.status === "deleted") {
+      // Deleted on another device (D-115): ask again before saving anything.
+      updateAthlete((x) => ({ ...x, consent: { ...NO_DECISION }, was_linked: false }));
+      setSyncNote(SAVING_COPY.deletedElsewhere);
+    }
     if (r.status === "saved") {
       setSyncNote(null);
       if (r.retiredCleared) updateAthlete((x) => ({ ...x, retired_ids: [] }));
@@ -118,6 +126,10 @@ export function ProfileResults({
   };
 
   const showCard = cardNeeded(athlete.consent, athlete.about) || ageGate(athlete.about) === "under_13";
+  const turnOn = () => {
+    updateAthlete((a) => ({ ...a, consent: { ...NO_DECISION } }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <Results
@@ -145,20 +157,22 @@ export function ProfileResults({
         ) : null
       }
       saving={
-        <SavingLine
-          consent={athlete.consent}
-          about={athlete.about}
-          onTurnOn={() => {
-            updateAthlete((a) => ({ ...a, consent: { ...NO_DECISION } }));
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          onDelete={async () => {
-            if (await deleteRemote(athlete)) {
-              updateAthlete((a) => ({ ...a, consent: decide("no", new Date().toISOString()), retired_ids: [] }));
-              setSyncNote(SAVING_COPY.deleted);
-            } else setSyncNote(SAVING_COPY.deleteFailed);
-          }}
-        />
+        <>
+          <SavingLine
+            consent={athlete.consent}
+            about={athlete.about}
+            onTurnOn={turnOn}
+            confirmText={linked ? SAVING_COPY.confirmDeleteLinked : undefined}
+            onDelete={async () => {
+              if (await deleteRemote(athlete)) {
+                // The link goes with the data (D-115); this browser no longer shares the id with an account.
+                updateAthlete((a) => ({ ...a, consent: decide("no", new Date().toISOString()), retired_ids: [], was_linked: false }));
+                setSyncNote(SAVING_COPY.deleted);
+              } else setSyncNote(SAVING_COPY.deleteFailed);
+            }}
+          />
+          <AccountPanel athlete={athlete} updateAthlete={updateAthlete} onTurnOn={turnOn} onLinkedChange={onLinkedChange} />
+        </>
       }
     />
   );

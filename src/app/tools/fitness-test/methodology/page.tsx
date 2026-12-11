@@ -416,8 +416,9 @@ export default function MethodologyPage() {
             questions (training style, days a week, years of training), and your results: lift sets, benchmark and Open scores, and movement levels, each with the month
             only. &ldquo;I don&apos;t know&rdquo; and &ldquo;Never tried&rdquo; aren&apos;t saved at all. Never your name, email, comments, workout details or ids, gym, exact dates or IP address. Nothing is
             saved from anyone under 13. &ldquo;Delete my data&rdquo; on any results page deletes everything saved from your browser and turns saving off. A daily job deletes an id
-            with no activity for 36 months. No analytics or advertising scripts run on these pages. Signing in (test week only) links results to your email so they sync across
-            devices.{" "}
+            with no activity for 36 months. No analytics or advertising scripts run on these pages. Signing in on the test week syncs its results to your account. On the other
+            paths, signing in lets you link your saved profile to your account, after a separate yes, so you can get it back on another device; your email stays in the account
+            and never reaches your answers, results or the community percentiles. &ldquo;Unlink&rdquo; keeps your answers saved without your email.{" "}
             <Link href="/health-data-privacy" className="text-accent-400 underline hover:text-accent-300">
               Health data privacy policy
             </Link>{" "}

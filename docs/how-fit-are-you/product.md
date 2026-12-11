@@ -116,7 +116,20 @@ Sections, in order:
 5. **Loads in workouts.**
 6. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
 7. **Open history.**
-8. **Data & confidence:** adds the reference tables used (with versions), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079) and, with an import, "Delete imported profile".
+8. **Data & confidence:** adds the reference tables used (with versions), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
+
+**The account box** (D-110 to D-120; `src/components/tools/fitness-test/Account.tsx`), titled "Your ShredStack account (optional)", sits under the saving line on every v2 results page and at the bottom of manual entry:
+
+| State | Shows |
+|---|---|
+| Signed out | "Sign in to save your profile to your account and get it back on another device", an email field and **Save to my account** (emails a magic link that returns to this page) |
+| Signed in, saving off | "To save your profile to your account, say yes to saving first" · **Turn on saving** |
+| Signed in, saving on, not linked | **The link card** (a draft): "Save your profile to your ShredStack account?", what changes, what doesn't, how to undo; **Yes, link to my account** / **Not now** |
+| Linked | "Saved to your account…" · **Unlink** (asks first) |
+| The account has a profile, this browser has nothing | **Get my saved profile** (restores, then reloads; a saved import says to import again) |
+| The account has a different profile from this browser's | **Use my account's profile here** (asks first: this browser's saved copy is deleted and its local data replaced) / **Keep this browser's profile** |
+
+Signed in, it shows "Signed in as …" with **Sign out**. Under 13, it doesn't show. With a linked profile, "Delete my data" asks "…This also removes the link to your account".
 
 Self-reported results carry **You told us**: a lift whose best set was typed in, a benchmark result typed in, and a movement level picked in manual entry (with an "Edit" link to its picker). A **"Not enough evidence yet"** movement card links to its picker: "Tell us your level" (`/tools/fitness-test/manual#movement-<slug>`).
 
@@ -150,6 +163,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 - **Benchmarks:** benchmark (test-week benchmarks are left out; they come from the test week) → Rx / Scaled → score in that benchmark's score type (`mm:ss` for times, "rounds+reps", reps, calories) → month. Help text: "Only Rx results of the workout as written get a percentile. Scaled results are kept as history."
 - **Movements:** a ladder picker per movement ("Where are you today?"), the RX step marked ◎ … (RX), plus **I don't know** (the default). Picking the RX step asks: "How often do you do it as written? Sometimes / Most of the time". Each picker has the anchor `#movement-<slug>`.
 - **Saving:** entries are kept on the device as you go. **See my results** shows the results (with an import, if there is one); the server gets the entries only after a yes on the card. **Clear all entries** empties the store.
+- **Account box** at the bottom (as on the results page): on a new device, sign in here and **Get my saved profile**.
 - **Precedence:** imported evidence beats a self-reported level, and self-reports fill gaps (D-046). Cards show **You told us** next to **Your history**.
 
 ## Questionnaire ("Answer a few questions")
@@ -166,6 +180,7 @@ Later: Open readiness after "Your profile" (Phase 4), and Health markers before 
 - **Results** (`?view=results`): the shared results page with "Based on your answers. Import your logs or do the test week to raise confidence." when there's no import, and the medium cap. Answers carry **You told us** and appear on the manual entry page.
 - **Gap-filling** (`?mode=gaps`, D-097): from import results, "Answer a few quick questions" asks at most a few questions for the thin areas, never what the import already has.
 - **Consent and under 13:** exactly as on the other paths: the card on the results, nothing sent before "Yes".
+- **Save to my account** (questionnaire plan §7.4, D-120): the results page's account box. Signed out, it emails a sign-in link back to `?view=results`; then the link card.
 
 ## Copy rules (all paths)
 

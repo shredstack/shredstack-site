@@ -190,6 +190,13 @@
       "when": 1796948788068,
       "tag": "0026_add-fitness-community-snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797005218442,
+      "tag": "0027_add-fitness-athlete-links",
+      "breakpoints": true
     }
   ]
 }

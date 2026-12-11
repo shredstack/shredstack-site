@@ -59,6 +59,12 @@ export const AthleteStoreSchema = z.object({
    */
   retired_ids: z.array(UUID).max(5),
   updated_at: z.string().max(40),
+  /**
+   * Accounts (D-115): this id has been linked to an account or restored from one, so other devices may hold it
+   * too. Saves then send `existing_only`, so a profile deleted on another device is never silently re-created.
+   * Optional, so stores written before accounts still parse. Local only.
+   */
+  was_linked: z.boolean().optional(),
 });
 export type AthleteStore = z.infer<typeof AthleteStoreSchema>;
 

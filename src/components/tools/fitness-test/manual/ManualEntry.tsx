@@ -33,6 +33,7 @@ import {
 } from "@/lib/fitness-profile/athlete";
 import { bundledLibrary } from "@/lib/fitness-profile/bundled-library";
 import { loadSelfReport, newUuid, saveRemote, saveSelfReport, useAthlete } from "../athlete-client";
+import { AccountPanel } from "../Account";
 import { ProfileResults } from "../import/ProfileResults";
 import { loadImport, type StoredImport } from "../import/storage";
 import { NumberField, Segmented, SelectField, TimeField, inputClass, labelClass } from "../ui";
@@ -415,6 +416,8 @@ export function ManualEntry() {
         )}
       </div>
       <p className="text-xs text-surface-400">Your entries stay on this device. Nothing is sent anywhere unless you say yes to saving on the results.</p>
+      {/* Sign in to save to an account, or get a saved profile on a new device (D-119, D-120). */}
+      <AccountPanel athlete={athlete} updateAthlete={updateAthlete} onTurnOn={() => router.push("/tools/fitness-test/manual?view=results")} />
     </div>
   );
 }
