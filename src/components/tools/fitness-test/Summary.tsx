@@ -166,12 +166,12 @@ export function Summary({
         <p className="mt-1 text-sm text-surface-300">
           Each point is a weighted average of your percentiles from the tests that inform it (dashed ring = 50th). {!anyData && "Points appear as community data fills in."}
         </p>
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
+        <div className="mt-4 grid gap-6 md:grid-cols-2 pdf-cols-2">
           <Radar title="General physical skills" axes={skills} />
           <Radar title="Energy systems" axes={energy} />
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="pdf-whole mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Your profile by domain (text version of the charts)</caption>
             <thead className="text-xs uppercase tracking-wider text-surface-400">
@@ -250,7 +250,7 @@ export function Summary({
         </table>
       </div>
 
-      <div className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
+      <div className="rounded-xl border border-surface-700 bg-surface-800/60 p-4 print:hidden">
         <h3 className="font-semibold text-white">Retest reminder</h3>
         <p className="mt-1 text-sm text-surface-300">
           CrossFit&apos;s advice is to spend three to six months practicing a weakness, then test again. Pick a date and add it to your calendar.

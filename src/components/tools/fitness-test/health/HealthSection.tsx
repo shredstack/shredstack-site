@@ -45,7 +45,8 @@ const chip = (on: boolean) => `rounded-md border px-3 py-1.5 text-sm ${on ? "bor
 /** `order` keeps options like "0", "1", "3_plus" in their written order (an object lists integer-like keys first). */
 function Choice<V extends string>({ id, label, options, order, value, onChange, dontKnow = T.DONT_KNOW }: { id: string; label: string; options: Record<V, string>; order?: readonly V[]; value: V | "unknown" | null; onChange: (v: V | "unknown" | null) => void; dontKnow?: string }) {
   return (
-    <fieldset className="space-y-1.5">
+    // Unanswered, it stays out of the PDF (Save as PDF); answered, only the pressed choice prints.
+    <fieldset className={`space-y-1.5 ${value === null ? "print:hidden" : ""}`}>
       <legend id={id} className="text-sm font-medium text-surface-100">
         {label}
       </legend>
@@ -79,7 +80,7 @@ function NumberField({ id, label, help, value, onChange, step = 1, min, max, suf
     onChange(ok ? Math.round(n / step) * step : null);
   };
   return (
-    <div className="space-y-1">
+    <div className={`space-y-1 ${value === null ? "print:hidden" : ""}`}>
       <label htmlFor={id} className="block text-sm font-medium text-surface-100">
         {label}
       </label>
@@ -95,7 +96,7 @@ function NumberField({ id, label, help, value, onChange, step = 1, min, max, suf
           disabled={value === UNKNOWN}
           value={value === UNKNOWN ? "" : text}
           onChange={(e) => commit(e.target.value)}
-          className={`${inputClass} w-28`}
+          className={`${inputClass} w-28 ${value === UNKNOWN ? "print:hidden" : ""}`}
         />
         {suffix}
         <button type="button" aria-pressed={value === UNKNOWN} className={chip(value === UNKNOWN)} onClick={() => onChange(value === UNKNOWN ? null : UNKNOWN)}>
@@ -145,9 +146,10 @@ function Readout({ children }: { children: ReactNode }) {
   return <div className="space-y-1 rounded-lg border border-surface-700 bg-surface-800/50 p-3 text-sm text-surface-200">{children}</div>;
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+/** `empty`: nothing in it is answered, so it stays out of the PDF. */
+function Group({ title, children, empty = false }: { title: string; children: ReactNode; empty?: boolean }) {
   return (
-    <div className="space-y-4 rounded-xl border border-surface-700 p-4">
+    <div className={`space-y-4 rounded-xl border border-surface-700 p-4 ${empty ? "print:hidden" : ""}`}>
       <h3 className="text-lg font-semibold text-white">{title}</h3>
       {children}
     </div>
@@ -216,6 +218,7 @@ export function HealthSection({
   const lengthUnit = about.units === "kg" ? "cm" : "in";
   const card = healthCardAvailable(enabled, athlete.consent, about);
   const C = T.HEALTH_CONSENT_COPY;
+  const none = (...vs: unknown[]) => vs.every((v) => v === null);
 
   const answerCard = async (choice: "yes" | "no") => {
     const next = { ...health, consent: decideHealth(health.consent, choice, new Date().toISOString()) };
@@ -256,7 +259,7 @@ export function HealthSection({
         </button>
       ) : (
         <div className="space-y-4">
-          <Group title={T.GROUPS.heart}>
+          <Group title={T.GROUPS.heart} empty={none(a.resting_hr, a.resting_hr_source, a.bp, a.bp_when, a.bp_meds, a.waist, a.height)}>
             <NumberField id="h-rhr" label={T.Q.resting_hr.label} help={T.Q.resting_hr.help} value={a.resting_hr} min={BOUNDS.restingHr.min} max={BOUNDS.restingHr.max} onChange={(v) => set("resting_hr", v)} />
             <Choice id="h-rhr-src" label={T.Q.resting_hr_source.label} options={T.Q.resting_hr_source.options} value={a.resting_hr_source} onChange={(v) => set("resting_hr_source", v)} />
             {c.rhr.status !== "none" && (
@@ -286,7 +289,7 @@ export function HealthSection({
               </Readout>
             )}
 
-            <fieldset className="space-y-1.5">
+            <fieldset className={`space-y-1.5 ${a.bp === null ? "print:hidden" : ""}`}>
               <legend className="text-sm font-medium text-surface-100">{T.Q.bp.label}</legend>
               <BpFields value={a.bp} onChange={(v) => set("bp", v)} />
             </fieldset>
@@ -318,7 +321,7 @@ export function HealthSection({
             )}
           </Group>
 
-          <Group title={T.GROUPS.activity}>
+          <Group title={T.GROUPS.activity} empty={none(a.sleep_hours, a.exercise_days, a.exercise_minutes, a.exercise_intensity, a.strength_days)}>
             <NumberField id="h-sleep" label={T.Q.sleep_hours.label} value={a.sleep_hours} step={0.5} min={BOUNDS.sleepHours.min} max={BOUNDS.sleepHours.max} onChange={(v) => set("sleep_hours", v)} />
             {c.sleep.status === "ok" && (
               <Readout>
@@ -350,7 +353,7 @@ export function HealthSection({
             )}
           </Group>
 
-          <Group title={T.GROUPS.nicotine}>
+          <Group title={T.GROUPS.nicotine} empty={none(a.nicotine, a.smoker_at_home)}>
             <Choice id="h-nic" label={T.Q.nicotine.label} options={T.Q.nicotine.options} value={a.nicotine} onChange={(v) => set("nicotine", v)} dontKnow={T.PREFER_NOT} />
             <Choice id="h-nic-home" label={T.Q.smoker_at_home.label} options={{ yes: T.YES, no: T.NO }} value={a.smoker_at_home} onChange={(v) => set("smoker_at_home", v)} />
             {c.nicotine.status === "ok" && (
@@ -361,7 +364,7 @@ export function HealthSection({
             )}
           </Group>
 
-          <Group title={T.GROUPS.labs}>
+          <Group title={T.GROUPS.labs} empty={a.labs === null}>
             <Choice
               id="h-labs"
               label={T.Q.labs.label}
@@ -414,7 +417,7 @@ export function HealthSection({
             <p className="text-xs text-surface-400">{T.SUMMARY_NOT_COMPARED}</p>
           </Group>
 
-          <Group title={T.GROUPS.nutrition}>
+          <Group title={T.GROUPS.nutrition} empty={none(...Object.values(a.nutrition))}>
             <p className="text-sm text-surface-300">{T.NUTRITION_LEAD}</p>
             {NUTRITION_QUESTIONS.map((q) => (
               <div key={q} className="space-y-1">
@@ -449,7 +452,7 @@ export function HealthSection({
           </Group>
 
           {card && hasAnswers(a) && (
-            <div className="space-y-3 rounded-2xl border border-accent-500/40 bg-accent-500/5 p-4" data-testid="health-consent">
+            <div className="space-y-3 rounded-2xl border border-accent-500/40 bg-accent-500/5 p-4 print:hidden" data-testid="health-consent">
               {healthCardNeeded(health.consent) ? (
                 <>
                   <p className="text-xs font-medium uppercase tracking-wide text-amber-200">{C.draft}</p>
@@ -502,7 +505,7 @@ export function HealthSection({
             </div>
           )}
           {status && (
-            <p className="text-sm text-surface-300" aria-live="polite" data-testid="health-status">
+            <p className="text-sm text-surface-300 print:hidden" aria-live="polite" data-testid="health-status">
               {status}
             </p>
           )}
@@ -541,14 +544,16 @@ function BpFields({ value, onChange }: { value: HealthAnswers["bp"]; onChange: (
     const ok = s !== "" && d !== "" && Number.isInteger(sn) && Number.isInteger(dn) && sn >= BOUNDS.systolic.min && sn <= BOUNDS.systolic.max && dn >= BOUNDS.diastolic.min && dn <= BOUNDS.diastolic.max && dn < sn;
     onChange(ok ? { systolic: sn, diastolic: dn } : null);
   };
+  // With "I don't know", only that choice prints (Save as PDF).
+  const blank = value === UNKNOWN ? "print:hidden" : "";
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <label className="text-xs text-surface-400">
+      <label className={`text-xs text-surface-400 ${blank}`}>
         {T.Q.bp.systolic}
         <input type="number" inputMode="numeric" disabled={value === UNKNOWN} value={value === UNKNOWN ? "" : sys} onChange={(e) => commit(e.target.value, dia)} className={`${inputClass} mt-1 block w-24`} />
       </label>
-      <span className="pb-2 text-surface-400">/</span>
-      <label className="text-xs text-surface-400">
+      <span className={`pb-2 text-surface-400 ${blank}`}>/</span>
+      <label className={`text-xs text-surface-400 ${blank}`}>
         {T.Q.bp.diastolic}
         <input type="number" inputMode="numeric" disabled={value === UNKNOWN} value={value === UNKNOWN ? "" : dia} onChange={(e) => commit(sys, e.target.value)} className={`${inputClass} mt-1 block w-24`} />
       </label>

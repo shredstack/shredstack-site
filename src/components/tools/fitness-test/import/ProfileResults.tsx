@@ -30,7 +30,7 @@ import { AccountPanel } from "../Account";
 import { ConsentCard, SavingLine } from "../Consent";
 import { HealthSection } from "../health/HealthSection";
 import { useHealth } from "../health/health-client";
-import { HEALTH_RHR, NO_HEALTH_DECISION } from "@/lib/fitness-profile/health";
+import { HEALTH_RHR, NO_HEALTH_DECISION, hasAnswers, healthAllowed } from "@/lib/fitness-profile/health";
 import { everyoneFromAnswers, huntTablesNeeded, type HuntAbout, type RhrTableState } from "@/lib/fitness-profile/health/hunt";
 import { chooseRun } from "@/lib/fitness-profile/population/everyone";
 import { MANDSAGER } from "@/lib/reference-data/config";
@@ -126,6 +126,9 @@ export function ProfileResults({
     () => everyoneFromAnswers(population.everyone.cardio, health?.answers ?? null, huntAbout, tables, rhrTable ?? "loading"),
     [population.everyone.cardio, health?.answers, huntAbout, tables, rhrTable]
   );
+  // Save as PDF leaves Health and habits out unless the athlete ticks "Include health and habits" (not stored).
+  const [pdfHealth, setPdfHealth] = useState(false);
+  const healthPrintable = Boolean(health?.opened && hasAnswers(health.answers) && healthAllowed({ sex: about.sex, age: about.age, age_group: about.age_group }));
   const openHealth = useCallback(() => {
     updateHealth((h) => ({ ...h, opened: true }));
     window.requestAnimationFrame(() => document.getElementById("fp-health")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -184,17 +187,24 @@ export function ProfileResults({
       onEdit={onEdit}
       onDelete={onDelete}
       gapFillHref={gapFillHref}
-      health={<HealthSection athlete={athlete} health={health} updateHealth={updateHealth} clearHealth={clearHealth} cardioFromAnswers={fromAnswers?.status === "ok"} />}
+      pdfHealth={healthPrintable ? { checked: pdfHealth, onChange: setPdfHealth } : undefined}
+      health={
+        <div className={healthPrintable && pdfHealth ? undefined : "print:hidden"}>
+          <HealthSection athlete={athlete} health={health} updateHealth={updateHealth} clearHealth={clearHealth} cardioFromAnswers={fromAnswers?.status === "ok"} />
+        </div>
+      }
       top={
         banner || showCard ? (
           <>
             {banner}
             {showCard ? (
-              <ConsentCard
+              <div className="print:hidden">
+                <ConsentCard
                 about={athlete.about}
                 onAnswer={answer}
-                onAge={(ok) => updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }))}
-              />
+                  onAge={(ok) => updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }))}
+                />
+              </div>
             ) : null}
           </>
         ) : null

@@ -71,3 +71,128 @@
            bg-accent-500/20 text-accent-300 border border-accent-500/30;
   }
 }
+
+/*
+ * Results PDF ("Save as PDF" on the How Fit Are You? results: src/components/tools/fitness-test/PdfExport.tsx,
+ * docs/how-fit-are-you/product.md#save-as-pdf). Only a page with a .pdf-root changes when printed: the PDF keeps that
+ * element and nothing else, in the site's dark theme edge to edge, without controls, and with cards kept whole.
+ */
+.pdf-only {
+  display: none;
+}
+
+@media print {
+  /* Its own named page, so only the results lose the page margins; the dark fill can't reach a margin. */
+  @page pdf {
+    margin: 0;
+  }
+
+  html:has(.pdf-root) {
+    background: theme("colors.surface.900");
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html:has(.pdf-root) body {
+    display: block;
+    min-height: 0;
+  }
+
+  /* Everything that neither holds the results nor is inside them: the nav, the footer, the page's intro. */
+  html:has(.pdf-root) body *:not(:has(.pdf-root)):not(.pdf-root):not(.pdf-root *) {
+    display: none !important;
+  }
+
+  /* The wrappers around the results add no space, width or frame of their own. */
+  html:has(.pdf-root) body *:has(.pdf-root) {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  /* The page margin, repeated at the top and bottom of every page. */
+  .pdf-root {
+    page: pdf;
+    margin: 0 !important;
+    padding: 0.45in 0.5in;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .pdf-root .pdf-only {
+    display: flex;
+  }
+
+  /* Nothing to click in a PDF. A pressed choice stays: in Health and habits it is the answer. */
+  .pdf-root button:not(.pdf-keep):not([aria-pressed="true"]),
+  .pdf-root form,
+  .pdf-root select,
+  .pdf-root input[type="checkbox"],
+  .pdf-root input[type="radio"] {
+    display: none !important;
+  }
+
+  /* A typed-in answer reads as text, not as an empty-looking box. */
+  .pdf-root input[type="number"],
+  .pdf-root input[type="text"] {
+    width: auto !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    padding-left: 0 !important;
+    font-weight: 600;
+    appearance: textfield;
+  }
+
+  /* Keep cards, rows and charts whole, and headings with what follows them. */
+  .pdf-root article,
+  .pdf-root li,
+  .pdf-root tr,
+  .pdf-root svg,
+  .pdf-root fieldset,
+  .pdf-root .rounded-lg,
+  .pdf-root .rounded-xl,
+  .pdf-root .rounded-2xl {
+    break-inside: avoid;
+  }
+
+  .pdf-root h2,
+  .pdf-root h3,
+  .pdf-root caption,
+  .pdf-root h2 + p {
+    break-after: avoid;
+  }
+
+  .pdf-root h2 + p,
+  .pdf-root h2 + p + * {
+    break-inside: avoid;
+    break-before: avoid;
+  }
+
+  /* A short table marked .pdf-whole (the ten skills) moves to the next page whole rather than leave its header behind. */
+  .pdf-root .pdf-whole {
+    break-inside: avoid;
+  }
+
+  /* A table's header row never sits alone at the foot of a page. */
+  .pdf-root thead {
+    break-after: avoid;
+  }
+
+  /*
+   * Two columns for the grids of cards marked .pdf-cols-2, as on a desktop screen. Chrome sizes print media queries
+   * by the default page, whose margins put it under the md breakpoint even though this page has none. Radar-and-table
+   * grids stay one column: side by side, neither could break across a page.
+   */
+  .pdf-root .pdf-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Blur and motion don't print. */
+  .pdf-root * {
+    backdrop-filter: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -186,7 +186,7 @@ export function EveryoneSection({
           )}
         </article>
       )}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
         <CardioCard cardio={fromAnswers ?? everyone.cardio} onRetry={onRetry} onOpenHealth={onOpenHealth} />
         {everyone.measures.map((m) => (
           <MeasureCard key={m.key} m={m} onRetry={onRetry} />
@@ -455,7 +455,7 @@ function ProfileBody({ population, domains, gapFillHref }: { population: Populat
   const energy: RadarAxis[] = ENERGY_DOMAINS.map((k) => axis(domains, k));
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
         <article className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
           <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-wide text-surface-400">
             Overall likely range
@@ -549,7 +549,7 @@ export function TenSkillsSection({ population }: { population: PopulationResult 
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <Radar title="Among CrossFitters" axes={axes} gaps noDataLabel={RADAR_NO_DATA} />
-          <div className="overflow-x-auto">
+          <div className="pdf-whole overflow-x-auto">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Your ten general physical skills: among everyone your age and among CrossFitters</caption>
               <thead className="text-xs uppercase tracking-wider text-surface-400">
