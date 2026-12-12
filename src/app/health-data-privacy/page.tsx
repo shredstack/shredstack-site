@@ -127,7 +127,8 @@ export default function HealthDataPrivacyPage() {
               answers in that section (numbers and fixed choices only, never free text) under the same random id, not linked to your name or email, and the version of the question
               you agreed to. A third, separate tick box, never pre-ticked, records whether you agree to them being used, not linked to your name or email, to improve how the tool
               estimates fitness; nothing uses them for that yet, and we&apos;ll ask again before anything does. Health answers are never used in the community percentiles, never
-              sent to analytics or advertising, never sold, and never change your fitness results.
+              sent to analytics or advertising, never sold, and never change your CrossFitter results. If you have no run time, your browser uses your exercise and body
+              answers to show a rough cardio estimate; that estimate isn&apos;t saved or sent.
             </p>
             <p>
               Stopping saving deletes the saved copy. &ldquo;Delete my data&rdquo; and the 36-month clean-up delete them with everything else. If you link an account, getting

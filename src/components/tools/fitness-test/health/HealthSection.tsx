@@ -159,11 +159,14 @@ export function HealthSection({
   health,
   updateHealth,
   clearHealth,
+  cardioFromAnswers = false,
 }: {
   athlete: AthleteStore;
   health: HealthStore | null;
   updateHealth: (fn: (h: HealthStore) => HealthStore) => void;
   clearHealth: () => void;
+  /** The cardio card above uses these answers (Phase 5 PR B-2): say so here. */
+  cardioFromAnswers?: boolean;
 }) {
   const enabled = useHealthSaving();
   const about = athlete.about;
@@ -241,6 +244,11 @@ export function HealthSection({
         {T.SECTION_TITLE}
       </h2>
       <p className="text-sm text-surface-300">{T.SECTION_LEAD}</p>
+      {cardioFromAnswers && (
+        <p className="text-sm text-surface-300" data-testid="health-hunt-pointer">
+          {T.HUNT_POINTER}
+        </p>
+      )}
 
       {!health.opened ? (
         <button type="button" className="btn-secondary w-full sm:w-auto" onClick={() => updateHealth((h) => ({ ...h, opened: true }))}>

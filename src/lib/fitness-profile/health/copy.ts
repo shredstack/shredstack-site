@@ -9,13 +9,15 @@ import type { NutritionQuestion } from "./answers";
 import type { BpCategory, HeartMeasure, WhtrBand } from "./config";
 import { PAG_AEROBIC_MINUTES, PAG_STRENGTH_DAYS, SLEEP_RECOMMENDED_HOURS, US_FRUIT_VEG, US_HYPERTENSION_SHARE, US_MEET_BOTH_PAG, BP_SEVERE } from "./config";
 import type { GlucoseCategory, NicotineComparison } from "./compare";
+import type { HuntMissing, HuntModel } from "./hunt";
 import type { MeasureReason } from "./summary";
 
 // ── Section ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const SECTION_TITLE = "Health and habits";
+/** DRAFT for the lawyer (D-167, D-197): "never change any fitness number" stopped being true with the HUNT estimate. */
 export const SECTION_LEAD =
-  "Optional. Answer as much or as little as you like: every question has “I don't know”. These answers stay on this device unless you choose to save them, and they never change any fitness number on this page.";
+  "Optional. Answer as much or as little as you like: every question has “I don't know”. These answers stay on this device unless you choose to save them, and they never change your CrossFitter scores. With no run time, a few of them give a rough cardio estimate above.";
 export const OPEN_BUTTON = "Add health and habit answers";
 export const HIDE_BUTTON = "Hide questions";
 export const SHOW_BUTTON = "Edit answers";
@@ -232,6 +234,42 @@ export const SUPPORT_LINK_TEXT: Record<"alliance" | "988" | "dietitian" | "beat"
   beat: "Beat, in the UK: 0808 801 0677",
 };
 export const REDS_EMERGENCY = "In an emergency, call 911.";
+
+// ── The cardio estimate from answers (Phase 5 PR B-2, D-196) ──────────────────────────────────────────────────────
+
+/** Under the cardio card's headline, with the Model estimate badge. */
+export const HUNT_LABEL = "Estimated from your answers";
+/** Always on the card. */
+export const HUNT_ALWAYS_NOTE = "A rough estimate from a model built on healthy Norwegian adults (the HUNT Study). A 5 km or 1-mile run time gives a better one.";
+/** "Estimated VO2max about 38–50 mL/kg/min, from your answers (age, waist, resting heart rate, exercise)." Ends as whole numbers, like the run card. */
+export const huntEstimateText = (low: number, high: number, model: HuntModel, rhrFilled: boolean) =>
+  `Estimated VO2max about ${Math.round(low)}–${Math.round(high)} mL/kg/min, from your answers (age, ${model === "waist" ? "waist" : "height and weight"}, ${rhrFilled ? "a typical resting heart rate" : "resting heart rate"}, exercise).`;
+/** D-193. `shift` is the filled value's SD times the model's coefficient (about 2 for men, 1 for women). */
+export const huntTypicalRhrNote = (sex: "female" | "male", row: string, shift: number) =>
+  `You didn't add a resting heart rate, so this uses the typical one for US ${sexWord(sex)} aged ${ageWords(row)}. Adding yours can move it by about ${Math.max(1, Math.round(shift))}.`;
+export const HUNT_BMI_NOTE = "This uses your height and weight. If you carry a lot of muscle it can read low: adding your waist gives a better estimate.";
+export const HUNT_TOP_OF_SCALE_NOTE = "You're at the top of the exercise scale this model uses, so if you train more than that, it may understate you.";
+
+/** What to add, by answer. */
+export const HUNT_MISSING: Record<HuntMissing, string> = {
+  exercise_days: "how many days a week you exercise",
+  exercise_minutes: "how long a session lasts",
+  exercise_intensity: "how hard you usually go",
+  body: "your waist (or your height, with your bodyweight in About you)",
+  height: "your waist (or your height)",
+  bodyweight: "your waist (or your bodyweight in About you)",
+};
+const listWords = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+/** Answers incomplete, no run: the card's message, with a link that opens Health and habits. */
+export const huntIncomplete = (missing: readonly HuntMissing[]) =>
+  `Add a 5 km or 1-mile run time, or add ${listWords(missing.map((m) => HUNT_MISSING[m]))} in Health and habits below for a rough estimate.`;
+export const HUNT_OPEN_HEALTH_LINK = "Open Health and habits";
+export const HUNT_RHR_TABLE_UNAVAILABLE = "The typical US resting heart rate isn't loaded yet. Retry, or add yours in Health and habits below.";
+/** On the overall among everyone, when the cardio card shows the estimate from answers (D-206): it doesn't count there. */
+export const HUNT_OVERALL_NEEDS_RUN =
+  "An overall among everyone needs a cardio result from a run time: the estimate from your answers is too rough to count toward it. Add a 5 km or 1-mile run time to see it.";
+/** In Health and habits, when the cardio card uses these answers. */
+export const HUNT_POINTER = "With no run time, your exercise and body answers give a rough cardio estimate in “Among everyone your age”.";
 
 // ── Saving with its own consent (D-167): DRAFT wording ────────────────────────────────────────────────────────
 

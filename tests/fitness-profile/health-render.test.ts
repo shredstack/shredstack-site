@@ -21,7 +21,9 @@ import * as T from "@/lib/fitness-profile/health/copy";
 import { scorePopulation } from "@/lib/fitness-profile/population";
 import { score } from "@/lib/fitness-profile/score";
 import { ALL_UNKNOWN, FULL } from "./health-helpers";
-import { allTables, ASOF, FEMALE_35, fixture, lib } from "./population-helpers";
+import { allTables, ASOF, committedTable, FEMALE_35, fixture, lib, lift, profileWith } from "./population-helpers";
+import { everyoneFromAnswers } from "@/lib/fitness-profile/health/hunt";
+import { EveryoneSection } from "@/components/tools/fitness-test/import/PopulationSections";
 
 (globalThis as { React?: typeof React }).React = React; // the test runner compiles JSX in classic mode
 
@@ -140,4 +142,87 @@ test("after a yes: the opt-in starts unticked and Withdraw is offered; after a n
   const t = text(render({ health: store(FULL, { consent: no }), enabled: true, athlete: athlete({ saved: true }) }));
   assert.ok(t.includes(T.HEALTH_CONSENT_COPY.changeYes));
   assert.doesNotMatch(t, new RegExp(T.HEALTH_CONSENT_COPY.withdraw));
+});
+
+// ── The cardio estimate from answers (Phase 5 PR B-2, D-190 to D-198, D-206) ─────────────────────────────────
+
+function renderNoRun(o: { answers: HealthAnswers; about?: Partial<About>; rhr?: "table" | "loading" | "failed"; age?: number | null }) {
+  const about = { ...ABOUT, ...o.about };
+  const athleteAnswers = { sex: about.sex, age_group: about.age_group, bodyweight: about.bodyweight, units: about.units };
+  const result = score(profileWith([lift("back-squat", 1, 185)], []), {}, athleteAnswers, lib, ASOF);
+  const population = scorePopulation(result, lib, allTables(), ASOF, undefined, { age: o.age ?? about.age });
+  const hAbout = { sex: about.sex, age_group: about.age_group, age: o.age ?? about.age, bodyweight: about.bodyweight, units: about.units };
+  const rhrTable = o.rhr === "loading" ? "loading" : o.rhr === "failed" ? "failed" : committedTable("nhanes-rhr");
+  const fromAnswers = everyoneFromAnswers(population.everyone.cardio, o.answers, hAbout, allTables(), rhrTable);
+  const section = createElement(HealthSavingProvider, {
+    enabled: false,
+    children: createElement(HealthSection, { athlete: athlete({ about: o.about }), health: store(o.answers), updateHealth: noop, clearHealth: noop, cardioFromAnswers: fromAnswers?.status === "ok" }),
+  });
+  const html = renderToStaticMarkup(
+    createElement(Results, { result, population, onRetry: noop, onEdit: noop, onDelete: noop, saveNote: null, syncNote: null, health: section, cardioFromAnswers: fromAnswers, onOpenHealth: noop }),
+  );
+  return { html, population, fromAnswers };
+}
+const between = (html: string, from: string, to: string) => html.slice(html.indexOf(`aria-labelledby="${from}"`), html.indexOf(`aria-labelledby="${to}"`));
+const cardioCard = (html: string) => between(html, "fp-everyone", "fp-skills");
+const HUNT_OK: HealthAnswers = { ...FULL, waist: { value: 80, unit: "cm" }, resting_hr: 62, exercise_days: 4, exercise_minutes: 50, exercise_intensity: "hard" };
+
+test("B-2: with no run and enough answers, the card is labelled, banded, linked to its method and carries its notes; the pointer shows in Health and habits", () => {
+  const { html, fromAnswers } = renderNoRun({ answers: HUNT_OK });
+  assert.equal(fromAnswers?.status, "ok");
+  const card = cardioCard(html);
+  assert.ok(card, "the cardio card renders");
+  const t = text(card);
+  assert.match(card, /data-testid="cardio-from-answers"/);
+  assert.ok(t.includes(T.HUNT_LABEL));
+  assert.match(t, /Model estimate/);
+  assert.match(t, /Estimated VO2max about \d+–\d+ mL\/kg\/min, from your answers \(age, waist, resting heart rate, exercise\)\./);
+  assert.ok(t.includes(T.HUNT_ALWAYS_NOTE));
+  assert.match(card, /href="\/tools\/fitness-test\/methodology#everyone-cardio-answers"/);
+  assert.doesNotMatch(t, /your VO2max is/i);
+  assert.doesNotMatch(t, BANNED);
+  assert.match(html, /data-testid="health-hunt-pointer"/);
+});
+
+test("B-2: the overall among everyone says it needs a run when the card shows the estimate (D-206)", () => {
+  const { population, fromAnswers } = renderNoRun({ answers: HUNT_OK });
+  const everyone = { ...population.everyone, overall: { status: "not_enough_data" as const, skills: ["strength" as const], text: "placeholder overall text" } };
+  const props = { everyone, onRetry: noop, onOpenHealth: noop };
+  const withEst = text(renderToStaticMarkup(createElement(EveryoneSection, { ...props, fromAnswers })));
+  assert.ok(withEst.includes(T.HUNT_OVERALL_NEEDS_RUN));
+  assert.ok(!withEst.includes("placeholder overall text"));
+  const plain = text(renderToStaticMarkup(createElement(EveryoneSection, props)));
+  assert.ok(plain.includes("placeholder overall text"), "without the estimate, PR C's text is unchanged");
+});
+
+test("B-2: no resting heart rate fills the typical one and says so; its table loading or unavailable shows the shared states", () => {
+  const noRhr = { ...HUNT_OK, resting_hr: null };
+  const t = text(cardioCard(renderNoRun({ answers: noRhr }).html));
+  assert.match(t, /typical resting heart rate/);
+  assert.match(t, /You didn't add a resting heart rate, so this uses the typical one for US women aged 20–39\. Adding yours can move it by about \d+\./);
+  assert.equal(renderNoRun({ answers: noRhr, rhr: "loading" }).fromAnswers?.status, "loading");
+  const failed = renderNoRun({ answers: noRhr, rhr: "failed" });
+  assert.equal(failed.fromAnswers?.status, "load_failed");
+  assert.ok(text(cardioCard(failed.html)).includes(T.HUNT_RHR_TABLE_UNAVAILABLE));
+});
+
+test("B-2: answers incomplete — names what's missing, offers both a run and Health and habits; no pointer line", () => {
+  const { html, fromAnswers } = renderNoRun({ answers: { ...HUNT_OK, exercise_intensity: null, waist: null }, about: { bodyweight: null } });
+  assert.equal(fromAnswers?.status, "no_run");
+  const card = cardioCard(html);
+  const t = text(card);
+  assert.match(t, /Add a 5 km or 1-mile run time, or add how hard you usually go and your waist/);
+  assert.ok(t.includes(T.HUNT_OPEN_HEALTH_LINK));
+  assert.doesNotMatch(card, /data-testid="cardio-from-answers"/);
+  assert.doesNotMatch(html, /data-testid="health-hunt-pointer"/);
+});
+
+test("B-2: the estimate stays on the cardio card: the ten-skills Cardio cell and the overall among everyone don't use it", () => {
+  const withEst = renderNoRun({ answers: HUNT_OK });
+  const without = renderNoRun({ answers: { ...HUNT_OK, exercise_days: null } });
+  assert.equal(withEst.fromAnswers?.status, "ok");
+  assert.deepEqual(withEst.population.everyone.overall, without.population.everyone.overall, "the population result is untouched");
+  const tenSkills = (h: string) => between(h, "fp-skills", "fp-profile");
+  assert.ok(tenSkills(withEst.html).length > 0);
+  assert.equal(tenSkills(withEst.html), tenSkills(without.html));
 });

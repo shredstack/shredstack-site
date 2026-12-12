@@ -72,6 +72,143 @@ export const HEALTH_RHR_AGE_ROW: Record<AgeGroup, { row: string; spansRows: bool
   "60+": { row: "60-79", spansRows: true },
 };
 
+// ── HUNT non-exercise VO2max (Phase 5 PR B-2, D-190 to D-198) ─────────────────────────────────────────────────
+//
+// The estimate is computed on the device only, shown only on the "Among everyone your age" cardio card when there's
+// no eligible run, and never feeds a CrossFitter domain, either overall, "most room to grow", the community build or
+// analytics (D-164, D-195, D-206). Evidence and every source: docs/how-fit-are-you/research.md §8.5.
+//
+// VERIFIED IN THE PAPER: NO. Nes 2011 and Nes 2014 are paywalled and haven't been read (research.md §8.5). Every
+// coefficient below is from open-access papers that restate them; where the paper itself differs, the paper wins.
+
+/** One sex's fitted model: VO2peak (mL/kg/min) = intercept + age·age + pa·PA + body·(waist cm or BMI) + rhr·RHR. */
+export interface HuntEquation {
+  intercept: number;
+  age: number;
+  pa: number;
+  body: number;
+  rhr: number;
+  /** Standard error of the estimate, mL/kg/min. */
+  see: number;
+  r2: number;
+}
+
+export interface HuntModelDef {
+  /** The input the `body` coefficient multiplies. */
+  body: "waist_cm" | "bmi";
+  male: HuntEquation;
+  female: HuntEquation;
+  source: {
+    citation: string;
+    url: string;
+    /** Open-access papers that print these coefficients (none is the original). */
+    restatedIn: readonly string[];
+    /** The coefficients were read in the original paper. */
+    verifiedInPaper: boolean;
+    /** Where the SEE and R² were read. */
+    fitFrom: string;
+  };
+}
+
+/**
+ * The waist model (Nes et al. 2011, Med Sci Sports Exerc 43:2024–30), one equation per sex. Coefficients: Peterman
+ * 2020 Table 1, identical in Øvretveit 2024, Kunutsor 2026 (women's intercept printed 74.74) and, for men, Førland
+ * Havstad 2026. SEE and R²: the Nes 2011 abstract (primary). Waist in cm: inferred (a 90 cm waist gives a plausible
+ * value, 35 in doesn't; HUNT measured "to the nearest centimeter"), not read in the paper.
+ */
+export const HUNT_WAIST: HuntModelDef = {
+  body: "waist_cm",
+  male: { intercept: 100.27, age: -0.296, pa: 0.226, body: -0.369, rhr: -0.155, see: 5.7, r2: 0.61 },
+  female: { intercept: 74.736, age: -0.247, pa: 0.198, body: -0.259, rhr: -0.114, see: 5.14, r2: 0.56 },
+  source: {
+    citation: "Nes BM et al. Med Sci Sports Exerc 2011;43(11):2024–30",
+    url: "https://doi.org/10.1249/MSS.0b013e31821d3f6f",
+    restatedIn: [
+      "https://doi.org/10.1161/JAHA.119.015117",
+      "https://doi.org/10.1161/JAHA.123.034612",
+      "https://doi.org/10.1016/j.mayocpiqo.2026.100741",
+      "https://doi.org/10.1097/PR9.0000000000001447",
+    ],
+    verifiedInPaper: false,
+    fitFrom: "Nes 2011 abstract, https://europepmc.org/article/MED/21502897",
+  },
+};
+
+/**
+ * The BMI model (Nes et al. 2014, Med Sci Sports Exerc 46:1159–65), used only when there's no waist but a height and a
+ * bodyweight (D-190). Coefficients: Lerfald 2024 and Jalene 2026, Methods; SEE and R²: Jalene 2026 only.
+ */
+export const HUNT_BMI: HuntModelDef = {
+  body: "bmi",
+  male: { intercept: 92.05, age: -0.327, pa: 0.257, body: -0.933, rhr: -0.167, see: 5.8, r2: 0.59 },
+  female: { intercept: 70.77, age: -0.244, pa: 0.213, body: -0.749, rhr: -0.107, see: 5.1, r2: 0.57 },
+  source: {
+    citation: "Nes BM et al. Med Sci Sports Exerc 2014;46(6):1159–65",
+    url: "https://doi.org/10.1249/MSS.0000000000000219",
+    restatedIn: ["https://doi.org/10.1093/gerona/glae161", "https://doi.org/10.1371/journal.pone.0353453"],
+    verifiedInPaper: false,
+    fitFrom: "Jalene 2026, Methods, https://doi.org/10.1371/journal.pone.0353453",
+  },
+};
+
+/**
+ * The activity index in the Nes model, 0–45: frequency × intensity × duration (D-192). Scores: Rasch-Halvorsen 2019,
+ * Methods ("assigned concordant with a non-exercise V̇O2peak prediction model from HUNT3", citing Nes 2011),
+ * https://doi.org/10.1186/s12890-018-0762-x; consistent with Peterman 2020 Table 3 ("Scale, 0–45"). Not the older
+ * 0–15 HUNT index. Verified in the paper: no.
+ */
+export const HUNT_PA = {
+  /** HUNT's "How frequently do you exercise?": never or less than weekly 0, once a week 1, 2–3 times 2, almost every day 3. */
+  frequency: { never: 0, weekly: 1, twoToThree: 2, almostDaily: 3 },
+  /** "How hard do you push yourself?": PR B's easy, hard and near-exhaustion answers are HUNT's three, in plainer words. */
+  intensity: { easy: 0, hard: 5, max: 10 },
+  /** "How long does each session last?": under 30 minutes 1, 30 minutes or more 1.5 (HUNT's own boundary). */
+  duration: { under: 1, atLeast: 1.5, cutoffMinutes: 30 },
+  /** The top of the index (3 × 10 × 1.5). The card says so when an athlete is there (D-196). */
+  max: 45,
+  source: { url: "https://doi.org/10.1186/s12890-018-0762-x", verifiedInPaper: false },
+} as const;
+
+/**
+ * PR B's "days a week with at least moderate exercise" → HUNT's frequency score (D-192). 0, 1, 2–3 and 6–7 map to
+ * HUNT's answers. 4–5 days has no HUNT answer (between "2–3 times a week" and "almost every day"): 2.5, with a uniform
+ * spread one frequency step wide (SD 1/√12) added to the error. ShredStack judgment.
+ */
+export const HUNT_DAYS_TO_FREQUENCY: Readonly<Record<number, { score: number; spread: number }>> = {
+  0: { score: 0, spread: 0 },
+  1: { score: 1, spread: 0 },
+  2: { score: 2, spread: 0 },
+  3: { score: 2, spread: 0 },
+  4: { score: 2.5, spread: 1 },
+  5: { score: 2.5, spread: 1 },
+  6: { score: 3, spread: 0 },
+  7: { score: 3, spread: 0 },
+};
+
+/**
+ * With an age group and no exact age, the model uses the group's midpoint and adds its spread to the error (D-191):
+ * uniform over [from, to) years, SD (to − from)/√12. 60+ is treated as 60–70, the decade `EVERYONE_AGE_ROW` already
+ * uses for it. ShredStack judgment.
+ */
+export const HUNT_AGE_GROUP_SPAN: Record<AgeGroup, { from: number; to: number } | null> = {
+  u18: null,
+  "18-34": { from: 18, to: 35 },
+  "35-39": { from: 35, to: 40 },
+  "40-44": { from: 40, to: 45 },
+  "45-49": { from: 45, to: 50 },
+  "50-54": { from: 50, to: 55 },
+  "55-59": { from: 55, to: 60 },
+  "60+": { from: 60, to: 70 },
+};
+
+/**
+ * A missing resting heart rate is filled with the median of the athlete's `nhanes-rhr` row (Ostchega 2011, the row
+ * `rhrRow` picks), with SD ≈ (p75 − p25) / `iqrPerSd` of that row in the error (D-193). 1.349 is the normal
+ * distribution's interquartile range in SDs (a normal approximation, ShredStack judgment). No adjustment for
+ * activity: no usable source gives resting heart rate by activity level.
+ */
+export const HUNT_RHR_FILL = { centre: 50, low: 25, high: 75, iqrPerSd: 1.349 } as const;
+
 // ── Blood pressure: 2025 AHA/ACC guideline categories (unchanged from 2017) ─────────────────────────────────────
 
 /**
