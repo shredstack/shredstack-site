@@ -14,6 +14,7 @@ import { PrivacyPanel, ProfileForm, type SessionState } from "./Panels";
 import type { PercentileState } from "./ResultPanel";
 import { clearState, countMetric, downloadFile, freshState, loadState, saveState, type StoredEntry, type StoredProfile, type StoredState } from "./storage";
 import { Summary } from "./Summary";
+import { PDF_ROOT, PdfHeader, SavePdfButton } from "./PdfExport";
 import { TestCard } from "./TestCard";
 import { Checkbox } from "./ui";
 
@@ -338,26 +339,33 @@ export function FitnessTestApp() {
   const done = TEST_IDS.filter((id) => inputs[id]).length;
 
   return (
-    <div className="space-y-8">
+    // With a result logged, Save as PDF prints this element (src/components/tools/fitness-test/PdfExport.tsx).
+    <div className={`space-y-8 ${done > 0 ? PDF_ROOT : ""}`}>
+      {done > 0 && <PdfHeader />}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-700 bg-surface-800/60 px-4 py-3 text-sm">
         <p className="text-surface-200">
           <span className="font-semibold text-white">{profile.sex === "female" ? "Women" : "Men"}</span> · {ageGroupLabel(profile.ageGroup)}
           {bw && <> · {bw}</>} · {profile.division === "masters" ? "Masters 55+" : profile.division === "scaled" ? "Scaled" : "RX"} · {state.units}
         </p>
-        <button type="button" onClick={() => setEditingProfile(true)} className="font-medium text-accent-400 hover:text-accent-300">
-          Edit profile
-        </button>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
+          {done > 0 && <SavePdfButton />}
+          <button type="button" onClick={() => setEditingProfile(true)} className="font-medium text-accent-400 hover:text-accent-300">
+            Edit profile
+          </button>
+        </span>
       </div>
 
       {athlete && (cardNeeded(athlete.consent, athlete.about) || ageGate(athlete.about) === "under_13") && (
-        <ConsentCard
-          about={athlete.about}
-          onAnswer={answerConsent}
-          onAge={(ok) => {
-            updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }));
-            if (!ok) update((s) => ({ ...s, contribute: false }));
-          }}
-        />
+        <div className="print:hidden">
+          <ConsentCard
+            about={athlete.about}
+            onAnswer={answerConsent}
+            onAge={(ok) => {
+              updateAthlete((a) => ({ ...a, about: { ...a.about, is_13_or_older: ok } }));
+              if (!ok) update((s) => ({ ...s, contribute: false }));
+            }}
+          />
+        </div>
       )}
 
       <section aria-labelledby="ft-tests">
@@ -368,7 +376,7 @@ export function FitnessTestApp() {
           <span className="text-sm text-surface-400">{done} of 5 logged · any order, any day</span>
         </div>
         {profile.sex === "female" && (
-          <div className="mt-3 rounded-xl border border-dashed border-rainbow-pink/40 p-3">
+          <div className="mt-3 rounded-xl border border-dashed border-rainbow-pink/40 p-3 print:hidden">
             <Checkbox
               checked={state.showEstimate}
               onChange={(v) => {
@@ -412,7 +420,7 @@ export function FitnessTestApp() {
           onRetestMonths={(m) => update((s) => ({ ...s, retestMonths: m }))}
         />
         {done > 0 && (
-          <div id="ft-email" className="mt-6 scroll-mt-24">
+          <div id="ft-email" className="mt-6 scroll-mt-24 print:hidden">
             <EmailReport
               event={EVENT}
               anonId={state.anonId}
@@ -428,7 +436,7 @@ export function FitnessTestApp() {
         )}
       </section>
 
-      <section id="ft-privacy" aria-labelledby="ft-privacy-heading" className="scroll-mt-24">
+      <section id="ft-privacy" aria-labelledby="ft-privacy-heading" className="scroll-mt-24 print:hidden">
         <h2 id="ft-privacy-heading" className="mb-4 text-2xl font-bold text-white">
           Save &amp; privacy
         </h2>

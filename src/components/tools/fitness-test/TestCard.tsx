@@ -139,13 +139,14 @@ export function TestCard({
   const flags = entry ? flagsFor(entry.input, profile.bodyweightLb) : [];
 
   return (
-    <section aria-labelledby={headingId} className={`rounded-2xl border bg-surface-800/60 ${entry ? "border-surface-700" : "border-surface-600 border-dashed"}`}>
+    // A test not logged yet stays out of the PDF (Save as PDF); a logged one prints open, with its results.
+    <section aria-labelledby={headingId} className={`rounded-2xl border bg-surface-800/60 ${entry ? "border-surface-700" : "border-surface-600 border-dashed print:hidden"}`}>
       <button
         type="button"
         onClick={() => (entry && !editing ? setOpen((o) => !o) : setOpen(true))}
         aria-expanded={expanded}
         aria-controls={`${headingId}-body`}
-        className="flex w-full items-start justify-between gap-3 rounded-2xl p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        className="pdf-keep flex w-full items-start justify-between gap-3 rounded-2xl p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
       >
         <span>
           <span className="text-xs font-semibold uppercase tracking-wider text-accent-400">Test {test}</span>
@@ -167,8 +168,8 @@ export function TestCard({
         </span>
       </button>
 
-      {expanded && (
-        <div id={`${headingId}-body`} className="border-t border-surface-700 p-4">
+      {(expanded || (entry && !editing)) && (
+        <div id={`${headingId}-body`} className={`border-t border-surface-700 p-4 ${expanded ? "" : "hidden print:block"}`}>
           {editing ? (
             <form
               onSubmit={(e) => {

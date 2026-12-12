@@ -10,6 +10,7 @@ import { LB_PER_KG } from "@/lib/fitness-profile/score/config";
 import { benchmarkKey, liftSetKey, type Provenance } from "@/lib/fitness-profile/self-report";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PDF_ROOT, PdfHeader, SavePdfButton } from "../PdfExport";
 import { Tag } from "../ui";
 import { BenchmarkCard, ComparisonBlock, EveryoneSection, PopulationDataLines, ProfileSection, TenSkillsSection } from "./PopulationSections";
 
@@ -111,10 +112,13 @@ function MovementCard({ m, estimate }: { m: LadderMovementResult; estimate: Popu
           <>
             <Tag kind="self_report">You told us</Tag>
             <span>
-              {m.newestDate && `as of ${monthYear(m.newestDate)} · `}
-              <Link href={`${MANUAL_PATH}#movement-${m.slug}`} className="text-accent-400 underline hover:text-accent-300">
-                Edit
-              </Link>
+              {m.newestDate && `as of ${monthYear(m.newestDate)}`}
+              <span className="print:hidden">
+                {m.newestDate && " · "}
+                <Link href={`${MANUAL_PATH}#movement-${m.slug}`} className="text-accent-400 underline hover:text-accent-300">
+                  Edit
+                </Link>
+              </span>
             </span>
           </>
         ) : (
@@ -238,6 +242,7 @@ export function Results({
   health,
   cardioFromAnswers,
   onOpenHealth,
+  pdfHealth,
 }: {
   result: ProfileResult;
   population: PopulationResult;
@@ -262,6 +267,8 @@ export function Results({
   cardioFromAnswers?: AnswersCardio | null;
   /** Opens Health and habits (the answers card's link). */
   onOpenHealth?: () => void;
+  /** "Include health and habits" beside Save as PDF: given only when Health and habits has answers to include. */
+  pdfHealth?: { checked: boolean; onChange: (v: boolean) => void };
 }) {
   const units = result.athlete.units;
   const d = result.data;
@@ -272,13 +279,16 @@ export function Results({
   const engine = benchmarkItems.filter(isEngine);
   const named = benchmarkItems.filter((i) => !isEngine(i) && i.status !== "not_eligible");
   return (
-    <div className="space-y-10">
+    // The PDF (Save as PDF) is this element, printed: src/components/tools/fitness-test/PdfExport.tsx.
+    <div className={`${PDF_ROOT} space-y-10`}>
+      <PdfHeader />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-700 bg-surface-800/60 px-4 py-3 text-sm">
         <p className="text-surface-200">
           {monthYear(result.window.start)} – {monthYear(result.window.end)} · {result.athlete.sex === "female" ? "Women's RX loads" : result.athlete.sex === "male" ? "Men's RX loads" : "Add your sex to compare loads with RX"}
           {result.athlete.bodyweight ? ` · ${result.athlete.bodyweight} ${units}` : ""}
         </p>
-        <span className="flex flex-wrap gap-x-4 gap-y-1">
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
+          <SavePdfButton health={pdfHealth} />
           {onEdit && (
             <button type="button" onClick={onEdit} className="font-medium text-accent-400 hover:text-accent-300">
               Edit answers
@@ -291,7 +301,7 @@ export function Results({
       </div>
       {top}
       {(saveNote || syncNote) && (
-        <div className="space-y-1 text-sm text-surface-300" aria-live="polite">
+        <div className="space-y-1 text-sm text-surface-300 print:hidden" aria-live="polite">
           {saveNote && <p>{saveNote}</p>}
           {syncNote && <p>{syncNote}</p>}
         </div>
@@ -311,7 +321,7 @@ export function Results({
 
       {result.lifts.length > 0 && (
         <Section id="fp-strength" title="Strength">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
             {result.lifts.map((l) => (
               <article key={l.lift} className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
                 <h3 className="text-lg font-semibold text-white">{l.name}</h3>
@@ -349,7 +359,7 @@ export function Results({
 
       {engine.length > 0 && (
         <Section id="fp-engine" title="Engine" lead={ENGINE_LEAD}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
             {engine.map((i) => (
               <BenchmarkCard key={i.id} item={i} onRetry={onRetry} />
             ))}
@@ -359,7 +369,7 @@ export function Results({
 
       {result.movements.length > 0 && (
         <Section id="fp-gymnastics" title="Gymnastics & skills" lead="Where you are on each movement's scaling ladder, from what you actually did.">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
             {result.movements.map((m) => (
               <MovementCard key={m.slug} m={m} estimate={itemById.get(`movement:${m.slug}`)} />
             ))}
@@ -369,7 +379,7 @@ export function Results({
 
       {result.loaded.length > 0 && (
         <Section id="fp-loads" title="Loads in workouts" lead="Your loads compared with the usual RX load (Building <60%, Close 60–89%, RX-ready ≥90%), and with your own max.">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
             {result.loaded.map((m) => (
               <LoadedCard key={m.slug} m={m} units={units} />
             ))}
@@ -380,7 +390,7 @@ export function Results({
       {result.benchmarks.length > 0 && (
         <Section id="fp-benchmarks" title="Benchmarks" lead={BENCHMARKS_LEAD}>
           {named.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 pdf-cols-2">
               {named.map((i) => (
                 <BenchmarkCard key={i.id} item={i} onRetry={onRetry} />
               ))}
@@ -443,7 +453,7 @@ export function Results({
           <PopulationDataLines population={population} extra={cardioFromAnswers?.comparison ?? null} />
           <li>Re-import in about 3 months to see your progress.</li>
         </ul>
-        {saving}
+        {saving && <div className="print:hidden">{saving}</div>}
         {onDelete && (
           <button
             type="button"

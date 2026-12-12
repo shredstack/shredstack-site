@@ -69,7 +69,7 @@ The path chooser:
 - With a yes, results feed the community percentiles under the athlete id (v1's `anonId` is that id, D-056), and "About you" is saved to the athlete tables.
 - **Save & privacy** shows "Saving: on · Delete my data" (or "Saving: off · Turn on") in place of the old pre-ticked box (D-003, superseded).
 - Optional sign-in with the existing ShredStack CrossFit account syncs history across devices.
-- Results can be emailed (nothing is stored). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` (1.0, 1.1 and 1.2). Don't confuse the two.
+- Results can be emailed (nothing is stored), or saved as a PDF with **Save as PDF** next to "Edit profile" once a test is logged ([Save as PDF](#save-as-pdf)). Export: `GET /api/fitness-test/export` gives a per-event "Fitness Profile snapshot". It has its own schema id, `shredstack.fitness-profile.v1`, which is **not** the import contract `shredstack.fitness-profile` (1.0, 1.1 and 1.2). Don't confuse the two.
 
 ## Import from PushPress (path A1)
 
@@ -109,7 +109,7 @@ There's no sharing toggle any more: saving is asked once, on the results (D-082)
 
 **Built** (Phase 2b; 2c added manual entries and saving). Components: `src/components/tools/fitness-test/import/ProfileResults.tsx` (scores the import and manual entries together), `Results.tsx` and `PopulationSections.tsx`. The same page shows on `/import` and on `/manual?view=results`.
 
-- **Header:** the window, RX loads, "Edit answers" (with an import) and **"Add or edit entries"** (manual entry).
+- **Header:** the window, RX loads, **Save as PDF** ([below](#save-as-pdf)), "Edit answers" (with an import) and **"Add or edit entries"** (manual entry).
 - **Banner** on the questionnaire's results without an import: "Based on your answers…" (D-091).
 - **Consent card** at the top until answered (D-055, D-078).
 
@@ -193,6 +193,20 @@ Later: Open readiness after "Among CrossFitters" (Phase 4).
 - The Mandsager table (~6 KB) loads only when the cardio card can use it: an eligible 5 km or mile, a sex and an adult age. The card waits and retries on its own; the CrossFitter sections never wait for it. The NHANES grip (~14 KB) and Kjær (~11 KB) tables load the same way, only for a quick test that was done.
 - Half 1 content renders immediately, with "Loading comparison data…" placeholders. No area, overall or "most room to grow" is shown until every needed table has loaded or failed (D-066).
 - A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. Its results are left out, so a load failure never looks like a low score.
+
+## Save as PDF
+
+**Built** (2026-12-11, D-211 to D-215). The results as a PDF that looks like the page: the site's dark theme edge to edge, the cards, badges and radars, as vector text the athlete can search and copy. Code: `src/components/tools/fitness-test/PdfExport.tsx` (the button, the print-only header, `PDF_COPY`) and the "Results PDF" print rules at the end of `src/app/globals.css`.
+
+- **Where:** a **Save as PDF** button in the header of every v2 results page (import, `/manual?view=results`, `/questions?view=results`), and in the v1 test week's profile bar once a test is logged.
+- **How it works:** the button opens the browser's print dialog ("Save as PDF" on a computer; Share → Save to Files, or Print → Share, on a phone) with the file name set to "How Fit Are You - ShredStack - *date*" (D-211). The browser makes the file on the device; nothing is sent. Printing the page any other way (Ctrl/Cmd+P) gives the same PDF.
+- **What's in it:** the element marked `PDF_ROOT` and nothing else. A print-only header (logo, "How Fit Are You? Your results", "Estimates to guide your training, not medical advice.", the date and the tool's address) tops it; there's no footer (D-213). Without the site's nav, footer, the page's intro, the FAQ or the landing page's other sections.
+- **What's left out** (D-212): every button, form and tick box (Save as PDF, Edit answers, Retry, Delete…), the consent card, the saving line and the account box, the save notes, the "Edit" link on a **You told us** movement, and on v1 the sex-adjusted-estimate box, the tests not logged yet, the retest reminder, the email form and "Save & privacy". Links that say what to add stay: in a PDF they're still links.
+- **v1 test cards** print open, with their results, even when collapsed on screen.
+- **Health and habits** is left out unless the athlete ticks **Include health and habits** beside the button (D-214). The tick box shows only when the section is open and has answers; it isn't stored. When included, only answered questions print, a pressed choice shows the answer, typed-in numbers read as text, and groups with nothing answered, the health card and the save status are left out.
+- **Layout** (D-215): cards keep the desktop two columns (grids marked `pdf-cols-2`); radar-and-table grids stay one column so they can break across pages; cards, rows, charts and short tables (`pdf-whole`) are never split, and a section's heading and lead stay with its first content.
+- **Browser notes:** checked in Chrome only so far. The full-bleed dark page needs named `@page` pages, `:has()` and `box-decoration-break: clone`; a browser without named pages keeps white page margins, one without cloned padding loses the top and bottom space on later pages, and one without `:has()` prints the whole page as before. The backgrounds print even with "Background graphics" off (`print-color-adjust: exact`). Still to check by hand: Safari (Mac and iPhone) and Firefox.
+- **Checked by hand:** each layout change was printed in headless Chrome from the synthetic fixture `synthetic-2b-population` (with and without health answers) and a synthetic test week. `tests/fitness-profile/pdf-export.test.ts` covers the markup and that every print rule is scoped to `.pdf-root`.
 
 ## Manual entry ("Enter or edit your numbers")
 
