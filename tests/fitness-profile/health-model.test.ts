@@ -324,7 +324,7 @@ test("fitness numbers unchanged: the population layer never imports health code,
   assert.ok(!("nhanes-rhr" in fitnessTableVersions()));
   assert.ok(!(Object.values(PC.TABLE) as string[]).includes("nhanes-rhr"));
   assert.ok(!tablesNeeded([...Object.keys(PC.METRIC_MAP), "peak-mets"]).includes("nhanes-rhr"));
-  assert.equal(MODEL_VERSION, "2.0.0-alpha.5", "no MODEL_VERSION bump (D-180)");
+  assert.equal(MODEL_VERSION, "2.0.0-alpha.6", "health never bumps MODEL_VERSION (D-180); alpha.6 is the ten skills (D-199)");
   // Domains, overall and "most room to grow": the goldens, scored with every table loaded (the RHR table included).
   for (const fixture of POPULATION_FIXTURES) {
     const golden = JSON.parse(readFileSync(populationPath(fixture), "utf8")) as { asOf: string; results: Record<string, unknown> };

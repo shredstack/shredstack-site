@@ -4,7 +4,7 @@
  * most once per page and cached by the browser forever (next.config.ts). The only network call the
  * population layer makes. Docs: docs/how-fit-are-you/reference-data.md#loading-in-the-browser.
  */
-import { METRIC_MAP, TABLE } from "@/lib/fitness-profile/population/config";
+import { EVERYONE_MEASURES, METRIC_MAP, TABLE } from "@/lib/fitness-profile/population/config";
 import { MANDSAGER } from "./config";
 import { BUNDLED_MANIFEST } from "./attribution";
 import { TableSchema, type Manifest, type ReferenceTable } from "./format";
@@ -16,12 +16,15 @@ export const REFERENCE_BASE_PATH = "/data/reference";
  * Table ids to load for these metric slugs: each metric's primary and context tables. The powerlifting
  * table (the biggest) is only needed for a squat, deadlift or bench; Mangine only after the CrossFit table
  * failed to load (D-047). `peak-mets` is the "Among everyone" cardio table (Phase 5, D-173): the population layer
- * asks for it only with an eligible run, a sex and an adult decade.
+ * asks for it only with an eligible run, a sex and an adult decade. The micro-tests' metrics (EVERYONE_MEASURES,
+ * D-201) map to their tables the same way, asked for only when the athlete has done the test.
  */
 export function tablesNeeded(metrics: readonly string[], failed: ReadonlySet<string> = new Set()): string[] {
   const out = new Set<string>();
   for (const m of metrics) {
     if (m === MANDSAGER.metric) out.add(TABLE.everyone);
+    const measure = EVERYONE_MEASURES.find((x) => x.metric === m);
+    if (measure) out.add(measure.tableId);
     const def = METRIC_MAP[m];
     if (!def) continue;
     out.add(def.primary);

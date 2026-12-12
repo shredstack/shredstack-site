@@ -100,7 +100,7 @@ export function PopulationModel() {
       </div>
       <p className="text-sm">
         Only Rx results of the workout as written, done as one effort, get a percentile. Scaled results are never compared with Rx, and interval pieces stay in your history.
-        Gymnastics movements count through your readiness tier (below).
+        Gymnastics and other movements count through your readiness tier (below).
       </p>
 
       <h3 className="text-lg font-semibold text-white">Which group you&apos;re compared with</h3>
@@ -150,11 +150,13 @@ export function PopulationModel() {
         low. An area with no results says &ldquo;No data yet&rdquo;: it&apos;s never scored as average or low, and it&apos;s left out of everything below.
       </p>
 
-      <h3 className="text-lg font-semibold text-white">Gymnastics</h3>
+      <h3 className="text-lg font-semibold text-white">Movement readiness: model estimates</h3>
       <p className="text-sm">
         There&apos;s no population data for gymnastics movements yet, so each movement&apos;s readiness tier maps to a fixed percentile band (my judgment, labelled{" "}
-        <em>Model estimate</em>). Each counts as uncertain as the prior itself, and together they add at most {fmt(C.MODEL_ESTIMATE_MAX_PRECISION)} to an area&apos;s precision.
-        An area fed only by these is always low confidence and is never picked as &ldquo;most room to grow&rdquo;.
+        <em>Model estimate</em>). A movement feeds the skills the movement library weights it toward, at the library&apos;s weights. Each counts as uncertain as the prior
+        itself, and together they add at most {fmt(C.MODEL_ESTIMATE_MAX_PRECISION)} to a skill&apos;s precision. A skill fed only by these is always low confidence and is never
+        picked as &ldquo;most room to grow&rdquo;. That&apos;s how flexibility, speed, agility, balance and accuracy get a score today; gymnastics itself is a readiness view of
+        your movements, not one of the ten skills.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full max-w-md text-sm">
@@ -184,8 +186,9 @@ export function PopulationModel() {
 
       <h3 className="text-lg font-semibold text-white">The overall likely range</h3>
       <p className="text-sm">
-        The mean of the six skill areas that reach medium confidence or better (the energy systems re-slice the same results, so they&apos;d count each one twice). It needs at
-        least {C.OVERALL_MIN_DOMAINS}. Areas of fitness are only partly related (average correlation about {C.DOMAIN_CORRELATION}), so the mean is re-scaled to a population
+        The mean of the ten skills that reach medium confidence or better (the energy systems re-slice the same results, so they&apos;d count each one twice). It needs at
+        least {C.OVERALL_MIN_DOMAINS}. Model estimates never reach medium, so today only {C.MEASURABLE_SKILLS.map((k) => C.domainLabel(k).toLowerCase()).join(", ")} can
+        count. Areas of fitness are only partly related (average correlation about {C.DOMAIN_CORRELATION}), so the mean is re-scaled to a population
         percentile, and it&apos;s shown as a range of plus or minus one standard error (about 68%), rounded outward to the nearest {C.OVERALL_ROUND_TO}. Never one sharp number.
       </p>
 
@@ -203,7 +206,10 @@ export function PopulationModel() {
           Rowing, ski and bike, the mile, most named benchmarks, and {liftsWithout} of the {lib.lifts.size} library lifts: no public dataset fits them yet.
         </li>
         <li>Gymnastics prevalence (how many people can do a movement), which will replace the tier bands.</li>
-        <li>Flexibility and speed, which no result here measures.</li>
+        <li>
+          A measured flexibility, agility, balance or accuracy among CrossFitters: only model estimates so far. Speed gets a small share from a 400 m run, not enough to reach
+          medium confidence.
+        </li>
         <li>
           Loads in workouts (vs the common RX load) and Open scores: shown on the page, not in these scores. See the{" "}
           <Link href="/tools/fitness-test/import" className={link}>

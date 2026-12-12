@@ -1,6 +1,6 @@
 # Plan: Phase 5, a real fitness level (everyone, ten skills, health and habits)
 
-**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), **PR B** (5b + 5d) **Done** (built 2026-12-11, saving switched off; its build choices are D-180 to D-189, Proposed), PR C (5c) not started. See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
+**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), **PR B** (5b + 5d) **Done** (built 2026-12-11, saving switched off; its build choices are D-180 to D-189, Proposed), **PR B-2** (the HUNT VO2max estimate from answers) **Planned** and blocked on reading the Nes papers themselves ([PR B-2](#pr-b-2-hunt-vo2max-estimate); D-190 to D-198, Proposed), **PR C** (5c) **Done** (built 2026-12-11; its build choices are D-199 to D-205, Proposed). See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
 
 ## Why
 
@@ -66,7 +66,7 @@ Illustrative headline (synthetic, not a real athlete):
 
 **An overall "among everyone" level** needs at least two skills measured against everyone, one of them cardio. With cardio alone, the headline is "Cardio fitness", never "Overall". The math is the existing posterior (D-048), with the conversion error (for example 5 km → VO2max) added to each item's error variance.
 
-**Fitness age** (option, D-169): the HUNT group's "fitness age" turns a VO2max into the age at which it would be average. It's easy to grasp and motivating, but we'd only offer it once its source and licence are checked.
+**Fitness age** (option, D-169): the HUNT group's "fitness age" turns a VO2max into the age at which it would be average. It's easy to grasp and motivating, but we'd only offer it once its source and licence are checked. *(In Later: D-187, D-198.)*
 
 ### 2. Your ten skills
 
@@ -175,7 +175,8 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 |---|---|---|---|---|---|
 | **A** | 5a: "Among everyone your age" (cardio), "Among CrossFitters" relabel | None | `2.0.0-alpha.4` → `2.0.0-alpha.5` (new output; domain scores unchanged) | None (D-174) | Nothing. Email the FRIEND authors in parallel (D-173) |
 | **B** | 5b + 5d: health and habits on the device, then saving it with its own consent | Additive (a separate health table) | None (health never changes a fitness score, D-164) | None (D-174) | AHA answer on the LE8 name (else unbranded); lawyer review before production; HUNT equation and fitness-age terms checked |
-| **C** | 5c: ten skills, micro-tests, the "among everyone" overall | None expected (micro-test answers live in the existing answer store) | Bump with new goldens (D-160) | None | NHANES grip table built; Kjær, Springer, Araújo and Canadian survey values checked |
+| **B-2** | The HUNT VO2max estimate from health answers, for athletes with no run (added 2026-12-11, D-190) | None (no new answer) | None (population output unchanged, D-197) | None | The Nes 2011 and 2014 papers read in full; lawyer review of two copy lines |
+| **C** | 5c: ten skills, micro-tests, the "among everyone" overall | None (quick-test results stay on the device) | `2.0.0-alpha.5` → `2.0.0-alpha.6` with new goldens (D-199) | None | Built: the NHANES grip table, Kjær checked from its data; Araújo and Brito checked from their abstracts (full papers still to read); Springer and the Canadian survey not used |
 
 ### PR A: "Among everyone your age" (5a)
 
@@ -244,8 +245,8 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 
   Height lives in the health answers, not About you.
 - **Resting heart rate** gets a `nhanes-rhr` table from Ostchega 2011 (public domain).
-- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164). *(Deferred to a follow-up, D-180.)*
-- **Fitness age** only if its source and terms check out (D-169); otherwise it moves to Later. *(It moved to Later, D-187.)*
+- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164). *(Deferred to a follow-up, D-180; now planned as [PR B-2](#pr-b-2-hunt-vo2max-estimate), D-190.)*
+- **Fitness age** only if its source and terms check out (D-169); otherwise it moves to Later. *(It moved to Later, D-187, and stays there, D-198.)*
 - **Saving (5d):**
   - a separate health consent (`HEALTH_CONSENT_VERSION`), plus a third opt-in for model improvement, nothing pre-ticked;
   - an additive migration for a separate health table;
@@ -265,6 +266,218 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 - **A server switch** keeps saving off unless set (D-188); production stays off until the lawyer has reviewed the card and the policy lines.
 - **No `MODEL_VERSION` bump:** health never feeds a fitness score, and the goldens are byte-identical (`NOT_FOR_FITNESS_TABLES`, D-180).
 - **Checked:** the full test suite, lint and types; a headless Chrome run on the dev server with synthetic stores (switch off and on: no answers, full answers, "I don't know" everywhere, under 18, consent yes and no, the opt-in, withdraw, clear, Delete my data, and nothing sent before a yes), with the synthetic dev rows deleted afterwards.
+
+### PR B-2: HUNT VO2max estimate
+
+**Status: Planned** (researched 2026-12-11; D-190 to D-198, Proposed). **Blocked** on reading the Nes 2011 paper itself: see [Before building B-2](#before-building-b-2). Evidence and every source: [research.md §8.5](../research.md#85-the-hunt-non-exercise-model-pr-b-2-d-190-to-d-198).
+
+#### Why
+
+An athlete with no eligible 5 km or mile sees "Add a run time" in **Among everyone your age**, even after answering the health questions. PR B already asks almost everything the HUNT non-exercise model needs (age, sex, waist, resting heart rate and three exercise questions worded after HUNT's). B-2 turns those answers into an estimated VO2max with an honest, wider band, on the same card and on the same Mandsager groups.
+
+Two things changed since D-180 deferred it:
+
+1. **The coefficients are confirmed by several open-access sources** that restate them identically, and the R² and SEE by the paper's own abstract. Only the full paper is still unread (paywalled).
+2. **A missing waist doesn't need guessing.** The same group published a version of the model that uses BMI instead of waist (Nes 2014), about as accurate. A missing resting heart rate is the weakest of the four predictors, so filling it with a US average widens the band only a little. Activity and body size are the inputs that can't be guessed honestly, so they're required.
+
+#### The model (D-190)
+
+VO2peak in mL/kg/min, a separate equation for each sex. Fitted on healthy adults in the HUNT3 Fitness Study (Nord-Trøndelag, Norway, 2006–2008): 4,637 healthy participants tested, final models from 2,067 men (mean age 48.8) and 2,193 women (mean age 47.9) ([Nes 2011 abstract](https://europepmc.org/article/MED/21502897)). Ages 20–90, without cardiovascular disease, cancer, lung disease or blood-pressure medication ([Loe 2016, Methods](https://doi.org/10.1371/journal.pone.0144873)).
+
+**Waist model** (Nes et al. 2011, *Med Sci Sports Exerc* 43:2024–30, [doi](https://doi.org/10.1249/MSS.0b013e31821d3f6f)). Age in years, waist (WC) in cm, resting heart rate (RHR) in beats per minute, PA = the activity index below.
+
+| | Intercept | Age | PA | WC | RHR | R² | SEE |
+|---|---|---|---|---|---|---|---|
+| Men | 100.27 | −0.296 | +0.226 | −0.369 | −0.155 | 0.61 | 5.70 |
+| Women | 74.736 | −0.247 | +0.198 | −0.259 | −0.114 | 0.56 | 5.14 |
+
+- Coefficients: [Peterman 2020, Table 1](https://doi.org/10.1161/JAHA.119.015117); the same values (women's intercept printed as 74.74) in [Øvretveit 2024, Methods](https://doi.org/10.1161/JAHA.123.034612), [Kunutsor 2026, Methods](https://doi.org/10.1016/j.mayocpiqo.2026.100741) and, for men, [Førland Havstad 2026](https://doi.org/10.1097/PR9.0000000000001447). All four are restatements; **the paper's own table is not verified** (blocker 1).
+- R² and SEE: the Nes 2011 abstract ✓ (primary): "61% and 56% of variance … for men and women", "SEE was 5.70 and 5.14". Peterman's Table 1 agrees.
+- Units: the abstract doesn't state them. Waist in cm follows from the arithmetic (a 90 cm waist gives a plausible value; the same waist in inches gives an impossible one) and from Peterman's Table 4, which reports waist in cm. **Not verified in the paper.**
+- One equation per sex, not a sex term.
+
+**BMI model**, used only when there's no waist (Nes et al. 2014, *Med Sci Sports Exerc* 46:1159–65, [doi](https://doi.org/10.1249/MSS.0000000000000219); built for HUNT1, which measured BMI, not waist). BMI = kg / m².
+
+| | Intercept | Age | PA | BMI | RHR | R² | SEE |
+|---|---|---|---|---|---|---|---|
+| Men | 92.05 | −0.327 | +0.257 | −0.933 | −0.167 | 0.59 | 5.8 |
+| Women | 70.77 | −0.244 | +0.213 | −0.749 | −0.107 | 0.57 | 5.1 |
+
+- Coefficients: [Lerfald 2024, Methods](https://doi.org/10.1093/gerona/glae161) and [Jalene 2026, Methods](https://doi.org/10.1371/journal.pone.0353453); R² and SEE from Jalene 2026 only. **The 2014 paper is paywalled and not verified** (blocker 1). Jalene 2026 cites Nes 2014 for "a BMI-based algorithm has been shown to produce comparable estimates"; CERG's calculator page says it "will be about just as accurate independently of which body composition measurement is used" ([ntnu.edu/cerg/vo2max](https://www.ntnu.edu/cerg/vo2max)).
+- **Not CERG's calculator.** CERG's online calculator cites Nes 2011 and takes waist or BMI, but its exact algorithm isn't published on the pages read. B-2 implements the published equations, not the calculator.
+
+**The activity index (PA), 0–45** (D-192). Frequency × intensity × duration:
+
+| HUNT question (English wording, [Nauman 2012, Methods](https://doi.org/10.1371/journal.pone.0045021)) | Answer → score in the Nes model |
+|---|---|
+| "How frequently do you exercise?" | Never, Less than once a week → 0 · Once a week → 1 · 2–3 times a week → 2 · Almost every day → 3 |
+| "How hard do you push yourself?" | "I take it easy without breaking a sweat or losing my breath" → 0 · "I push myself so hard that I lose my breath and break into sweat" → 5 · "I push myself to near exhaustion" → 10 |
+| "How long does each session last?" | Less than 15 minutes, 15–29 minutes → 1 · 30 minutes to 1 hour, More than 1 hour → 1.5 |
+
+- Scores: [Rasch-Halvorsen 2019, Methods](https://doi.org/10.1186/s12890-018-0762-x) ("scores were assigned concordant with a non-exercise V̇O2peak prediction model from HUNT3", citing Nes 2011; frequency 0/1/2/3, duration <30 min = 1, ≥30 min = 1.5, intensity 0/5/10). Consistent with [Peterman 2020, Table 3](https://doi.org/10.1161/JAHA.119.015117) (the HUNT scale is "0–45", and "do not break into a sweat" rows score 0) and with HUNT4 means of about 10 ± 9 ([Øvretveit 2025, Table 4](https://doi.org/10.1038/s41598-025-28894-7)), which a 0–15 index couldn't give. **Not verified in Nes 2011 itself** (blocker 1).
+- **Not the older 0–15 index.** Other HUNT papers multiply 0/0/1/2.5/5 × 1/2/3 × 0.1/0.38/0.75/1.0 ([Loe 2013](https://doi.org/10.1371/journal.pone.0064319), [Nauman 2012](https://doi.org/10.1371/journal.pone.0045021)). That index doesn't belong in this equation; using it would understate everyone who exercises.
+
+#### Required and optional answers (D-191)
+
+Evidence for the split: the abstract ranks the predictors "age, waist circumference, leisure time physical activity, and resting HR, successively". Error added when an input is missing, as one standard deviation in mL/kg/min, combined with the SEE by root-sum-square ([below](#the-band-d-194)):
+
+| Input | When it's missing | Added error (men / women) | Total SD (men / women) | So |
+|---|---|---|---|---|
+| None missing | — | — | 5.70 / 5.14 (sourced) | |
+| Exact age | Age group midpoint (D-191) | 5-year group: 0.43 / 0.36; 18–34: 1.45 / 1.21 | 5.72 / 5.15; 18–34: 5.88 / 5.28 | Optional; the age group is required |
+| Waist | BMI model, if height and bodyweight are known | none (a different fitted model) | 5.8 / 5.1 (sourced) | Optional when height and bodyweight are given |
+| Waist, height or bodyweight all missing | Would need a population-average waist | 0.369 × waist SD: about 5.2 for men with Peterman Table 4's 14.0 cm (a mixed-sex SD, illustration only) | about 7.7 for men | **Required** (waist, or height + bodyweight). Also biased: a lean athlete given an average waist reads low |
+| Resting heart rate | The Ostchega 2011 median for the athlete's sex and age row (D-193) | β × (p75 − p25) / 1.349 of that row: about 1.7–2.0 / 1.1–1.4 with the committed `nhanes-rhr` rows | about 5.95–6.0 / 5.3 | Optional |
+| Activity (any of the three answers) | No honest prior for one person | — | — | **Required.** A population mean (about 10) would understate someone at 45 by 0.226 × 35 ≈ 8 mL/kg/min (men). It's the input that separates athletes, and three quick answers |
+| Sex | — | — | — | **Required** (one equation per sex) |
+
+Added-error arithmetic is ShredStack's, from the sourced coefficients. A 5-year group is treated as uniform over 5 years (SD 5/√12); 18–34 over 17 years; 60+ as 60–70 (the row `EVERYONE_AGE_ROW` already uses for 60+), all ShredStack judgment.
+
+**The questions.** B-2 adds **no new question**: every input is already an answer in PR B's `ft.health.v1` or in About you. The wording stays as built (`Q` in `health/copy.ts`):
+
+| Input | Where | Wording (as built) | Units | "I don't know" |
+|---|---|---|---|---|
+| Sex, age group, exact age | About you | as built | years | no estimate without sex and an age group (statuses `needs_sex`, `needs_age`) |
+| Exercise days | `exercise_days` | "Days a week you exercise at least moderately (enough to breathe harder)" | 0–7 | required: "I don't know" means no estimate |
+| Minutes | `exercise_minutes` | "Minutes on a typical one of those days" | minutes | required when days ≥ 1 |
+| How hard | `exercise_intensity` | "How hard, usually?" Easy: I don't get out of breath or sweat · Hard: I'm out of breath and sweating · Near exhaustion | — | required when days ≥ 1 |
+| Waist | `waist` | "Waist" with the NICE how-to | cm or in | optional if height and bodyweight are given |
+| Height | `height` | "Height" | cm or in | needed only for the BMI model |
+| Bodyweight | About you | as built | lb or kg | needed only for the BMI model |
+| Resting heart rate | `resting_hr` (+ `resting_hr_source`) | "Resting heart rate (beats per minute)" | bpm | optional: a typical value is used, and the card says so |
+
+**Mapping PR B's answers onto the index** (D-192, ShredStack judgment where marked):
+
+- **Frequency** from `exercise_days`: 0 → 0 (also skips the other two questions); 1 → 1; 2–3 → 2; 6–7 → 3. **4–5 days** has no HUNT answer (between "2–3 times a week" and "almost every day"): score 2.5, and add the uniform spread of ±0.5 to the error (SD 1/√12 of a frequency step, times intensity × duration × β; at most 0.49 men / 0.43 women). ShredStack judgment.
+- **Duration** from `exercise_minutes`: under 30 → 1; 30 or more → 1.5. HUNT's own boundary, so exact.
+- **Intensity** from `exercise_intensity`: easy → 0, hard → 5, max → 10. The PR B options are HUNT's three answers in plainer words, so exact.
+- **Why this is honest:** PR B's days question counts days with at least moderate exercise, and HUNT's frequency counts any exercise. The difference only matters for easy exercise, which scores 0 in the Nes index anyway.
+- **Not mapped:** `strength_days`. HUNT asks about exercise in general; a strength day with "hard" intensity is already counted in the days answer if the athlete counted it there. Not double-counted.
+
+#### Filling a missing resting heart rate (D-193)
+
+- **Value:** the median of the athlete's sex and age row of `nhanes-rhr` (Ostchega 2011, NHANES 1999–2008, public domain), with the row chosen as `HEALTH_RHR_AGE_ROW` already does.
+- **Its error:** SD ≈ (p75 − p25) / 1.349 of that row (a normal approximation, ShredStack judgment), times the model's RHR coefficient.
+- **Is the median defensible?** As the centre of an honest band, yes: it's US adults without a condition or medication affecting pulse. It is **not** neutral for athletes: trained people tend to have lower resting heart rates, so a population median makes their estimate read lower by β × (median − their real value). For example, 15 bpm lower would be 0.155 × 15 ≈ 2.3 (men). No source found gives resting heart rate by activity level in a form we can use (Nauman 2012 gives VO2peak by RHR × activity, not RHR by activity), so **no activity adjustment** is made. The card says a typical value was used and that adding theirs can change it.
+- **Never shown as their own value.** The Health and habits resting-heart-rate line still says "not answered", and the summary doesn't score it.
+- **Measurement note:** the HUNT3 Fitness Study recorded resting heart rate as "the lowest heart rate … during supine rest for 10 minutes" ([Nauman 2012, Methods](https://doi.org/10.1371/journal.pone.0045021)); a seated counted pulse usually reads higher, so it would read slightly low. Not corrected; said in the methodology (ShredStack judgment). That Nes 2011 used the same measurement is inferred, **not verified**.
+
+#### The band (D-194)
+
+The model is linear, so each input's error is that input's SD × its coefficient, and the SDs add as variances:
+
+    sd_total = sqrt( SEE² + (β_age × sd_age)² + (β_RHR × sd_RHR)² + (β_PA × sd_PA)² )
+
+- **SEE** is the fitted model's (waist or BMI, by sex). Each extra term is present only when that input was coarsened or filled (age group, typical resting heart rate, 4–5 days).
+- **Why root-sum-square is enough:** in the fitted model, the residual is uncorrelated with each input (least squares), so a filled input's error adds to it. The filled resting heart rate's error is really correlated with age and activity, so its true conditional SD is smaller than the row's unconditional SD: the band is a little wider than it needs to be, never narrower. No simulation needed; a simulation would only matter for a nonlinear input, and BMI is computed exactly from height and bodyweight.
+- **Shown as ±1 `sd_total`** (about 68%), the same coverage as every likely range in the tool (D-051), rounded to 0.1 like the run card. Placed on the Mandsager row exactly as a run (D-179): label from the point estimate in METs (÷ `ML_KG_MIN_PER_MET`), percentile range from both ends, rounded outward to `EVERYONE_ROUND_TO`.
+- **Not in the band, said in copy instead:**
+  - **The model was fitted in Norway.** In US adults (BALL ST cohort, Indiana; n = 676 with Nes inputs), its average estimate was 40.9 ± 7.5 against measured VO2max 34.9 ± 9.3, statistically different, with R² 0.67 and SEE 4.4 after regression ([Peterman 2020, Tables 4–5](https://doi.org/10.1161/JAHA.119.015117)). That study had to convert its own activity scale to HUNT's, which may explain part of the gap. In adults with obesity it put 55% of the least fit in the highest group ([Vecchiato 2024, Table 2](https://doi.org/10.1249/MSS.0000000000003463)).
+  - **Very fit people:** no validation in athletes or CrossFitters was found. The index tops out at 45, and regression models with R² near 0.6 pull extremes toward the middle (HUNT's own exercise-test model underestimated the fittest men and women by about 2.7–2.8 mL/kg/min, [Loe 2016, Table 8](https://doi.org/10.1371/journal.pone.0144873); the non-exercise model's own bias by fitness level is in Nes 2011, **not read**). So a very active athlete may read low.
+  - Neither bias has a known size for this audience, and they point in opposite directions, so no correction is applied (ShredStack judgment).
+
+#### Where it shows (D-195, D-196)
+
+- **Only on the "Among everyone your age" cardio card, and only when there's no eligible run.** A 5 km or mile always wins: it's a performance, with a narrower band (`VO2_BAND_ML_KG_MIN` vs about 5.1–6.0 here).
+- **Never in a CrossFitter domain**, the overall range, "most room to grow", the community tables or analytics (D-164, as narrowed by D-195). The population layer's output and goldens don't change.
+- **Status order** (extends D-177): `under_18` → an eligible run (PR A, unchanged) → no run: `needs_sex` → `needs_age` → answers incomplete (`no_run`, naming what's missing) → `loading` / `load_failed` → `ok`, from answers.
+- **The card** (draft strings for `health/copy.ts`; the headline, range line and compared-with line are PR A's):
+  - Label under the headline: **Estimated from your answers**, with the **Model estimate** badge.
+  - Estimate line: "Estimated VO2max about {low}–{high} mL/kg/min, from your answers (age, {waist | height and weight}, {resting heart rate | a typical resting heart rate}, exercise)."
+  - Always: "A rough estimate from a model built on healthy Norwegian adults (the HUNT Study). A 5 km or 1-mile run time gives a better one."
+  - Typical resting heart rate: "You didn't add a resting heart rate, so this uses the typical one for US {women | men} aged {row}. Adding yours can move it by about 2."
+  - BMI model: "This uses your height and weight. If you carry a lot of muscle it can read low: adding your waist gives a better estimate."
+  - Index at 45: "You're at the top of the exercise scale this model uses, so if you train more than that, it may understate you."
+  - Age-row note: PR A's, unchanged.
+  - Answers incomplete (`no_run`): "Add a 5 km or 1-mile run time, or answer {missing} in Health and habits below for a rough estimate." The link opens the section.
+- **Health and habits** gains one line when the card uses its answers: "With no run time, your exercise and body answers give a rough cardio estimate in “Among everyone your age”."
+- **Copy rules:** "about" and "rough", never a single number; no "your VO2max is". The label is the Mandsager band name (D-168). No health claim beyond the methodology page's sourced lines.
+- **Methodology:** a section `#everyone-cardio-answers`: the equations with their sources, the index, what's filled and how, the band, and the Norway, US and very-fit caveats above.
+
+#### Storage, consent and versions (D-197)
+
+- **No new answer, no migration, no `HEALTH_ANSWERS_VERSION` bump.** Every input is already in `ft.health.v1` or About you.
+- **The estimate is computed on the device and never saved or sent.** Nothing new goes to the server, analytics or the community build.
+- **`CONSENT_VERSION` unchanged. `HEALTH_CONSENT_VERSION` unchanged:** the card's words ("what's kept", "why") stay true, and on-device display isn't a use of saved answers.
+- **Copy that becomes untrue and must change:**
+  - `SECTION_LEAD`: "…and they never change any fitness number on this page" → "…and they never change your CrossFitter scores. With no run time, a few of them give a rough cardio estimate above."
+  - The policy page's "…and never change your fitness results" (`src/app/health-data-privacy/page.tsx`) → "…and never change your CrossFitter results. If you have no run time, your browser uses your exercise and body answers to show a rough cardio estimate; that estimate isn't saved or sent."
+  - `NEVER_CHANGES_FITNESS` ("None of these answers changes your fitness scores, areas or overall.") stays true; keep it.
+  - Both edits are drafts for the lawyer's review (D-167). If the lawyer wants the health card itself to mention the estimate, that's a card change and needs a `HEALTH_CONSENT_VERSION` bump: ask Sarah first.
+- **`MODEL_VERSION` unchanged** (`score/config.ts`; B-2 doesn't bump it): the population output and its goldens are byte-identical. **`FORMAT_VERSION` unchanged:** no new reference table; the coefficients are constants with their sources.
+- **No contract or MCP change** (D-174).
+
+#### Code map
+
+| File | Change |
+|---|---|
+| `src/lib/fitness-profile/health/config.ts` | `HUNT_WAIST` and `HUNT_BMI` (coefficients, SEE, R² per sex, each with its source URL and "verified in the paper: yes/no"); `HUNT_PA` (frequency, intensity and duration scores; `HUNT_PA_MAX` = 45); `HUNT_DAYS_TO_FREQUENCY` (with 4–5 → 2.5 and its spread); `HUNT_AGE_GROUP_SPAN` (midpoint and width per age group); `HUNT_RHR_FILL` (median and IQR rule). Every value labelled sourced or ShredStack judgment |
+| `src/lib/fitness-profile/health/hunt.ts` (new, pure) | `huntInputs(answers, about)` → complete inputs or the list of what's missing; `huntPaIndex`; `huntVo2(inputs)` → point and model; `huntSd(inputs, rhrRow)`; `everyoneFromAnswers(popCardio, answers, about, tables)` → an `EveryoneCardio`-shaped card with `source: "answers"`, notes and statuses. It imports placement helpers from `population/everyone.ts`; the population layer never imports it |
+| `src/lib/fitness-profile/population/everyone.ts` | If needed, export one helper that places a VO2 and SD on a row (label, range). A pure refactor: **no `health` in this file** (the isolation test greps for it) and byte-identical goldens |
+| `src/lib/fitness-profile/health/copy.ts` | The card strings above, `SECTION_LEAD`, the Health and habits pointer line |
+| `src/components/tools/fitness-test/import/ProfileResults.tsx` / `Results.tsx` | Compose: when `population.everyone.cardio.status === "no_run"`, render `everyoneFromAnswers(...)` instead. Request the Mandsager table when the answers are complete, and the RHR table when a typical value is needed |
+| `src/components/tools/fitness-test/import/PopulationSections.tsx` | `EveryoneSection` shows the "Estimated from your answers" label, the notes, and the link that opens Health and habits |
+| `src/components/tools/fitness-test/health/HealthSection.tsx` | The pointer line; opening on the card's link |
+| methodology (`EveryoneModel.tsx` or `HealthModel.tsx`) | `#everyone-cardio-answers` |
+| `src/app/health-data-privacy/page.tsx` | The policy sentence (draft) |
+
+#### Test plan
+
+New `tests/fitness-profile/health-hunt.test.ts`, plus additions to `health-model.test.ts`, `health-copy.test.ts` and `health-render.test.ts`. **Golden cases** (synthetic people, worked by hand from the equations above; assert to 0.01):
+
+| # | Person (synthetic) | PA | Terms | VO2 |
+|---|---|---|---|---|
+| G1 | Man, 40, waist 90 cm, RHR 60, 2–3 days, hard, 45 min | 2 × 5 × 1.5 = 15 | 100.27 − 11.84 + 3.39 − 33.21 − 9.30 | **49.31** (14.09 METs), SD 5.70 |
+| G2 | Woman, 35, waist 75 cm, RHR 58, 6 days, near exhaustion, 75 min | 3 × 10 × 1.5 = 45 | 74.736 − 8.645 + 8.91 − 19.425 − 6.612 | **48.964**, SD 5.14, top-of-scale note |
+| G3 | Woman, 52, waist 82 cm, RHR 70, 3 days, easy, 40 min | 2 × 0 × 1.5 = 0 | 74.736 − 12.844 + 0 − 21.238 − 7.98 | **32.674**, SD 5.14 |
+| G4 | Man, 45, no waist, 180 cm, 85 kg (BMI 26.2346), RHR 55, 3 days, max, 60 min | 2 × 10 × 1.5 = 30 | 92.05 − 14.715 + 7.71 − 24.4769 − 9.185 | **51.383** (BMI model), SD 5.8, BMI note |
+| G5 | Woman, 30, waist 72 cm, RHR "I don't know", 2 days, hard, 30 min | 15 | RHR filled with the women 20–39 median of `nhanes-rhr` (74 in table version 2026.12): 74.736 − 7.41 + 2.97 − 18.648 − 8.436 | **43.212**; SD √(5.14² + (0.114 × (82 − 66)/1.349)²) = **5.31** |
+| G6 | As G1 but age group 35–39, no exact age | 15 | age 37.5: 100.27 − 11.10 + 3.39 − 33.21 − 9.30 | **50.05**; SD √(5.70² + (0.296 × 5/√12)²) = **5.72** |
+| G7 | As G1 but 4 days | 2.5 × 5 × 1.5 = 18.75 | 100.27 − 11.84 + 4.2375 − 33.21 − 9.30 | **50.1575**; SD √(5.70² + (0.226 × 5 × 1.5/√12)²) = **5.72** |
+
+G5 reads the median and quartiles from the committed table in the test, not typed in, so a new table version updates the case.
+
+Also test:
+- **The index:** every `exercise_days` value (0, 1, 2, 3, 4, 5, 6, 7) × intensity × minutes boundary (29, 30), against the table above; days 0 gives 0 without asking the others.
+- **Required inputs:** each missing or "I don't know" (sex, age, any exercise answer, waist with no height or no bodyweight) gives the right status and lists exactly what's missing; waist present always uses the waist model even with height and bodyweight.
+- **Status order** as listed; with any eligible run, the card is PR A's, byte for byte, whatever the health answers.
+- **Placement:** the band ends and the label on a Mandsager row, using PR A's helpers; the clamped wording beyond the 25th or 97.7th.
+- **Isolation (keep the existing test):** the population files still don't mention `health`; `MODEL_VERSION` unchanged; the population goldens byte-identical with full health answers present; `nhanes-rhr` still in `NOT_FOR_FITNESS_TABLES`.
+- **No leak:** the estimate never appears in the saved health payload, the athlete payload, the community build input or any analytics call (extend the PR B leak tests).
+- **Under 18:** no estimate (D-182).
+- **Copy scan:** the new strings pass the word list; "about"/"rough" present; no "your VO2max is".
+- **Render:** the label, badge, notes and the open-Health-and-habits link.
+
+#### Headless check
+
+On the dev server, with synthetic stores only (never real data), in headless Chrome:
+
+1. No run, full answers with waist → the card shows "Estimated from your answers", a range and a label; "Among CrossFitters" text identical before and after answering.
+2. Waist "I don't know", height and bodyweight given → BMI note.
+3. Resting heart rate "I don't know" → the typical-value note; the Health and habits RHR line still says not answered.
+4. An exercise answer "I don't know" → "Add a run time, or answer …" naming it; the link opens Health and habits.
+5. Add a synthetic 5 km → the run card replaces the estimate.
+6. Under 18 → no estimate and no health section.
+7. 6+ days, near exhaustion, 60+ minutes → top-of-scale note.
+8. Network panel: answering sends nothing with the switch off; with it on and a yes, the saved payload has no estimate. No analytics request carries any of it.
+9. Narrow (mobile) width: the card's notes wrap without overflow.
+
+#### Docs to update in the B-2 PR
+
+- `scoring-model.md`: a subsection "Among everyone your age: from your answers" (equations by constant name, index, filling, band, statuses), and "Health and habits"' "Not built" line.
+- `product.md`: the card's states and copy.
+- `data-and-privacy.md`: the estimate is computed on the device, never saved or sent.
+- `research.md` §8.5: mark ✓ what the paper confirmed (or correct what it doesn't).
+- `README.md`: the Phase 5 status row, the code map's health row, the glossary ("Estimated from your answers").
+- `roadmap.md`, and this plan: B-2 Done with an "As built" list.
+- `decisions.md`: D-190 to D-197 settled or amended.
+
+#### Before building B-2
+
+1. **Read Nes 2011 and Nes 2014 themselves.** Both are paywalled (HTTP 402 at the publisher, 2026-12-11). Sarah to get the PDFs (a library, or the authors via CERG). Check in Nes 2011: every coefficient and intercept (its regression table), the units of waist, how waist and resting heart rate were measured, the activity scores (0/1/2/3, 0/5/10, 1/1.5), the age range and exclusions, any reduced models, and the Bland–Altman or by-fitness bias. In Nes 2014: the BMI coefficients, R² and SEE, and whether the activity index is the same. If anything differs from this plan, the paper wins and the plan is corrected first.
+2. **Sarah decides D-190 to D-198.**
+3. **The lawyer reviews** the two copy changes with the rest of PR B's drafts (D-167).
+4. **Fitness age is not part of B-2** (D-198): it stays in Later.
 
 ### PR C: ten skills, micro-tests, "among everyone" overall (5c)
 
@@ -287,6 +500,18 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 - **The "among everyone" overall:** at least two skills against everyone, one of them cardio. The existing posterior, with each conversion's error in its variance.
 - **Ten-axis radar,** plus the landing page's ten-skills strip and movement pages updated where "not measured yet" changes.
 
+**As built (2026-12-11, Done).** What's true now is in the topic docs: [scoring-model.md](../scoring-model.md#among-everyone-your-age-more-skills) (and its domain, overall and engine sections), [reference-data.md](../reference-data.md#built-tables), [product.md](../product.md#results-page-v2-profile), [data-and-privacy.md](../data-and-privacy.md), [research.md §8.6](../research.md#86-the-quick-tests-as-built-pr-c-d-201-to-d-204) and [plans/questionnaire.md](questionnaire.md#quick-tests-phase-5-pr-c). Differences from the plan above:
+
+- **The CrossFitter overall moved to ten skills** with the same gate (D-199). Model-only skills never reach medium confidence, so every golden's overall range is unchanged; only Coordination moved (by under half a point), because accuracy no longer shares its movement weights.
+- **`MEASURABLE_SKILLS`** (D-200): "Add data to see …", the overall's suggestions and the questionnaire's scoring use only the five skills results can lift past low. Speed gets 0.3 from the 400 m (and the 500 m row and ski in the community weights); Mary's gymnastics weight became balance.
+- **Five quick tests, not seven** (D-202): push-ups in 40 s (Kjær's modified push-up, not "to failure"), grip, sit-and-reach, the one-leg stand eyes open for 10 s, and sitting-rising. The eyes-closed stand, toe touch, deep-squat hold and broad jump moved to the questionnaire's Later list: no usable adult reference.
+- **Quick-test results stay on the device** (D-202), so no migration and no consent change: not evidence, not saved, not sent.
+- **References:** NHANES 2011–2014 grip built from the microdata (survey-weighted, a new `.xpt` converter in `scripts/reference-data/`) and Kjær 2016 push-ups and sit-and-reach built from its CC0 person-level data (D-201). The Canadian sit-and-reach isn't used: its tables still haven't been seen. Springer 2007 isn't used.
+- **Thresholds** (D-204): Brito's four groups and Araújo's held or not, checked against the abstracts only (Europe PMC, 2026-12-11). The protocol details on the test screens that the abstracts don't give are ShredStack wording until the full papers are read.
+- **The overall among everyone** (D-203) uses the CrossFitter overall's formula over one posterior per skill, with the run's conversion error and a home-test variance (`HOME_TEST_VARIANCE`, ShredStack judgment).
+- **Display** (D-205): "Your ten skills" sits between the two "Among" sections, with the CrossFitter radar on ten axes and a table with both groups; the CrossFitter section keeps the energy radar and a table of every skill. The landing strip shows the five measurable skills solid and five model estimates dashed; the FAQ and how-it-works say which is which. **The movement pages needed no change:** they never showed skills or "not measured yet". The methodology page gained `#everyone-tests`.
+- **Checked:** the full test suite, types, lint on the changed files, `reference-data:check`, and the regenerated goldens reviewed line by line (every item's z and percentile unchanged). The landing page, the methodology page and `/questions?open=tests` render on the dev server (server HTML only). Not checked: a browser run of the quick-test screens and the results page with synthetic stores.
+
 ## Open questions
 
 All are Proposed decisions in [decisions.md](../decisions.md):
@@ -304,9 +529,12 @@ All are Proposed decisions in [decisions.md](../decisions.md):
 - D-169: build order 5a → 5d, and fitness age as an option (superseded by D-171).
 - D-175 to D-179: PR A's build choices.
 - D-180 to D-189: PR B's build choices.
+- D-199 to D-205: PR C's build choices: the ten skill domains and the overall over ten (D-199), `MEASURABLE_SKILLS` and the speed weights (D-200), the quick tests' references and row choice (D-201), the quick tests in the questionnaire (D-202), the overall among everyone (D-203), the two thresholds (D-204) and the results order and landing strip (D-205).
+- D-190 to D-198: PR B-2, the HUNT estimate from answers: the model and its BMI fallback (D-190), the required and optional answers (D-191), the activity-index mapping (D-192), filling a missing resting heart rate (D-193), the band (D-194), where it shows (D-195), its label and copy (D-196), storage and versions (D-197), and fitness age staying in Later (D-198). B-2 waits on the Nes 2011 and 2014 papers themselves ([Before building B-2](#before-building-b-2)).
 
 ## Before building
 
 - Every number marked *(unverified)* in research.md §8 to §10 is checked against its primary source.
 - Licences: FRIEND 2022 is CC BY-NC-ND (ask the authors, D-032); Springer 2007 is copyrighted (cite, don't copy); LE8 (the AHA); MEPA and the Mini-EAT. Mandsager, Kjær, Loe and the Canadian survey are openly licensed.
+- PR B-2: the Nes 2011 and 2014 papers read in full (both paywalled), as listed in [Before building B-2](#before-building-b-2).
 - The repo is public: examples stay synthetic, and nothing here uses a real athlete's results.

@@ -4,9 +4,9 @@
  * against the library and the source registries by tests/questionnaire/config.test.ts.
  */
 import { z } from "zod";
-import { PERSONAS } from "../athlete/local";
+import { MICRO_TEST_IDS, PERSONAS } from "../athlete/local";
 
-export const MODULE_IDS = ["about", "strength", "engine", "gymnastics", "benchmarks", "strength_plus", "gymnastics_plus"] as const;
+export const MODULE_IDS = ["about", "strength", "engine", "gymnastics", "benchmarks", "strength_plus", "gymnastics_plus", "tests"] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
 
 /** The modules the core stop rule needs one visited item in (plans/questionnaire.md "Core stop rule"). */
@@ -15,7 +15,10 @@ export const STOP_RULE_MODULES: readonly ModuleId[] = ["strength", "engine", "gy
 export const ABOUT_KINDS = ["persona", "sex", "age", "bodyweight", "training_days", "training_age"] as const;
 export type AboutKind = (typeof ABOUT_KINDS)[number];
 
-export const ITEM_KINDS = [...ABOUT_KINDS, "lift", "benchmark", "ladder", "gate"] as const;
+/** Phase 5 PR C (D-202): the quick tests' readiness check, and the tests themselves. Only in the "tests" module. */
+export const TEST_KINDS = ["readiness", "micro_test"] as const;
+
+export const ITEM_KINDS = [...ABOUT_KINDS, "lift", "benchmark", "ladder", "gate", ...TEST_KINDS] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
 const Id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "kebab-case").max(38);
@@ -53,6 +56,8 @@ export const ItemSchema = z
     options: z.array(Id).optional(),
     /** Only eligible when this gate's picks include this item. */
     requires: z.strictObject({ gate: Id }).optional(),
+    /** micro_test items: which test (athlete/local.ts MICRO_TEST_IDS). */
+    test: z.enum(MICRO_TEST_IDS).optional(),
   })
   .superRefine((item, ctx) => {
     const needsSlug = item.kind === "lift" || item.kind === "benchmark" || item.kind === "ladder";
@@ -62,6 +67,10 @@ export const ItemSchema = z
     if (item.kind !== "gate" && item.options) ctx.addIssue({ code: "custom", message: `${item.id}: only gates have options` });
     const isAbout = (ABOUT_KINDS as readonly string[]).includes(item.kind);
     if (isAbout !== (item.module === "about")) ctx.addIssue({ code: "custom", message: `${item.id}: About you kinds belong to the about module, and only there` });
+    const isTest = (TEST_KINDS as readonly string[]).includes(item.kind);
+    if (isTest !== (item.module === "tests")) ctx.addIssue({ code: "custom", message: `${item.id}: test kinds belong to the tests module, and only there` });
+    if ((item.kind === "micro_test") !== Boolean(item.test)) ctx.addIssue({ code: "custom", message: `${item.id}: micro_test items, and only they, name a test` });
+    if (isTest && item.requires) ctx.addIssue({ code: "custom", message: `${item.id}: tests follow the readiness check, not a gate` });
   });
 
 export const QuestionnaireConfigSchema = z

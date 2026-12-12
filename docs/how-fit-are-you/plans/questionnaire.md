@@ -22,7 +22,7 @@ These were the draft's revision notes. Each is resolved here; the list is gone, 
 | A questionnaire-only edit table (§7.6) | Manual entry (`/tools/fitness-test/manual`) **is** the edit-all-answers table (D-058). Both write `ft.selfReport.v1`. | D-091 |
 | Community contribution off by default (§6) | 2c's consent card, one per browser (D-055). Saving reuses 2c's endpoints and athlete id: no new endpoint, no new table. | D-091 |
 | `uncertainty = k / (k + weight)`, k = 2 (§5) | The population layer's domain posterior variance `V_D` (D-048, Decided). | D-093 |
-| Weights 0.8 / 0.6 / 0.9 (§2, §4.5) | 0.8 stays (`SELF_REPORT_PRECISION`). The questionnaire asks the **month** of every result, so the 0.6 "best guess" weight isn't stacked on top (D-075), and there's no "how sure?" question. 0.9 "tested now" arrives with micro-tests (Later). | D-094 |
+| Weights 0.8 / 0.6 / 0.9 (§2, §4.5) | 0.8 stays (`SELF_REPORT_PRECISION`). The questionnaire asks the **month** of every result, so the 0.6 "best guess" weight isn't stacked on top (D-075), and there's no "how sure?" question. 0.9 "tested now" arrived with the quick tests (Phase 5 PR C, `TESTED_NOW_PRECISION`), used only among everyone ([below](#quick-tests-phase-5-pr-c)). | D-094, D-202 |
 | Config in `data/questionnaire/`, YAML (§8) | `src/data/questionnaire/`, **TypeScript validated with zod** (no YAML, no new dependency). | D-092 |
 | Signed-in users save to their account (§7.4) | Built with accounts: the results page's account box signs in and shows the link card ([accounts.md](accounts.md)). Save and resume stay local, plus 2c's anonymous saving. | D-120 |
 | Health-marker module (§4.3) | Phase 5, with its own consent (D-056). | Later |
@@ -64,24 +64,36 @@ The draft's box jump (heights 12–30+ in) becomes the library's box-jump ladder
 
 | Draft item | Reason it waits |
 |---|---|
-| F1 deep squat, F2 toe touch, sit-and-reach | Flexibility is "Not measured" (D-042): nothing would score it |
+| F1 deep squat (hold), F2 toe touch | No adult population reference to compare them with; sit-and-reach is built as a quick test (D-202) |
+| The eyes-closed one-leg stand | Springer 2007's means are ©, with no percentiles; the eyes-open 10-second stand is built as a threshold (D-204) |
+| Canadian sit-and-reach (Hoffmann 2019) | Its tables haven't been seen; Kjær 2016 serves the test (D-201) |
 | O1 Open division | Open readiness is Phase 4 |
 | E2 row, SkiErg, bike, 1-mile run, "longest continuous run" | No reference table (D-031 for Concept2; none for the mile); the last isn't scored |
 | Strict press (S3), front squat, clean, push press, thruster | No population data for these lifts (D-044); manual entry still takes them |
 | M1's Cindy, Diane, Murph, Isabel | No reference table for these benchmarks |
 | Count follow-ups ("max unbroken") | Not scored: Half 1 reads the step, and the unbroken double-under is already a ladder step |
-| Freestanding handstand hold, broad jump | No library slug or reference |
+| Freestanding handstand hold, broad jump | No library slug or adult population reference |
 | Health markers | Phase 5, with its own consent (D-056) |
-| "Try it now" micro-tests (push-ups, air squats, dead hang, sit-and-reach) | Nothing to score them against yet; the push-up ladder covers push-ups |
+| "Try it now" air squats, dead hang | No adult population reference. Push-ups and sit-and-reach are built as quick tests ([below](#quick-tests-phase-5-pr-c)) |
 | "How sure?" (§4.5) | The month is asked instead (D-075, D-094) |
 | Calibration (§9) | Data-gated: at least 300 athletes who agreed to save (below) |
+
+## Quick tests (Phase 5 PR C)
+
+*Built 2026-12-11 (D-202, Proposed); `QUESTIONNAIRE_VERSION` 1.1.0.* A non-core module, **Quick tests** (`tests`), in `src/data/questionnaire/items.ts`; the tests themselves (unit, range, step, timer, how-to steps) in `src/lib/fitness-profile/microtests.ts`; the timer is `src/components/tools/fitness-test/questions/TestTimer.tsx`. How results are scored: [scoring-model.md](../scoring-model.md#among-everyone-your-age-more-skills). Tests: `tests/questionnaire/tests-module.test.ts`.
+
+- **Opened** from the results page's **Do the quick tests** (`/tools/fitness-test/questions?open=tests`), or the list of modules to open, like the deep dives. Never in the core flow, never under 18 (`testsOffered`), never valued by the engine's scoring or used by sharpen or gap-filling.
+- **Readiness check first** (`kind: "readiness"`): "Before the quick tests: does any of this apply to you today?" with `READINESS_ITEMS`; **None of these** continues, **One or more applies** shows `READINESS_STOP_NOTE` and skips the tests. Only `clear` or `stop` is kept, in the flow state.
+- **Then one test per screen** (`kind: "micro_test"`), in config order: push-ups in 40 s (with a 40-second timer), grip with a hand dynamometer (kg or lb; lb is stored in kg to 0.1), sit-and-reach (cm past or short of the toes), the one-leg stand (a 10-second timer; held or not) and sitting-rising (0–10 in half points). Each shows its steps (`MICRO_TEST_HOW`), **Why we ask** with its source, and **Skip this test** / **Skip the tests**. The timer has a 3-second lead-in, announces the start, the last seconds and the end to screen readers (no sound), and only helps: the athlete types the result.
+- **Stored** in `ft.selfReport.v1`'s `tests` (test, value, month; one per test, the last wins), **on the device only**: never sent, never saved, never evidence ([data-and-privacy.md](../data-and-privacy.md)). Skipping a done test removes it; **Start over** clears them all.
+- **One test result is enough for See my results** (the stop rule), and its card shows under "Among everyone your age".
 
 ## Answer storage (D-091)
 
 - **Scorable answers live in `ft.selfReport.v1`**, so manual entry shows and edits them. The schema is extended additively: every entry may carry `origin: "manual" | "questionnaire"` (optional, so stored shapes from 2c still parse). Questionnaire lifts and benchmarks use the id `q-<item id>`; a level is one per movement, as before.
 - **An item counts as answered when the store already has its slug,** whoever wrote it: a deadlift typed into manual entry isn't asked again. Its summary row links to manual entry to edit it.
 - **"About you"** answers go to `ft.athlete.v1`'s `about`, shared with every path (D-046). Persona, training days and training age are already in its schema.
-- **Flow state** (`ft.questionnaire.v1`): only item ids and their status (`answered`, `dont_know`, `never_tried`, `skipped`), gate picks (benchmark item ids), opened modules, the visit order and the gap-fill list. No values.
+- **Flow state** (`ft.questionnaire.v1`): only item ids and their status (`answered`, `dont_know`, `never_tried`, `skipped`), gate picks (benchmark item ids), opened modules, the visit order, the gap-fill list and, since Phase 5 PR C, the readiness check's `clear` or `stop`. No values.
 - **Saving** reuses 2c: after "See my results" and a yes on the card, the store saves as the `manual` source (one store, one source), and About you saves with the athlete. No new endpoint, no new table.
 - **New stored fields:** persona, training days and training age now reach `fitness_athletes`. data-and-privacy.md, the methodology `#privacy` section and the draft policy page change in the same step, and `CONSENT_VERSION` is bumped (D-095).
 

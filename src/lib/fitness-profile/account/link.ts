@@ -272,7 +272,8 @@ export function athleteFromRestore(r: RestoredAthlete, nowIso: string): AthleteS
 }
 
 export function selfReportFromRestore(r: RestoredAthlete, nowIso: string): SelfReport {
-  return { version: 1, ...r.self_report, answers: {}, updated_at: nowIso };
+  // Micro-test results are never on the server (D-202), so a restore has none.
+  return { version: 1, ...r.self_report, answers: {}, tests: [], updated_at: nowIso };
 }
 
 /** Whether a restored athlete's consent still counts here (the same rule as `canSave`). */

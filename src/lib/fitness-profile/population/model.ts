@@ -84,7 +84,7 @@ export const qualifyingDomains = (domains: Record<DomainKey, DomainScore | null>
  * D-051: C = mean θ̂ of the qualifying skill domains, SE_C = √(Σ V)/m, both divided by
  * S = √((1 + (m − 1)·r̄)/m); shown as 100·Φ((C ± SE_C)/S), ends rounded outward to OVERALL_ROUND_TO.
  */
-export function overallRange(qualifying: readonly DomainScore[]) {
+export function overallRange(qualifying: readonly Pick<DomainScore, "theta" | "variance">[]) {
   const m = qualifying.length;
   const c = qualifying.reduce((s, d) => s + d.theta, 0) / m;
   const se = Math.sqrt(qualifying.reduce((s, d) => s + d.variance, 0)) / m;
@@ -115,7 +115,8 @@ export function overall(domains: Record<DomainKey, DomainScore | null>, items: r
   if (!sex) return { status: "not_enough_data", text: `${T.OVERALL_NOT_ENOUGH} ${T.reasonText("needs_sex", { name: "", slug: "", kind: "lift" })}`, suggestions: [] };
   // The two most useful additions: domains closest to medium first, each its most informative metric the athlete doesn't have yet.
   const have = new Set(items.filter((i) => i.status === "ok").map((i) => i.key));
-  const missing = C.SKILL_DOMAINS.filter((k) => !atLeastMedium(domains[k]) && k !== "gymnastics").sort(
+  // Only skills more data can lift (MEASURABLE_SKILLS, D-200).
+  const missing = C.MEASURABLE_SKILLS.filter((k) => !atLeastMedium(domains[k])).sort(
     (a, b) => (domains[b]?.precision ?? 0) - (domains[a]?.precision ?? 0) || C.SKILL_DOMAINS.indexOf(a) - C.SKILL_DOMAINS.indexOf(b)
   );
   const picks: string[] = [];
@@ -161,13 +162,14 @@ export function roomToGrow(domains: Record<DomainKey, DomainScore | null>, items
   return { status: "close_together", domain: low.key, label: low.label, percentile: p, heading: T.CLOSE_TOGETHER_HEADING, text: T.closeTogetherText(low.label, p) };
 }
 
-/** "Add data to see …": skill domains with no data or low confidence, never shown as a weakness. Gymnastics model estimates are excluded (more data can't lift them yet). */
+/**
+ * "Add data to see …": skills more data can lift (MEASURABLE_SKILLS, D-200) with no data, only model estimates, or low
+ * confidence; never shown as a weakness. The other skills show "not measured yet" or "Model estimate" on the radar.
+ */
 export function addData(domains: Record<DomainKey, DomainScore | null>): { domains: DomainKey[]; text: string } | null {
-  const keys = C.SKILL_DOMAINS.filter((k) => {
+  const keys = C.MEASURABLE_SKILLS.filter((k) => {
     const d = domains[k];
-    if (d === null) return true;
-    if (d.modelOnly) return false;
-    return d.confidence === "low";
+    return d === null || d.modelOnly || d.confidence === "low";
   });
   return keys.length ? { domains: keys, text: T.addDataText(keys.map(C.domainLabel)) } : null;
 }

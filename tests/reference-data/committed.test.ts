@@ -182,3 +182,29 @@ for (const sourceId of ["mangine-2018", "vickers-vertosick-2016", "kaggle-crossf
     assert.equal(readFileSync(`${PUBLIC_DIR}/${entry.path}`, "utf8"), before);
   });
 }
+
+test("NHANES grip: 16 decade rows, and the quartiles recomputed independently in Python from the trimmed files (2026-12-11)", () => {
+  const t = committed(`${PUBLIC_DIR}/nhanes-2011-2014/nhanes-grip-2026.12.json`);
+  assert.equal(t.rows.length, 16);
+  assert.deepEqual([...new Set(t.rows.map((r) => r.age_group))], ["18-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]);
+  const q = (sex: "female" | "male", age: string) => {
+    const r = t.rows.find((x) => x.sex === sex && x.age_group === age)!;
+    return [r.n, ...[25, 50, 75].map((p) => r.q.find((x) => x[0] === p)![1])];
+  };
+  assert.deepEqual(q("female", "30-39"), [860, 54.6, 61.6, 68.1]);
+  assert.deepEqual(q("male", "30-39"), [854, 87.6, 98.2, 109.4]);
+  assert.deepEqual(q("female", "80+"), [279, 30.6, 37, 43.3]);
+  assert.deepEqual(q("male", "80+"), [270, 53.2, 62.6, 71]);
+});
+
+test("Kjær 2016: push-ups and sit-and-reach by sex and age; women's push-ups merged where a decade is under 30; Table 2's counts", () => {
+  const t = committed(`${PUBLIC_DIR}/kjaer-2016/kjaer-2016-msmf-2026.12.json`);
+  const groups = (metric: string, sex: "female" | "male") => t.rows.filter((r) => r.metric === metric && r.sex === sex).map((r) => `${r.age_group}:${r.n}`);
+  assert.deepEqual(groups("modified-push-ups-40s", "female"), ["20-39:67", "30-39:44", "40-49:47", "50-64:36"]);
+  assert.deepEqual(groups("modified-push-ups-40s", "male").map((g) => g.split(":")[0]), ["20-29", "30-39", "40-49", "50-59", "60-64"]);
+  assert.equal(groups("sit-and-reach", "female").length, 5);
+  // Table 2's n for women's modified push-ups (150 in all): 23 + 44 + 47 + 25 + 11.
+  const women = t.rows.filter((r) => r.metric === "modified-push-ups-40s" && r.sex === "female" && ["30-39", "40-49"].includes(r.age_group));
+  assert.deepEqual(women.map((r) => r.n), [44, 47]);
+  for (const r of t.rows) assert.ok(r.n >= 30);
+});

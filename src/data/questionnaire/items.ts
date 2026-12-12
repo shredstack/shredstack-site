@@ -3,8 +3,8 @@
  *
  * Only what something uses today is asked (D-092): metrics with population data (METRIC_MAP in
  * src/lib/fitness-profile/population/config.ts), ladder movements (readiness tiers → model estimates, D-043),
- * and the "About you" fields fitness_athletes already has columns for. Everything else is on the plan's
- * Later list, with its reason.
+ * the "About you" fields fitness_athletes already has columns for, and (Phase 5 PR C, D-202) quick tests with a
+ * reference or a published threshold. Everything else is on the plan's Later list, with its reason.
  *
  * `base_value`, `relevance` and `est_seconds` are ShredStack judgment (from the first draft) until
  * calibration replaces them. Order within a module is the tie-break. Validated by ./index.ts (shape) and
@@ -18,12 +18,14 @@ type ConfigInput = z.input<typeof QuestionnaireConfigSchema>;
 type Relevance = Partial<Record<(typeof PERSONAS)[number], number>>;
 
 /** Bump with any change to the items, their order or their weights. */
-export const QUESTIONNAIRE_VERSION = "1.0.0";
+export const QUESTIONNAIRE_VERSION = "1.1.0";
 
 const KAGGLE = "kaggle-crossfit-athletes";
 const OPL = "openpowerlifting";
 const VICKERS = "vickers-vertosick-2016";
 const METHOD = "shredstack-methodology";
+const NHANES = "nhanes-2011-2014";
+const KJAER = "kjaer-2016";
 
 /** CrossFit persona first; for everyone else a CrossFit-specific skill is less likely to be known. */
 const CF_SKILL: Relevance = { gym: 0.4, endurance: 0.3, sport: 0.4, new: 0.3 };
@@ -57,6 +59,17 @@ const benchmark = (slug: string, name: string, source: string) => ({
   requires: { gate: "benchmarks" },
 });
 
+const test = (id: string, which: "grip" | "push_ups" | "sit_and_reach" | "one_leg_stand" | "sitting_rising", prompt: string, why: string, sources: string[], est_seconds: number) => ({
+  id,
+  module: "tests" as const,
+  kind: "micro_test" as const,
+  test: which,
+  prompt,
+  why: { text: `${why} Kept on this device only.`, sources },
+  base_value: 3,
+  est_seconds,
+});
+
 export const QUESTIONNAIRE_CONFIG: ConfigInput = {
   version: QUESTIONNAIRE_VERSION,
   modules: [
@@ -67,6 +80,7 @@ export const QUESTIONNAIRE_CONFIG: ConfigInput = {
     { id: "benchmarks", label: "Benchmarks", core: true },
     { id: "strength_plus", label: "Olympic lifts", core: false },
     { id: "gymnastics_plus", label: "More gymnastics", core: false },
+    { id: "tests", label: "Quick tests", core: false },
   ],
   items: [
     // ── About you (always first, in this order) ──────────────────────────────────────────────
@@ -244,5 +258,21 @@ export const QUESTIONNAIRE_CONFIG: ConfigInput = {
     ladder("pistol", "gymnastics_plus", "pistol", "Pistols (single-leg squats)", "crossfit-single-leg-squat-scaling", 2, {}),
     ladder("ring-dip", "gymnastics_plus", "ring-dip", "Ring dips", "crossfit-modified-ring-dip", 2, CF_SKILL),
     ladder("l-sit", "gymnastics_plus", "l-sit", "L-sits", "crossfit-l-sit", 2, {}),
+
+    // ── Quick tests (deep dive, Phase 5 PR C, D-202): the readiness check first, then each test in this order ──
+    {
+      id: "ready",
+      module: "tests",
+      kind: "readiness",
+      prompt: "Before the quick tests: does any of this apply to you today?",
+      why: { text: "The tests are short but hard. If any of these apply, skip them today. Only your yes or no is kept, on this device.", sources: [METHOD] },
+      base_value: 5,
+      est_seconds: 10,
+    },
+    test("test-push-ups", "push_ups", "Push-ups: as many as you can in 40 seconds", "Compared with a random sample of Norwegian adults, with the study's own protocol. It feeds Stamina among everyone your age.", [KJAER, METHOD], 60),
+    test("test-grip", "grip", "Grip strength, with a hand dynamometer", "Compared with US adults from a national survey (NHANES 2011–2014). It feeds Strength among everyone your age.", [NHANES, METHOD], 90),
+    test("test-sit-and-reach", "sit_and_reach", "Sit-and-reach", "Compared with a random sample of Norwegian adults. It feeds Flexibility among everyone your age.", [KJAER, METHOD], 45),
+    test("test-one-leg-stand", "one_leg_stand", "One-leg stand: can you hold it for 10 seconds?", "Shown against a published threshold from a study of adults aged 51–75 (Araújo 2022), never as a percentile.", [METHOD], 40),
+    test("test-sitting-rising", "sitting_rising", "Sitting-rising test: sit down to the floor and stand back up", "Shown against the score groups of a study of adults aged 51–80 (Brito 2014), never as a percentile.", [METHOD], 40),
   ],
 };

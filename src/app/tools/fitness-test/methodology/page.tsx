@@ -36,6 +36,7 @@ import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 import { DataSources } from "@/components/tools/fitness-test/DataSources";
 import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
 import { EveryoneModel } from "@/components/tools/fitness-test/EveryoneModel";
+import { EveryoneTestsModel } from "@/components/tools/fitness-test/EveryoneTestsModel";
 import { HealthModel } from "@/components/tools/fitness-test/HealthModel";
 import { MIN_AGE_FOR_HEALTH } from "@/lib/fitness-profile/health/config";
 import { COMMUNITY_KEEP_SNAPSHOTS, COMMUNITY_WINDOW_MONTHS } from "@/lib/fitness-profile/community/config";
@@ -362,6 +363,9 @@ export default function MethodologyPage() {
           <SectionHeading id="everyone-cardio">Among everyone your age: cardio fitness</SectionHeading>
           <EveryoneModel />
 
+          <SectionHeading id="everyone-tests">Among everyone your age: quick tests and the overall</SectionHeading>
+          <EveryoneTestsModel />
+
           <SectionHeading id="population-model">How an imported profile compares you with other athletes</SectionHeading>
           <PopulationModel />
 
@@ -417,7 +421,11 @@ export default function MethodologyPage() {
             <a href="#health-and-habits" className="text-accent-400 underline hover:text-accent-300">
               Health and habits
             </a>{" "}
-            and never feeds a fitness score. Your browser downloads only the tables your results need. This list and its build dates are generated from the data files themselves.
+            and never feeds a fitness score. The grip, push-up and sit-and-reach tables are used only by the{" "}
+            <a href="#everyone-tests" className="text-accent-400 underline hover:text-accent-300">
+              quick tests
+            </a>
+            . Your browser downloads only the tables your results need. This list and its build dates are generated from the data files themselves.
           </p>
           <DataSources />
 
@@ -427,7 +435,7 @@ export default function MethodologyPage() {
             nothing. One answer covers this browser on every path (test week, import, questions, typed-in numbers), all saved under one random id that isn&apos;t linked to your name or
             email. With a yes, ShredStack keeps: sex, age group (and exact age if you gave it), bodyweight if you gave it, your units, how you train if you answered the
             questions (training style, days a week, years of training), and your results: lift sets, benchmark and Open scores, and movement levels, each with the month
-            only. &ldquo;I don&apos;t know&rdquo; and &ldquo;Never tried&rdquo; aren&apos;t saved at all. Never your name, email, comments, workout details or ids, gym, exact dates or IP address. Nothing is
+            only. &ldquo;I don&apos;t know&rdquo; and &ldquo;Never tried&rdquo; aren&apos;t saved at all, and neither are the quick tests at home or their readiness check: those stay on your device. Never your name, email, comments, workout details or ids, gym, exact dates or IP address. Nothing is
             saved from anyone under 13. &ldquo;Delete my data&rdquo; on any results page deletes everything saved from your browser and turns saving off. A daily job deletes an id
             with no activity for 36 months. No analytics or advertising scripts run on these pages. Signing in on the test week syncs its results to your account. On the other
             paths, signing in lets you link your saved profile to your account, after a separate yes, so you can get it back on another device; your email stays in the account

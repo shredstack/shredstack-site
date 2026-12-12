@@ -7,7 +7,8 @@
  * "See my results" and a yes on the consent card, exactly as on the other paths (D-055).
  *
  * Views: the flow (default), the summary (`?view=summary`) and the results (`?view=results`).
- * `?mode=gaps` asks a few questions for the thin areas of an imported profile (D-097).
+ * `?mode=gaps` asks a few questions for the thin areas of an imported profile (D-097). `?open=tests` opens the
+ * quick tests (Phase 5 PR C, D-202), from the results page's "Among everyone" section.
  */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -78,6 +79,7 @@ export function Questionnaire() {
   const params = useSearchParams();
   const view = params.get("view") === "results" ? "results" : params.get("view") === "summary" ? "summary" : "flow";
   const wantsGaps = params.get("mode") === "gaps";
+  const wantsTests = params.get("open") === "tests";
   const lib = useMemo(() => bundledLibrary(), []);
   const asOf = useMemo(() => todayIso(), []);
   const nowMs = useMemo(() => Date.now(), []);
@@ -106,6 +108,12 @@ export function Questionnaire() {
       const fresh = { ...f, gap_asked: [], focus: [] };
       saveFlow(fresh);
       setFlow(fresh);
+      setResumed(true);
+    } else if (wantsTests) {
+      // Straight to the quick tests: About you first if it's missing, then the readiness check (D-202).
+      const opened = f.opened.includes("tests") ? f : { ...f, opened: [...f.opened, "tests" as const] };
+      saveFlow(opened);
+      setFlow(opened);
       setResumed(true);
     } else {
       setFlow(f);
@@ -162,11 +170,11 @@ export function Questionnaire() {
 
   // ── Results ────────────────────────────────────────────────────────────────────────────────
   if (view === "results") {
-    const empty = sr.lifts.length === 0 && sr.benchmarks.length === 0 && sr.levels.length === 0;
+    const empty = sr.lifts.length === 0 && sr.benchmarks.length === 0 && sr.levels.length === 0 && sr.tests.length === 0;
     if (empty && !imported) {
       return (
         <div className={panel}>
-          <p className="text-surface-200">Nothing to show yet. Answer a lift, a run or a movement first.</p>
+          <p className="text-surface-200">Nothing to show yet. Answer a lift, a run, a movement or a quick test first.</p>
           <Link href={BASE} className={`btn-primary mt-4 inline-flex items-center ${tap}`}>
             Answer a few questions
           </Link>

@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import { createOplBuilder } from "@/lib/reference-data/build/openpowerlifting";
 import { createKaggleBuilder } from "@/lib/reference-data/build/kaggle-crossfit-athletes";
 import { createVickersBuilder } from "@/lib/reference-data/build/vickers-vertosick-2016";
+import { createKjaerBuilder } from "@/lib/reference-data/build/kjaer-2016";
+import { buildNhanesGrip, weightedQuantile } from "@/lib/reference-data/build/nhanes-2011-2014";
 import { buildMangine, normalDeciles } from "@/lib/reference-data/build/mangine-2018";
 import { buildMandsager, parseMandsagerTable2 } from "@/lib/reference-data/build/mandsager-2018";
 import { buildOstchega, parseOstchegaTables } from "@/lib/reference-data/build/ostchega-2011";
@@ -14,7 +16,7 @@ import { BuildError } from "@/lib/reference-data/build/common";
 import { serializeTable, TableSchema } from "@/lib/reference-data/format";
 import { tableProblems } from "@/lib/reference-data/files";
 import { percentileOf } from "@/lib/reference-data/lookup";
-import { MANDSAGER, MANGINE, OSTCHEGA } from "@/lib/reference-data/config";
+import { KJAER, MANDSAGER, MANGINE, NHANES_GRIP, OSTCHEGA } from "@/lib/reference-data/config";
 import { readFileSync } from "node:fs";
 import { META, PLANTED, rng, shuffle } from "./helpers";
 
@@ -99,6 +101,18 @@ function vickersRows(seed: number): Rec[] {
   }));
 }
 
+/** Kjær 2016's data sheet, synthetic: the sheet's headings, planted ids, a few blanks and a duplicate-free id column. */
+function kjaerRows(seed: number): Rec[] {
+  const r = rng(seed);
+  return Array.from({ length: 420 }, (_, i) => ({
+    [KJAER.columns.id]: i < PLANTED.length ? PLANTED[i] : `athlete-${100000 + i}`,
+    [KJAER.columns.sex]: String(i % 2),
+    [KJAER.columns.age]: (20 + r() * 44.9).toFixed(2),
+    "MPU (no)": i % 9 === 0 ? "" : String(Math.floor(r() * 30)),
+    "SR (cm)": i % 23 === 0 ? "" : (r() * 50).toFixed(1),
+  }));
+}
+
 function build(make: () => { add(r: Rec): void; finish: typeof createOplBuilder extends () => { finish: infer F } ? F : never }, rows: Rec[]): string {
   const b = make();
   for (const row of rows) b.add(row);
@@ -109,6 +123,7 @@ const CASES = [
   { name: "openpowerlifting", make: createOplBuilder, rows: oplRows(7) },
   { name: "kaggle-crossfit-athletes", make: createKaggleBuilder, rows: kaggleRows(11) },
   { name: "vickers-vertosick-2016", make: createVickersBuilder, rows: vickersRows(13) },
+  { name: "kjaer-2016", make: createKjaerBuilder, rows: kjaerRows(17) },
 ];
 
 for (const c of CASES) {
@@ -251,4 +266,84 @@ test("Ostchega: the build refuses a missing table, a missing row, a changed colu
   assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace("3,061", "3.061")), BuildError);
   // Descending values within a row.
   assert.throws(() => parseOstchegaTables(OSTCHEGA_TEXT.replace(/(20–39 years[^\n]*?)\b66\b/, "$1 99")), BuildError);
+});
+
+// ── Kjær 2016 (Phase 5 PR C, D-201) ────────────────────────────────────────────────────────────
+
+test("Kjær: a duplicate id fails the build; blank trailing rows are skipped; small decades merge, others stand alone", () => {
+  const rows = kjaerRows(17);
+  const dup = createKjaerBuilder();
+  dup.add(rows[0]);
+  assert.throws(() => dup.add(rows[0]), BuildError);
+  const b = createKjaerBuilder();
+  for (const row of rows) b.add(row);
+  b.add({ [KJAER.columns.id]: "", [KJAER.columns.sex]: "", [KJAER.columns.age]: "", "MPU (no)": "", "SR (cm)": "" });
+  const t = b.finish(META);
+  assert.ok(t.cleaning.some((c) => c.rule === "blank.no_id" && c.dropped === 1));
+  for (const r of t.rows) assert.ok(r.n >= 30, `${r.metric} ${r.sex} ${r.age_group}`);
+  // 210 people per sex over 20–64.9: every decade but 60–64 holds ≥ 30 on its own.
+  const groups = t.rows.filter((r) => r.metric === "sit-and-reach" && r.sex === "female").map((r) => r.age_group);
+  assert.ok(groups.includes("30-39") && groups.includes("40-49"));
+});
+
+// ── NHANES 2011–2014 grip (Phase 5 PR C, D-201) ───────────────────────────────────────────────
+
+test("weightedQuantile: Hazen's rule with equal weights, and a heavy person pulls the percentile toward them", () => {
+  const eq = [1, 2, 3, 4].map((value) => ({ value, weight: 1 }));
+  assert.equal(weightedQuantile(eq, 50), 2.5);
+  assert.equal(weightedQuantile(eq, 12.5), 1, "the first midpoint");
+  assert.equal(weightedQuantile(eq, 5), 1, "below the first midpoint: the smallest value");
+  assert.equal(weightedQuantile(eq, 99), 4);
+  const heavy = [
+    { value: 10, weight: 1 },
+    { value: 20, weight: 3 },
+  ];
+  // Midpoints at 0.5 (10) and 2.5 (20) of 4: the 50th (2.0) is three quarters of the way to 20.
+  assert.equal(weightedQuantile(heavy, 50), 17.5);
+  assert.throws(() => weightedQuantile([], 50), BuildError);
+});
+
+/** NHANES's four files, synthetic: SEQN joins grip to demographics; weights vary; a few one-hand tests and minors. */
+function nhanesFiles(seed: number, order = 0): Record<string, string> {
+  const r = rng(seed);
+  const files: Record<string, string> = {};
+  let seqn = 90000;
+  for (const c of NHANES_GRIP.cycles) {
+    const grip: string[] = [];
+    const demo: string[] = [];
+    for (let i = 0; i < 900; i++) {
+      seqn++;
+      const sex = i % 2 ? "1" : "2";
+      const age = 12 + Math.floor(r() * 69);
+      const status = i % 31 === 0 ? "2" : "1";
+      const value = status === "1" ? (sex === "1" ? 70 + r() * 50 : 45 + r() * 35).toFixed(1) : "";
+      grip.push(`${seqn},${status},${value}`);
+      demo.push(`${seqn},${sex},${age},${(5000 + r() * 40000).toFixed(2)}`);
+    }
+    const shuffled = (xs: string[]) => (order ? shuffle(xs, order) : xs);
+    files[c.grip] = ["SEQN,MGDEXSTS,MGDCGSZ", ...shuffled(grip)].join("\n");
+    files[c.demo] = ["SEQN,RIAGENDR,RIDAGEYR,WTMEC2YR", ...shuffled(demo)].join("\n");
+  }
+  return files;
+}
+
+test("NHANES: deterministic on shuffled files, adults only, both hands only, no SEQN in the table, weights halved for two cycles", () => {
+  const a = serializeTable(buildNhanesGrip(nhanesFiles(5), META));
+  assert.equal(serializeTable(buildNhanesGrip(nhanesFiles(5, 3), META)), a, "file order never matters");
+  const t = TableSchema.parse(JSON.parse(a));
+  assert.deepEqual(tableProblems(`public/data/reference/nhanes-2011-2014/${t.table_id}-${t.version}.json`, a, new Set(["nhanes-2011-2014"])), []);
+  assert.ok(!/9\d{4}/.test(JSON.stringify(t.rows)), "no SEQN in the rows");
+  assert.ok(t.rows.every((r) => r.age_min >= 18 && r.metric === NHANES_GRIP.metric));
+  assert.ok(t.cleaning.some((c) => c.rule === "row.not_tested_on_both_hands" && c.dropped > 0));
+  assert.ok(t.cleaning.some((c) => c.rule === "row.under_18" && c.dropped > 0));
+  assert.match(JSON.stringify(t.filters), /WTMEC2YR \/ 2/);
+});
+
+test("NHANES: a grip SEQN missing from the demographics, or a missing column or file, fails the build", () => {
+  const files = nhanesFiles(5);
+  assert.throws(() => buildNhanesGrip({ ...files, [NHANES_GRIP.cycles[0].demo]: "SEQN,RIAGENDR,RIDAGEYR,WTMEC2YR\n1,1,30,100" }, META), BuildError);
+  assert.throws(() => buildNhanesGrip({ ...files, [NHANES_GRIP.cycles[0].grip]: "SEQN,MGDEXSTS\n1,1" }, META), BuildError);
+  const { [NHANES_GRIP.cycles[1].grip]: _gone, ...missing } = files;
+  void _gone;
+  assert.throws(() => buildNhanesGrip(missing, META), BuildError);
 });

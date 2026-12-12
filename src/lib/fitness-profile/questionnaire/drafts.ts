@@ -8,7 +8,9 @@ import type { About, SelfReport } from "../athlete/local";
 import { monthIssue, monthOfMs, scoreReadable } from "../athlete/manual";
 import { contractScoreType } from "../athlete/evidence";
 import type { LibraryView } from "../library";
-import { aboutPatch, entryId, writeBenchmark, writeGate, writeLevel, writeLift } from "./answers";
+import { LB_PER_KG } from "../score/config";
+import { MICRO_TESTS, microTestValueOk } from "../microtests";
+import { aboutPatch, entryId, writeBenchmark, writeGate, writeLevel, writeLift, writeReadiness, writeTest } from "./answers";
 import { type FlowState, visit } from "./flow";
 import type { QuestionnaireItem } from "./schema";
 
@@ -32,6 +34,16 @@ export interface Draft {
   step?: string;
   rx?: "sometimes" | "most";
   picks?: string[];
+  /** The readiness check: nothing applies ("clear") or something does ("stop"). */
+  ready?: "clear" | "stop";
+  /** A quick test's number as typed (kg or lb for grip, reps, cm, points). */
+  value?: string;
+  /** Grip: the dynamometer's unit (stored in kg). */
+  value_unit?: "kg" | "lb";
+  /** The one-leg stand: held for 10 seconds or not. */
+  held?: "yes" | "no";
+  /** Sit-and-reach: past the toes or short of them (the number is typed without a sign: phones' number pads often have none). */
+  side?: "past" | "short";
 }
 
 export interface AnswerState {
@@ -79,6 +91,14 @@ export function draftFrom(item: QuestionnaireItem, s: AnswerState, lib: LibraryV
     }
     case "gate":
       return { picks: [...(s.flow.gates[item.id] ?? [])] };
+    case "readiness":
+      return { ready: s.flow.readiness ?? undefined };
+    case "micro_test": {
+      const t = s.sr.tests.find((x) => x.test === item.test);
+      if (item.test === "one_leg_stand") return { held: t ? (t.value >= 1 ? "yes" : "no") : undefined };
+      if (item.test === "sit_and_reach") return { value: t ? String(Math.abs(t.value)) : "", side: t ? (t.value < 0 ? "short" : "past") : "past" };
+      return { value: t ? String(t.value) : "", value_unit: "kg" };
+    }
   }
 }
 
@@ -157,5 +177,26 @@ export function applyDraft(item: QuestionnaireItem, d: Draft, s: AnswerState, ct
     }
     case "gate":
       return answered({ about: s.about, sr: s.sr, flow: writeGate(s.flow, item, d.picks ?? [], ctx.nowIso, ctx.gapMode) });
+    case "readiness":
+      if (!d.ready) return { ok: false, errors: ["Say whether any of these apply today, or skip the tests."] };
+      return answered({ about: s.about, sr: s.sr, flow: writeReadiness(s.flow, item, d.ready, ctx.nowIso, ctx.gapMode) });
+    case "micro_test": {
+      const test = item.test!;
+      const def = MICRO_TESTS[test];
+      let value: number | null;
+      if (test === "one_leg_stand") value = d.held === "yes" ? 1 : d.held === "no" ? 0 : null;
+      else {
+        const typed = num(d.value);
+        // Grip is stored in kg; a dynamometer that reads lb is converted (to 0.1 kg).
+        value = typed === null ? null : test === "grip" && d.value_unit === "lb" ? Math.round((typed / LB_PER_KG) * 10) / 10 : typed;
+        if (value !== null && test === "sit_and_reach" && d.side === "short") value = -Math.abs(value);
+      }
+      if (value === null) return { ok: false, errors: [test === "one_leg_stand" ? "Say whether you held it, or skip this test." : "Add your result, or skip this test."] };
+      if (!microTestValueOk(test, value)) {
+        const unit = def.unit === "points" ? "" : ` ${def.unit}`;
+        return { ok: false, errors: [`Add a result from ${def.min} to ${def.max}${unit}${def.step < 1 ? `, in steps of ${def.step}` : ", as a whole number"}, or skip this test.`] };
+      }
+      return answered({ about: s.about, sr: writeTest(s.sr, item, value, monthOfMs(ctx.nowMs), ctx.nowIso) });
+    }
   }
 }

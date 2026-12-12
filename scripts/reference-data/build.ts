@@ -11,7 +11,8 @@
  *                                                   immutability (no raw data needed)
  *
  * Sources: openpowerlifting, kaggle-crossfit-athletes, mangine-2018, vickers-vertosick-2016, mandsager-2018,
- * ostchega-2011 (a PDF: needs poppler's `pdftotext` on the PATH, e.g. `brew install poppler`; not an npm dependency).
+ * ostchega-2011 (a PDF: needs poppler's `pdftotext` on the PATH, e.g. `brew install poppler`; not an npm dependency),
+ * nhanes-2011-2014 (four .xpt files, each converted first with scripts/reference-data/xpt_to_csv.py) and kjaer-2016.
  */
 import { execFileSync } from "node:child_process";
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -38,6 +39,9 @@ import { createVickersBuilder } from "@/lib/reference-data/build/vickers-vertosi
 import { buildMangine } from "@/lib/reference-data/build/mangine-2018";
 import { buildMandsager } from "@/lib/reference-data/build/mandsager-2018";
 import { buildOstchega } from "@/lib/reference-data/build/ostchega-2011";
+import { buildNhanesGrip } from "@/lib/reference-data/build/nhanes-2011-2014";
+import { createKjaerBuilder } from "@/lib/reference-data/build/kjaer-2016";
+import { NHANES_GRIP } from "@/lib/reference-data/config";
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -82,6 +86,7 @@ async function build(sourceId: string, built: string, version: string): Promise<
     openpowerlifting: createOplBuilder,
     "kaggle-crossfit-athletes": createKaggleBuilder,
     "vickers-vertosick-2016": createVickersBuilder,
+    "kjaer-2016": createKjaerBuilder,
   };
   if (csv[sourceId]) {
     const b = csv[sourceId]();
@@ -91,7 +96,13 @@ async function build(sourceId: string, built: string, version: string): Promise<
   if (sourceId === "mangine-2018") return buildMangine(readFileSync(input, "utf8"), meta);
   if (sourceId === "mandsager-2018") return buildMandsager(readFileSync(input, "utf8"), meta);
   if (sourceId === "ostchega-2011") return buildOstchega(pdfText(input), meta);
-  fail(`No builder for source "${sourceId}". Known: ${[...Object.keys(csv), "mangine-2018", "mandsager-2018", "ostchega-2011"].join(", ")}`);
+  if (sourceId === "nhanes-2011-2014") {
+    // Four CSVs (grip and demographics per cycle), each converted from .xpt by scripts/reference-data/xpt_to_csv.py.
+    const names = NHANES_GRIP.cycles.flatMap((c) => [c.grip, c.demo]);
+    const files = Object.fromEntries(names.map((n) => [n, readFileSync(path.join(root, RAW_DIR, sourceId, n), "utf8")]));
+    return buildNhanesGrip(files, meta);
+  }
+  fail(`No builder for source "${sourceId}". Known: ${[...Object.keys(csv), "mangine-2018", "mandsager-2018", "ostchega-2011", "nhanes-2011-2014"].join(", ")}`);
 }
 
 /** The PDF's text as `pdftotext -layout` prints it (poppler; a system tool, not an npm dependency). */

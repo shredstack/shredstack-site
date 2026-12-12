@@ -11,21 +11,22 @@ import { CROSSFITTERS_TITLE, EVERYONE_GROUP_NOTE, EVERYONE_NO_RUN, EVERYONE_TITL
 import { score } from "@/lib/fitness-profile/score";
 import { allTables, ASOF, bench, FEMALE_35, fixture, lib, profileWith } from "./population-helpers";
 import type { FitnessProfile } from "@/lib/contracts/fitness-profile.schema";
+import type { SelfReportTest } from "@/lib/fitness-profile/athlete/local";
 
 (globalThis as { React?: typeof React }).React = React; // the test runner compiles JSX in classic mode
 
-function render(tables: ReferenceTables, athlete = FEMALE_35, name: string | FitnessProfile = "synthetic-2b-population") {
+function render(tables: ReferenceTables, athlete = FEMALE_35, name: string | FitnessProfile = "synthetic-2b-population", tests?: SelfReportTest[]) {
   const result = score(typeof name === "string" ? fixture(name) : name, {}, athlete, lib, ASOF);
-  const population = scorePopulation(result, lib, tables, ASOF);
+  const population = scorePopulation(result, lib, tables, ASOF, undefined, { tests });
   const noop = () => undefined;
   return renderToStaticMarkup(createElement(Results, { result, population, onRetry: noop, onEdit: noop, onDelete: noop, saveNote: null, syncNote: null }));
 }
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
-test("sections in order (Among everyone first, then Among CrossFitters); the caveat once; radars, the table alternative and the reference badge links", () => {
+test("sections in order (Among everyone, your ten skills, then Among CrossFitters); the caveat once; radars, the table alternative and the reference badge links", () => {
   const html = render(allTables());
   const ids = [...html.matchAll(/<h2 id="(fp-[a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["fp-everyone", "fp-profile", "fp-strength", "fp-engine", "fp-gymnastics", "fp-loads", "fp-benchmarks", "fp-open", "fp-data"]);
+  assert.deepEqual(ids, ["fp-everyone", "fp-skills", "fp-profile", "fp-strength", "fp-engine", "fp-gymnastics", "fp-loads", "fp-benchmarks", "fp-open", "fp-data"]);
   assert.match(html, new RegExp(`<h2 id="fp-everyone"[^>]*>${EVERYONE_TITLE}</h2>`));
   assert.match(html, new RegExp(`<h2 id="fp-profile"[^>]*>${CROSSFITTERS_TITLE}</h2>`));
   assert.doesNotMatch(html, />Your profile</);
@@ -121,4 +122,59 @@ test("Among everyone: no sex, under 18, and a table that didn't load (with Retry
   assert.match(failed, /Couldn't load the Adults referred for a clinical treadmill test \(Cleveland Clinic, 1991–2014\) comparison\. Retry/);
   assert.doesNotMatch(failed, /Results that need it are left out of your profile/, "the CrossFitter sections don't repeat it");
   assert.match(failed, /Most room to grow/, "the CrossFitter sections still score");
+});
+
+// ── Among everyone: quick tests, thresholds and the overall (Phase 5 PR C) ──────────────────────
+
+const TESTS: SelfReportTest[] = [
+  { test: "grip", value: 64, month: "2026-12" },
+  { test: "push_ups", value: 14, month: "2026-12" },
+  { test: "sit_and_reach", value: 5, month: "2026-12" },
+  { test: "one_leg_stand", value: 1, month: "2026-12" },
+  { test: "sitting_rising", value: 8.5, month: "2026-12" },
+];
+
+test("quick tests: a card per measure with its reference and Tested now badges, the thresholds, and the overall among everyone", () => {
+  const html = render(allTables(), FEMALE_35, "synthetic-2b-population", TESTS);
+  const t = text(html);
+  assert.match(t, /Overall among everyone your age/);
+  assert.match(t, /Overall: (building|typical|above typical|well above typical|exceptional)/);
+  assert.match(t, /From 4 skills: Cardio endurance, Stamina, Strength, Flexibility\./);
+  assert.match(t, /Strength \(grip\): /);
+  assert.match(t, /Compared with women 30–39 · US adults \(NHANES 2011–2014, survey-weighted\) · n = /);
+  assert.match(t, /Stamina \(push-ups\): /);
+  assert.match(t, /Flexibility \(sit-and-reach\): /);
+  assert.match(t, /Sitting-rising test: 8\.5 of 10 \(the 8–10 group\)/);
+  assert.match(t, /One-leg stand: held for 10 seconds/);
+  assert.match(t, /Tested now/);
+  assert.match(html, /href="\/tools\/fitness-test\/methodology#source-nhanes-2011-2014"/);
+  assert.match(html, /href="\/tools\/fitness-test\/methodology#everyone-tests"/);
+  assert.match(t, /Reference tables used: .*kjaer-2016-msmf 2026\.12/);
+  assert.match(t, /Reference tables used: .*nhanes-grip 2026\.12/);
+  assert.doesNotMatch(t, /Do the quick tests/, "every measure done: no prompt");
+});
+
+test("no quick tests yet: a link to them, and no overall card until a skill besides cardio exists", () => {
+  const html = render(allTables());
+  assert.match(html, /href="\/tools\/fitness-test\/questions\?open=tests"[^>]*>Do the quick tests</);
+  assert.match(text(html), /An overall among everyone needs your cardio fitness and at least one more skill/);
+});
+
+test("your ten skills: all ten listed, with everyone and CrossFitter columns and 'not measured yet'", () => {
+  const t = text(render(allTables(), FEMALE_35, "synthetic-2b-population", TESTS));
+  for (const label of ["Cardio endurance", "Stamina", "Strength", "Flexibility", "Power", "Speed", "Coordination", "Agility", "Balance", "Accuracy"]) assert.ok(t.includes(label), label);
+  assert.match(t, /Among everyone Among CrossFitters/);
+  assert.match(t, /Not measured yet/);
+});
+
+test("quick-test copy passes the no-shaming word list", () => {
+  const banned = /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b|below table/i;
+  const low: SelfReportTest[] = [
+    { test: "grip", value: 20, month: "2026-12" },
+    { test: "push_ups", value: 0, month: "2026-12" },
+    { test: "sit_and_reach", value: -30, month: "2026-12" },
+    { test: "one_leg_stand", value: 0, month: "2026-12" },
+    { test: "sitting_rising", value: 2, month: "2026-12" },
+  ];
+  for (const tests of [TESTS, low]) assert.doesNotMatch(text(render(allTables(), FEMALE_35, "synthetic-2b-population", tests)).replace(/Fight Gone Bad/g, ""), banned);
 });

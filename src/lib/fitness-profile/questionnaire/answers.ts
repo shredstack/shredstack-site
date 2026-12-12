@@ -12,6 +12,7 @@
 import { ageGroupForAge } from "../athlete/about";
 import type { About, SelfReport, SelfReportBenchmark, SelfReportLevel, SelfReportLift } from "../athlete/local";
 import type { LibraryView } from "../library";
+import { microTestValueText } from "../microtests";
 import { type FlowState, type FlowStatus, visit } from "./flow";
 import type { QuestionnaireItem } from "./schema";
 
@@ -37,6 +38,16 @@ export function writeLevel(sr: SelfReport, item: QuestionnaireItem, a: LevelAnsw
   return stamp({ ...sr, levels: [...sr.levels.filter((l) => l.slug !== item.slug), { slug: item.slug!, ...a, origin: "questionnaire" }] }, nowIso);
 }
 
+/** A quick test's result (D-202): one per test, replaced when it's done again. On this device only. */
+export function writeTest(sr: SelfReport, item: QuestionnaireItem, value: number, month: string, nowIso: string): SelfReport {
+  return stamp({ ...sr, tests: [...sr.tests.filter((t) => t.test !== item.test), { test: item.test!, value, month }] }, nowIso);
+}
+
+/** The readiness check's outcome: only "clear" or "stop", never which item applied (D-092). */
+export function writeReadiness(flow: FlowState, item: QuestionnaireItem, outcome: "clear" | "stop", nowIso: string, gapMode = false): FlowState {
+  return { ...visit(flow, item.id, "answered", nowIso, gapMode), readiness: outcome };
+}
+
 /** Remove what the questionnaire itself wrote for an item (never a manual entry). */
 export function clearItem(sr: SelfReport, item: QuestionnaireItem, nowIso: string): SelfReport {
   const id = entryId(item);
@@ -46,12 +57,13 @@ export function clearItem(sr: SelfReport, item: QuestionnaireItem, nowIso: strin
       lifts: sr.lifts.filter((l) => l.id !== id),
       benchmarks: sr.benchmarks.filter((b) => b.id !== id),
       levels: item.kind === "ladder" ? sr.levels.filter((l) => !(l.slug === item.slug && l.origin === "questionnaire")) : sr.levels,
+      tests: item.kind === "micro_test" ? sr.tests.filter((t) => t.test !== item.test) : sr.tests,
     },
     nowIso
   );
 }
 
-/** Remove everything the questionnaire wrote ("Start over"). Manual entries stay. */
+/** Remove everything the questionnaire wrote ("Start over"), quick-test results included. Manual entries stay. */
 export function clearQuestionnaire(sr: SelfReport, nowIso: string): SelfReport {
   return stamp(
     {
@@ -59,6 +71,7 @@ export function clearQuestionnaire(sr: SelfReport, nowIso: string): SelfReport {
       lifts: sr.lifts.filter((l) => l.origin !== "questionnaire"),
       benchmarks: sr.benchmarks.filter((b) => b.origin !== "questionnaire"),
       levels: sr.levels.filter((l) => l.origin !== "questionnaire"),
+      tests: [],
     },
     nowIso
   );
@@ -146,6 +159,12 @@ export function answerText(item: QuestionnaireItem, about: About, sr: SelfReport
     case "gate": {
       const picks = flow.gates[item.id] ?? [];
       return picks.length ? picks.map((p) => gateLabels[p] ?? p).join(", ") : "None of these";
+    }
+    case "readiness":
+      return flow.readiness === "clear" ? "None of these apply today" : flow.readiness === "stop" ? "Something applies: tests skipped today" : "";
+    case "micro_test": {
+      const t = sr.tests.find((x) => x.test === item.test);
+      return t ? `${microTestValueText(t.test, t.value)} · ${t.month}` : "";
     }
   }
 }

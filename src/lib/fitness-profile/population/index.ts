@@ -12,25 +12,24 @@ import type { LibraryView } from "../library";
 import { score } from "../score";
 import type { AthleteAnswers, Overrides, ProfileResult } from "../score/types";
 import type { Provenance } from "../self-report";
-import { MANDSAGER } from "@/lib/reference-data/config";
 import { SELF_REPORT_MAX_CONFIDENCE } from "./config";
 import { POPULATION_CAVEAT } from "./copy";
-import { everyoneNeeded, scoreEveryone, type EveryoneOptions } from "./everyone";
+import { everyoneMetricsNeeded, scoreEveryone, type EveryoneOptions } from "./everyone";
 import { extractItems, metricsNeeded as itemMetricsNeeded } from "./items";
 import { addData, domainScores, overall, roomToGrow } from "./model";
 import type { DomainKey, DomainScore, PopulationResult, ReferenceTables, ScoredProfile } from "./types";
 
 export * from "./types";
 export { communityNeeded, tablePopulationLabel } from "./items";
-export { danielsGilbertVo2max, everyoneNeeded, type EveryoneOptions } from "./everyone";
+export { danielsGilbertVo2max, everyoneMetricsNeeded, everyoneNeeded, type EveryoneOptions } from "./everyone";
 
 /**
- * Metric slugs whose tables the page should load (the lazy loader, `tablesNeeded`): the items' metrics, plus
- * `peak-mets` (the "Among everyone" table) only when there's an eligible run, a sex and an adult decade (Phase 5).
+ * Metric slugs whose tables the page should load (the lazy loader, `tablesNeeded`): the items' metrics, plus the
+ * "Among everyone" metrics: `peak-mets` only with an eligible run, a sex and an adult decade (Phase 5 PR A), and a
+ * micro-test's metric only when the athlete has done it (PR C).
  */
 export function metricsNeeded(result: ProfileResult, lib: LibraryView, asOf: string, everyone: EveryoneOptions = {}): string[] {
-  const items = itemMetricsNeeded(result, lib, asOf);
-  return everyoneNeeded(result, asOf, everyone) ? [...items, MANDSAGER.metric].sort() : items;
+  return [...new Set([...itemMetricsNeeded(result, lib, asOf), ...everyoneMetricsNeeded(result, asOf, everyone)])].sort();
 }
 
 /**
@@ -39,11 +38,19 @@ export function metricsNeeded(result: ProfileResult, lib: LibraryView, asOf: str
  * exactly as in 2b (the population goldens).
  *
  * `about.age` (Phase 5, optional) is the athlete's exact age, which picks their own decade for "Among everyone"
- * (D-173). The "everyone" block never changes the items, domains, overall or "most room to grow" (D-172), and it
- * has its own loading state: the CrossFitter sections never wait for its table.
+ * (D-173), and `about.tests` the micro-tests' results (Phase 5 PR C, D-202). The "everyone" block never changes the
+ * items, domains, overall or "most room to grow" (D-172), and it has its own loading state: the CrossFitter sections
+ * never wait for its tables.
  */
-export function scorePopulation(result: ProfileResult, lib: LibraryView, tables: ReferenceTables, asOf: string, provenance?: Provenance, about: { age?: number | null } = {}): PopulationResult {
-  const everyone = scoreEveryone(result, tables, asOf, { age: about.age ?? null, provenance });
+export function scorePopulation(
+  result: ProfileResult,
+  lib: LibraryView,
+  tables: ReferenceTables,
+  asOf: string,
+  provenance?: Provenance,
+  about: { age?: number | null; tests?: EveryoneOptions["tests"] } = {}
+): PopulationResult {
+  const everyone = scoreEveryone(result, tables, asOf, { age: about.age ?? null, provenance, tests: about.tests });
   const raw = extractItems(result, lib, tables, asOf, provenance);
   const used = new Map<string, { table_id: string; version: string; source_id: string }>();
   for (const i of raw) {

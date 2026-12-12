@@ -65,11 +65,11 @@ test("extraction (D-043): a not-enough-evidence movement is history only; a tier
   assert.equal(pu.status, "estimate");
   assert.equal(pu.badge, "estimate");
   assert.deepEqual(pu.modelEstimate, { tier: "rx_reliable", ...C.TIER_BANDS.rx_reliable });
-  // Library domains mapped onto the radar: coordination + accuracy share an axis; flexibility and speed are dropped.
+  // D-199: the library's ten skills map one to one (cardio_endurance → cardio); nothing is folded or dropped.
   const lib = bundledLibrary().movements.get("pull-up")!.domains as Record<string, number>;
-  assert.ok(Math.abs(pu.weights.coordination! - ((lib.coordination ?? 0) + (lib.accuracy ?? 0))) < 1e-12);
-  assert.ok(!("flexibility" in pu.weights) && !("speed" in pu.weights));
-  assert.ok(Object.keys(pu.weights).every((k) => C.SKILL_DOMAINS.includes(k as C.DomainKey)), "gymnastics never feeds an energy system");
+  for (const [k, w] of Object.entries(lib)) if (typeof w === "number" && w > 0) assert.equal(pu.weights[C.LIBRARY_DOMAIN_TO_RADAR[k] as C.DomainKey], w, k);
+  assert.equal(Object.keys(pu.weights).length, Object.values(lib).filter((w) => typeof w === "number" && w > 0).length);
+  assert.ok(Object.keys(pu.weights).every((k) => C.SKILL_DOMAINS.includes(k as C.DomainKey)), "a movement never feeds an energy system");
 });
 
 test("D-049: snatch and clean & jerk compare from made singles only", () => {

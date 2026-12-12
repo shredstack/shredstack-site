@@ -142,7 +142,7 @@ const sumPrecision = (c: Contribution) => SKILLS.reduce((s, d) => s + (c.precisi
 function contributions(input: EngineInput): Contribution[] {
   const out = [...(input.baseline?.contributions ?? [])];
   for (const item of input.config.items) {
-    if (item.module === "about" || item.kind === "gate") continue;
+    if (item.module === "about" || item.module === "tests" || item.kind === "gate") continue;
     if (input.baseline?.covered.has(item.slug!)) continue; // the import's own evidence already counts
     const c = storedContribution(input, item);
     if (c) out.push(c);
@@ -201,6 +201,10 @@ export function hasValue(input: Pick<EngineInput, "about" | "sr" | "flow">, item
       return sr.levels.some((l) => l.slug === item.slug);
     case "gate":
       return flow.gates[item.id] !== undefined;
+    case "readiness":
+      return (flow.readiness ?? null) !== null;
+    case "micro_test":
+      return sr.tests.some((t) => t.test === item.test);
   }
 }
 
@@ -223,7 +227,20 @@ const itemIndex = (config: QuestionnaireConfig, id: string) => config.items.find
 /** A follow-up is open when its gate's picks include it. */
 const gateOpen = (input: EngineInput, item: QuestionnaireItem) => !item.requires || (input.flow.gates[item.requires.gate] ?? []).includes(item.id);
 
+/**
+ * The quick tests (D-202): only once the athlete opens them, never for under-18s (the comparisons start at 18), and a
+ * test only after the readiness check came back clear.
+ */
+function testEligible(input: EngineInput, item: QuestionnaireItem): boolean {
+  if (!input.flow.opened.includes("tests") || input.about.age_group === "u18" || (input.about.age !== null && input.about.age < 18)) return false;
+  if (itemState(input, item) !== null) return false;
+  return item.kind === "readiness" || input.flow.readiness === "clear";
+}
+
+export const testsOffered = (about: About) => about.age_group !== "u18" && !(about.age !== null && about.age < 18);
+
 function eligible(input: EngineInput, item: QuestionnaireItem): boolean {
+  if (item.module === "tests") return testEligible(input, item);
   if (item.module === "about" || itemState(input, item) !== null || !gateOpen(input, item)) return false;
   if (item.slug && input.baseline?.covered.has(item.slug)) return false;
   const opened = input.flow.opened.includes(item.module) || input.flow.focus.includes(item.id);
@@ -233,10 +250,10 @@ function eligible(input: EngineInput, item: QuestionnaireItem): boolean {
 
 // ── Gap mode targets ────────────────────────────────────────────────────────────────────────
 
-/** Skill domains an import leaves thin: no data, model-only or below medium. Gymnastics waits for Phase 4 data (D-066). */
+/** Skills an import leaves thin: no data, model-only or below medium. Only skills answers can lift (MEASURABLE_SKILLS, D-200). */
 export function gapTargets(input: EngineInput): DomainKey[] {
   const plan = domainState(input);
-  return SKILLS.filter((d) => d !== "gymnastics" && !atLeastMedium(plan[d]));
+  return P.MEASURABLE_SKILLS.filter((d) => !atLeastMedium(plan[d]));
 }
 
 const informs = (input: EngineInput, item: QuestionnaireItem, domains: readonly DomainKey[]) => {
@@ -247,7 +264,7 @@ const informs = (input: EngineInput, item: QuestionnaireItem, domains: readonly 
 // ── What to ask next ────────────────────────────────────────────────────────────────────────
 
 /** The value of asking an item now (plans/questionnaire.md "Score"). */
-export function itemScore(input: EngineInput, item: QuestionnaireItem, base = contributions(input), domains: readonly DomainKey[] = SKILLS): number {
+export function itemScore(input: EngineInput, item: QuestionnaireItem, base = contributions(input), domains: readonly DomainKey[] = P.MEASURABLE_SKILLS): number {
   let seconds = item.est_seconds;
   if (item.kind === "gate") seconds += Math.min(...(item.options ?? []).map((id) => input.config.items.find((x) => x.id === id)!.est_seconds));
   return (item.base_value * relevance(item, input.about) * narrowing(input, item, base, domains)) / seconds;
@@ -264,13 +281,19 @@ export function queue(input: EngineInput): QuestionnaireItem[] {
   const about = aboutQueue(input);
   if (input.mode === "gaps" && input.flow.gap_asked.length >= Q.GAP_FILL_MAX) return about;
   const base = contributions(input);
-  const targets = input.mode === "gaps" ? gapTargets(input) : SKILLS;
+  // Questions are worth what they narrow on the skills answers can lift (MEASURABLE_SKILLS, D-200): a 400 m's small
+  // speed weight never makes it outrank a 5 km.
+  const targets = input.mode === "gaps" ? gapTargets(input) : P.MEASURABLE_SKILLS;
   if (input.mode === "gaps" && !targets.length) return about;
   // Asked first, in order: what "sharpen" asked for, then the follow-ups of an answered gate.
-  const focus = input.flow.focus.map((id) => input.config.items.find((i) => i.id === id)).filter((i): i is QuestionnaireItem => Boolean(i) && itemState(input, i!) === null && gateOpen(input, i!));
+  const focus = input.flow.focus
+    .map((id) => input.config.items.find((i) => i.id === id))
+    .filter((i): i is QuestionnaireItem => Boolean(i) && itemState(input, i!) === null && gateOpen(input, i!) && (i!.module !== "tests" || eligible(input, i!)));
   const followUps = input.config.items.filter((i) => i.requires && eligible(input, i) && !focus.includes(i));
+  // The quick tests, once opened: the readiness check first, then each test, in config order (D-202).
+  const tests = input.config.items.filter((i) => i.module === "tests" && !focus.includes(i) && eligible(input, i));
   const rest = input.config.items
-    .filter((i) => !i.requires && !focus.includes(i) && eligible(input, i))
+    .filter((i) => i.module !== "tests" && !i.requires && !focus.includes(i) && eligible(input, i))
     .filter((i) => input.mode === "core" || (i.kind !== "gate" && informs(input, i, targets)))
     .map((i) => ({ i, s: itemScore(input, i, base, targets) }))
     .sort((a, b) => b.s - a.s || moduleIndex(input.config, a.i.module) - moduleIndex(input.config, b.i.module) || itemIndex(input.config, a.i.id) - itemIndex(input.config, b.i.id))
@@ -280,7 +303,7 @@ export function queue(input: EngineInput): QuestionnaireItem[] {
   const uncovered = input.mode === "core" ? STOP_RULE_MODULES.filter((m) => !input.config.items.some((i) => i.module === m && itemState(input, i) !== null)) : [];
   const leaders = uncovered.map((m) => rest.find((i) => i.module === m)).filter((i): i is QuestionnaireItem => Boolean(i));
   // Leaders keep their score order, so a runner still hears about the run first.
-  const ordered = [...about, ...focus, ...followUps, ...rest.filter((i) => leaders.includes(i)), ...rest.filter((i) => !leaders.includes(i))];
+  const ordered = [...about, ...focus, ...followUps, ...tests, ...rest.filter((i) => leaders.includes(i)), ...rest.filter((i) => !leaders.includes(i))];
   return input.mode === "gaps" ? ordered.slice(0, about.length + Math.max(0, Q.GAP_FILL_MAX - input.flow.gap_asked.length)) : ordered;
 }
 
@@ -291,8 +314,10 @@ export function queue(input: EngineInput): QuestionnaireItem[] {
 export function nextItems(input: EngineInput, max = 1): QuestionnaireItem[] {
   const q = queue(input);
   if (!q.length) return [];
+  // The readiness check and each quick test get a screen of their own (instructions, a timer).
+  if (q[0].module === "tests") return [q[0]];
   const isAbout = q[0].module === "about";
-  return q.filter((i) => (i.module === "about") === isAbout).slice(0, Math.max(1, max));
+  return q.filter((i) => i.module !== "tests" && (i.module === "about") === isAbout).slice(0, Math.max(1, max));
 }
 
 /** Nothing left to ask in this mode. */
@@ -301,11 +326,13 @@ export const finished = (input: EngineInput) => queue(input).length === 0;
 /**
  * The core stop rule (plans/questionnaire.md): every About you item answered or skipped, and at least one
  * item visited in each of Strength, Engine and Gymnastics. In gap mode the athlete already has results.
+ * A quick-test result also opens the results (D-202): its card in "Among everyone" is the result.
  */
 export function stopRuleMet(input: EngineInput): boolean {
   if (input.mode === "gaps") return true;
   const items = input.config.items;
   if (items.some((i) => i.module === "about" && itemState(input, i) === null)) return false;
+  if (input.sr.tests.length > 0) return true;
   return STOP_RULE_MODULES.every((m) => items.some((i) => i.module === m && itemState(input, i) !== null));
 }
 
@@ -331,8 +358,7 @@ export interface Sharpen {
 
 /**
  * "Answer N more to sharpen <area>": the skill domain still below medium confidence with the most
- * uncertainty that an unasked question can narrow (gymnastics excluded while it's model-only, as in
- * "Add data to see …"). Its questions are picked greedily until it would reach medium, or SHARPEN_MAX.
+ * uncertainty that an unasked question can narrow (only MEASURABLE_SKILLS, as in "Add data to see …", D-200). Its questions are picked greedily until it would reach medium, or SHARPEN_MAX.
  */
 export function sharpen(input: EngineInput): Sharpen | null {
   const base = contributions(input);
@@ -340,13 +366,14 @@ export function sharpen(input: EngineInput): Sharpen | null {
   const pool = input.config.items.filter(
     (i) =>
       i.module !== "about" &&
+      i.module !== "tests" &&
       i.kind !== "gate" &&
       itemState(input, i) === null &&
       gateOpen(input, i) &&
       !(i.slug && input.baseline?.covered.has(i.slug)) &&
       relevance(i, input.about) >= Q.RELEVANCE_MIN
   );
-  const domains = SKILLS.filter((d) => d !== "gymnastics" && !atLeastMedium(plan[d]))
+  const domains = P.MEASURABLE_SKILLS.filter((d) => !atLeastMedium(plan[d]))
     .filter((d) => pool.some((i) => !candidateContribution(input, i)?.modelEstimate && (candidateContribution(input, i)?.precision[d] ?? 0) > 0))
     .sort((a, b) => plan[b].variance - plan[a].variance || SKILLS.indexOf(a) - SKILLS.indexOf(b));
   const domain = domains[0];
@@ -434,7 +461,7 @@ export function visited(input: EngineInput): { module: ModuleId; label: string; 
 /** Deep-dive modules not opened yet, with how many questions they hold for this athlete. */
 export function closedModules(input: EngineInput): { module: ModuleId; label: string; count: number }[] {
   return input.config.modules
-    .filter((m) => !m.core && !input.flow.opened.includes(m.id))
+    .filter((m) => !m.core && !input.flow.opened.includes(m.id) && (m.id !== "tests" || testsOffered(input.about)))
     .map((m) => ({ module: m.id, label: m.label, count: input.config.items.filter((i) => i.module === m.id && itemState(input, i) === null && !(i.slug && input.baseline?.covered.has(i.slug))).length }))
     .filter((m) => m.count > 0);
 }

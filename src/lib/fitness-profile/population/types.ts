@@ -2,7 +2,8 @@
 import type { ReferenceTable } from "@/lib/reference-data/format";
 import type { Level } from "@/lib/reference-data/lookup";
 import type { MovementTier, ProfileResult } from "../score/types";
-import type { DomainKey, EveryoneBand, MetricClass, TableId, Vo2RunSlug } from "./config";
+import type { MicroTestId } from "../athlete/local";
+import type { DomainKey, EveryoneBand, EveryoneMeasureKey, MetricClass, SkillKey, TableId, Vo2RunSlug } from "./config";
 
 export type { DomainKey };
 
@@ -27,7 +28,7 @@ export type ItemReason =
   | "interval" // an interval piece, history only
   | "unreadable" // the score couldn't be read as a time or rep count
   | "no_slug" // not matched to a library benchmark
-  | "not_enough_evidence"; // gymnastics: Half 1 says not enough evidence
+  | "not_enough_evidence"; // a movement: Half 1 says not enough evidence
 
 export type ItemStatus = "ok" | "estimate" | "loading" | "load_failed" | "not_eligible";
 
@@ -84,13 +85,13 @@ export interface PopulationItem {
   /** The primary table failed and this came from the fallback (D-047). */
   fallbackFrom: string | null;
   context: ContextLine[];
-  /** Gymnastics (status estimate, D-043). */
+  /** Movement ladders (status estimate, D-043). */
   modelEstimate: { tier: MovementTier; band: readonly [number, number]; point: number } | null;
   /** z = Φ⁻¹(p/100), p clipped (status ok / estimate). */
   z: number | null;
   /** σ² terms in z² units (status ok / estimate). */
   variance: { base: number; e1rm: number; drift: number; total: number } | null;
-  /** Map weight per domain (D-042, or the library's domains for gymnastics). */
+  /** Map weight per domain (D-042, or the library's domains for a movement). */
   weights: Partial<Record<DomainKey, number>>;
   /** Precision per domain after every multiplier and the model-estimate cap; empty unless the item feeds domains. */
   precision: Partial<Record<DomainKey, number>>;
@@ -200,11 +201,86 @@ export interface EveryoneCardio {
   rangeText: string | null;
   /** Age-row and mile notes. */
   notes: string[];
+  /** The skill's input to the overall among everyone (status ok): z and its error variance (D-203). */
+  skill: EveryoneSkillInput | null;
 }
 
-/** The "Among everyone your age" section. Cardio only in PR A; PR C adds more skills. Never feeds a domain (D-172). */
+/** One skill's evidence for the overall among everyone (D-203): z on its reference, with every error in σ². */
+export interface EveryoneSkillInput {
+  skill: SkillKey;
+  z: number;
+  /** σ² terms in z² units: the test or conversion error, and drift since the result's month. */
+  variance: { base: number; conversion: number; drift: number; total: number };
+  /** source quality × match × provenance (tested now, told us, logged). */
+  multiplier: number;
+  precision: number;
+}
+
+/** Why a micro-test card has (or hasn't) a comparison. */
+export type EveryoneMeasureStatus = "ok" | "needs_sex" | "needs_age" | "under_18" | "loading" | "load_failed";
+
+/** A micro-test compared with a published or survey table (Phase 5 PR C, D-201). */
+export interface EveryoneMeasure {
+  key: EveryoneMeasureKey;
+  test: MicroTestId;
+  skill: SkillKey;
+  /** "Grip strength (both hands)" */
+  name: string;
+  status: EveryoneMeasureStatus;
+  message: string | null;
+  /** "62.4 kg", "12 push-ups", "4 cm past your toes" */
+  valueText: string;
+  month: string;
+  comparison: {
+    table_id: string;
+    version: string;
+    source_id: string;
+    populationLabel: string;
+    row: string;
+    n: number;
+    comparedWith: string;
+    percentile: number;
+    clamped: "below_range" | "above_range" | null;
+    band: EveryoneBand;
+    label: string;
+  } | null;
+  /** "Strength (grip): above typical" */
+  headline: string | null;
+  /** "About the 60th percentile of women 30–39 in this group." */
+  rangeText: string | null;
+  notes: string[];
+  skillInput: EveryoneSkillInput | null;
+}
+
+/** A threshold test (D-204): a category from a mortality study, never a percentile and never in the overall. */
+export interface EveryoneThreshold {
+  test: Extract<MicroTestId, "sitting_rising" | "one_leg_stand">;
+  skill: SkillKey;
+  name: string;
+  valueText: string;
+  month: string;
+  /** "8–10", "Held", … */
+  category: string;
+  headline: string;
+  text: string;
+  /** The study's ages, and whether the athlete is in them (else the result is a reference point). */
+  inStudyAges: boolean | null;
+  source_id: string;
+}
+
+export type EveryoneOverall =
+  | { status: "ok"; low: number; high: number; band: EveryoneBand; label: string; skills: SkillKey[]; text: string; detail: string }
+  | { status: "not_enough_data"; skills: SkillKey[]; text: string };
+
+/** The "Among everyone your age" section. Never feeds a CrossFitter domain, the CrossFitter overall or "most room to grow" (D-172). */
 export interface EveryoneResult {
   cardio: EveryoneCardio;
+  /** Phase 5 PR C: micro-tests with a percentile, in EVERYONE_MEASURES order; only those the athlete has done. */
+  measures: EveryoneMeasure[];
+  /** Phase 5 PR C: threshold tests the athlete has done. */
+  thresholds: EveryoneThreshold[];
+  /** Phase 5 PR C: the overall among everyone (D-203). */
+  overall: EveryoneOverall;
 }
 
 export interface PopulationResult {
