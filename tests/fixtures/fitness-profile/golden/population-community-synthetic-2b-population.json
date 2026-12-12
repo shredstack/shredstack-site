@@ -2,8 +2,10 @@
   "asOf": "2026-12-11",
   "tables": {
     "crossfit-profiles-2015": "2026.12",
+    "kjaer-2016-msmf": "2026.12",
     "mandsager-2018-crf": "2026.12",
     "mangine-2018-benchmarks": "2026.12",
+    "nhanes-grip": "2026.12",
     "opl-raw-sbd": "2026.12",
     "recreational-5k": "2026.12",
     "community-profiles": "2026.12.1"
@@ -56,7 +58,28 @@
           "headline": "Cardio fitness: well above typical",
           "estimateText": "Estimated VO2max about 34–44 mL/kg/min, from your 5 km (24:40).",
           "rangeText": "About the 55th–95th percentile of women 30–39 in this group.",
-          "notes": []
+          "notes": [],
+          "skill": {
+            "skill": "cardio",
+            "z": 0.7786664579341344,
+            "variance": {
+              "base": 0,
+              "conversion": 0.4363789008839179,
+              "drift": 0.12251882272416154,
+              "total": 0.5588977236080794
+            },
+            "multiplier": 0.7,
+            "precision": 1.2524652909319538
+          }
+        },
+        "measures": [],
+        "thresholds": [],
+        "overall": {
+          "status": "not_enough_data",
+          "skills": [
+            "cardio"
+          ],
+          "text": "An overall among everyone needs your cardio fitness and at least one more skill. Add a run time and a quick test to see it."
         }
       },
       "items": [
@@ -1002,12 +1025,14 @@
             "cardio": 0.4,
             "stamina": 0.3,
             "power": 0.3,
+            "speed": 0.3,
             "glycolytic": 1
           },
           "precision": {
             "cardio": 0.44995380351093317,
             "stamina": 0.3374653526331998,
             "power": 0.3374653526331998,
+            "speed": 0.3374653526331998,
             "glycolytic": 1.124884508777333
           },
           "badge": "reference",
@@ -1117,10 +1142,12 @@
           "z": null,
           "variance": null,
           "weights": {
-            "coordination": 0.44999999999999996,
-            "gymnastics": 0.1,
+            "accuracy": 0.15,
+            "agility": 0.1,
             "cardio": 0.15,
+            "coordination": 0.3,
             "power": 0.05,
+            "speed": 0.1,
             "stamina": 0.15
           },
           "precision": {},
@@ -1160,14 +1187,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.2,
             "stamina": 0.15,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.18181818181818182,
             "stamina": 0.15,
             "strength": 0.21875
           },
@@ -1207,13 +1236,15 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
+            "accuracy": 0.1,
+            "coordination": 0.2,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
+            "accuracy": 0.1,
+            "coordination": 0.18181818181818182,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.21875
@@ -1254,14 +1285,16 @@
             "total": 1
           },
           "weights": {
-            "gymnastics": 0.2,
+            "balance": 0.2,
             "coordination": 0.1,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.4
           },
           "precision": {
-            "gymnastics": 0.2,
-            "coordination": 0.06451612903225806,
+            "balance": 0.2,
+            "coordination": 0.09090909090909091,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.25
           },
@@ -1301,14 +1334,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.4,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.3,
             "power": 0.2,
             "strength": 0.3
           },
           "precision": {
-            "coordination": 0.25806451612903225,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.2727272727272727,
             "power": 0.2,
             "strength": 0.1875
           },
@@ -1348,12 +1383,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.44999999999999996,
+            "accuracy": 0.15,
+            "coordination": 0.3,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.2
           },
           "precision": {
-            "coordination": 0.29032258064516125,
+            "accuracy": 0.15,
+            "coordination": 0.2727272727272727,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.125
           },
@@ -1362,6 +1401,178 @@
         }
       ],
       "domains": {
+        "cardio": {
+          "key": "cardio",
+          "label": "Cardio endurance",
+          "group": "skills",
+          "theta": 0.11425990673507205,
+          "variance": 0.18298080928100433,
+          "sd": 0.42776256180386374,
+          "percentile": 54.548416522517286,
+          "range": [
+            37.69494708574834,
+            70.6098509357738
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.465053979864611,
+          "contributors": [
+            {
+              "itemId": "benchmark:run-5k",
+              "name": "Run 5 km",
+              "precision": 1.083988722362368,
+              "share": 0.24277169486655045,
+              "percentile": 62.5,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:row-2000m",
+              "name": "Row 2000 m",
+              "precision": 0.7249078537000283,
+              "share": 0.1623514199310999,
+              "percentile": 63.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.712995949441218,
+              "share": 0.1596836124840841,
+              "percentile": 61,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.6167484565458287,
+              "share": 0.13812788363300585,
+              "percentile": 49.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.5380885151310538,
+              "share": 0.12051108845662147,
+              "percentile": 34.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.44995380351093317,
+              "share": 0.10077230992951548,
+              "percentile": 38.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.3383706791731805,
+              "share": 0.07578199069912264,
+              "percentile": 69.7,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "stamina": {
+          "key": "stamina",
+          "label": "Stamina",
+          "group": "skills",
+          "theta": -0.0004226899217038476,
+          "variance": 0.17571152030181436,
+          "sd": 0.4191795800153132,
+          "percentile": 49.98313695543825,
+          "range": [
+            33.7388055501468,
+            66.23030520948497
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.691146478513931,
+          "contributors": [
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.8968141918850898,
+              "share": 0.19117164556524016,
+              "percentile": 34.3,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.712995949441218,
+              "share": 0.1519875690743901,
+              "percentile": 61,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.676741358346361,
+              "share": 0.14425926827182342,
+              "percentile": 69.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.6503811696622336,
+              "share": 0.1386401325648357,
+              "percentile": 56.4,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.6167484565458287,
+              "share": 0.13147073095470752,
+              "percentile": 49.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.3374653526331998,
+              "share": 0.07193664793432385,
+              "percentile": 38.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.25,
+              "share": 0.053291876760837235,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.04263350140866979,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2,
+              "share": 0.04263350140866979,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.15,
+              "share": 0.03197512605650234,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "strength": {
           "key": "strength",
           "label": "Strength",
@@ -1476,6 +1687,40 @@
             }
           ]
         },
+        "flexibility": {
+          "key": "flexibility",
+          "label": "Flexibility",
+          "group": "skills",
+          "theta": -0.08436083236107364,
+          "variance": 0.8,
+          "sd": 0.8944271909999159,
+          "percentile": 46.638470849605014,
+          "range": [
+            16.384236590629335,
+            79.10490387048654
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.25,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.6,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.1,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "power": {
           "key": "power",
           "label": "Power",
@@ -1566,189 +1811,43 @@
             }
           ]
         },
-        "stamina": {
-          "key": "stamina",
-          "label": "Stamina",
+        "speed": {
+          "key": "speed",
+          "label": "Speed",
           "group": "skills",
-          "theta": -0.0004226899217038476,
-          "variance": 0.17571152030181436,
-          "sd": 0.4191795800153132,
-          "percentile": 49.98313695543825,
+          "theta": -0.0731113479304941,
+          "variance": 0.7476829198088769,
+          "sd": 0.8646866020755016,
+          "percentile": 47.08586870229763,
           "range": [
-            33.7388055501468,
-            66.23030520948497
+            17.41741127589076,
+            78.56958714741403
           ],
-          "confidence": "medium",
+          "confidence": "low",
           "modelOnly": false,
-          "precision": 4.691146478513931,
+          "precision": 0.3374653526331998,
           "contributors": [
-            {
-              "itemId": "benchmark:fight-gone-bad",
-              "name": "Fight Gone Bad",
-              "precision": 0.8968141918850898,
-              "share": 0.19117164556524016,
-              "percentile": 34.3,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:filthy-fifty",
-              "name": "Filthy Fifty",
-              "precision": 0.712995949441218,
-              "share": 0.1519875690743901,
-              "percentile": 61,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.676741358346361,
-              "share": 0.14425926827182342,
-              "percentile": 69.7,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:grace",
-              "name": "Grace",
-              "precision": 0.6503811696622336,
-              "share": 0.1386401325648357,
-              "percentile": 56.4,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:helen",
-              "name": "Helen",
-              "precision": 0.6167484565458287,
-              "share": 0.13147073095470752,
-              "percentile": 49.7,
-              "modelEstimate": false
-            },
             {
               "itemId": "benchmark:run-400m",
               "name": "Run 400 m",
               "precision": 0.3374653526331998,
-              "share": 0.07193664793432385,
+              "share": 1,
               "percentile": 38.6,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "movement:pull-up",
-              "name": "Pull-up",
-              "precision": 0.25,
-              "share": 0.053291876760837235,
-              "percentile": 65,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:ring-dip",
-              "name": "Ring dip",
-              "precision": 0.2,
-              "share": 0.04263350140866979,
-              "percentile": 25,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.2,
-              "share": 0.04263350140866979,
-              "percentile": 40,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:handstand-push-up",
-              "name": "Handstand push-up",
-              "precision": 0.15,
-              "share": 0.03197512605650234,
-              "percentile": 25,
-              "modelEstimate": true
-            }
-          ]
-        },
-        "cardio": {
-          "key": "cardio",
-          "label": "Cardio endurance",
-          "group": "skills",
-          "theta": 0.11425990673507205,
-          "variance": 0.18298080928100433,
-          "sd": 0.42776256180386374,
-          "percentile": 54.548416522517286,
-          "range": [
-            37.69494708574834,
-            70.6098509357738
-          ],
-          "confidence": "medium",
-          "modelOnly": false,
-          "precision": 4.465053979864611,
-          "contributors": [
-            {
-              "itemId": "benchmark:run-5k",
-              "name": "Run 5 km",
-              "precision": 1.083988722362368,
-              "share": 0.24277169486655045,
-              "percentile": 62.5,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:row-2000m",
-              "name": "Row 2000 m",
-              "precision": 0.7249078537000283,
-              "share": 0.1623514199310999,
-              "percentile": 63.9,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:filthy-fifty",
-              "name": "Filthy Fifty",
-              "precision": 0.712995949441218,
-              "share": 0.1596836124840841,
-              "percentile": 61,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:helen",
-              "name": "Helen",
-              "precision": 0.6167484565458287,
-              "share": 0.13812788363300585,
-              "percentile": 49.7,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:fight-gone-bad",
-              "name": "Fight Gone Bad",
-              "precision": 0.5380885151310538,
-              "share": 0.12051108845662147,
-              "percentile": 34.3,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:run-400m",
-              "name": "Run 400 m",
-              "precision": 0.44995380351093317,
-              "share": 0.10077230992951548,
-              "percentile": 38.6,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.3383706791731805,
-              "share": 0.07578199069912264,
-              "percentile": 69.7,
               "modelEstimate": false
             }
           ]
         },
         "coordination": {
           "key": "coordination",
-          "label": "Coordination & accuracy",
+          "label": "Coordination",
           "group": "skills",
-          "theta": -0.21578431067369147,
+          "theta": -0.21910230130918157,
           "variance": 0.16722119834839413,
           "sd": 0.4089268863114703,
-          "percentile": 41.457797525373906,
+          "percentile": 41.32852172492813,
           "range": [
-            26.608025548889408,
-            57.657632554380186
+            26.499235290119287,
+            57.52766880274769
           ],
           "confidence": "medium",
           "modelOnly": false,
@@ -1803,50 +1902,51 @@
               "modelEstimate": false
             },
             {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.29032258064516125,
-              "share": 0.058296500519464854,
-              "percentile": 40,
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.2727272727272727,
+              "share": 0.054763379275860925,
+              "percentile": 25,
               "modelEstimate": true
             },
             {
-              "itemId": "movement:ring-muscle-up",
-              "name": "Ring muscle-up",
-              "precision": 0.25806451612903225,
-              "share": 0.05181911157285766,
-              "percentile": 25,
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2727272727272727,
+              "share": 0.054763379275860925,
+              "percentile": 40,
               "modelEstimate": true
             },
             {
               "itemId": "movement:handstand-push-up",
               "name": "Handstand push-up",
-              "precision": 0.19354838709677422,
-              "share": 0.038864333679643245,
+              "precision": 0.18181818181818182,
+              "share": 0.03650891951724062,
               "percentile": 25,
               "modelEstimate": true
             },
             {
               "itemId": "movement:pull-up",
               "name": "Pull-up",
-              "precision": 0.19354838709677422,
-              "share": 0.038864333679643245,
+              "precision": 0.18181818181818182,
+              "share": 0.03650891951724062,
               "percentile": 65,
               "modelEstimate": true
             },
             {
               "itemId": "movement:ring-dip",
               "name": "Ring dip",
-              "precision": 0.06451612903225806,
-              "share": 0.012954777893214415,
+              "precision": 0.09090909090909091,
+              "share": 0.01825445975862031,
               "percentile": 25,
               "modelEstimate": true
             }
           ]
         },
-        "gymnastics": {
-          "key": "gymnastics",
-          "label": "Gymnastics (balance, agility)",
+        "agility": null,
+        "balance": {
+          "key": "balance",
+          "label": "Balance",
           "group": "skills",
           "theta": -0.22482991674114083,
           "variance": 0.6666666666666666,
@@ -1881,6 +1981,56 @@
               "name": "Ring muscle-up",
               "precision": 0.1,
               "share": 0.2,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "accuracy": {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "group": "skills",
+          "theta": -0.09266756472183367,
+          "variance": 0.689655172413793,
+          "sd": 0.8304547985373997,
+          "percentile": 46.30837715079073,
+          "range": [
+            17.797170044090365,
+            76.967819273538
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.45000000000000007,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.33333333333333326,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
               "percentile": 25,
               "modelEstimate": true
             }
@@ -2082,10 +2232,10 @@
         "low": 35,
         "high": 55,
         "domains": [
+          "cardio",
+          "stamina",
           "strength",
           "power",
-          "stamina",
-          "cardio",
           "coordination"
         ],
         "text": "About the 35th–55th percentile of women 35–39 in the groups we compare you with."
@@ -2095,7 +2245,7 @@
         "domain": "strength",
         "label": "Strength",
         "percentile": 39,
-        "heading": "Your areas are close together.",
+        "heading": "Your skills are close together.",
         "text": "The lowest right now is Strength (~39th)."
       },
       "addData": null,
@@ -2175,7 +2325,28 @@
           "rangeText": "About the 70th–97.7th percentile of men 60–69 in this group.",
           "notes": [
             "Compared with men 60–69: your age group (60 and over) spans more than one of this study's decades. That decade may be a little younger than you, so if anything this understates you."
-          ]
+          ],
+          "skill": {
+            "skill": "cardio",
+            "z": 1.1679919118345503,
+            "variance": {
+              "base": 0,
+              "conversion": 0.3974571378644095,
+              "drift": 0.12251882272416154,
+              "total": 0.519975960588571
+            },
+            "multiplier": 0.7,
+            "precision": 1.3462160812350945
+          }
+        },
+        "measures": [],
+        "thresholds": [],
+        "overall": {
+          "status": "not_enough_data",
+          "skills": [
+            "cardio"
+          ],
+          "text": "An overall among everyone needs your cardio fitness and at least one more skill. Add a run time and a quick test to see it."
         }
       },
       "items": [
@@ -3097,12 +3268,14 @@
             "cardio": 0.4,
             "stamina": 0.3,
             "power": 0.3,
+            "speed": 0.3,
             "glycolytic": 1
           },
           "precision": {
             "cardio": 0.3824607329842932,
             "stamina": 0.28684554973821985,
             "power": 0.28684554973821985,
+            "speed": 0.28684554973821985,
             "glycolytic": 0.9561518324607329
           },
           "badge": "reference",
@@ -3230,10 +3403,12 @@
           "z": null,
           "variance": null,
           "weights": {
-            "coordination": 0.44999999999999996,
-            "gymnastics": 0.1,
+            "accuracy": 0.15,
+            "agility": 0.1,
             "cardio": 0.15,
+            "coordination": 0.3,
             "power": 0.05,
+            "speed": 0.1,
             "stamina": 0.15
           },
           "precision": {},
@@ -3273,14 +3448,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.2,
             "stamina": 0.15,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.18181818181818182,
             "stamina": 0.15,
             "strength": 0.21875
           },
@@ -3320,13 +3497,15 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
+            "accuracy": 0.1,
+            "coordination": 0.2,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
+            "accuracy": 0.1,
+            "coordination": 0.18181818181818182,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.21875
@@ -3367,14 +3546,16 @@
             "total": 1
           },
           "weights": {
-            "gymnastics": 0.2,
+            "balance": 0.2,
             "coordination": 0.1,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.4
           },
           "precision": {
-            "gymnastics": 0.2,
-            "coordination": 0.06451612903225806,
+            "balance": 0.2,
+            "coordination": 0.09090909090909091,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.25
           },
@@ -3414,14 +3595,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.4,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.3,
             "power": 0.2,
             "strength": 0.3
           },
           "precision": {
-            "coordination": 0.25806451612903225,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.2727272727272727,
             "power": 0.2,
             "strength": 0.1875
           },
@@ -3461,12 +3644,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.44999999999999996,
+            "accuracy": 0.15,
+            "coordination": 0.3,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.2
           },
           "precision": {
-            "coordination": 0.29032258064516125,
+            "accuracy": 0.15,
+            "coordination": 0.2727272727272727,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.125
           },
@@ -3475,6 +3662,178 @@
         }
       ],
       "domains": {
+        "cardio": {
+          "key": "cardio",
+          "label": "Cardio endurance",
+          "group": "skills",
+          "theta": -0.011645594564898188,
+          "variance": 0.2039138381587857,
+          "sd": 0.4515681987903773,
+          "percentile": 49.53541586758792,
+          "range": [
+            32.16055835527256,
+            67.00033875410698
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 3.9040320609399237,
+          "contributors": [
+            {
+              "itemId": "benchmark:run-5k",
+              "name": "Run 5 km",
+              "precision": 0.9213904140080129,
+              "share": 0.2360099506422039,
+              "percentile": 51.7,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:row-2000m",
+              "name": "Row 2000 m",
+              "precision": 0.7249078537000283,
+              "share": 0.18568183928425566,
+              "percentile": 50,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.6060465570250353,
+              "share": 0.15523606045364424,
+              "percentile": 71.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.5242361880639544,
+              "share": 0.13428070770959316,
+              "percentile": 39,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.45737523786139583,
+              "share": 0.11715458037280552,
+              "percentile": 33.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.3824607329842932,
+              "share": 0.09796557175102015,
+              "percentile": 18.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2876150772972034,
+              "share": 0.07367128978647733,
+              "percentile": 78.8,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "stamina": {
+          "key": "stamina",
+          "label": "Stamina",
+          "group": "skills",
+          "theta": 0.030210525299041415,
+          "variance": 0.19579148142217526,
+          "sd": 0.4424833120267648,
+          "percentile": 51.20504762313261,
+          "range": [
+            34.00697902219112,
+            68.1784174725054
+          ],
+          "confidence": "medium",
+          "modelOnly": false,
+          "precision": 4.107474506736842,
+          "contributors": [
+            {
+              "itemId": "benchmark:fight-gone-bad",
+              "name": "Fight Gone Bad",
+              "precision": 0.7622920631023263,
+              "share": 0.18558655978316094,
+              "percentile": 33.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:filthy-fifty",
+              "name": "Filthy Fifty",
+              "precision": 0.6060465570250353,
+              "share": 0.14754724734895686,
+              "percentile": 71.9,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.5752301545944069,
+              "share": 0.1400447291032355,
+              "percentile": 78.8,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:grace",
+              "name": "Grace",
+              "precision": 0.5528239942128986,
+              "share": 0.13458975662689782,
+              "percentile": 67.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:helen",
+              "name": "Helen",
+              "precision": 0.5242361880639544,
+              "share": 0.1276298093157079,
+              "percentile": 39,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "benchmark:run-400m",
+              "name": "Run 400 m",
+              "precision": 0.28684554973821985,
+              "share": 0.0698350164481246,
+              "percentile": 18.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.25,
+              "share": 0.06086465042934886,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.048691720343479086,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2,
+              "share": 0.048691720343479086,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.15,
+              "share": 0.03651879025760931,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "strength": {
           "key": "strength",
           "label": "Strength",
@@ -3581,6 +3940,40 @@
             }
           ]
         },
+        "flexibility": {
+          "key": "flexibility",
+          "label": "Flexibility",
+          "group": "skills",
+          "theta": -0.08436083236107364,
+          "variance": 0.8,
+          "sd": 0.8944271909999159,
+          "percentile": 46.638470849605014,
+          "range": [
+            16.384236590629335,
+            79.10490387048654
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.25,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.6,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.1,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "power": {
           "key": "power",
           "label": "Power",
@@ -3663,189 +4056,43 @@
             }
           ]
         },
-        "stamina": {
-          "key": "stamina",
-          "label": "Stamina",
+        "speed": {
+          "key": "speed",
+          "label": "Speed",
           "group": "skills",
-          "theta": 0.030210525299041415,
-          "variance": 0.19579148142217526,
-          "sd": 0.4424833120267648,
-          "percentile": 51.20504762313261,
+          "theta": -0.19899558351212318,
+          "variance": 0.777094034481005,
+          "sd": 0.8815293724437122,
+          "percentile": 42.11331237344393,
           "range": [
-            34.00697902219112,
-            68.1784174725054
+            13.995427838885776,
+            75.2549325131322
           ],
-          "confidence": "medium",
+          "confidence": "low",
           "modelOnly": false,
-          "precision": 4.107474506736842,
+          "precision": 0.28684554973821985,
           "contributors": [
-            {
-              "itemId": "benchmark:fight-gone-bad",
-              "name": "Fight Gone Bad",
-              "precision": 0.7622920631023263,
-              "share": 0.18558655978316094,
-              "percentile": 33.9,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:filthy-fifty",
-              "name": "Filthy Fifty",
-              "precision": 0.6060465570250353,
-              "share": 0.14754724734895686,
-              "percentile": 71.9,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.5752301545944069,
-              "share": 0.1400447291032355,
-              "percentile": 78.8,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:grace",
-              "name": "Grace",
-              "precision": 0.5528239942128986,
-              "share": 0.13458975662689782,
-              "percentile": 67.6,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:helen",
-              "name": "Helen",
-              "precision": 0.5242361880639544,
-              "share": 0.1276298093157079,
-              "percentile": 39,
-              "modelEstimate": false
-            },
             {
               "itemId": "benchmark:run-400m",
               "name": "Run 400 m",
               "precision": 0.28684554973821985,
-              "share": 0.0698350164481246,
+              "share": 1,
               "percentile": 18.6,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "movement:pull-up",
-              "name": "Pull-up",
-              "precision": 0.25,
-              "share": 0.06086465042934886,
-              "percentile": 65,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:ring-dip",
-              "name": "Ring dip",
-              "precision": 0.2,
-              "share": 0.048691720343479086,
-              "percentile": 25,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.2,
-              "share": 0.048691720343479086,
-              "percentile": 40,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:handstand-push-up",
-              "name": "Handstand push-up",
-              "precision": 0.15,
-              "share": 0.03651879025760931,
-              "percentile": 25,
-              "modelEstimate": true
-            }
-          ]
-        },
-        "cardio": {
-          "key": "cardio",
-          "label": "Cardio endurance",
-          "group": "skills",
-          "theta": -0.011645594564898188,
-          "variance": 0.2039138381587857,
-          "sd": 0.4515681987903773,
-          "percentile": 49.53541586758792,
-          "range": [
-            32.16055835527256,
-            67.00033875410698
-          ],
-          "confidence": "medium",
-          "modelOnly": false,
-          "precision": 3.9040320609399237,
-          "contributors": [
-            {
-              "itemId": "benchmark:run-5k",
-              "name": "Run 5 km",
-              "precision": 0.9213904140080129,
-              "share": 0.2360099506422039,
-              "percentile": 51.7,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:row-2000m",
-              "name": "Row 2000 m",
-              "precision": 0.7249078537000283,
-              "share": 0.18568183928425566,
-              "percentile": 50,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:filthy-fifty",
-              "name": "Filthy Fifty",
-              "precision": 0.6060465570250353,
-              "share": 0.15523606045364424,
-              "percentile": 71.9,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:helen",
-              "name": "Helen",
-              "precision": 0.5242361880639544,
-              "share": 0.13428070770959316,
-              "percentile": 39,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:fight-gone-bad",
-              "name": "Fight Gone Bad",
-              "precision": 0.45737523786139583,
-              "share": 0.11715458037280552,
-              "percentile": 33.9,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:run-400m",
-              "name": "Run 400 m",
-              "precision": 0.3824607329842932,
-              "share": 0.09796557175102015,
-              "percentile": 18.6,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.2876150772972034,
-              "share": 0.07367128978647733,
-              "percentile": 78.8,
               "modelEstimate": false
             }
           ]
         },
         "coordination": {
           "key": "coordination",
-          "label": "Coordination & accuracy",
+          "label": "Coordination",
           "group": "skills",
-          "theta": -0.6634029225865902,
+          "theta": -0.6676507557608712,
           "variance": 0.21408371265110845,
           "sd": 0.46269181173985396,
-          "percentile": 25.353620246080943,
+          "percentile": 25.21782098597143,
           "range": [
-            13.006276252552261,
-            42.046226100415254
+            12.91660044236288,
+            41.880212945175934
           ],
           "confidence": "medium",
           "modelOnly": false,
@@ -3868,14 +4115,6 @@
               "modelEstimate": false
             },
             {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.29032258064516125,
-              "share": 0.07908391381049883,
-              "percentile": 40,
-              "modelEstimate": true
-            },
-            {
               "itemId": "benchmark:fran",
               "name": "Fran",
               "precision": 0.2876150772972034,
@@ -3892,6 +4131,22 @@
               "modelEstimate": false
             },
             {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.2727272727272727,
+              "share": 0.07429094933713526,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2727272727272727,
+              "share": 0.07429094933713526,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
               "itemId": "benchmark:helen",
               "name": "Helen",
               "precision": 0.2621180940319772,
@@ -3900,42 +4155,35 @@
               "modelEstimate": false
             },
             {
-              "itemId": "movement:ring-muscle-up",
-              "name": "Ring muscle-up",
-              "precision": 0.25806451612903225,
-              "share": 0.07029681227599896,
-              "percentile": 25,
-              "modelEstimate": true
-            },
-            {
               "itemId": "movement:handstand-push-up",
               "name": "Handstand push-up",
-              "precision": 0.19354838709677422,
-              "share": 0.05272260920699923,
+              "precision": 0.18181818181818182,
+              "share": 0.04952729955809018,
               "percentile": 25,
               "modelEstimate": true
             },
             {
               "itemId": "movement:pull-up",
               "name": "Pull-up",
-              "precision": 0.19354838709677422,
-              "share": 0.05272260920699923,
+              "precision": 0.18181818181818182,
+              "share": 0.04952729955809018,
               "percentile": 65,
               "modelEstimate": true
             },
             {
               "itemId": "movement:ring-dip",
               "name": "Ring dip",
-              "precision": 0.06451612903225806,
-              "share": 0.01757420306899974,
+              "precision": 0.09090909090909091,
+              "share": 0.02476364977904509,
               "percentile": 25,
               "modelEstimate": true
             }
           ]
         },
-        "gymnastics": {
-          "key": "gymnastics",
-          "label": "Gymnastics (balance, agility)",
+        "agility": null,
+        "balance": {
+          "key": "balance",
+          "label": "Balance",
           "group": "skills",
           "theta": -0.22482991674114083,
           "variance": 0.6666666666666666,
@@ -3970,6 +4218,56 @@
               "name": "Ring muscle-up",
               "precision": 0.1,
               "share": 0.2,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "accuracy": {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "group": "skills",
+          "theta": -0.09266756472183367,
+          "variance": 0.689655172413793,
+          "sd": 0.8304547985373997,
+          "percentile": 46.30837715079073,
+          "range": [
+            17.797170044090365,
+            76.967819273538
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.45000000000000007,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.33333333333333326,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
               "percentile": 25,
               "modelEstimate": true
             }
@@ -4163,10 +4461,10 @@
         "low": 15,
         "high": 30,
         "domains": [
+          "cardio",
+          "stamina",
           "strength",
           "power",
-          "stamina",
-          "cardio",
           "coordination"
         ],
         "text": "About the 15th–30th percentile of men 60 and over in the groups we compare you with."

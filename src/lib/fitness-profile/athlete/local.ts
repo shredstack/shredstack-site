@@ -4,7 +4,8 @@
  *
  *   ft.athlete.v1     one anonymous athlete id per browser (D-056), "About you" shared by every path,
  *                     and the consent answer (D-055)
- *   ft.selfReport.v1  manual entries and questionnaire answers, one answer store (D-058, D-091)
+ *   ft.selfReport.v1  manual entries and questionnaire answers, one answer store (D-058, D-091), and the
+ *                     micro-tests' results ("Tested now", D-202: on this device only, never sent)
  *
  * Pure: parsing, defaults and the migration. The browser wrapper that reads and writes localStorage is
  * src/components/tools/fitness-test/athlete-storage.ts.
@@ -108,6 +109,21 @@ export const SelfReportLevelSchema = z.object({
   month: MonthSchema,
   origin: OriginSchema,
 });
+/**
+ * Phase 5 PR C micro-tests ("Tested now", D-202), done in the questionnaire. Ranges and units:
+ * src/lib/fitness-profile/microtests.ts. One result per test (the newest wins). On this device only: no evidence row,
+ * no server column, never in a save (D-092 data minimisation; data-and-privacy.md).
+ */
+export const MICRO_TEST_IDS = ["grip", "push_ups", "sit_and_reach", "one_leg_stand", "sitting_rising"] as const;
+export type MicroTestId = (typeof MICRO_TEST_IDS)[number];
+export const SelfReportTestSchema = z.object({
+  test: z.enum(MICRO_TEST_IDS),
+  /** grip: kg, both hands added; push_ups: reps in 40 s; sit_and_reach: cm past (+) or short of (−) the toes; one_leg_stand: 1 held, 0 not; sitting_rising: points 0–10. */
+  value: z.number().min(-100).max(500),
+  month: MonthSchema,
+});
+export type SelfReportTest = z.infer<typeof SelfReportTestSchema>;
+
 export type SelfReportLift = z.infer<typeof SelfReportLiftSchema>;
 export type SelfReportBenchmark = z.infer<typeof SelfReportBenchmarkSchema>;
 export type SelfReportLevel = z.infer<typeof SelfReportLevelSchema>;
@@ -122,11 +138,14 @@ export interface SelfReport {
    * and keeps its flow state in its own key (ft.questionnaire.v1, D-091).
    */
   answers: Record<string, unknown>;
+  /** Micro-test results (D-202). Missing in stores written before Phase 5 PR C: parsed as []. */
+  tests: SelfReportTest[];
   updated_at: string;
 }
 
-export const emptySelfReport = (nowIso: string): SelfReport => ({ version: 1, lifts: [], benchmarks: [], levels: [], answers: {}, updated_at: nowIso });
+export const emptySelfReport = (nowIso: string): SelfReport => ({ version: 1, lifts: [], benchmarks: [], levels: [], answers: {}, tests: [], updated_at: nowIso });
 
+/** No entries to save. Micro-test results don't count: they never leave the device (D-202). */
 export const selfReportIsEmpty = (s: SelfReport | null): boolean => !s || (s.lifts.length === 0 && s.benchmarks.length === 0 && s.levels.length === 0);
 
 /** A stored self-report, keeping every valid entry and dropping invalid ones (a hand-edited entry never breaks the page). */
@@ -143,6 +162,8 @@ export function parseSelfReport(raw: unknown): SelfReport | null {
     // One level per movement: the last one wins.
     levels: [...new Map(levels.map((l) => [l.slug, l])).values()],
     answers: r.answers && typeof r.answers === "object" && !Array.isArray(r.answers) ? (r.answers as Record<string, unknown>) : {},
+    // One result per test: the last one wins.
+    tests: [...new Map(keep(SelfReportTestSchema, r.tests).map((t) => [t.test, t])).values()],
     updated_at: typeof r.updated_at === "string" ? r.updated_at.slice(0, 40) : "",
   };
 }

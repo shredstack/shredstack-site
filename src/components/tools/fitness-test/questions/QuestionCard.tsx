@@ -11,9 +11,11 @@ import { REFERENCE_SOURCES } from "@/data/reference-data/sources";
 import { AGE_GROUPS } from "@/lib/fitness-test/config";
 import { PERSONAS, SCORE_HINT, TRAINING_AGES, ladderOptions, monthOfMs } from "@/lib/fitness-profile/athlete";
 import type { LibraryView } from "@/lib/fitness-profile/library";
+import { MICRO_TESTS, MICRO_TEST_HOW, READINESS_ITEMS, READINESS_STOP_NOTE } from "@/lib/fitness-profile/microtests";
 import { METRIC_MAP } from "@/lib/fitness-profile/population/config";
 import { PERSONA_LABELS, TRAINING_AGE_LABELS, isRun, scoreTypeOf, type Draft, type FlowStatus, type QuestionnaireItem } from "@/lib/fitness-profile/questionnaire";
 import { NumberField, Segmented, SelectField, TimeField, inputClass, labelClass } from "../ui";
+import { TestTimer } from "./TestTimer";
 
 const METHODOLOGY = "/tools/fitness-test/methodology";
 const librarySources = new Map(((bundle as unknown as { tables: { sources: { id: string; title: string; publisher: string; url: string }[] } }).tables.sources).map((s) => [s.id, s]));
@@ -240,6 +242,71 @@ export function QuestionCard({
         </fieldset>
       );
       break;
+    case "readiness":
+      input = (
+        <div className="space-y-3">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-surface-200">
+            {READINESS_ITEMS.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+          <Segmented
+            label="Today"
+            value={draft.ready}
+            options={[
+              { value: "clear", label: "None of these" },
+              { value: "stop", label: "One or more applies" },
+            ]}
+            onChange={(ready) => set({ ready })}
+          />
+          {draft.ready === "stop" && <p className="rounded-lg border border-surface-600 bg-surface-900/60 p-3 text-sm text-surface-200">{READINESS_STOP_NOTE}</p>}
+          <p className="text-xs text-surface-400">Stop any test if something hurts or you feel unwell. These are quick checks, not a medical test.</p>
+        </div>
+      );
+      break;
+    case "micro_test": {
+      const test = item.test!;
+      const def = MICRO_TESTS[test];
+      input = (
+        <div className="space-y-4">
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-surface-200">
+            {MICRO_TEST_HOW[test].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          {def.timerSeconds !== null && <TestTimer seconds={def.timerSeconds} label={def.name} />}
+          {test === "one_leg_stand" ? (
+            <Segmented label="Did you hold it for 10 seconds?" value={draft.held} options={[{ value: "yes", label: "Yes" }, { value: "no", label: "Not yet" }]} onChange={(held) => set({ held })} />
+          ) : test === "sit_and_reach" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Segmented label="Your fingertips reached" value={draft.side} options={[{ value: "past", label: "Past my toes" }, { value: "short", label: "Short of my toes" }]} onChange={(side) => set({ side })} />
+              <NumberField label="How far" value={draft.value ?? ""} onChange={(value) => set({ value })} suffix="cm" decimal hint="0 if level with your toes. To the half cm." />
+            </div>
+          ) : test === "grip" ? (
+            <div>
+              <NumberField label="Best right + best left" value={draft.value ?? ""} onChange={(value) => set({ value })} suffix={draft.value_unit ?? "kg"} decimal />
+              <div className="mt-2 flex gap-2 text-sm" role="group" aria-label="Units">
+                {(["kg", "lb"] as const).map((u) => (
+                  <button key={u} type="button" aria-pressed={(draft.value_unit ?? "kg") === u} onClick={() => set({ value_unit: u })} className={`${tap} min-w-11 rounded-md border px-3 ${(draft.value_unit ?? "kg") === u ? "border-accent-400 text-white" : "border-surface-600 text-surface-300"}`}>
+                    {u}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <NumberField
+              label={test === "push_ups" ? "Push-ups in 40 seconds" : "Your score"}
+              value={draft.value ?? ""}
+              onChange={(value) => set({ value })}
+              suffix={test === "push_ups" ? "reps" : "of 10"}
+              decimal={def.step < 1}
+              hint={test === "sitting_rising" ? "0 to 10, in half points." : undefined}
+            />
+          )}
+        </div>
+      );
+      break;
+    }
   }
 
   return (
@@ -286,6 +353,8 @@ export function QuestionCard({
         <div className="mt-4 flex flex-wrap gap-2">
           {isAbout ? (
             statusButton("skipped", "Skip")
+          ) : item.module === "tests" ? (
+            statusButton("skipped", item.kind === "readiness" ? "Skip the tests" : "Skip this test")
           ) : (
             <>
               {statusButton("dont_know", "I don't know")}

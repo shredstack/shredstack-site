@@ -14,6 +14,9 @@ export const POPULATION_CAVEAT =
 /** Section titles (D-159, D-178). */
 export const EVERYONE_TITLE = "Among everyone your age";
 export const CROSSFITTERS_TITLE = "Among CrossFitters";
+/** Phase 5 PR C (D-159, D-160): the ten skills between the two comparisons. */
+export const TEN_SKILLS_TITLE = "Your ten skills";
+export const TEN_SKILLS_LEAD = "The ten general physical skills from CrossFit's “What Is Fitness?” (2002), each with the comparisons your data gives it.";
 
 export const ROOM_TO_GROW_HEADING = "Most room to grow";
 export const LOADING_TEXT = "Loading comparison data…";
@@ -125,7 +128,11 @@ export const RETRY_LABEL = "Retry";
 export const LEFT_OUT_UNTIL_LOADED = "Results that need it are left out of your profile until it loads, so nothing counts against you.";
 export const RADAR_LEGEND = "Dashed ring = 50th percentile. Hollow points are low confidence; a gap means no data yet.";
 export const RADAR_NO_DATA = "no data yet";
-export const overallFromText = (labels: string[]) => `From ${labels.length} areas with medium or high confidence: ${labels.join(", ")}. A range, not one number: it narrows as you add results.`;
+/** The ten-skills table (D-160): a skill with no comparison of either kind. */
+export const SKILL_NOT_MEASURED = "Not measured yet";
+export const TEN_SKILLS_NOTE =
+  "The chart shows where you sit among CrossFitters; the table adds everyone your age, where a run or a quick test gives it. A skill fed only by your movements is a model estimate. The two columns use different groups, so they won't match.";
+export const overallFromText = (labels: string[]) => `From ${labels.length} skills with medium or high confidence: ${labels.join(", ")}. A range, not one number: it narrows as you add results.`;
 export const fallbackNote = (fromLabel: string) => `The ${fromLabel} comparison didn't load, so this uses the 2017 profiles instead.`;
 
 const MONO_NO_DATA = /^(row|ski|bike)-/;
@@ -165,7 +172,7 @@ export const domainNoDataText = (label: string) => `${label}: ${NO_DATA_YET}.`;
 export const modelEstimateText = (band: readonly [number, number]) => `Counts toward your profile as a model estimate: about the ${ordinal(band[0])}–${ordinal(band[1])} percentile for this tier.`;
 export const ENGINE_LEAD = "Runs are compared with the groups below. Interval pieces stay in your history.";
 export const BENCHMARKS_LEAD = "Your best Rx result of each workout as written gets a percentile. Scaled results stay in your history and are never compared with Rx.";
-export const MODEL_ONLY_NOTE = "Model estimate from your readiness tiers. It stays low confidence until there's population data for gymnastics.";
+export const MODEL_ONLY_NOTE = "Model estimate from your movement readiness tiers. It stays low confidence until a measured result feeds this skill.";
 
 /** "about the 40th–55th percentile of women 35–39 in the groups we compare you with" (D-051). */
 export function overallText(low: number, high: number, sex: Sex, ageGroup: string | null): string {
@@ -179,10 +186,10 @@ export const suggestionsText = (items: string[]) =>
 export const roomHeading = (label: string) => `${ROOM_TO_GROW_HEADING}: ${label}`;
 export const roomText = (p: number, named: string | null) =>
   `(~${ordinal(p)}).${named ? ` ${named} is the lowest result in it.` : ""} That's where focused work will move your profile most.`;
-export const CLOSE_TOGETHER_HEADING = "Your areas are close together.";
+export const CLOSE_TOGETHER_HEADING = "Your skills are close together.";
 export const closeTogetherText = (label: string, p: number) => `The lowest right now is ${label} (~${ordinal(p)}).`;
 export const ROOM_NOT_ENOUGH_HEADING = ROOM_TO_GROW_HEADING;
-export const ROOM_NOT_ENOUGH = "Not enough data to pick an area yet. Add results in at least three areas to see this.";
+export const ROOM_NOT_ENOUGH = "Not enough data to pick a skill yet. Add results in at least three skills to see this.";
 
 export const addDataText = (labels: string[]) => `Add data to see ${labels.length <= 1 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`}.`;
 
@@ -200,7 +207,7 @@ export function suggestionFor(slug: string, name: string, cls: "lift" | "benchma
 
 /** Under the section title. */
 export const EVERYONE_LEAD =
-  "How your cardio fitness compares with adults your age, not only with people who train. It's estimated from a run, so it's a band, not one number.";
+  "How you compare with adults your age, not only with people who train: cardio from a run, and strength, stamina and flexibility from quick tests you can do at home. Each skill has its own reference group, named on its card.";
 export const EVERYONE_CARDIO_TITLE = "Cardio fitness";
 
 /** D-168: ShredStack's labels for Mandsager's groups. Never a diagnosis. */
@@ -262,3 +269,67 @@ export const EVERYONE_NEEDS_SEX = "Add your sex in About you to compare with wom
 export const EVERYONE_NEEDS_AGE = "Add your age group in About you to compare with people your age.";
 export const EVERYONE_UNDER_18 = "The adult comparison starts at 18, so there's no comparison with everyone your age yet. Your results among CrossFitters are below.";
 export const EVERYONE_METHOD_LINK = "How this is estimated";
+
+// ── Among everyone: more skills, thresholds and the overall (Phase 5 PR C, D-201 to D-205) ──────
+
+const lowerFirst = (x: string) => `${x.charAt(0).toLowerCase()}${x.slice(1)}`;
+
+/** Card titles: the skill first, the test in brackets. */
+export const EVERYONE_MEASURE_TITLE: Record<"grip" | "push_ups" | "sit_and_reach", string> = {
+  grip: "Strength (grip)",
+  push_ups: "Stamina (push-ups)",
+  sit_and_reach: "Flexibility (sit-and-reach)",
+};
+/** "Strength (grip): above typical" */
+export const everyoneMeasureHeadline = (title: string, label: string) => `${title}: ${lowerFirst(label)}`;
+
+/** One point percentile, rounded to EVERYONE_ROUND_TO, with the table's outer stored points as bounds. */
+export function everyonePointText(p: number, clamped: "below_range" | "above_range" | null, sex: Sex, row: string, bounds: readonly [number, number]): string {
+  const who = `${sexNoun(sex)} ${ageWords(row)} in this group`;
+  if (clamped === "below_range") return `Below the ${pctWords(bounds[0])} percentile of ${who}.`;
+  if (clamped === "above_range") return `Above the ${pctWords(bounds[1])} percentile of ${who}.`;
+  const r = Math.min(95, Math.max(5, Math.round(p / 5) * 5));
+  return `About the ${ordinal(r)} percentile of ${who}.`;
+}
+
+/** "women 30–39 · US adults (NHANES 2011–2014, survey-weighted) · n = 1,083" */
+export const everyoneMeasureComparedWith = (sex: Sex, row: string, populationLabel: string, n: number) => `${sexNoun(sex)} ${ageWords(row)} · ${populationLabel} · n = ${thousands(n)}`;
+
+/** The row isn't the athlete's own ages (nearest, or a wider merged row). */
+export const everyoneRowNote = (sex: Sex, row: string, kind: "nearest" | "wider") =>
+  kind === "nearest"
+    ? `This study didn't test people your age, so you're compared with its nearest group, ${sexNoun(sex)} ${ageWords(row)}.`
+    : `Compared with ${sexNoun(sex)} ${ageWords(row)}: the study had too few people in a single decade, so it pools these ages.`;
+
+/** Per-measure notes: what the reference group is and what the test can't say. */
+export const EVERYONE_MEASURE_NOTES: Record<"grip" | "push_ups" | "sit_and_reach", string> = {
+  grip: "A US survey of adults at home and in mobile exam centres, weighted to stand for the whole population. Grip only shows hand and forearm strength, so it's one window on strength, not all of it.",
+  push_ups: "A random sample of Norwegian adults aged 20–64 in 2009. About a third of those invited took part, and the study says that may make its values a little high.",
+  sit_and_reach: "The same Norwegian sample, measured with a sit-and-reach box. A home ruler is less exact than the box, so read it as a rough place.",
+};
+
+export const EVERYONE_TESTS_LINK = "Do the quick tests";
+export const EVERYONE_TESTS_PROMPT = "Add grip, push-up and sit-and-reach tests to compare more skills with everyone your age.";
+export const TESTED_NOW_BADGE = "Tested now";
+export const EVERYONE_TEST_ABOUT_LINK = "About this test";
+
+// Thresholds (D-204): categories from mortality studies of older adults, never a percentile.
+export const SITTING_RISING_TITLE = "Sitting-rising test";
+export const ONE_LEG_STAND_TITLE = "One-leg stand";
+export const sittingRisingHeadline = (score: number, category: string) => `${SITTING_RISING_TITLE}: ${score} of 10 (the ${category} group)`;
+export const SITTING_RISING_TEXT =
+  "In a study of 2,002 adults aged 51–80 (Brito 2014), higher scores went with longer survival over about 6 years: each extra point went with a 21% improvement. It's a reference point, not a diagnosis.";
+export const oneLegStandHeadline = (held: boolean) => `${ONE_LEG_STAND_TITLE}: ${held ? "held for 10 seconds" : "not held for 10 seconds yet"}`;
+export const ONE_LEG_STAND_TEXT =
+  "In a study of 1,702 adults aged 51–75 (Araújo 2022), about 1 in 5 couldn't hold it, and they had a higher risk of dying over about 7 years. It's a reference point, not a diagnosis.";
+export const thresholdAgesNote = (ages: readonly [number, number]) => `The study only included adults aged ${ages[0]}–${ages[1]}, so it says less about your age.`;
+
+// The overall among everyone (D-203).
+export const EVERYONE_OVERALL_TITLE = "Overall among everyone your age";
+export const everyoneOverallText = (low: number, high: number, sex: Sex, ageGroup: string | null) =>
+  `About the ${ordinal(low)}–${ordinal(high)} percentile of ${sexNoun(sex)}${ageGroup ? ` ${ageWords(ageGroup)}` : ""}, each skill against its own reference group.`;
+export const everyoneOverallDetail = (labels: string[]) =>
+  `From ${labels.length} skills: ${labels.join(", ")}. A range, not one number: each test's error is in it, and it narrows as you add tests.`;
+export const everyoneOverallHeadline = (label: string) => `Overall: ${lowerFirst(label)}`;
+export const EVERYONE_OVERALL_NOT_ENOUGH = "An overall among everyone needs your cardio fitness and at least one more skill. Add a run time and a quick test to see it.";
+export const EVERYONE_OVERALL_NEEDS_CARDIO = "An overall among everyone needs your cardio fitness. Add a 5 km or 1-mile run time to see it.";

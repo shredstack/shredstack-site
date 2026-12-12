@@ -34,8 +34,8 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 | Key | Holds | Written by |
 |---|---|---|
 | `ft.athlete.v1` | `athlete_id` (one random UUID per browser, D-056), "About you" (sex, age group, exact age if given, bodyweight, units, the 13-or-older answer, and from the questionnaire: persona, training days, training age), the consent answer (`save`, `version`, `decided_at`), `retired_ids`, and `was_linked` (this id has been linked to an account or restored from one, D-115) | every path |
-| `ft.selfReport.v1` | the one answer store (D-091): lifts (lift, reps 1/3/5, load, unit, month, max effort), benchmarks (slug, Rx/Scaled, score, month), movement levels (step, RX frequency, month); each may carry `origin` (`manual` or `questionnaire`), which stays on the device | manual entry, the questionnaire |
-| `ft.questionnaire.v1` | the questionnaire's flow: item ids and their status (`answered`, `dont_know`, `never_tried`, `skipped`), gate picks, opened modules, visit order, gap-fill list. No values, never sent | the questionnaire |
+| `ft.selfReport.v1` | the one answer store (D-091): lifts (lift, reps 1/3/5, load, unit, month, max effort), benchmarks (slug, Rx/Scaled, score, month), movement levels (step, RX frequency, month); each may carry `origin` (`manual` or `questionnaire`), which stays on the device. Since Phase 5 PR C, `tests`: the quick tests' results (test, value, month; one per test), **on the device only** (D-202): never sent, never saved to the server or the account, never evidence, and ignored when deciding whether the store has anything to save | manual entry, the questionnaire |
+| `ft.questionnaire.v1` | the questionnaire's flow: item ids and their status (`answered`, `dont_know`, `never_tried`, `skipped`), gate picks, opened modules, visit order, gap-fill list, and the quick tests' readiness check as `clear` or `stop` only (never which item applied, D-202). No values, never sent | the questionnaire |
 | `shredstack:fitness-test:v1` | v1 state: `anonId` (= `athlete_id`), units, profile (sex, age, bodyweight, division), `contribute` (follows the consent answer), results per event | test week |
 | `ft.profileImport.v1` | the imported profile untouched, review overrides, the review's `athlete` answers, `imported_at`, `source` | import |
 | `ft.health.v1` | Health and habits (D-165, D-166): whether the section is open, the answers (every one may be `"unknown"`; height lives here, not in About you), the health card's answer (`save`, `version`, `decided_at`, `model_opt_in`), `updated_at`. Never read by scoring, analytics or the community build | the results pages ([Health and habits](#health-and-habits)) |
@@ -54,7 +54,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 **Deleting on the device:**
 - **Delete imported profile** clears `ft.profileImport.v1`; with saving on, its server copy is removed too (D-074).
 - **Clear all entries** (manual entry) empties `ft.selfReport.v1`; with saving on, its server copy is removed too.
-- **Start over** (the questionnaire) clears the questionnaire's own entries and its flow state; manual entries and "About you" stay. With saving on, the `manual` source is re-saved without them.
+- **Start over** (the questionnaire) clears the questionnaire's own entries, the quick tests' results and its flow state; manual entries and "About you" stay. With saving on, the `manual` source is re-saved without them.
 - v1's **Clear my data** clears v1's state and its server rows, but keeps the athlete id, so anything saved can still be deleted.
 - **Clear my health answers on this device** empties `ft.health.v1`, with the switch on or off; if a health copy was saved, it's deleted too.
 
@@ -76,7 +76,7 @@ What's stored, where, for how long, and with whose consent. Schema: `src/db/sche
 
 **What an import saves** (D-081, `evidenceFromImport` in `athlete/evidence.ts`): what counted after the review: lift sets (with their source as `quality` and `made` / `max_effort` flags), benchmark results matched to a library slug, every usable movement exposure (its step or load, division and confidence), and Open scores with a known rep total. Anything left out on the review screen, pain-flagged results, unmatched names and notes are not saved.
 
-**What manual entry and the questionnaire save:** every entry in `ft.selfReport.v1`, provenance `self_report`, as the `manual` source. "I don't know", "Never tried" and "Skip" write nothing, so nothing about them is saved. The flow state is never sent.
+**What manual entry and the questionnaire save:** every lift, benchmark and level in `ft.selfReport.v1`, provenance `self_report`, as the `manual` source. The quick tests' results are never saved (D-202), and restoring a profile from an account leaves them empty on that device. "I don't know", "Never tried" and "Skip" write nothing, so nothing about them is saved. The flow state is never sent.
 
 **The test week** keeps its own tables and percentile engine. Its rows use the athlete id as `anon_id`, so they join. Mirroring test-week results into the evidence table can come later if analytics need one table.
 

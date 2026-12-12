@@ -1,6 +1,6 @@
 # Scoring model
 
-**Status:** Half 1, the population layer (Phase 2b), self-reported evidence (Phase 2c), the questionnaire's engine (Phase Q), community percentiles (D-106) and cardio fitness among everyone your age (Phase 5 PR A) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md); self-reports are D-046, D-075 and D-076. v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
+**Status:** Half 1, the population layer (Phase 2b), self-reported evidence (Phase 2c), the questionnaire's engine (Phase Q), community percentiles (D-106), cardio fitness among everyone your age (Phase 5 PR A), and the ten skills, quick tests and the overall among everyone (Phase 5 PR C, D-199 to D-205, Proposed) are **built** (`MODEL_VERSION` in `src/lib/fitness-profile/score/config.ts`). The evidence behind the population layer's numbers is in [research.md](research.md), and its decisions are D-042 to D-054, D-059, D-060 and D-062 to D-066 in [decisions.md](decisions.md); self-reports are D-046, D-075 and D-076. v1's test-week scoring is in `src/lib/fitness-test/` and summarized in [product.md](product.md#test-week-v1).
 
 ## Rules every part follows
 
@@ -94,16 +94,13 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 | `helen` | same | seconds | cardio 0.4 · stamina 0.4 · coordination 0.2 · glycolytic 0.4 · oxidative 0.6 |
 | `filthy-fifty` | same | seconds | stamina 0.5 · cardio 0.5 · oxidative 1 |
 | `fight-gone-bad` | same | reps | stamina 0.5 · cardio 0.3 · power 0.2 · glycolytic 0.5 · oxidative 0.5 |
-| `run-400m` | CrossFit 2015 | seconds | cardio 0.4 · stamina 0.3 · power 0.3 · glycolytic 1 |
+| `run-400m` | CrossFit 2015 | seconds | cardio 0.4 · stamina 0.3 · power 0.3 · speed 0.3 · glycolytic 1 |
 | `run-5k` | CrossFit 2015 → recreational runners | seconds | cardio 1 · oxidative 1 |
 | 12 other named benchmarks, row / ski / bike, 1-mile run | the community table when one exists ([below](#community-percentiles)), else none yet | `COMMUNITY_WEIGHTS` | none without a community table |
 
-**Gymnastics** (D-043): each movement with a tier (not "not enough evidence") becomes a model estimate. Its domains come from the library's `Movement.domains`, mapped onto the radar:
+**Movements** (D-043, D-199): each movement with a tier (not "not enough evidence") becomes a model estimate. Its domains come from the library's `Movement.domains`, one to one onto the ten skills (`LIBRARY_DOMAIN_TO_RADAR`; the library's `cardio_endurance` is `cardio`). Nothing is dropped or renormalised. Until PR C, coordination and accuracy were one area, balance and agility fed a "Gymnastics" area, and flexibility and speed were dropped; gymnastics is now a readiness view of the movements, not a domain.
 
-- strength → strength; power → power; stamina → stamina; cardio_endurance → cardio
-- coordination and accuracy → "Coordination & accuracy"
-- balance and agility → "Gymnastics (balance, agility)"
-- flexibility and speed are dropped (they stay "Not measured"); the remaining weights aren't renormalised
+**Speed** (D-200): `run-400m` and, in `COMMUNITY_WEIGHTS`, `row-500m` and `ski-500m` give speed 0.3 (ShredStack judgment), the only sprint-length efforts. `mary`'s former gymnastics weight is balance (pistols).
 
 **Not used for population scores:** lens B (D-054), lens C / SEI, Open history, test week, Scaled results.
 
@@ -134,6 +131,8 @@ Compares the athlete with the RX standard, the movement ladder, common RX loads 
 
 *Decided (D-048 to D-052); the bands are decided (D-043).* `model.ts`.
 
+**The domains** (D-199): `DOMAIN_DEFS` in `population/config.ts`, CrossFit's ten general physical skills in the order "What Is Fitness?" (2002) lists them (cardio endurance, stamina, strength, flexibility, power, speed, coordination, agility, balance, accuracy; `SKILL_DOMAINS`), then the three energy systems (`ENERGY_DOMAINS`). **`MEASURABLE_SKILLS`** (D-200) are the skills that reference-backed results can bring to medium confidence: cardio, stamina, strength, power and coordination. The other five get model estimates from movement tiers (and speed a small share of a 400 m), so they stay low confidence; "Add data to see …", the overall's suggestions and the questionnaire's gap-filling point only at `MEASURABLE_SKILLS`. `tests/fitness-profile/population-everyone-tests.test.ts` checks that list against `METRIC_MAP`.
+
 For each domain D and each contributing result i:
 
     z_i  = Φ⁻¹(p_i / 100)                        p clipped to P_CLIP
@@ -158,7 +157,7 @@ For each domain D and each contributing result i:
 | Match level (own or merged row / nearest age group / all ages) | `MATCH_MULTIPLIER` | ShredStack judgment |
 | Map weight | `METRIC_MAP` | D-042 |
 
-**Gymnastics model estimates (D-043):** `TIER_BANDS`, `MODEL_ESTIMATE_VARIANCE`, `MODEL_ESTIMATE_MAX_PRECISION`. The bands (checked against the code by the doc test):
+**Movement model estimates (D-043):** `TIER_BANDS`, `MODEL_ESTIMATE_VARIANCE`, `MODEL_ESTIMATE_MAX_PRECISION`. The bands (checked against the code by the doc test):
 
 | Tier | Band | Point used |
 |---|---|---|
@@ -191,8 +190,8 @@ The model believes a measured result much more than the first draft did, because
 
 *Decided (D-051; details D-065).* `overall()` and `overallRange()` in `model.ts`.
 
-- **Domains:** the six skill domains only. The energy systems re-slice the same results, so including them would count each result twice.
-- **Gate:** at least `OVERALL_MIN_DOMAINS` skill domains at medium confidence or better (a model-only gymnastics domain never counts). Otherwise: "Not enough data for an overall range yet", plus the two most useful things to add, or "Add your sex…" when sex is missing.
+- **Domains:** the ten skill domains only (D-199; before PR C, six skill areas). The energy systems re-slice the same results, so including them would count each result twice. A model-only skill is always low confidence, so in practice only `MEASURABLE_SKILLS` can count, and moving to ten changed no golden's range.
+- **Gate:** at least `OVERALL_MIN_DOMAINS` skill domains at medium confidence or better (a model-only skill never counts). Otherwise: "Not enough data for an overall range yet", plus the two most useful things to add, or "Add your sex…" when sex is missing.
 - **Centre:** C = the mean of those domains' θ̂.
 - **Spread:** SE_C = √(Σ V_d) / m. Both are divided by S = √((1 + (m−1)·r̄) / m), r̄ = `DOMAIN_CORRELATION`.
 - **Shown as** the 68% "likely range" `100·Φ((C ± SE_C)/S)`, ends rounded outward to `OVERALL_ROUND_TO` and kept within `OVERALL_BOUNDS`: "About the 30th–55th percentile of women 35–39 in the groups we compare you with". Never one number.
@@ -201,12 +200,12 @@ The model believes a measured result much more than the first draft did, because
 
 *Decided (D-053; details D-064).* `roomToGrow()` in `model.ts`.
 
-- **Candidates:** the skill domains at medium confidence or better, with the same gate. Gymnastics can't be chosen while it's model-estimate only.
+- **Candidates:** the skill domains at medium confidence or better, with the same gate. A model-only skill can't be chosen.
 - **Choice:** the lowest θ̂. Inside it, name its lowest-percentile measured result (never a model estimate) carrying at least `NAMED_RESULT_MIN_SHARE` of the domain's item precision.
 - **Stands out** when the gap to the mean of the others exceeds `STANDS_OUT_SE` standard errors of that gap, SE² = V_low + Σ V_others / (m − 1)²:
   - "**Most room to grow: Power** (~30th). Your snatch (85 lb) is the lowest result in it. That's where focused work will move your profile most."
 - **Otherwise:** "**Your areas are close together.** The lowest right now is Strength (~45th)."
-- **Missing or low-confidence skill domains** are listed under "Add data to see …", never as a weakness (a model-only gymnastics domain isn't listed: more data can't raise it yet).
+- **Missing or low-confidence skill domains** are listed under "Add data to see …", never as a weakness (only `MEASURABLE_SKILLS` are listed: more data can't raise the others past low yet).
 
 ### Self-reported evidence
 
@@ -214,7 +213,7 @@ The model believes a measured result much more than the first draft did, because
 
 - **In memory, no contract change.** Self-reported lifts and benchmarks become ordinary entries in an in-memory profile next to the imported ones (dated the first of their month), so they go through the same Half 1 code and the same lookups. A provenance map records which results they are; the page shows **You told us** on them.
   - A lift with "Was this a max effort?" = No enters like a class strength-part set: a floor (D-062).
-- **Weight:** `SELF_REPORT_PRECISION` (`population/config.ts`) multiplies a self-reported lift's or benchmark's precision. It's the questionnaire spec's self-report weight, ShredStack judgment. Manual entry and the questionnaire both ask the month, so age is handled by the drift term; the spec's lower weight for "older / best guess" isn't applied on top, and there's no "how sure?" question (D-075, D-094). A "tested now" weight waits for micro-tests (Later).
+- **Weight:** `SELF_REPORT_PRECISION` (`population/config.ts`) multiplies a self-reported lift's or benchmark's precision. It's the questionnaire spec's self-report weight, ShredStack judgment. Manual entry and the questionnaire both ask the month, so age is handled by the drift term; the spec's lower weight for "older / best guess" isn't applied on top, and there's no "how sure?" question (D-075, D-094). The quick tests' "tested now" weight (`TESTED_NOW_PRECISION`, D-202) applies only among everyone ([below](#among-everyone-your-age-more-skills)): the tests never feed a skill among CrossFitters.
 - **"I don't know", "Never tried" and "Skip"** write nothing to the answer store, so they're no evidence at all: a domain they'd have fed stays "No data yet".
 - **Levels:** a self-reported gymnastics level becomes a Half 1 movement result with `currentBy: "self_report"`, then a model estimate like any other. Its tier comes from the step's difficulty (the Half 1 thresholds); at the RX step, "most of the time" gives RX reliable and "sometimes" RX sometimes; above RX, Beyond RX. Its confidence is medium, or low once stale.
 - **Precedence (D-046):** an imported movement with a level keeps it; a self-reported level only fills a movement the import has no level for, or "Not enough evidence".
@@ -239,11 +238,11 @@ The model believes a measured result much more than the first draft did, because
 It decides what to ask, never what a score is: answers are scored by the code above.
 
 - **Uncertainty** is this model's own: per skill domain, the posterior variance `V` from `posterior()` (D-048), not the draft's k = 2. Each answer's precision is the one the population layer would give it (`METRIC_MAP` weight × the primary source's `quality_weight` × match (`MATCH_MULTIPLIER`, own age row if an age is known, else all ages) × `SELF_REPORT_PRECISION` ÷ `itemVariance()`), computed without the reference tables. A ladder answer is a model estimate (`MODEL_ESTIMATE_VARIANCE`, capped by `MODEL_ESTIMATE_MAX_PRECISION`). An unasked question is valued as a fresh single this month.
-- **Skill domains only,** as for the overall range (D-051).
+- **`MEASURABLE_SKILLS` only** (D-200): the overall range's skills, minus those no answer can lift past low. Scoring over all ten let a 400 m's small speed share outrank a 5 km for a runner.
 - **Score** = `base_value` × persona relevance × Σ (V now − V with the answer) ÷ `est_seconds`. Highest first; ties by module, then config order. Below `RELEVANCE_MIN` for the athlete's persona, a question waits until its module is opened.
-- **Order:** About you; then "sharpen" picks and a gate's picks; then, until the stop rule is met, the best question from each of Strength, Engine and Gymnastics not yet visited; then the rest by score.
-- **Stop rule:** About you visited and one question visited in each of Strength, Engine and Gymnastics.
-- **Sharpen:** the skill domain (not gymnastics while it's model-only) with the largest `V` still short of medium confidence (`CONFIDENCE_MEDIUM_MAX_SD`) that an unasked question can narrow; questions picked greedily until it would reach medium, at most `SHARPEN_MAX`.
+- **Order:** About you; then "sharpen" picks and a gate's picks; then the quick tests, when their module is opened (D-202, [below](#among-everyone-your-age-more-skills)); then, until the stop rule is met, the best question from each of Strength, Engine and Gymnastics not yet visited; then the rest by score. The quick tests are never scored by this formula and never in the sharpen or gap pools.
+- **Stop rule:** About you visited, and either one question visited in each of Strength, Engine and Gymnastics or at least one quick test done (a test result is enough to show the results page).
+- **Sharpen:** the measurable skill with the largest `V` still short of medium confidence (`CONFIDENCE_MEDIUM_MAX_SD`) that an unasked question can narrow; questions picked greedily until it would reach medium, at most `SHARPEN_MAX`.
 - **Gap-filling:** the baseline is the import's Half 1 result valued the same way (logged, so without the self-report multiplier); targets are the skill domains below medium; covered items aren't asked; at most `GAP_FILL_MAX` per session.
 - **What to expect** (synthetic personas in `tests/questionnaire/engine.test.ts`): a self-report-only CrossFitter who answers the full core reaches medium in Strength, with the other areas low, so the overall range waits for more answers and "sharpen" says which. A runner with one run and push-ups, and a new trainee answering mostly "Never tried", stay low everywhere with no area called out.
 
@@ -261,6 +260,26 @@ It's the population result's `everyone` block. **It never feeds a domain, the ov
 - **Statuses**, checked in this order: `under_18`, `no_run` ("Add a 5 km or 1-mile run time…"), `needs_sex`, `needs_age` (D-177), then `loading` or `load_failed` (the card's own Retry), then `ok`.
 - **Loading:** `metricsNeeded` adds the metric `peak-mets` only when there's an eligible run, a sex and an adult row (`everyoneNeeded`), so the ~6 KB table is fetched only then. The CrossFitter sections never wait for it, and it isn't in the CrossFitter `tables.used`; the card records its table and version.
 - **Example** (synthetic): a woman 35–39 with a 25:00 5 km → row 30–39, about 10.9 METs, just past the 75th percentile cut point: "Cardio fitness: well above typical", "About the 50th–95th percentile of women 30–39 in this group", "Estimated VO2max about 33–43 mL/kg/min, from your 5 km (25:00)."
+
+### Among everyone your age: more skills
+
+*Built in Phase 5 PR C (D-201 to D-204, Proposed).* Code: `population/everyone.ts` (`scoreEveryone`, `everyoneMetricsNeeded`, `pickRow`, `zOnRow`, `bandForPercentile`, `everyoneOverall`); the tests themselves in `src/lib/fitness-profile/microtests.ts` (`MICRO_TESTS`, `READINESS_ITEMS`, `MICRO_TEST_HOW`); constants in `population/config.ts` (`EVERYONE_MEASURES`, `SIT_AND_REACH_FEET_CM`, `SITTING_RISING`, `ONE_LEG_STAND`, `TESTED_NOW_PRECISION`, `HOME_TEST_VARIANCE`, `EVERYONE_OVERALL_MIN_SKILLS`); strings in `population/copy.ts`. The tables: [reference-data.md](reference-data.md#built-tables) (`nhanes-grip`, `kjaer-2016-msmf`). How the questionnaire asks them: [plans/questionnaire.md](plans/questionnaire.md#quick-tests-phase-5-pr-c). Tests: `tests/fitness-profile/population-everyone-tests.test.ts`, `tests/questionnaire/tests-module.test.ts`.
+
+Results come from the questionnaire's optional quick tests (adults only), stored in the answer store's `tests` on the device and never sent (D-202, [data-and-privacy.md](data-and-privacy.md)). Like cardio, **nothing here feeds a CrossFitter skill, the overall range or "most room to grow"**.
+
+- **Percentile measures** (`EVERYONE_MEASURES`, D-201): grip strength (both hands added, kg) → strength, on NHANES 2011–2014; modified push-ups in 40 s → stamina, and sit-and-reach → flexibility, on Kjær 2016. Sit-and-reach is asked from the toes (+ past, − short) and `SIT_AND_REACH_FEET_CM` is added to read it on Kjær's box. Each card shows a percentile on the row, the same five labels as cardio (`EVERYONE_BANDS`), the row's n, and a note on the study.
+- **The row** (`pickRow`, D-201): the narrowest row that holds the athlete's ages ("own" when it's one decade, "wider" when the study pooled ages), else the nearest row (a note says so). Match multiplier: `MATCH_MULTIPLIER.age` for own or wider, `nearest_age` for nearest. An age group that spans decades uses the decade that holds it, as for cardio. Statuses as for cardio: `under_18`, `needs_age`, `needs_sex`, `loading`, `load_failed`, `ok`; a test not done shows no card.
+- **Beyond the stored points:** the card says "below" or "above" the table's range. For the overall, `zOnRow` carries on along the end segment's z slope, up to `P_CLIP`, so a result past the end still counts in the right direction.
+- **Thresholds, not tables** (D-204): the sitting-rising score in Brito 2014's four groups (`SITTING_RISING.categories`), and the one-leg stand held or not for `ONE_LEG_STAND.seconds` (Araújo 2022). Each says what the study found and "a reference point, not a diagnosis"; outside the study's ages (`studyAges`) it adds that it says less about the athlete's age. Never a percentile and never in the overall.
+- **Loading:** `metricsNeeded` adds a test's metric only when that test is done, with a sex and an adult age, so the tables load only then.
+
+**The overall among everyone** (D-203): `everyoneOverall`.
+
+- **Gate:** cardio (an `ok` card) and at least `EVERYONE_OVERALL_MIN_SKILLS` skills in all, plus a sex. Otherwise it says what to add. With cardio alone the headline stays "Cardio fitness", never "Overall". No confidence gate: each input's error is already in its variance.
+- **One input per skill:** z on its row; error variance = base + conversion + drift (`DRIFT_Z2_PER_YEAR`); precision = multiplier ÷ variance.
+  - Cardio: base 0; conversion = ((z(VO2 + `VO2_BAND_ML_KG_MIN`) − z(VO2 − `VO2_BAND_ML_KG_MIN`)) / 2)², the band's half-width in z on the row; multiplier = source quality × match × `SELF_REPORT_PRECISION` for a self-reported run.
+  - A quick test: base `HOME_TEST_VARIANCE` (ShredStack judgment: a home test is less exact than the study's); multiplier = source quality × match × `TESTED_NOW_PRECISION`.
+- **Then** each skill's posterior against the N(0, 1) prior, and `overallRange` over them, the CrossFitter overall's formula (D-051) with the same `DOMAIN_CORRELATION`, rounding and bounds. The label comes from the centre's percentile (`bandForPercentile`). Text (synthetic): "About the 45th–70th percentile of women 30–39, each skill against its own reference group", then which skills it's from.
 
 ### Health and habits
 
@@ -286,7 +305,7 @@ It's the population result's `everyone` block. **It never feeds a domain, the ov
 
 ### Versioning
 
-- `MODEL_VERSION` is `2.0.0-alpha.5` since "Among everyone your age" (Phase 5 PR A): the population output gains the `everyone` block and the caveat's new sentence (D-178); domains, the overall range and "most room to grow" are unchanged (the goldens differ only there). `alpha.4` was community percentiles (D-106): with a community table, metrics without a reference get percentiles and feed domains; with none, output equals alpha.3's (the goldens are byte-identical). `alpha.3` was self-reported evidence (2c, D-076); `alpha.2` was the population layer. Imported-only scoring didn't change between them. Phase 2d reworded one Half 1 note without a bump (D-085), and the questionnaire changes no scoring (D-094).
+- `MODEL_VERSION` is `2.0.0-alpha.6` since the ten skills (Phase 5 PR C, D-199): the domains are the ten skills and three energy systems, `everyone` gains the quick tests, thresholds and overall, and the goldens were regenerated. Every item's z and percentile, and every overall range, is unchanged; Coordination moves by under half a point (accuracy no longer shares its movement weights), and "Add data to see …" names the measurable skills. `alpha.5` was "Among everyone your age" (Phase 5 PR A): the population output gains the `everyone` block and the caveat's new sentence (D-178); domains, the overall range and "most room to grow" are unchanged (the goldens differ only there). `alpha.4` was community percentiles (D-106): with a community table, metrics without a reference get percentiles and feed domains; with none, output equals alpha.3's (the goldens are byte-identical). `alpha.3` was self-reported evidence (2c, D-076); `alpha.2` was the population layer. Imported-only scoring didn't change between them. Phase 2d reworded one Half 1 note without a bump (D-085), and the questionnaire changes no scoring (D-094).
 - Health and habits (Phase 5 PR B) changes no scoring and didn't bump `MODEL_VERSION` (D-180). Its resting-heart-rate table is listed in `NOT_FOR_FITNESS_TABLES`, so the goldens' table-version header (`fitnessTableVersions()`) leaves it out and the population goldens are byte-identical.
 - The questionnaire's item bank has its own `QUESTIONNAIRE_VERSION` (`src/data/questionnaire/items.ts`).
 - Half 1's output for every committed fixture matches the golden snapshots taken **before** any 2b change, except `modelVersion` and the prerequisite note reworded in Phase 2d (D-085; the Half 1 goldens were regenerated for that string only) (`tests/fitness-profile/golden-half1.test.ts`).

@@ -12,8 +12,12 @@
  * percentiles and feed domains; with none, output is exactly alpha.3's (golden snapshots).
  * alpha.5: "Among everyone your age" (Phase 5 PR A, D-172, D-173): a new `everyone` block with an estimated VO2max on
  * Mandsager 2018's groups. Items, domains, the overall and "most room to grow" are unchanged (golden snapshots).
+ * alpha.6: ten skills (Phase 5 PR C, D-199, D-200): the population layer's skill domains are Glassman's ten (no
+ * "Gymnastics"); the library's weights map one to one; the 400 m, row 500 m and ski 500 m add speed; the CrossFitter
+ * overall uses the ten with the same gate. "Among everyone" adds quick tests, thresholds and an overall (D-201 to
+ * D-204). New population goldens.
  */
-export const MODEL_VERSION = "2.0.0-alpha.5";
+export const MODEL_VERSION = "2.0.0-alpha.6";
 
 // ── Recency ───────────────────────────────────────────────────────────────────────────────────
 

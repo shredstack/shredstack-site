@@ -23,11 +23,11 @@ What an athlete sees. Scoring is in [scoring-model.md](scoring-model.md) and sto
 
 Retitled "How Fit Are You?". **Built** (Phase Q, D-096; `PathChooser.tsx`).
 
-**Positioning** (D-170): the page sells "find out how fit you are, skill by skill" on CrossFit's ten general physical skills, for novice to advanced CrossFitters first and anyone who trains. The five "How Fit Are You?" tests are one path, and they stay in the meta title, the FAQ and the 5-tests section heading for search. The copy says the tool is *built on* the ten skills and never that it scores all ten: flexibility and speed are not measured yet (`UNMEASURED_SKILLS` in `src/lib/fitness-test/config.ts`). Title, tagline, meta, quick answer, how-to, how-it-works and FAQ are the `fitness-test` entry in `src/data/tools.ts`. Since Phase 5 PR A, the how-it-works limits paragraph and the "Do I need to do CrossFit?" answer say comparisons are with people who train *except cardio*, which is also compared with adults your age from a 5 km or mile time; the quick answer is unchanged.
+**Positioning** (D-170): the page sells "find out how fit you are, skill by skill" on CrossFit's ten general physical skills, for novice to advanced CrossFitters first and anyone who trains. The five "How Fit Are You?" tests are one path, and they stay in the meta title, the FAQ and the 5-tests section heading for search. The copy says the tool is *built on* the ten skills. Since Phase 5 PR C (D-205) every skill gets a score, but only `MEASURABLE_SKILLS` (`src/lib/fitness-profile/population/config.ts`: cardio, stamina, strength, power, coordination) from results; the copy says the other five are rough model estimates from movement readiness, never that all ten are measured. Title, tagline, meta, quick answer, how-to, how-it-works and FAQ are the `fitness-test` entry in `src/data/tools.ts`. Since Phase 5 PR A, the how-it-works limits paragraph and the "Do I need to do CrossFit?" answer say comparisons are with people who train *except cardio*, which is also compared with adults your age from a 5 km or mile time; the quick answer is unchanged. Since PR C, the how-it-works paragraphs and the ten-skills FAQ say which skills are scored from results and which are model estimates, and that the quick tests compare grip, push-ups and sit-and-reach with everyone your age.
 
 In order, under the title and quick answer:
 
-- **"Built on the 10 general physical skills":** a strip of the ten skills in the essay's order, the unmeasured ones dashed, with the source link (`TenSkills` in `src/app/tools/fitness-test/page.tsx`).
+- **"Built on the 10 general physical skills":** a strip of the ten skills in the essay's order, the measurable ones solid and the model-estimate ones dashed ("Solid: scored from your results. Dashed: a rough model estimate from where you are on movements, until a result can measure it."), with the source link (`TenSkills` in `src/app/tools/fitness-test/page.tsx`, D-205).
 - **"Find out where you're at":** the path chooser, below.
 - **The test week** (v1), headed "Score CrossFit's 5 “How Fit Are You?” tests", and further down the section "CrossFit's 5 “How Fit Are You?” tests, and why the original table doesn't fit most athletes" (anchor `#why-not-the-table`).
 
@@ -115,26 +115,34 @@ There's no sharing toggle any more: saving is asked once, on the results (D-082)
 
 Sections, in order:
 
-1. **Among everyone your age** (Phase 5 PR A; D-172, D-173, D-178; how it's scored: [scoring-model.md](scoring-model.md#among-everyone-your-age-cardio-fitness)). Lead: "How your cardio fitness compares with adults your age, not only with people who train. It's estimated from a run, so it's a band, not one number." One card, **Cardio fitness**:
+1. **Among everyone your age** (Phase 5 PR A and C; D-172, D-173, D-178, D-201 to D-204; how it's scored: [scoring-model.md](scoring-model.md#among-everyone-your-age-cardio-fitness) and [more skills](scoring-model.md#among-everyone-your-age-more-skills)). Lead: `EVERYONE_LEAD` ("How you compare with adults your age, not only with people who train: cardio from a run, and strength, stamina and flexibility from quick tests you can do at home…"). In order:
+   - **Overall among everyone your age** (D-203), with a Model estimate badge: the label ("Overall: above typical"), "About the 45th–70th percentile of women 30–39, each skill against its own reference group" (synthetic), and which skills it's from. With some skills but not enough, one line saying what to add (cardio, or one more skill). Not shown until there's at least one skill.
+   - **Cardio fitness**, as below.
+   - **A card per quick test done** (grip → Strength, push-ups → Stamina, sit-and-reach → Flexibility): the label, the percentile (or "below" / "above" the table's range), the value and month, the "compared with" line with **Reference · n = …** and **Tested now** badges, the study's note, a row note when the study pooled ages or had no row for the athlete's age, and "How this is estimated" (methodology `#everyone-tests`). Without a sex or age, under 18 or while loading, the same lines as the cardio card.
+   - **A card per threshold test done** (sitting-rising, one-leg stand; D-204): the study's group or held / not held, what the study found, "a reference point, not a diagnosis", the ages note outside the study's ages, and "About this test" (methodology `#everyone-tests`).
+   - While any percentile test is missing: "Add grip, push-up and sit-and-reach tests to compare more skills with everyone your age." with **Do the quick tests** (the questionnaire's Quick tests module, `?open=tests`).
+
+   The **Cardio fitness** card:
    - the label, e.g. "Cardio fitness: well above typical" (D-168's labels: Building, Typical, Above typical, Well above typical, Exceptional);
    - the percentile range, e.g. "About the 50th–95th percentile of women 30–39 in this group", or "below the 25th" / "above the 97.7th" at the table's edges (D-179);
    - the estimate, e.g. "Estimated VO2max about 33–43 mL/kg/min, from your 5 km (25:00)", with the run's date and **You told us** for a typed-in run;
    - the "compared with" line naming the referred treadmill group, the **Reference · n = 122,007 (whole study)** and **Model estimate** badges, the group note (a clinical group, less fit than a healthy sample), the age-row note for 18–34 and 60+, the mile note, and "How this is estimated" (methodology `#everyone-cardio`);
    - without a comparison, one line instead: "Add a 5 km or 1-mile run time…" with **Add a run time** (manual entry's benchmarks), "Add your sex in About you…", "Add your age group in About you…" (D-177), or, under 18, "The adult comparison starts at 18…". While its table loads: "Loading comparison data…"; if it fails, its own Retry.
-2. **Among CrossFitters** (was "Your profile", D-178):
+2. **Your ten skills** (Phase 5 PR C, D-205; anchor `fp-skills`). Lead: `TEN_SKILLS_LEAD`. A ten-axis radar of the CrossFitter skill scores in the essay's order (low confidence hollow, a skill with no data anywhere drawn as not measured), and a table: Skill, **Among everyone** (label and percentile, or —), **Among CrossFitters** (percentile with "model estimate" or its confidence, or —); "Not measured yet" across both when neither has data. Under it, `TEN_SKILLS_NOTE` (the columns use different groups, so they won't match).
+3. **Among CrossFitters** (was "Your profile", D-178):
    - the population caveat (D-178, extending D-059), once, now ending "To see how you compare with all adults your age, see “Among everyone your age” above.";
    - the overall likely range, labelled Model estimate, with the areas it's built from, or what to add when there isn't enough data yet;
    - "Most room to grow" (D-053), or "Your areas are close together";
-   - "Add data to see …" for skill areas with no data or low confidence, plus **"Answer a few quick questions"** when there's an import (gap-filling, D-097);
-   - two radars (skills, energy systems): low-confidence areas are hollow points, areas with no data are gaps, flexibility and speed are "not measured" (D-060);
-   - a table alternative: each area's percentile, likely range and confidence, then a full-width "What fed this" line (every result with its percentile and share of the evidence).
-3. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
-4. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski, bike and the mile get a community percentile once the community table has their bucket; until then they say "No population data for rowing, ski or bike yet". Interval pieces are history only.
-5. **Gymnastics & skills:** as before, plus the tier's model-estimate band.
-6. **Loads in workouts.**
-7. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
-8. **Open history.**
-9. **Health and habits** (optional; Phase 5 PR B, D-164 to D-167, D-180 to D-189; how answers are compared: [scoring-model.md](scoring-model.md#health-and-habits); saving: [data-and-privacy.md](data-and-privacy.md#health-and-habits)). Not shown under 18 (D-182). Lead: "Optional. Answer as much or as little as you like: every question has “I don't know”. These answers stay on this device unless you choose to save them, and they never change any fitness number on this page." Collapsed behind **Add health and habit answers** until chosen (D-183); then the questions sit inline, in groups, each with a readout under it once answered:
+   - "Add data to see …" for measurable skills (D-200) with no data or low confidence, plus **"Answer a few quick questions"** when there's an import (gap-filling, D-097);
+   - the energy-systems radar (the skills radar moved to "Your ten skills"): low-confidence points hollow, no data a gap;
+   - a table of all ten skills and the three energy systems: each one's percentile, likely range and confidence, then a full-width "What fed this" line (every result with its percentile and share of the evidence).
+4. **Strength:** each lift's e1RM card (Half 1) plus its percentile, "compared with" line, match notes, an "at least" note for a class set, and context lines (powerlifters for squat and deadlift). Snatch and C&J say which single they compared.
+5. **Engine:** runs get percentiles (the 5 km also shows recreational runners as context). Row, ski, bike and the mile get a community percentile once the community table has their bucket; until then they say "No population data for rowing, ski or bike yet". Interval pieces are history only.
+6. **Gymnastics & skills:** the readiness view of the movements (no longer a skill area, D-199), plus the tier's model-estimate band.
+7. **Loads in workouts.**
+8. **Benchmarks:** a card per benchmark whose best Rx standard result gets a percentile; the full history list marks that result and labels Scaled, modified and interval results as history.
+9. **Open history.**
+10. **Health and habits** (optional; Phase 5 PR B, D-164 to D-167, D-180 to D-189; how answers are compared: [scoring-model.md](scoring-model.md#health-and-habits); saving: [data-and-privacy.md](data-and-privacy.md#health-and-habits)). Not shown under 18 (D-182). Lead: "Optional. Answer as much or as little as you like: every question has “I don't know”. These answers stay on this device unless you choose to save them, and they never change any fitness number on this page." Collapsed behind **Add health and habit answers** until chosen (D-183); then the questions sit inline, in groups, each with a readout under it once answered:
    - **Heart and body:** resting heart rate and where it came from (watch or counted pulse), blood pressure (systolic and diastolic, when it was taken, on medication), waist (with how to measure) and height. Readouts: "58 beats per minute: lower than about 94% of US women aged 20–39" (synthetic), the blood-pressure category in the guideline's own words with "worth discussing with your doctor" above Normal (urgent wording only for a severe reading), the waist-to-height ratio and its NICE band.
    - **Sleep and activity:** hours of sleep; exercise days, minutes and how hard; strength days. Readouts against the guidelines, each "Met" or "Not yet", plus the US share that meets both.
    - **Nicotine:** use, and whether anyone smokes indoors at home.
@@ -142,7 +150,7 @@ Sections, in order:
    - **Heart-health summary:** "*n* of 8 measures" and their average, each measure's points or what to add, "Scored using published AHA thresholds", and why it isn't compared with the US average.
    - **Nutrition habits:** eight questions, each with a note citing a guideline once answered; no score, no targets. A static note, **Eating enough to train**, with support links (D-166).
    - With saving switched on, a current main yes and at least one answer: **the health card** (a draft; two equal buttons, **Save my health answers** / **Keep them on this device**), then the model opt-in tick box and **Withdraw** after a yes. **Hide questions** closes the section; **Clear my health answers on this device** empties it.
-10. **Data & confidence:** adds the reference tables used (with versions, the Mandsager table included when the cardio card used it), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
+11. **Data & confidence:** adds the reference tables used (with versions, the Mandsager, NHANES grip and Kjær tables included when a card among everyone used them), any that didn't load, confidence per area, and an attribution line generated from the registry; then **"Saving: on · Delete my data"** (D-079), the **account box** (below) and, with an import, "Delete imported profile".
 
 **The account box** (D-110 to D-120; `src/components/tools/fitness-test/Account.tsx`), titled "Your ShredStack account (optional)", sits under the saving line on every v2 results page and at the bottom of manual entry:
 
@@ -161,7 +169,7 @@ Self-reported results carry **You told us**: a lift whose best set was typed in,
 
 Each ladder movement card links to its movement page: "*Movement*: the full ladder, cues and RX standard" (D-133).
 
-Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's last PR ([plan](plans/phase-5-fitness-level.md)) adds "Your ten skills" between the two "Among" sections (PR C).
+Later: Open readiness after "Among CrossFitters" (Phase 4).
 
 **Source badges:**
 
@@ -169,7 +177,8 @@ Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's last PR ([
 |---|---|---|
 | Reference · n = … | a reference-table percentile; the "compared with" line under it names the population. On the cardio card it reads "Reference · n = 122,007 (whole study)": Mandsager gives no count per row (D-175) | `/tools/fitness-test/methodology#source-<source_id>` |
 | Community · n = … | ShredStack's own data (D-106): primary where no reference exists, a context line under a reference result. "Community · early read · n = …" for 10–29 people (shown with a note, never in a domain) | `#community-profile` |
-| Model estimate | gymnastics bands, e1RM, domain scores, overall range; the estimated VO2max band links to `#everyone-cardio` | `#population-model` |
+| Model estimate | movement tier bands, e1RM, skill scores, overall range; the estimated VO2max band links to `#everyone-cardio`, the overall among everyone to `#everyone-tests` | `#population-model` |
+| Tested now | a quick test the athlete did in the questionnaire (D-202) | none |
 | Your history | anything from the athlete's own data | none |
 | You told us | a self-reported entry (manual entry or the questionnaire) | the movement's picker, for a level |
 
@@ -178,7 +187,7 @@ Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's last PR ([
 - The community table (one small table) is fetched once, only when a result would use it; a 404 (no table yet) changes nothing on the page. The profile caveat adds one line when a Community result shows.
 - Reference tables are fetched only when a result needs them ([reference-data.md](reference-data.md#loading-in-the-browser)). The ~485 KB powerlifting table loads only for a squat, deadlift or bench.
 - The resting-heart-rate table (~5 KB) loads only when a resting heart rate is entered; until it arrives the line says "Loading the US comparison…", and a failed load has its own Retry.
-- The Mandsager table (~6 KB) loads only when the cardio card can use it: an eligible 5 km or mile, a sex and an adult age. The card waits and retries on its own; the CrossFitter sections never wait for it.
+- The Mandsager table (~6 KB) loads only when the cardio card can use it: an eligible 5 km or mile, a sex and an adult age. The card waits and retries on its own; the CrossFitter sections never wait for it. The NHANES grip (~14 KB) and Kjær (~11 KB) tables load the same way, only for a quick test that was done.
 - Half 1 content renders immediately, with "Loading comparison data…" placeholders. No area, overall or "most room to grow" is shown until every needed table has loaded or failed (D-066).
 - A table that fails to load shows "Couldn't load the … comparison. [Retry]", and Data & confidence lists it. Its results are left out, so a load failure never looks like a low score.
 
@@ -200,8 +209,8 @@ Later: Open readiness after "Among CrossFitters" (Phase 4). Phase 5's last PR ([
 
 **Built** in Phase Q (D-090 to D-099). Code: `src/components/tools/fitness-test/questions/` (`Questionnaire.tsx`, `QuestionCard.tsx`); engine and answers in `src/lib/fitness-profile/questionnaire/`; items in `src/data/questionnaire/items.ts`. How it chooses questions: [scoring-model.md](scoring-model.md#the-questionnaires-engine).
 
-- **What's asked** (D-092): About you (training style, sex, age, bodyweight, training days, how long you've trained); Strength (deadlift, back squat, bench press); Engine (5 km, 400 m); Gymnastics (pull-up, push-up, handstand push-up, toes-to-bar, double-under, box jump, on the library's ladder picker); for CrossFitters, which of five benchmarks they know, then those scores. Deep dives when opened: Olympic lifts (snatch, clean & jerk) and more gymnastics. Only what the scorer uses today; the rest waits on the plan's Later list.
-- **Order:** About you first; then each next question is the one that narrows the profile most per second (D-093), with one question from each of Strength, Engine and Gymnastics before the rest, so results are ready after about nine.
+- **What's asked** (D-092): About you (training style, sex, age, bodyweight, training days, how long you've trained); Strength (deadlift, back squat, bench press); Engine (5 km, 400 m); Gymnastics (pull-up, push-up, handstand push-up, toes-to-bar, double-under, box jump, on the library's ladder picker); for CrossFitters, which of five benchmarks they know, then those scores. Deep dives when opened: Olympic lifts (snatch, clean & jerk) and more gymnastics. **Quick tests** (Phase 5 PR C, D-202), opened from the results page's **Do the quick tests** or `?open=tests`, adults only: a readiness check, then push-ups in 40 s (with a timer), grip with a hand dynamometer, sit-and-reach, the one-leg stand (with a 10-second timer) and the sitting-rising test, each on its own screen with how to do it and **Skip this test** / **Skip the tests**. Only what the scorer uses today; the rest waits on the plan's Later list.
+- **Order:** About you first; then each next question is the one that narrows the profile most per second (D-093), with one question from each of Strength, Engine and Gymnastics before the rest, so results are ready after about nine. Once opened, the quick tests come right after About you, and one test result is enough for **See my results**.
 - **Screens:** one question per screen on mobile; on desktop up to three About you questions, or two others, share a screen (D-099). Each has its prompt, input, **Why we ask** (with its source, linked), and **I don't know** / **Never tried** (About you: **Skip**). On a shared screen those buttons are toggles applied on Next. **Back** reopens the previous question; **Next** from there walks forward through the questions already seen, then on to new ones (a re-answered question keeps its place in the visit order).
 - **Inputs** match manual entry: a lift is reps (1 / 3 / 5), load, month and "Was this a max effort?" (snatch and clean & jerk say they compare from singles only); a run or benchmark is `mm:ss` (or reps for Fight Gone Bad) and month, with Rx / Scaled for benchmarks; a movement is the ladder picker, a radio group with the RX step marked "(RX standard)", plus "How often do you do it as written?" on the RX step.
 - **Top bar:** "Question 6 of about 17", "Your answers", and **See my results** once the stop rule is met.

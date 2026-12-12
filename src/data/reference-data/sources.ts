@@ -162,6 +162,57 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
       "Data from 1999–2008. Ages are the report's bands (20–39, 40–59, 60–79), wider than the Open's age groups.",
     ],
   },
+  {
+    source_id: "nhanes-2011-2014",
+    name: "National Health and Nutrition Examination Survey 2011–2014: Muscle Strength – Grip Test",
+    publisher: "National Center for Health Statistics, Centers for Disease Control and Prevention",
+    url: "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/MGX_G.htm",
+    source_version: "2011–2012 (MGX_G, DEMO_G) and 2013–2014 (MGX_H, DEMO_H) public-use files",
+    license: {
+      name: "Public domain (US government work), under the NCHS data user agreement",
+      url: "https://www.cdc.gov/other/agencymaterials.html",
+      quote:
+        "CDC: material “is in the public domain, and may be freely used or reproduced without obtaining copyright permission.” The NCHS data user agreement asks users to use the data “for statistical reporting and analysis only” and to “make no attempt to learn the identity of any person” in them.",
+    },
+    terms_checked: "2026-12-11",
+    uses: "Strength among everyone your age: your combined grip strength (best squeeze of each hand, added) placed among US adults of your sex and decade of age.",
+    population_label: "US adults (NHANES 2011–2014, survey-weighted)",
+    /** Never in a CrossFitter domain: this table feeds only "Among everyone" (D-162). Used there as the multiplier in the overall among everyone (D-203). Set like the other non-CrossFit populations. */
+    quality_weight: 0.7,
+    attribution:
+      "Source: CDC, National Center for Health Statistics. National Health and Nutrition Examination Survey Data, 2011–2012 and 2013–2014 (Muscle Strength – Grip Test; Demographics). Hyattsville, MD. Available from the NHANES website at no charge. Use of these data doesn't imply endorsement by CDC, HHS or the US Government.",
+    caveats: [
+      "Combined grip: the best reading of each hand added. Squeeze each hand on its own and add the two bests to compare.",
+      "Measured by trained examiners on a calibrated dynamometer; a home dynamometer may read differently.",
+      "Data from 2011–2014. Ages are decades (18–19, 20–29 … 80 and over), not the Open's age groups.",
+    ],
+  },
+  {
+    source_id: "kjaer-2016",
+    name: "Normative values for musculoskeletal- and neuromotor fitness in apparently healthy Norwegian adults and the association with obesity",
+    publisher: "Kjær IG, Torstveit MK, Kolle E, Hansen BH, Anderssen SA. BMC Sports Science, Medicine and Rehabilitation 8:37",
+    url: "https://doi.org/10.1186/s13102-016-0059-4",
+    source_version: "2016, Additional file 2 (person-level data) and Additional file 1 (test protocols)",
+    license: {
+      name: "CC BY 4.0 (article); CC0 (data)",
+      url: "https://creativecommons.org/licenses/by/4.0/",
+      quote:
+        "“This article is distributed under the terms of the Creative Commons Attribution 4.0 International License … The Creative Commons Public Domain Dedication waiver … applies to the data made available in this article, unless otherwise stated.”",
+    },
+    terms_checked: "2026-12-11",
+    uses: "Stamina and flexibility among everyone your age: your modified push-ups in 40 seconds and your sit-and-reach, placed among Norwegian adults of your sex and decade of age.",
+    population_label: "Norwegian adults aged 20–64 (random sample, 2009)",
+    /** Never in a CrossFitter domain: this table feeds only "Among everyone" (D-162). Used there as the multiplier in the overall among everyone (D-203). Set like the other non-CrossFit populations. */
+    quality_weight: 0.7,
+    attribution:
+      "Kjær IG, Torstveit MK, Kolle E, Hansen BH, Anderssen SA. Normative values for musculoskeletal- and neuromotor fitness in apparently healthy Norwegian adults and the association with obesity: a cross-sectional study. BMC Sports Sci Med Rehabil. 2016;8:37. Percentiles computed by ShredStack from the article's Additional file 2.",
+    caveats: [
+      "726 Norwegian adults; 32% of those invited took part, and they were better educated than those who didn't, so the values may run a little high.",
+      "Push-ups are the study's own modified version (touch your hips, push up, put one hand on the other), in 40 seconds: not standard push-ups.",
+      "Only women who could do the push-ups with a straight body are in the women's push-up rows (150 of 350), a fitter group than all women.",
+      "Ages 20–64 only. Women's push-ups merge 20–39 and 50–64, where a decade has fewer than 30 women.",
+    ],
+  },
 ];
 
 /**

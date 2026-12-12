@@ -3,17 +3,36 @@
  * a research.md section, a reference table, a study, a decision, or "ShredStack judgment".
  * Design: docs/how-fit-are-you/scoring-model.md#population-layer-phase-2b.
  */
-import { DOMAINS } from "@/lib/fitness-test/config";
-import { KAGGLE, MANDSAGER, MANGINE, OPL, VICKERS } from "@/lib/reference-data/config";
+import { KAGGLE, KJAER, MANDSAGER, MANGINE, NHANES_GRIP, OPL, VICKERS } from "@/lib/reference-data/config";
 import { COMMUNITY_METRICS, COMMUNITY_TABLE_ID } from "../community/config";
 import type { Level } from "@/lib/reference-data/lookup";
 import type { MovementTier } from "../score/types";
 
 // ── Domains (the radar's axes) ──────────────────────────────────────────────────────────────
 
-/** v1's domain keys and labels (src/lib/fitness-test/config.ts DOMAINS), so both results pages use the same radar. */
-export const DOMAIN_DEFS = DOMAINS.map((d) => ({ key: d.key as DomainKey, label: d.label, group: d.group }));
-export type DomainKey = "strength" | "power" | "stamina" | "cardio" | "coordination" | "gymnastics" | "phosphagen" | "glycolytic" | "oxidative";
+/**
+ * D-160 / D-199: Glassman's ten general physical skills, in the order "What Is Fitness?" (2002) lists them, then the
+ * three energy systems. The population layer's own list since Phase 5 PR C: v1's test-week radar
+ * (src/lib/fitness-test/config.ts DOMAINS) keeps its six areas. "Gymnastics" is no longer a domain: it's a readiness
+ * lens (the Gymnastics & skills section), and its movements feed balance, agility and the rest through the library.
+ */
+export const DOMAIN_DEFS = [
+  { key: "cardio", label: "Cardio endurance", group: "skills" },
+  { key: "stamina", label: "Stamina", group: "skills" },
+  { key: "strength", label: "Strength", group: "skills" },
+  { key: "flexibility", label: "Flexibility", group: "skills" },
+  { key: "power", label: "Power", group: "skills" },
+  { key: "speed", label: "Speed", group: "skills" },
+  { key: "coordination", label: "Coordination", group: "skills" },
+  { key: "agility", label: "Agility", group: "skills" },
+  { key: "balance", label: "Balance", group: "skills" },
+  { key: "accuracy", label: "Accuracy", group: "skills" },
+  { key: "phosphagen", label: "Phosphagen (under ~10 s)", group: "energy" },
+  { key: "glycolytic", label: "Glycolytic (up to a few min)", group: "energy" },
+  { key: "oxidative", label: "Oxidative (several min+)", group: "energy" },
+] as const satisfies readonly { key: string; label: string; group: "skills" | "energy" }[];
+export type DomainKey = (typeof DOMAIN_DEFS)[number]["key"];
+export type SkillKey = Extract<(typeof DOMAIN_DEFS)[number], { group: "skills" }>["key"];
 export const SKILL_DOMAINS: readonly DomainKey[] = DOMAIN_DEFS.filter((d) => d.group === "skills").map((d) => d.key);
 export const ENERGY_DOMAINS: readonly DomainKey[] = DOMAIN_DEFS.filter((d) => d.group === "energy").map((d) => d.key);
 export const domainLabel = (k: DomainKey) => DOMAIN_DEFS.find((d) => d.key === k)!.label;
@@ -27,6 +46,10 @@ export const TABLE = {
   runners: VICKERS.tableId,
   /** Phase 5 "Among everyone" cardio (D-173). Never a primary, fallback or context table of METRIC_MAP: it feeds no domain. */
   everyone: MANDSAGER.tableId,
+  /** Phase 5 PR C "Among everyone" grip (D-201). Like `everyone`, never in METRIC_MAP. */
+  grip: NHANES_GRIP.tableId,
+  /** Phase 5 PR C "Among everyone" push-ups and sit-and-reach (D-201). Never in METRIC_MAP. */
+  kjaer: KJAER.tableId,
 } as const;
 export type TableId = (typeof TABLE)[keyof typeof TABLE];
 
@@ -61,7 +84,8 @@ export const METRIC_MAP: Record<string, MetricDef> = {
   helen: { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { cardio: 0.4, stamina: 0.4, coordination: 0.2, glycolytic: 0.4, oxidative: 0.6 } },
   "filthy-fifty": { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { stamina: 0.5, cardio: 0.5, oxidative: 1 } },
   "fight-gone-bad": { class: "benchmark", primary: TABLE.crossfit, fallback: TABLE.mangine, weights: { stamina: 0.5, cardio: 0.3, power: 0.2, glycolytic: 0.5, oxidative: 0.5 } },
-  "run-400m": { class: "run", primary: TABLE.crossfit, weights: { cardio: 0.4, stamina: 0.3, power: 0.3, glycolytic: 1 } },
+  // D-200: speed 0.3 (ShredStack judgment): a 400 m is the one sprint-length effort with a reference table.
+  "run-400m": { class: "run", primary: TABLE.crossfit, weights: { cardio: 0.4, stamina: 0.3, power: 0.3, speed: 0.3, glycolytic: 1 } },
   "run-5k": { class: "run", primary: TABLE.crossfit, context: [TABLE.runners], weights: { cardio: 1, oxidative: 1 } },
 };
 
@@ -103,16 +127,16 @@ export const COMMUNITY_WEIGHTS: Record<string, Partial<Record<DomainKey, number>
   nancy: { cardio: 0.5, stamina: 0.3, coordination: 0.2, glycolytic: 0.4, oxidative: 0.6 },
   kelly: { cardio: 0.5, stamina: 0.5, oxidative: 1 },
   cindy: { stamina: 0.5, cardio: 0.5, oxidative: 1 },
-  mary: { stamina: 0.5, coordination: 0.3, gymnastics: 0.2, oxidative: 1 },
+  mary: { stamina: 0.5, coordination: 0.3, balance: 0.2, oxidative: 1 }, // D-200: was "gymnastics" (pistols: balance)
   murph: { stamina: 0.5, cardio: 0.5, oxidative: 1 },
   dt: { stamina: 0.4, power: 0.3, strength: 0.3, glycolytic: 1 },
   // Monostructural (the runs' weights: short ≈ 400 m, long ≈ 5 km)
   "run-1-mile": { cardio: 0.7, stamina: 0.3, glycolytic: 0.3, oxidative: 0.7 },
-  "row-500m": { power: 0.4, cardio: 0.3, stamina: 0.3, glycolytic: 1 },
+  "row-500m": { power: 0.4, cardio: 0.3, stamina: 0.3, speed: 0.3, glycolytic: 1 }, // D-200: speed as for the 400 m
   "row-1000m": { cardio: 0.6, stamina: 0.4, glycolytic: 0.5, oxidative: 0.5 },
   "row-2000m": { cardio: 1, oxidative: 1 },
   "row-5000m": { cardio: 1, oxidative: 1 },
-  "ski-500m": { power: 0.4, cardio: 0.3, stamina: 0.3, glycolytic: 1 },
+  "ski-500m": { power: 0.4, cardio: 0.3, stamina: 0.3, speed: 0.3, glycolytic: 1 }, // D-200: speed as for the 400 m
   "ski-1000m": { cardio: 0.6, stamina: 0.4, glycolytic: 0.5, oxidative: 0.5 },
   "ski-2000m": { cardio: 1, oxidative: 1 },
   "bike-max-cal-1min": { power: 0.6, stamina: 0.4, glycolytic: 1 },
@@ -128,20 +152,32 @@ export function communityPrimaryDef(slug: string): MetricDef | undefined {
 }
 
 /**
- * Gymnastics (D-043): the library's Movement.domains mapped onto the radar. Coordination and accuracy share
- * one axis, balance and agility are the gymnastics axis. Flexibility and speed are dropped (D-042), so
- * those weights simply don't count; the rest aren't renormalised.
+ * D-043 / D-199: the library's Movement.domains (Glassman's ten skills) onto the radar, one to one. Before Phase 5
+ * PR C accuracy folded into coordination, balance and agility into "Gymnastics", and flexibility and speed were
+ * dropped; now every weight counts on its own skill. Each one is a model estimate, so a skill fed only by ladder
+ * levels is always low confidence (D-043).
  */
-export const LIBRARY_DOMAIN_TO_RADAR: Record<string, DomainKey> = {
-  strength: "strength",
-  power: "power",
-  stamina: "stamina",
+export const LIBRARY_DOMAIN_TO_RADAR: Record<string, SkillKey> = {
   cardio_endurance: "cardio",
+  stamina: "stamina",
+  strength: "strength",
+  flexibility: "flexibility",
+  power: "power",
+  speed: "speed",
   coordination: "coordination",
-  accuracy: "coordination",
-  balance: "gymnastics",
-  agility: "gymnastics",
+  agility: "agility",
+  balance: "balance",
+  accuracy: "accuracy",
 };
+
+/**
+ * D-200: the skills enough reference-backed results can bring to medium confidence (tests/fitness-profile checks it
+ * from METRIC_MAP). Speed (one 400 m at 0.3) and balance (Mary, community only) get measured weights too small for
+ * that, and flexibility, agility and accuracy have only model estimates among CrossFitters. So "Add data to see …",
+ * the overall's suggestions and the questionnaire's gap-filling point only at these: no answer could lift the others
+ * past low confidence. ShredStack judgment.
+ */
+export const MEASURABLE_SKILLS: readonly DomainKey[] = ["cardio", "stamina", "strength", "power", "coordination"];
 
 // ── Error variance σ² of one result, in z² units (D-048) ──────────────────────────────────────
 
@@ -183,7 +219,7 @@ export const P_CLIP: readonly [number, number] = [0.5, 99.5];
 /** The prior is the population itself, N(0, 1): precision 1 (research.md §5). */
 export const PRIOR_PRECISION = 1;
 
-// ── Gymnastics model estimates (D-043) ────────────────────────────────────────────────────────
+// ── Movement model estimates (D-043) ──────────────────────────────────────────────────────────
 
 /** D-043: fixed percentile bands per readiness tier, labelled Model estimate. ShredStack judgment until Phase 4 prevalence data. */
 export const TIER_BANDS: Partial<Record<MovementTier, { band: readonly [number, number]; point: number }>> = {
@@ -303,3 +339,46 @@ export type EveryoneBand = (typeof EVERYONE_BANDS)[number]["key"];
 
 /** ShredStack judgment, as for the overall range (D-051): the percentile range's ends are rounded outward to this step. */
 export const EVERYONE_ROUND_TO = 5;
+
+// ── Among everyone: more skills, thresholds and the overall (Phase 5 PR C, D-201 to D-205) ──────
+
+/**
+ * D-202: the precision multiplier for a micro-test the athlete just did in the questionnaire ("tested now"), against 1.0
+ * for logged data and SELF_REPORT_PRECISION for a remembered result. The questionnaire plan's 0.9 (plans/questionnaire.md
+ * §2). ShredStack judgment.
+ */
+export const TESTED_NOW_PRECISION = 0.9;
+
+/**
+ * D-203: error variance (z²) of one home test against a lab-run norm: one try, no tester, a home timer or ruler.
+ * ShredStack judgment, set equal to a 1RM's ITEM_VARIANCE (0.25, a test–retest r of 0.8) until repeat tests calibrate it.
+ */
+export const HOME_TEST_VARIANCE = 0.25;
+
+/** D-203: the overall among everyone needs at least this many skills, one of them cardio. ShredStack judgment. */
+export const EVERYONE_OVERALL_MIN_SKILLS = 2;
+
+/**
+ * D-201: the measures compared with everyone, each feeding one skill. Grip is NHANES 2011–2014's combined grip (the
+ * best reading of each hand, added); push-ups and sit-and-reach are Kjær 2016's protocols (Additional file 1).
+ */
+export const EVERYONE_MEASURES = [
+  { key: "grip", skill: "strength", metric: "grip-strength", tableId: TABLE.grip },
+  { key: "push_ups", skill: "stamina", metric: "modified-push-ups-40s", tableId: TABLE.kjaer },
+  { key: "sit_and_reach", skill: "flexibility", metric: "sit-and-reach", tableId: TABLE.kjaer },
+] as const satisfies readonly { key: string; skill: SkillKey; metric: string; tableId: TableId }[];
+export type EveryoneMeasureKey = (typeof EVERYONE_MEASURES)[number]["key"];
+
+/**
+ * Kjær 2016's sit-and-reach box reads 23 cm at the feet (Additional file 1). The micro-test asks "how far past your toes
+ * (+) or short of them (−)", and adds this to compare with the table.
+ */
+export const SIT_AND_REACH_FEET_CM = 23;
+
+/**
+ * D-204: Brito 2014's sitting-rising categories (the score is 0–10, "stratified in four categories for analysis: 0-3;
+ * 3.5-5.5, 6-7.5, and 8-10"), and the ages it studied (51–80). A threshold, never a percentile.
+ */
+export const SITTING_RISING = { categories: [[0, 3], [3.5, 5.5], [6, 7.5], [8, 10]] as const, studyAges: [51, 80] as const };
+/** D-204: Araújo 2022's 10-second one-legged stance, studied in adults 51–75 ("20.4% of the individuals were classified as NO"). */
+export const ONE_LEG_STAND = { seconds: 10, studyAges: [51, 75] as const, unableShare: 20.4 };

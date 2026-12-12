@@ -70,7 +70,7 @@ export type Direction = "higher_is_better" | "lower_is_better";
  * footnote). "bpm": beats per minute (resting heart rate, Phase 5 PR B). Adding a unit is additive: every committed
  * table still validates, so FORMAT_VERSION stays 1 (D-176).
  */
-export type MetricUnit = "lb" | "s" | "reps" | "mets" | "bpm";
+export type MetricUnit = "lb" | "s" | "reps" | "mets" | "bpm" | "kg" | "cm";
 export interface MetricDef {
   unit: MetricUnit;
   direction: Direction;
@@ -97,6 +97,12 @@ export const METRICS = {
    * domain or a community table. "lower_is_better" only sets which way the lookup counts ("lower than X%").
    */
   "resting-hr": { unit: "bpm", direction: "lower_is_better", bodyweight: false },
+  /** Combined grip strength, the best squeeze of each hand added (NHANES 2011–2014). Phase 5 PR C "Among everyone" strength. */
+  "grip-strength": { unit: "kg", direction: "higher_is_better", bodyweight: false },
+  /** Kjær 2016's modified push-ups in 40 seconds. Phase 5 PR C "Among everyone" stamina. */
+  "modified-push-ups-40s": { unit: "reps", direction: "higher_is_better", bodyweight: false },
+  /** Kjær 2016's sit-and-reach (23 cm = fingertips level with the feet). Phase 5 PR C "Among everyone" flexibility. */
+  "sit-and-reach": { unit: "cm", direction: "higher_is_better", bodyweight: false },
 } as const satisfies Record<string, MetricDef>;
 export type MetricSlug = keyof typeof METRICS;
 
@@ -347,6 +353,92 @@ export const OSTCHEGA = {
   } as Record<string, { label: string; min: number; max: number }>,
   /** The tables' footnote: "† Standard error not calculated by SUDAAN." A † cell has no printed value; it's skipped, never filled in. */
   notEstimated: "†",
+} as const;
+
+// ── NHANES 2011–2014 grip strength (source_id: nhanes-2011-2014) ──────────────────────────────
+
+/**
+ * National Health and Nutrition Examination Survey, 2011–2012 and 2013–2014, Muscle Strength – Grip Test (MGX_G,
+ * MGX_H) with Demographics (DEMO_G, DEMO_H). Public domain (US government). Phase 5 PR C, "Among everyone" strength.
+ * Every value below is from the files' own codebooks (wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{2011,2013}/DataFiles/).
+ */
+export const NHANES_GRIP = {
+  tableId: "nhanes-grip",
+  metric: "grip-strength" as MetricSlug,
+  /** One entry per survey cycle: the grip file and the demographics file, each converted by scripts/reference-data/xpt_to_csv.py. */
+  cycles: [
+    { cycle: "2011-2012", grip: "MGX_G.csv", demo: "DEMO_G.csv" },
+    { cycle: "2013-2014", grip: "MGX_H.csv", demo: "DEMO_H.csv" },
+  ],
+  /** The columns read. Codebook: SEQN respondent id (joins the files, held in memory only), MGDEXSTS grip test status, MGDCGSZ combined grip (kg). */
+  gripColumns: ["SEQN", "MGDEXSTS", "MGDCGSZ"],
+  /** Codebook: RIAGENDR gender, RIDAGEYR age in years (top-coded at 80), WTMEC2YR the 2-year MEC exam weight. */
+  demoColumns: ["SEQN", "RIAGENDR", "RIDAGEYR", "WTMEC2YR"],
+  /** RIAGENDR: 1 Male, 2 Female. */
+  sexes: { "1": "male", "2": "female" } as Record<string, "female" | "male">,
+  /** MGDEXSTS 1 = "Completed test on both hands". MGDCGSZ "was not calculated for participants who only performed the test on one hand." */
+  bothHands: "1",
+  /** Adults only: every comparison on the page is for adults (the "Among everyone" rows start at 18, D-173). */
+  minAge: 18,
+  /**
+   * NHANES Analytic Guidelines: combining two 2-year cycles, each MEC weight is divided by the number of cycles. The
+   * codebook: "The NHANES examination sample weights should be used to analyze the muscle strength/grip test data."
+   */
+  cyclesCombined: 2,
+  /** Rows: the decades Mandsager uses (D-173), so every "Among everyone" card picks its row the same way. RIDAGEYR 80 means 80 and over; 120 is ShredStack's cap, as for Mandsager. */
+  ages: [
+    { label: "18-19", min: 18, max: 19 },
+    { label: "20-29", min: 20, max: 29 },
+    { label: "30-39", min: 30, max: 39 },
+    { label: "40-49", min: 40, max: 49 },
+    { label: "50-59", min: 50, max: 59 },
+    { label: "60-69", min: 60, max: 69 },
+    { label: "70-79", min: 70, max: 79 },
+    { label: "80+", min: 80, max: 120 },
+  ],
+  /** Codebook ranges of MGDCGSZ: 11.4–169.6 (2011–2012) and 8–162.8 (2013–2014). Anything outside 5–200 kg would be a parsing error. */
+  bounds: [5, 200] as const,
+} as const;
+
+// ── Kjær et al. 2016 (source_id: kjaer-2016) ──────────────────────────────────────────────────
+
+/**
+ * Kjær IG, Torstveit MK, Kolle E, Hansen BH, Anderssen SA. Normative values for musculoskeletal- and neuromotor fitness
+ * in apparently healthy Norwegian adults and the association with obesity: a cross-sectional study. BMC Sports Sci Med
+ * Rehabil. 2016;8:37 (CC BY 4.0; data CC0). Additional file 2 is the person-level data; Additional file 1 the test
+ * protocols. Phase 5 PR C, "Among everyone" stamina (push-ups) and flexibility (sit-and-reach).
+ */
+export const KJAER = {
+  tableId: "kjaer-2016-msmf",
+  /** The "Data" sheet of Additional file 2, converted with scripts/reference-data/xlsx_to_csv.py. */
+  csv: "Data.csv",
+  /** Column headings as printed in the sheet. "ID number" is the in-memory dedupe key only, never written. */
+  columns: { id: "ID number", sex: "Gender F=0, M=1", age: "Age years" },
+  /**
+   * The data sheet's own heading says F=0, M=1 (the "labels" sheet says 1 and 2, which doesn't match the data). The
+   * heading is right: coded 0, the sheet has 150 modified push-up results, the paper's Table 2 count for females.
+   */
+  sexes: { "0": "female", "1": "male" } as Record<string, "female" | "male">,
+  /** Sheet column → metric. MPU: modified push-ups in 40 s (Additional file 1); SR: sit-and-reach (cm). */
+  metrics: { "MPU (no)": "modified-push-ups-40s", "SR (cm)": "sit-and-reach" } as Record<string, MetricSlug>,
+  /** The paper's 10-year age groups (Table 2). */
+  ages: [
+    { label: "20-29", min: 20, max: 29 },
+    { label: "30-39", min: 30, max: 39 },
+    { label: "40-49", min: 40, max: 49 },
+    { label: "50-59", min: 50, max: 59 },
+    { label: "60-64", min: 60, max: 64 },
+  ],
+  /**
+   * ShredStack judgment, like AGE_MERGES: a decade with fewer than MIN_N people is served by the first merge that holds
+   * it and reaches MIN_N. Only women's modified push-ups need one (Table 2: 23, 44, 47, 25 and 11 women by decade).
+   */
+  merges: [
+    { label: "20-39", min: 20, max: 39 },
+    { label: "50-64", min: 50, max: 64 },
+  ],
+  /** Plausible ranges (ShredStack judgment, wider than the sheet's 0–31 push-ups and −23 to 60 cm). */
+  bounds: { "modified-push-ups-40s": [0, 60], "sit-and-reach": [-40, 80] } as Partial<Record<MetricSlug, readonly [number, number]>>,
 } as const;
 
 /**

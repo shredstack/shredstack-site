@@ -96,12 +96,14 @@ export function ProfileResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- answers is rebuilt from athlete.about each render
     [imported, selfReport, athlete.about, lib, asOf]
   );
-  // Exact age, when About you has one, picks the athlete's own decade for "Among everyone" (D-173).
+  // Exact age, when About you has one, picks the athlete's own decade for "Among everyone" (D-173); the quick tests'
+  // results (on this device only, D-202) add skills to it.
   const age = athlete.about.age;
-  const metrics = useMemo(() => metricsNeeded(result, lib, asOf, { age, provenance }), [result, lib, asOf, age, provenance]);
+  const tests = selfReport?.tests;
+  const metrics = useMemo(() => metricsNeeded(result, lib, asOf, { age, provenance, tests }), [result, lib, asOf, age, provenance, tests]);
   const wantsCommunity = useMemo(() => communityNeeded(result, lib, asOf), [result, lib, asOf]);
   const { tables, retry } = useReferenceTables(metrics, wantsCommunity);
-  const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance, { age }), [result, lib, tables, asOf, provenance, age]);
+  const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance, { age, tests }), [result, lib, tables, asOf, provenance, age, tests]);
 
   const save = async (a: AthleteStore, only?: SourceBody["kind"]) => {
     const r = await saveRemote(a, sourcesFor(a, imported, selfReport).filter((s) => !only || s.kind === only));

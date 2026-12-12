@@ -6,7 +6,8 @@ import { FitnessTestApp } from "@/components/tools/fitness-test/FitnessTestApp";
 import { PathChooser } from "@/components/tools/fitness-test/PathChooser";
 import { getPublishedPosts } from "@/lib/blog/posts";
 import { buildMetadata } from "@/lib/seo";
-import { ORIGINAL_MIN_SCORE, ORIGINAL_TOTAL_QUOTE, SOURCES, UNMEASURED_SKILLS } from "@/lib/fitness-test/config";
+import { ORIGINAL_MIN_SCORE, ORIGINAL_TOTAL_QUOTE, SOURCES } from "@/lib/fitness-test/config";
+import { MEASURABLE_SKILLS } from "@/lib/fitness-profile/population/config";
 import { formatNumber } from "@/lib/fitness-test/scoring";
 
 const tool = getTool("fitness-test")!;
@@ -36,9 +37,10 @@ const TEN_SKILLS = [
   { key: "accuracy", label: "Accuracy" },
 ] as const;
 
-const UNMEASURED = new Set<string>(UNMEASURED_SKILLS.map((s) => s.key));
+/** D-199, D-200: the skills results can score; the rest are low-confidence model estimates from movement readiness. */
+const MEASURED = new Set<string>(MEASURABLE_SKILLS);
 
-/** Under the quick answer: the framework the tool is built on, and which skills it doesn't measure yet (D-170). */
+/** Under the quick answer: the framework the tool is built on, and which skills are only model estimates (D-170, D-205). */
 function TenSkills() {
   return (
     <section aria-labelledby="ten-skills-heading" className="mt-6">
@@ -47,14 +49,14 @@ function TenSkills() {
       </h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {TEN_SKILLS.map((s) => {
-          const unmeasured = UNMEASURED.has(s.key);
+          const estimate = !MEASURED.has(s.key);
           return (
             <li
               key={s.key}
-              className={`rounded-full border px-3 py-1 text-sm ${unmeasured ? "border-dashed border-surface-600 text-surface-400" : "border-accent-500/40 bg-accent-500/10 text-surface-100"}`}
+              className={`rounded-full border px-3 py-1 text-sm ${estimate ? "border-dashed border-surface-500 text-surface-300" : "border-accent-500/40 bg-accent-500/10 text-surface-100"}`}
             >
               {s.label}
-              {unmeasured && <span className="sr-only"> (not measured yet)</span>}
+              {estimate && <span className="sr-only"> (model estimate)</span>}
             </li>
           );
         })}
@@ -64,7 +66,7 @@ function TenSkills() {
         <a href={SOURCES.whatIsFitness.url} target="_blank" rel="noopener noreferrer" className="text-accent-400 underline hover:text-accent-300">
           &ldquo;What Is Fitness?&rdquo;
         </a>{" "}
-        (2002). Dashed: not measured yet. Balance and agility show up through gymnastics movements.{" "}
+        (2002). Solid: scored from your results. Dashed: a rough model estimate from where you are on movements, until a result can measure it.{" "}
         <a href="#faq" className="text-accent-400 underline hover:text-accent-300">
           More in the FAQ
         </a>

@@ -2,8 +2,10 @@
   "asOf": "2026-12-11",
   "tables": {
     "crossfit-profiles-2015": "2026.12",
+    "kjaer-2016-msmf": "2026.12",
     "mandsager-2018-crf": "2026.12",
     "mangine-2018-benchmarks": "2026.12",
+    "nhanes-grip": "2026.12",
     "opl-raw-sbd": "2026.12",
     "recreational-5k": "2026.12"
   },
@@ -22,7 +24,15 @@
           "headline": null,
           "estimateText": null,
           "rangeText": null,
-          "notes": []
+          "notes": [],
+          "skill": null
+        },
+        "measures": [],
+        "thresholds": [],
+        "overall": {
+          "status": "not_enough_data",
+          "skills": [],
+          "text": "An overall among everyone needs your cardio fitness and at least one more skill. Add a run time and a quick test to see it."
         }
       },
       "items": [
@@ -455,10 +465,12 @@
           "z": null,
           "variance": null,
           "weights": {
-            "coordination": 0.44999999999999996,
-            "gymnastics": 0.1,
+            "accuracy": 0.15,
+            "agility": 0.1,
             "cardio": 0.15,
+            "coordination": 0.3,
             "power": 0.05,
+            "speed": 0.1,
             "stamina": 0.15
           },
           "precision": {},
@@ -498,14 +510,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.2,
             "stamina": 0.15,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.18181818181818182,
             "stamina": 0.15,
             "strength": 0.21875
           },
@@ -545,13 +559,15 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
+            "accuracy": 0.1,
+            "coordination": 0.2,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
+            "accuracy": 0.1,
+            "coordination": 0.18181818181818182,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.21875
@@ -592,14 +608,16 @@
             "total": 1
           },
           "weights": {
-            "gymnastics": 0.2,
+            "balance": 0.2,
             "coordination": 0.1,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.4
           },
           "precision": {
-            "gymnastics": 0.2,
-            "coordination": 0.06451612903225806,
+            "balance": 0.2,
+            "coordination": 0.09090909090909091,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.25
           },
@@ -639,14 +657,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.4,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.3,
             "power": 0.2,
             "strength": 0.3
           },
           "precision": {
-            "coordination": 0.25806451612903225,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.2727272727272727,
             "power": 0.2,
             "strength": 0.1875
           },
@@ -686,12 +706,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.44999999999999996,
+            "accuracy": 0.15,
+            "coordination": 0.3,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.2
           },
           "precision": {
-            "coordination": 0.29032258064516125,
+            "accuracy": 0.15,
+            "coordination": 0.2727272727272727,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.125
           },
@@ -700,6 +724,90 @@
         }
       ],
       "domains": {
+        "cardio": {
+          "key": "cardio",
+          "label": "Cardio endurance",
+          "group": "skills",
+          "theta": -0.08389403995363602,
+          "variance": 0.7882225040768255,
+          "sd": 0.8878189590658816,
+          "percentile": 46.65702737078972,
+          "range": [
+            16.559667284726174,
+            78.9279890322511
+          ],
+          "confidence": "low",
+          "modelOnly": false,
+          "precision": 0.2686773021930026,
+          "contributors": [
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2686773021930026,
+              "share": 1,
+              "percentile": 34.6,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "stamina": {
+          "key": "stamina",
+          "label": "Stamina",
+          "group": "skills",
+          "theta": -0.1725367834143731,
+          "variance": 0.4278340984818981,
+          "sd": 0.6540902831275649,
+          "percentile": 43.15077755230074,
+          "range": [
+            20.422418221337384,
+            68.49384085503283
+          ],
+          "confidence": "low",
+          "modelOnly": false,
+          "precision": 1.3373546043860052,
+          "contributors": [
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.5373546043860052,
+              "share": 0.40180413079948296,
+              "percentile": 34.6,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.25,
+              "share": 0.1869362091251616,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.1495489673001293,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2,
+              "share": 0.1495489673001293,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.15,
+              "share": 0.11216172547509695,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "strength": {
           "key": "strength",
           "label": "Strength",
@@ -774,6 +882,40 @@
             }
           ]
         },
+        "flexibility": {
+          "key": "flexibility",
+          "label": "Flexibility",
+          "group": "skills",
+          "theta": -0.08436083236107364,
+          "variance": 0.8,
+          "sd": 0.8944271909999159,
+          "percentile": 46.638470849605014,
+          "range": [
+            16.384236590629335,
+            79.10490387048654
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.25,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.6,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.1,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "power": {
           "key": "power",
           "label": "Power",
@@ -816,159 +958,77 @@
             }
           ]
         },
-        "stamina": {
-          "key": "stamina",
-          "label": "Stamina",
-          "group": "skills",
-          "theta": -0.1725367834143731,
-          "variance": 0.4278340984818981,
-          "sd": 0.6540902831275649,
-          "percentile": 43.15077755230074,
-          "range": [
-            20.422418221337384,
-            68.49384085503283
-          ],
-          "confidence": "low",
-          "modelOnly": false,
-          "precision": 1.3373546043860052,
-          "contributors": [
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.5373546043860052,
-              "share": 0.40180413079948296,
-              "percentile": 34.6,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "movement:pull-up",
-              "name": "Pull-up",
-              "precision": 0.25,
-              "share": 0.1869362091251616,
-              "percentile": 65,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:ring-dip",
-              "name": "Ring dip",
-              "precision": 0.2,
-              "share": 0.1495489673001293,
-              "percentile": 25,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.2,
-              "share": 0.1495489673001293,
-              "percentile": 40,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:handstand-push-up",
-              "name": "Handstand push-up",
-              "precision": 0.15,
-              "share": 0.11216172547509695,
-              "percentile": 25,
-              "modelEstimate": true
-            }
-          ]
-        },
-        "cardio": {
-          "key": "cardio",
-          "label": "Cardio endurance",
-          "group": "skills",
-          "theta": -0.08389403995363602,
-          "variance": 0.7882225040768255,
-          "sd": 0.8878189590658816,
-          "percentile": 46.65702737078972,
-          "range": [
-            16.559667284726174,
-            78.9279890322511
-          ],
-          "confidence": "low",
-          "modelOnly": false,
-          "precision": 0.2686773021930026,
-          "contributors": [
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.2686773021930026,
-              "share": 1,
-              "percentile": 34.6,
-              "modelEstimate": false
-            }
-          ]
-        },
+        "speed": null,
         "coordination": {
           "key": "coordination",
-          "label": "Coordination & accuracy",
+          "label": "Coordination",
           "group": "skills",
-          "theta": -0.199910509894973,
+          "theta": -0.20865654263147296,
           "variance": 0.44078547399991896,
           "sd": 0.6639167673736814,
-          "percentile": 42.07753100731226,
+          "percentile": 41.73582147727578,
           "range": [
-            19.384134843019783,
-            67.86783507967161
+            19.144780766212875,
+            67.55389584095495
           ],
           "confidence": "low",
           "modelOnly": false,
-          "precision": 1.2686773021930027,
+          "precision": 1.2686773021930025,
           "contributors": [
-            {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.29032258064516125,
-              "share": 0.22883879150617512,
-              "percentile": 40,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.2686773021930026,
-              "share": 0.2117774959231745,
-              "percentile": 34.6,
-              "modelEstimate": false
-            },
             {
               "itemId": "movement:ring-muscle-up",
               "name": "Ring muscle-up",
-              "precision": 0.25806451612903225,
-              "share": 0.20341225911660013,
+              "precision": 0.2727272727272727,
+              "share": 0.21496977383913424,
               "percentile": 25,
               "modelEstimate": true
             },
             {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2727272727272727,
+              "share": 0.21496977383913424,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2686773021930026,
+              "share": 0.21177749592317452,
+              "percentile": 34.6,
+              "modelEstimate": false
+            },
+            {
               "itemId": "movement:handstand-push-up",
               "name": "Handstand push-up",
-              "precision": 0.19354838709677422,
-              "share": 0.1525591943374501,
+              "precision": 0.18181818181818182,
+              "share": 0.14331318255942285,
               "percentile": 25,
               "modelEstimate": true
             },
             {
               "itemId": "movement:pull-up",
               "name": "Pull-up",
-              "precision": 0.19354838709677422,
-              "share": 0.1525591943374501,
+              "precision": 0.18181818181818182,
+              "share": 0.14331318255942285,
               "percentile": 65,
               "modelEstimate": true
             },
             {
               "itemId": "movement:ring-dip",
               "name": "Ring dip",
-              "precision": 0.06451612903225806,
-              "share": 0.05085306477915003,
+              "precision": 0.09090909090909091,
+              "share": 0.07165659127971143,
               "percentile": 25,
               "modelEstimate": true
             }
           ]
         },
-        "gymnastics": {
-          "key": "gymnastics",
-          "label": "Gymnastics (balance, agility)",
+        "agility": null,
+        "balance": {
+          "key": "balance",
+          "label": "Balance",
           "group": "skills",
           "theta": -0.22482991674114083,
           "variance": 0.6666666666666666,
@@ -1003,6 +1063,56 @@
               "name": "Ring muscle-up",
               "precision": 0.1,
               "share": 0.2,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "accuracy": {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "group": "skills",
+          "theta": -0.09266756472183367,
+          "variance": 0.689655172413793,
+          "sd": 0.8304547985373997,
+          "percentile": 46.30837715079073,
+          "range": [
+            17.797170044090365,
+            76.967819273538
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.45000000000000007,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.33333333333333326,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
               "percentile": 25,
               "modelEstimate": true
             }
@@ -1081,16 +1191,16 @@
       "roomToGrow": {
         "status": "not_enough_data",
         "heading": "Most room to grow",
-        "text": "Not enough data to pick an area yet. Add results in at least three areas to see this."
+        "text": "Not enough data to pick a skill yet. Add results in at least three skills to see this."
       },
       "addData": {
         "domains": [
-          "power",
-          "stamina",
           "cardio",
+          "stamina",
+          "power",
           "coordination"
         ],
-        "text": "Add data to see Power, Stamina, Cardio endurance and Coordination & accuracy."
+        "text": "Add data to see Cardio endurance, Stamina, Power and Coordination."
       },
       "tables": {
         "used": [
@@ -1123,7 +1233,15 @@
           "headline": null,
           "estimateText": null,
           "rangeText": null,
-          "notes": []
+          "notes": [],
+          "skill": null
+        },
+        "measures": [],
+        "thresholds": [],
+        "overall": {
+          "status": "not_enough_data",
+          "skills": [],
+          "text": "An overall among everyone needs your cardio fitness and at least one more skill. Add a run time and a quick test to see it."
         }
       },
       "items": [
@@ -1568,10 +1686,12 @@
           "z": null,
           "variance": null,
           "weights": {
-            "coordination": 0.44999999999999996,
-            "gymnastics": 0.1,
+            "accuracy": 0.15,
+            "agility": 0.1,
             "cardio": 0.15,
+            "coordination": 0.3,
             "power": 0.05,
+            "speed": 0.1,
             "stamina": 0.15
           },
           "precision": {},
@@ -1611,14 +1731,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.2,
             "stamina": 0.15,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
-            "gymnastics": 0.2,
+            "accuracy": 0.1,
+            "balance": 0.2,
+            "coordination": 0.18181818181818182,
             "stamina": 0.15,
             "strength": 0.21875
           },
@@ -1658,13 +1780,15 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.30000000000000004,
+            "accuracy": 0.1,
+            "coordination": 0.2,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.35
           },
           "precision": {
-            "coordination": 0.19354838709677422,
+            "accuracy": 0.1,
+            "coordination": 0.18181818181818182,
             "power": 0.1,
             "stamina": 0.25,
             "strength": 0.21875
@@ -1705,14 +1829,16 @@
             "total": 1
           },
           "weights": {
-            "gymnastics": 0.2,
+            "balance": 0.2,
             "coordination": 0.1,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.4
           },
           "precision": {
-            "gymnastics": 0.2,
-            "coordination": 0.06451612903225806,
+            "balance": 0.2,
+            "coordination": 0.09090909090909091,
+            "flexibility": 0.1,
             "stamina": 0.2,
             "strength": 0.25
           },
@@ -1752,14 +1878,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.4,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.3,
             "power": 0.2,
             "strength": 0.3
           },
           "precision": {
-            "coordination": 0.25806451612903225,
-            "gymnastics": 0.1,
+            "accuracy": 0.1,
+            "balance": 0.1,
+            "coordination": 0.2727272727272727,
             "power": 0.2,
             "strength": 0.1875
           },
@@ -1799,12 +1927,16 @@
             "total": 1
           },
           "weights": {
-            "coordination": 0.44999999999999996,
+            "accuracy": 0.15,
+            "coordination": 0.3,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.2
           },
           "precision": {
-            "coordination": 0.29032258064516125,
+            "accuracy": 0.15,
+            "coordination": 0.2727272727272727,
+            "flexibility": 0.15,
             "stamina": 0.2,
             "strength": 0.125
           },
@@ -1813,6 +1945,90 @@
         }
       ],
       "domains": {
+        "cardio": {
+          "key": "cardio",
+          "label": "Cardio endurance",
+          "group": "skills",
+          "theta": -0.029010812695787206,
+          "variance": 0.8140831786334511,
+          "sd": 0.9022655809868019,
+          "percentile": 48.84279313424468,
+          "range": [
+            17.585528767110297,
+            80.87379245236527
+          ],
+          "confidence": "low",
+          "modelOnly": false,
+          "precision": 0.2283757068640522,
+          "contributors": [
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.2283757068640522,
+              "share": 1,
+              "percentile": 43.8,
+              "modelEstimate": false
+            }
+          ]
+        },
+        "stamina": {
+          "key": "stamina",
+          "label": "Stamina",
+          "group": "skills",
+          "theta": -0.11595564761566525,
+          "variance": 0.44311482156026283,
+          "sd": 0.6656687025542533,
+          "percentile": 45.38438003580559,
+          "range": [
+            21.721762246330904,
+            70.87419262766142
+          ],
+          "confidence": "low",
+          "modelOnly": false,
+          "precision": 1.2567514137281044,
+          "contributors": [
+            {
+              "itemId": "benchmark:fran",
+              "name": "Fran",
+              "precision": 0.4567514137281044,
+              "share": 0.363438153909188,
+              "percentile": 43.8,
+              "modelEstimate": false
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.25,
+              "share": 0.19892557690337875,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.2,
+              "share": 0.159140461522703,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2,
+              "share": 0.159140461522703,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.15,
+              "share": 0.11935534614202725,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "strength": {
           "key": "strength",
           "label": "Strength",
@@ -1887,6 +2103,40 @@
             }
           ]
         },
+        "flexibility": {
+          "key": "flexibility",
+          "label": "Flexibility",
+          "group": "skills",
+          "theta": -0.08436083236107364,
+          "variance": 0.8,
+          "sd": 0.8944271909999159,
+          "percentile": 46.638470849605014,
+          "range": [
+            16.384236590629335,
+            79.10490387048654
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.25,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.6,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-dip",
+              "name": "Ring dip",
+              "precision": 0.1,
+              "share": 0.4,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
         "power": {
           "key": "power",
           "label": "Power",
@@ -1929,159 +2179,77 @@
             }
           ]
         },
-        "stamina": {
-          "key": "stamina",
-          "label": "Stamina",
-          "group": "skills",
-          "theta": -0.11595564761566525,
-          "variance": 0.44311482156026283,
-          "sd": 0.6656687025542533,
-          "percentile": 45.38438003580559,
-          "range": [
-            21.721762246330904,
-            70.87419262766142
-          ],
-          "confidence": "low",
-          "modelOnly": false,
-          "precision": 1.2567514137281044,
-          "contributors": [
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.4567514137281044,
-              "share": 0.363438153909188,
-              "percentile": 43.8,
-              "modelEstimate": false
-            },
-            {
-              "itemId": "movement:pull-up",
-              "name": "Pull-up",
-              "precision": 0.25,
-              "share": 0.19892557690337875,
-              "percentile": 65,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:ring-dip",
-              "name": "Ring dip",
-              "precision": 0.2,
-              "share": 0.159140461522703,
-              "percentile": 25,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.2,
-              "share": 0.159140461522703,
-              "percentile": 40,
-              "modelEstimate": true
-            },
-            {
-              "itemId": "movement:handstand-push-up",
-              "name": "Handstand push-up",
-              "precision": 0.15,
-              "share": 0.11935534614202725,
-              "percentile": 25,
-              "modelEstimate": true
-            }
-          ]
-        },
-        "cardio": {
-          "key": "cardio",
-          "label": "Cardio endurance",
-          "group": "skills",
-          "theta": -0.029010812695787206,
-          "variance": 0.8140831786334511,
-          "sd": 0.9022655809868019,
-          "percentile": 48.84279313424468,
-          "range": [
-            17.585528767110297,
-            80.87379245236527
-          ],
-          "confidence": "low",
-          "modelOnly": false,
-          "precision": 0.2283757068640522,
-          "contributors": [
-            {
-              "itemId": "benchmark:fran",
-              "name": "Fran",
-              "precision": 0.2283757068640522,
-              "share": 1,
-              "percentile": 43.8,
-              "modelEstimate": false
-            }
-          ]
-        },
+        "speed": null,
         "coordination": {
           "key": "coordination",
-          "label": "Coordination & accuracy",
+          "label": "Coordination",
           "group": "skills",
-          "theta": -0.17175476665046133,
+          "theta": -0.1806589769649139,
           "variance": 0.44875736031393,
           "sd": 0.6698935440157114,
-          "percentile": 43.18151658451344,
+          "percentile": 42.83176396794773,
           "range": [
-            19.99923704264456,
-            69.08068851507694
+            19.750894034255573,
+            68.7662175812864
           ],
           "confidence": "low",
           "modelOnly": false,
-          "precision": 1.2283757068640522,
+          "precision": 1.2283757068640524,
           "contributors": [
-            {
-              "itemId": "movement:toes-to-bar",
-              "name": "Toes-to-bar",
-              "precision": 0.29032258064516125,
-              "share": 0.23634672928067935,
-              "percentile": 40,
-              "modelEstimate": true
-            },
             {
               "itemId": "movement:ring-muscle-up",
               "name": "Ring muscle-up",
-              "precision": 0.25806451612903225,
-              "share": 0.2100859815828261,
+              "precision": 0.2727272727272727,
+              "share": 0.22202268508185025,
               "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.2727272727272727,
+              "share": 0.22202268508185025,
+              "percentile": 40,
               "modelEstimate": true
             },
             {
               "itemId": "benchmark:fran",
               "name": "Fran",
               "precision": 0.2283757068640522,
-              "share": 0.18591682136654888,
+              "share": 0.18591682136654886,
               "percentile": 43.8,
               "modelEstimate": false
             },
             {
               "itemId": "movement:handstand-push-up",
               "name": "Handstand push-up",
-              "precision": 0.19354838709677422,
-              "share": 0.1575644861871196,
+              "precision": 0.18181818181818182,
+              "share": 0.14801512338790018,
               "percentile": 25,
               "modelEstimate": true
             },
             {
               "itemId": "movement:pull-up",
               "name": "Pull-up",
-              "precision": 0.19354838709677422,
-              "share": 0.1575644861871196,
+              "precision": 0.18181818181818182,
+              "share": 0.14801512338790018,
               "percentile": 65,
               "modelEstimate": true
             },
             {
               "itemId": "movement:ring-dip",
               "name": "Ring dip",
-              "precision": 0.06451612903225806,
-              "share": 0.052521495395706524,
+              "precision": 0.09090909090909091,
+              "share": 0.07400756169395009,
               "percentile": 25,
               "modelEstimate": true
             }
           ]
         },
-        "gymnastics": {
-          "key": "gymnastics",
-          "label": "Gymnastics (balance, agility)",
+        "agility": null,
+        "balance": {
+          "key": "balance",
+          "label": "Balance",
           "group": "skills",
           "theta": -0.22482991674114083,
           "variance": 0.6666666666666666,
@@ -2116,6 +2284,56 @@
               "name": "Ring muscle-up",
               "precision": 0.1,
               "share": 0.2,
+              "percentile": 25,
+              "modelEstimate": true
+            }
+          ]
+        },
+        "accuracy": {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "group": "skills",
+          "theta": -0.09266756472183367,
+          "variance": 0.689655172413793,
+          "sd": 0.8304547985373997,
+          "percentile": 46.30837715079073,
+          "range": [
+            17.797170044090365,
+            76.967819273538
+          ],
+          "confidence": "low",
+          "modelOnly": true,
+          "precision": 0.45000000000000007,
+          "contributors": [
+            {
+              "itemId": "movement:toes-to-bar",
+              "name": "Toes-to-bar",
+              "precision": 0.15,
+              "share": 0.33333333333333326,
+              "percentile": 40,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:handstand-push-up",
+              "name": "Handstand push-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 25,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:pull-up",
+              "name": "Pull-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
+              "percentile": 65,
+              "modelEstimate": true
+            },
+            {
+              "itemId": "movement:ring-muscle-up",
+              "name": "Ring muscle-up",
+              "precision": 0.1,
+              "share": 0.2222222222222222,
               "percentile": 25,
               "modelEstimate": true
             }
@@ -2194,16 +2412,16 @@
       "roomToGrow": {
         "status": "not_enough_data",
         "heading": "Most room to grow",
-        "text": "Not enough data to pick an area yet. Add results in at least three areas to see this."
+        "text": "Not enough data to pick a skill yet. Add results in at least three skills to see this."
       },
       "addData": {
         "domains": [
-          "power",
-          "stamina",
           "cardio",
+          "stamina",
+          "power",
           "coordination"
         ],
-        "text": "Add data to see Power, Stamina, Cardio endurance and Coordination & accuracy."
+        "text": "Add data to see Cardio endurance, Stamina, Power and Coordination."
       },
       "tables": {
         "used": [

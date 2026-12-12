@@ -93,3 +93,37 @@ test("the health-data privacy page (Phase 5 PR B): a separate, draft health sect
   assert.doesNotMatch(page, /anonymous/i);
   assert.match(page, /Stopping saving health answers also deletes their saved copy/);
 });
+
+test("#everyone-tests (Phase 5 PR C): after #everyone-cardio, its numbers from the config, every source linked, within the copy rules", async () => {
+  const { EveryoneTestsModel, THRESHOLD_STUDIES } = await import("@/components/tools/fitness-test/EveryoneTestsModel");
+  const { READINESS_ITEMS } = await import("@/lib/fitness-profile/microtests");
+  const page = readFileSync("src/app/tools/fitness-test/methodology/page.tsx", "utf8");
+  assert.match(page, /<SectionHeading id="everyone-tests">/);
+  assert.match(page, /<EveryoneTestsModel \/>/);
+  assert.ok(page.indexOf('id="everyone-cardio"') < page.indexOf('id="everyone-tests"'));
+  assert.ok(page.indexOf('id="everyone-tests"') < page.indexOf('id="population-model"'));
+  const html = renderToStaticMarkup(createElement(EveryoneTestsModel));
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  assert.match(html, /href="#source-nhanes-2011-2014"/);
+  assert.match(html, /href="#source-kjaer-2016"/);
+  for (const s of Object.values(THRESHOLD_STUDIES)) assert.ok(html.includes(`href="${s.url}"`), s.label);
+  for (const r of READINESS_ITEMS) assert.ok(text.includes(r), r);
+  assert.ok(text.includes(`${C.SIT_AND_REACH_FEET_CM} cm at the feet`));
+  assert.ok(text.includes(`at least ${C.EVERYONE_OVERALL_MIN_SKILLS} skills`));
+  assert.ok(text.includes(`${C.HOME_TEST_VARIANCE}, because a home test`));
+  assert.ok(text.includes(`${C.TESTED_NOW_PRECISION} for a result you measured yourself`));
+  assert.ok(text.includes(`About ${C.ONE_LEG_STAND.unableShare}%`));
+  assert.ok(text.includes(C.SITTING_RISING.categories.map(([lo, hi]) => `${lo}–${hi}`).join(", ")));
+  assert.match(text, /25th, 50th, 75th, 97\.7th percentiles/);
+  assert.match(text, /never saved to ShredStack or sent anywhere/);
+  assert.doesNotMatch(text, /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b/i);
+});
+
+test("the population model says gymnastics is a readiness view and the overall spans the ten skills (D-199)", () => {
+  const html = renderToStaticMarkup(createElement(PopulationModel));
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  assert.match(text, /mean of the ten skills/);
+  assert.match(text, /gymnastics itself is a readiness view/);
+  assert.match(text, /cardio endurance, stamina, strength, power, coordination can count/);
+  assert.doesNotMatch(text, /six skill areas/);
+});

@@ -30,11 +30,16 @@ export const FlowStateSchema = z.object({
   focus: z.array(ItemId).max(20).default([]),
   /** Gap-filling: the items asked in this gap-fill session (D-097). */
   gap_asked: z.array(ItemId).max(50).default([]),
+  /**
+   * The quick tests' readiness check (D-202): "clear" when nothing on its list applies today, "stop" when something
+   * does (the tests are skipped). Only the outcome is kept, never which item applied (D-092).
+   */
+  readiness: z.enum(["clear", "stop"]).nullable().default(null),
   updated_at: z.string().max(40),
 });
 export type FlowState = z.infer<typeof FlowStateSchema>;
 
-export const emptyFlow = (nowIso: string): FlowState => ({ version: 1, statuses: {}, gates: {}, opened: [], order: [], focus: [], gap_asked: [], updated_at: nowIso });
+export const emptyFlow = (nowIso: string): FlowState => ({ version: 1, statuses: {}, gates: {}, opened: [], order: [], focus: [], gap_asked: [], readiness: null, updated_at: nowIso });
 
 /** A stored flow state, or null when there's none or it doesn't parse (a broken key never breaks the page). */
 export function parseFlow(raw: unknown): FlowState | null {

@@ -65,8 +65,9 @@ test("confidence thresholds (D-052), and a model-only domain is always low", () 
   assert.equal(confidenceOf(C.CONFIDENCE_MEDIUM_MAX_SD + 1e-9, false), "low");
   assert.equal(confidenceOf(0.1, true), "low");
   const pop = population(fixture("synthetic-full"));
-  assert.equal(pop.domains!.gymnastics!.modelOnly, true);
-  assert.equal(pop.domains!.gymnastics!.confidence, "low");
+  // D-199: balance is fed only by movement ladders here (no measured result weighs it).
+  assert.equal(pop.domains!.balance!.modelOnly, true);
+  assert.equal(pop.domains!.balance!.confidence, "low");
 });
 
 test("drift (D-050): variance grows linearly with age; a 1-year-old lift keeps half a fresh single's weight", () => {
@@ -187,7 +188,7 @@ test("overall range (D-051): re-normed for domain correlation and rounded outwar
   assert.equal(r.high, Math.ceil(r.highRaw / 5) * 5);
 });
 
-test("gymnastics is never chosen while it's model-only, even when it's the lowest", () => {
+test("a model-only skill is never chosen, even when it's the lowest (D-053, D-199)", () => {
   const dom = (key: DomainKey, p: number, sd: number, modelOnly = false): DomainScore => ({
     key,
     label: C.domainLabel(key),
@@ -206,10 +207,10 @@ test("gymnastics is never chosen while it's model-only, even when it's the lowes
   domains.strength = dom("strength", 60, 0.3);
   domains.power = dom("power", 55, 0.3);
   domains.stamina = dom("stamina", 50, 0.3);
-  domains.gymnastics = dom("gymnastics", 5, 0.3, true);
+  domains.balance = dom("balance", 5, 0.3, true);
   const r = roomToGrow(domains, []);
   assert.notEqual(r.status, "not_enough_data");
-  if (r.status !== "not_enough_data") assert.notEqual(r.domain, "gymnastics");
+  if (r.status !== "not_enough_data") assert.notEqual(r.domain, "balance");
 });
 
 test("'stands out' only when the gap exceeds one standard error; otherwise 'close together'", () => {
