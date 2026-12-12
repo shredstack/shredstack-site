@@ -30,7 +30,11 @@ import { AccountPanel } from "../Account";
 import { ConsentCard, SavingLine } from "../Consent";
 import { HealthSection } from "../health/HealthSection";
 import { useHealth } from "../health/health-client";
-import { NO_HEALTH_DECISION } from "@/lib/fitness-profile/health";
+import { HEALTH_RHR, NO_HEALTH_DECISION } from "@/lib/fitness-profile/health";
+import { everyoneFromAnswers, huntTablesNeeded, type HuntAbout, type RhrTableState } from "@/lib/fitness-profile/health/hunt";
+import { chooseRun } from "@/lib/fitness-profile/population/everyone";
+import { MANDSAGER } from "@/lib/reference-data/config";
+import { loadReferenceTable } from "@/lib/reference-data/client";
 import { Results } from "./Results";
 import { todayIso } from "./storage";
 import { useReferenceTables } from "./useReferenceTables";
@@ -100,10 +104,32 @@ export function ProfileResults({
   // results (on this device only, D-202) add skills to it.
   const age = athlete.about.age;
   const tests = selfReport?.tests;
-  const metrics = useMemo(() => metricsNeeded(result, lib, asOf, { age, provenance, tests }), [result, lib, asOf, age, provenance, tests]);
+  // With no eligible run, a rough cardio estimate from the health answers (Phase 5 PR B-2, D-190, D-195): composed here,
+  // on the device, after the population layer, which never sees it. A run always wins.
+  const about = athlete.about;
+  const huntAbout: HuntAbout = useMemo(() => ({ sex: about.sex, age_group: about.age_group, age: about.age, bodyweight: about.bodyweight, units: about.units }), [about.sex, about.age_group, about.age, about.bodyweight, about.units]);
+  const hasRun = useMemo(() => chooseRun(result.benchmarks, asOf, provenance) !== null, [result, asOf, provenance]);
+  const huntNeeds = huntTablesNeeded(hasRun, health?.answers ?? null, huntAbout);
+  const baseMetrics = useMemo(() => metricsNeeded(result, lib, asOf, { age, provenance, tests }), [result, lib, asOf, age, provenance, tests]);
+  const metrics = useMemo(() => (huntNeeds.mandsager && !baseMetrics.includes(MANDSAGER.metric) ? [...baseMetrics, MANDSAGER.metric] : baseMetrics), [baseMetrics, huntNeeds.mandsager]);
   const wantsCommunity = useMemo(() => communityNeeded(result, lib, asOf), [result, lib, asOf]);
   const { tables, retry } = useReferenceTables(metrics, wantsCommunity);
   const population = useMemo(() => scorePopulation(result, lib, tables, asOf, provenance, { age, tests }), [result, lib, tables, asOf, provenance, age, tests]);
+  // The resting-heart-rate table, only to fill a missing value (D-193). Loaded once; the health section shares the fetch.
+  const [rhrTable, setRhrTable] = useState<RhrTableState | null>(null);
+  useEffect(() => {
+    if (!huntNeeds.rhr || rhrTable !== null) return;
+    setRhrTable("loading");
+    loadReferenceTable(HEALTH_RHR.tableId).then(setRhrTable, () => setRhrTable("failed"));
+  }, [huntNeeds.rhr, rhrTable]);
+  const fromAnswers = useMemo(
+    () => everyoneFromAnswers(population.everyone.cardio, health?.answers ?? null, huntAbout, tables, rhrTable ?? "loading"),
+    [population.everyone.cardio, health?.answers, huntAbout, tables, rhrTable]
+  );
+  const openHealth = useCallback(() => {
+    updateHealth((h) => ({ ...h, opened: true }));
+    window.requestAnimationFrame(() => document.getElementById("fp-health")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [updateHealth]);
 
   const save = async (a: AthleteStore, only?: SourceBody["kind"]) => {
     const r = await saveRemote(a, sourcesFor(a, imported, selfReport).filter((s) => !only || s.kind === only));
@@ -147,13 +173,18 @@ export function ProfileResults({
       result={result}
       population={population}
       provenance={provenance}
-      onRetry={() => population.tables.failed.forEach(retry)}
+      onRetry={() => {
+        population.tables.failed.forEach(retry);
+        if (rhrTable === "failed") setRhrTable(null);
+      }}
+      cardioFromAnswers={fromAnswers}
+      onOpenHealth={openHealth}
       saveNote={saveNote ?? null}
       syncNote={syncNote}
       onEdit={onEdit}
       onDelete={onDelete}
       gapFillHref={gapFillHref}
-      health={<HealthSection athlete={athlete} health={health} updateHealth={updateHealth} clearHealth={clearHealth} />}
+      health={<HealthSection athlete={athlete} health={health} updateHealth={updateHealth} clearHealth={clearHealth} cardioFromAnswers={fromAnswers?.status === "ok"} />}
       top={
         banner || showCard ? (
           <>

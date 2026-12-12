@@ -78,5 +78,11 @@ export function everyHealthString(): { text: string; missingData: boolean }[] {
   for (const n of [1, 4]) add(T.summaryAverageLine(77, n));
   add(T.pointsLine(75));
   for (const m of HEART_MEASURES as readonly HeartMeasure[]) for (const r of ["not_scored", "not_scorable", "not_answered"] as MeasureReason[]) add(T.measureReasonText(m, r), r === "not_answered");
+  // The cardio estimate from answers (PR B-2).
+  for (const model of ["waist", "bmi"] as const) for (const filled of [true, false]) add(T.huntEstimateText(38.4, 49.9, model, filled));
+  for (const sex of ["female", "male"] as const) for (const row of ["16-19", "20-39", "40-59", "60-79", "80+"]) for (const shift of [0.4, 1.3, 1.9]) add(T.huntTypicalRhrNote(sex, row, shift));
+  const missing = Object.keys(T.HUNT_MISSING) as (keyof typeof T.HUNT_MISSING)[];
+  for (let i = 1; i <= missing.length; i++) add(T.huntIncomplete(missing.slice(0, i)), true);
+  add(T.HUNT_RHR_TABLE_UNAVAILABLE, true);
   return out;
 }

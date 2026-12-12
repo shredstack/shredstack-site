@@ -1,6 +1,6 @@
 # Plan: Phase 5, a real fitness level (everyone, ten skills, health and habits)
 
-**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), **PR B** (5b + 5d) **Done** (built 2026-12-11, saving switched off; its build choices are D-180 to D-189, Proposed), **PR B-2** (the HUNT VO2max estimate from answers) **Planned** and blocked on reading the Nes papers themselves ([PR B-2](#pr-b-2-hunt-vo2max-estimate); D-190 to D-198, Proposed), **PR C** (5c) **Done** (built 2026-12-11; its build choices are D-199 to D-205, Proposed). See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
+**Status:** Three PRs (2026-12-11, D-171): **PR A** (5a) **Done** (built 2026-12-11; its build choices are D-175 to D-179, Proposed), **PR B** (5b + 5d) **Done** (built 2026-12-11, saving switched off; its build choices are D-180 to D-189, Proposed), **PR B-2** (the HUNT VO2max estimate from answers) **Done** (built 2026-12-11 before the Nes papers were read, D-207; D-190 to D-198 Decided; its build choices are D-206 to D-210) ([PR B-2](#pr-b-2-hunt-vo2max-estimate)), **PR C** (5c) **Done** (built 2026-12-11; its build choices are D-199 to D-205, Proposed). See [Implementation plan](#implementation-plan-three-prs-d-171). D-171 to D-174 settle the choices PR A needs; the rest of D-159 to D-169 stay Proposed until their PR is built. The evidence is in [research.md](../research.md) §8 to §10. This plan widens the roadmap's Phase 5 ("Health markers card, estimated VO2max") into the whole answer to "how fit am I?".
 
 ## Why
 
@@ -245,7 +245,7 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 
   Height lives in the health answers, not About you.
 - **Resting heart rate** gets a `nhanes-rhr` table from Ostchega 2011 (public domain).
-- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164). *(Deferred to a follow-up, D-180; now planned as [PR B-2](#pr-b-2-hunt-vo2max-estimate), D-190.)*
+- **HUNT VO2max** (Nes 2011) fills the "among everyone" cardio card only when there's no eligible run, labelled *Estimated from your answers*, with its own wider band. It never changes a CrossFitter domain (D-164). *(Deferred to a follow-up, D-180; built as [PR B-2](#pr-b-2-hunt-vo2max-estimate), D-190, on the cardio card only, D-206.)*
 - **Fitness age** only if its source and terms check out (D-169); otherwise it moves to Later. *(It moved to Later, D-187, and stays there, D-198.)*
 - **Saving (5d):**
   - a separate health consent (`HEALTH_CONSENT_VERSION`), plus a third opt-in for model improvement, nothing pre-ticked;
@@ -269,7 +269,7 @@ The steps above ship as three PRs, in this order. Each one leaves the tool worki
 
 ### PR B-2: HUNT VO2max estimate
 
-**Status: Planned** (researched 2026-12-11; D-190 to D-198, Proposed). **Blocked** on reading the Nes 2011 paper itself: see [Before building B-2](#before-building-b-2). Evidence and every source: [research.md §8.5](../research.md#85-the-hunt-non-exercise-model-pr-b-2-d-190-to-d-198).
+**Status: Done** (built 2026-12-11; D-190 to D-198 approved by Sarah; build choices D-206 to D-210). Built **before** the Nes papers were read (D-207): every constant from them is labelled unverified. See [As built](#as-built-b-2). The plan below is kept as written. Evidence and every source: [research.md §8.5](../research.md#85-the-hunt-non-exercise-model-pr-b-2-d-190-to-d-198).
 
 #### Why
 
@@ -479,6 +479,22 @@ On the dev server, with synthetic stores only (never real data), in headless Chr
 3. **The lawyer reviews** the two copy changes with the rest of PR B's drafts (D-167).
 4. **Fitness age is not part of B-2** (D-198): it stays in Later.
 
+#### As built (B-2)
+
+**As built (2026-12-11, Done).** What's true now is in the topic docs: [scoring-model.md](../scoring-model.md#among-everyone-your-age-from-your-answers), [product.md](../product.md#results-page-v2-profile), [data-and-privacy.md](../data-and-privacy.md#health-and-habits) and [research.md §8.5](../research.md#85-the-hunt-non-exercise-model-pr-b-2-d-190-to-d-198). The goldens G1 to G7 pass as worked above. Differences from the plan above:
+
+- **The papers weren't read** (D-207). [Before building B-2](#before-building-b-2) step 1 is still open: every coefficient, the activity scores, the waist unit, how resting heart rate was measured and the by-fitness bias are as the open-access restatements give them, with `verifiedInPaper: false` on `HUNT_WAIST`, `HUNT_BMI` and `HUNT_PA`. The PDF obtained as Nes 2014 is Artero 2014, a different model. Step 2 is done (approved as written); step 3 (the lawyer) is still to do.
+- **Cardio card only** (D-206). PR C, built after this plan, added the ten-skills table's Cardio "Among everyone" cell and the overall among everyone. Neither uses the estimate; the overall says `HUNT_OVERALL_NEEDS_RUN` while the card shows it.
+- **No population file changed.** PR A's placement helpers (`placeOnRow`, `rangeOf`, `bandFor`, `everyoneRow`) were already exported from `population/everyone.ts`, so `hunt.ts` imports them as they are. The isolation test is unchanged and passes; the population goldens are byte-identical.
+- **The resting-heart-rate note's number is worked out** (coefficient × the filled row's SD, rounded, at least 1), not "about 2": about 2 for men, about 1 for women (D-208).
+- **"or add {missing}"**, not "or answer {missing}", to follow the copy rules for what-to-add messages; and **Open Health and habits** is a button next to **Add a run time** (D-208).
+- **The status order applies with or without health answers** (D-209): with no run and no sex or age group, the card leads with the About-you line where PR A led with "Add a run time".
+- **Health and habits has no "not answered" resting-heart-rate line** (D-210): PR B shows no readout for an unanswered question, so there's nothing to keep. The filled value never appears there.
+- **Data & confidence** lists the Mandsager table when the card from answers used it, as it does for a run.
+- **18 and 19:** HUNT's sample is 20 to 90, so an 18- or 19-year-old's estimate extrapolates the age term by a year or two. No note is shown (ShredStack judgment: small next to the band).
+- **Methodology:** `EveryoneAnswersModel.tsx` renders the equations from the constants, so a corrected coefficient changes the page with the code.
+- **Checked:** the full test suite, types, lint and the production build; a headless Chrome run on the dev server with synthetic stores covering the nine checks above, with the saving switch off and on (the save request was intercepted in the browser, so no dev rows were written).
+
 ### PR C: ten skills, micro-tests, "among everyone" overall (5c)
 
 - **Ten-skill model** (D-160):
@@ -530,11 +546,11 @@ All are Proposed decisions in [decisions.md](../decisions.md):
 - D-175 to D-179: PR A's build choices.
 - D-180 to D-189: PR B's build choices.
 - D-199 to D-205: PR C's build choices: the ten skill domains and the overall over ten (D-199), `MEASURABLE_SKILLS` and the speed weights (D-200), the quick tests' references and row choice (D-201), the quick tests in the questionnaire (D-202), the overall among everyone (D-203), the two thresholds (D-204) and the results order and landing strip (D-205).
-- D-190 to D-198: PR B-2, the HUNT estimate from answers: the model and its BMI fallback (D-190), the required and optional answers (D-191), the activity-index mapping (D-192), filling a missing resting heart rate (D-193), the band (D-194), where it shows (D-195), its label and copy (D-196), storage and versions (D-197), and fitness age staying in Later (D-198). B-2 waits on the Nes 2011 and 2014 papers themselves ([Before building B-2](#before-building-b-2)).
+- D-190 to D-198: PR B-2, the HUNT estimate from answers: the model and its BMI fallback (D-190), the required and optional answers (D-191), the activity-index mapping (D-192), filling a missing resting heart rate (D-193), the band (D-194), where it shows (D-195), its label and copy (D-196), storage and versions (D-197), and fitness age staying in Later (D-198). Decided 2026-12-11. D-206 to D-210: B-2's build choices (cardio card only, D-206; built before the papers were read, D-207; copy details, D-208; the status order for everyone with no run, D-209; no resting-heart-rate readout, D-210).
 
 ## Before building
 
 - Every number marked *(unverified)* in research.md §8 to §10 is checked against its primary source.
 - Licences: FRIEND 2022 is CC BY-NC-ND (ask the authors, D-032); Springer 2007 is copyrighted (cite, don't copy); LE8 (the AHA); MEPA and the Mini-EAT. Mandsager, Kjær, Loe and the Canadian survey are openly licensed.
-- PR B-2: the Nes 2011 and 2014 papers read in full (both paywalled), as listed in [Before building B-2](#before-building-b-2).
+- PR B-2: the Nes 2011 and 2014 papers read in full (both paywalled), as listed in [Before building B-2](#before-building-b-2). *Still open: B-2 was built without them (D-207).*
 - The repo is public: examples stay synthetic, and nothing here uses a real athlete's results.

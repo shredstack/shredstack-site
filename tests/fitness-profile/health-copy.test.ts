@@ -84,3 +84,28 @@ test("the summary is unbranded: 'published AHA thresholds', never the Life's Ess
   const section = readFileSync("src/components/tools/fitness-test/health/HealthSection.tsx", "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
   assert.doesNotMatch(section, /Essential 8|LE8/);
 });
+
+test("the cardio estimate from answers (PR B-2): 'about' and 'rough', never 'your VO2max is', the label and notes as drafted", () => {
+  const est = T.huntEstimateText(38.4, 49.9, "waist", false);
+  assert.match(est, /^Estimated VO2max about 38–50 mL\/kg\/min, from your answers \(age, waist, resting heart rate, exercise\)\.$/);
+  assert.match(T.huntEstimateText(38.4, 49.9, "bmi", true), /\(age, height and weight, a typical resting heart rate, exercise\)/);
+  assert.match(T.HUNT_ALWAYS_NOTE, /\brough\b/);
+  assert.match(T.huntIncomplete(["exercise_days"]), /\brough\b/);
+  assert.match(T.HUNT_POINTER, /\brough\b/);
+  assert.equal(T.HUNT_LABEL, "Estimated from your answers");
+  for (const { text } of everyHealthString()) assert.doesNotMatch(text, /your VO2max is|your fitness is/i, text);
+  // The typical-RHR note names the row and a whole-number shift, at least 1.
+  assert.equal(T.huntTypicalRhrNote("female", "20-39", 1.35), "You didn't add a resting heart rate, so this uses the typical one for US women aged 20–39. Adding yours can move it by about 1.");
+  assert.match(T.huntTypicalRhrNote("male", "40-59", 1.84), /about 2\.$/);
+  assert.match(T.huntTypicalRhrNote("male", "40-59", 0.2), /about 1\.$/);
+  // Lists read as English.
+  assert.equal(T.huntIncomplete(["exercise_minutes", "exercise_intensity", "body"]), "Add a 5 km or 1-mile run time, or add how long a session lasts, how hard you usually go and your waist (or your height, with your bodyweight in About you) in Health and habits below for a rough estimate.");
+});
+
+test("the section lead and the policy page (D-197 drafts): CrossFitter scores never change; the estimate isn't saved or sent", () => {
+  assert.match(T.SECTION_LEAD, /never change your CrossFitter scores\. With no run time, a few of them give a rough cardio estimate above\./);
+  assert.doesNotMatch(T.SECTION_LEAD, /never change any fitness number/);
+  assert.equal(T.NEVER_CHANGES_FITNESS, "None of these answers changes your fitness scores, areas or overall.");
+  const policy = readFileSync("src/app/health-data-privacy/page.tsx", "utf8").replace(/\s+/g, " ");
+  assert.match(policy, /never change your CrossFitter results\. If you have no run time, your browser uses your exercise and body answers to show a rough cardio estimate; that estimate isn&apos;t saved or sent\./);
+});

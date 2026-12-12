@@ -36,6 +36,7 @@ import { formatNumber, formatTime } from "@/lib/fitness-test/scoring";
 import { DataSources } from "@/components/tools/fitness-test/DataSources";
 import { PopulationModel } from "@/components/tools/fitness-test/PopulationModel";
 import { EveryoneModel } from "@/components/tools/fitness-test/EveryoneModel";
+import { EveryoneAnswersModel } from "@/components/tools/fitness-test/EveryoneAnswersModel";
 import { EveryoneTestsModel } from "@/components/tools/fitness-test/EveryoneTestsModel";
 import { HealthModel } from "@/components/tools/fitness-test/HealthModel";
 import { MIN_AGE_FOR_HEALTH } from "@/lib/fitness-profile/health/config";
@@ -362,6 +363,9 @@ export default function MethodologyPage() {
 
           <SectionHeading id="everyone-cardio">Among everyone your age: cardio fitness</SectionHeading>
           <EveryoneModel />
+
+          <SectionHeading id="everyone-cardio-answers">Among everyone your age: cardio from your answers</SectionHeading>
+          <EveryoneAnswersModel />
 
           <SectionHeading id="everyone-tests">Among everyone your age: quick tests and the overall</SectionHeading>
           <EveryoneTestsModel />

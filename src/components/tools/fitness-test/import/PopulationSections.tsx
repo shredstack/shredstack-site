@@ -7,7 +7,9 @@
  */
 import Link from "next/link";
 import { referenceSource } from "@/data/reference-data/sources";
-import type { DomainScore, EveryoneCardio, EveryoneMeasure, EveryoneResult, EveryoneThreshold, PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
+import type { DomainScore, EveryoneCardio, EveryoneComparison, EveryoneMeasure, EveryoneResult, EveryoneThreshold, PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
+import type { AnswersCardio } from "@/lib/fitness-profile/health/hunt";
+import { HUNT_LABEL, HUNT_OPEN_HEALTH_LINK, HUNT_OVERALL_NEEDS_RUN } from "@/lib/fitness-profile/health/copy";
 import { domainLabel, ENERGY_DOMAINS, EVERYONE_MEASURES, SKILL_DOMAINS, TABLE, type DomainKey } from "@/lib/fitness-profile/population/config";
 import {
   COMMUNITY_NOTE,
@@ -48,6 +50,8 @@ import { Tag } from "../ui";
 export const METHODOLOGY = "/tools/fitness-test/methodology";
 /** The methodology section on the VO2max estimate and Mandsager's groups (Phase 5). */
 export const EVERYONE_ANCHOR = "everyone-cardio";
+/** The methodology section on the estimate from health answers (Phase 5 PR B-2). */
+export const EVERYONE_ANSWERS_ANCHOR = "everyone-cardio-answers";
 /** The methodology section on the quick tests, their references and the overall among everyone (Phase 5 PR C). */
 export const EVERYONE_TESTS_ANCHOR = "everyone-tests";
 /** The questionnaire, straight to the quick tests (D-202). */
@@ -146,8 +150,21 @@ export function ComparisonBlock({ item, onRetry }: { item: PopulationItem | unde
  * "Among everyone your age": the cardio card, a card per quick test with a reference (D-201), the thresholds (D-204)
  * and the overall among everyone (D-203). None of it feeds a CrossFitter skill (D-172).
  */
-export function EveryoneSection({ everyone, onRetry }: { everyone: EveryoneResult; onRetry: () => void }) {
+export function EveryoneSection({
+  everyone,
+  onRetry,
+  fromAnswers = null,
+  onOpenHealth,
+}: {
+  everyone: EveryoneResult;
+  onRetry: () => void;
+  /** With no eligible run: the cardio card from the health answers (PR B-2). Never part of the overall (D-206). */
+  fromAnswers?: AnswersCardio | null;
+  onOpenHealth?: () => void;
+}) {
   const o = everyone.overall;
+  // The overall needs cardio from a run: say so plainly when the card above shows the rougher estimate from answers.
+  const overallText = fromAnswers?.status === "ok" && o.status !== "ok" && !o.skills.includes("cardio") ? HUNT_OVERALL_NEEDS_RUN : o.status === "ok" ? null : o.text;
   return (
     <div className="space-y-4">
       {(o.status === "ok" || o.skills.length > 0) && (
@@ -165,12 +182,12 @@ export function EveryoneSection({ everyone, onRetry }: { everyone: EveryoneResul
               <p className="text-surface-400">{o.detail}</p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-surface-300">{o.text}</p>
+            <p className="mt-2 text-sm text-surface-300">{overallText}</p>
           )}
         </article>
       )}
       <div className="grid gap-4 md:grid-cols-2">
-        <CardioCard cardio={everyone.cardio} onRetry={onRetry} />
+        <CardioCard cardio={fromAnswers ?? everyone.cardio} onRetry={onRetry} onOpenHealth={onOpenHealth} />
         {everyone.measures.map((m) => (
           <MeasureCard key={m.key} m={m} onRetry={onRetry} />
         ))}
@@ -264,8 +281,11 @@ function ThresholdCard({ t }: { t: EveryoneThreshold }) {
  * The cardio card: estimated VO2max on Mandsager 2018's groups (D-172, D-173). A Reference badge for the table and
  * a Model estimate badge for the VO2max, both linking to the methodology. Never a diagnosis; never feeds a domain.
  */
-function CardioCard({ cardio, onRetry }: { cardio: EveryoneCardio; onRetry: () => void }) {
+function CardioCard({ cardio, onRetry, onOpenHealth }: { cardio: EveryoneCardio | AnswersCardio; onRetry: () => void; onOpenHealth?: () => void }) {
   const c = cardio.comparison;
+  // PR B-2: from the health answers (HUNT), labelled as such, with its own methodology section.
+  const answers = "source" in cardio && cardio.source === "answers" ? cardio : null;
+  const method = `${METHODOLOGY}#${answers ? EVERYONE_ANSWERS_ANCHOR : EVERYONE_ANCHOR}`;
   return (
     <article className="rounded-xl border border-surface-700 bg-surface-800/60 p-4">
       <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-wide text-surface-400">
@@ -275,15 +295,25 @@ function CardioCard({ cardio, onRetry }: { cardio: EveryoneCardio; onRetry: () =
             <Tag kind="reference" href={`${METHODOLOGY}#${sourceAnchor(c.source_id)}`}>
               Reference · n = {c.n.toLocaleString("en-US")} (whole study)
             </Tag>
-            <Tag kind="estimate" href={`${METHODOLOGY}#${EVERYONE_ANCHOR}`}>
-              Model estimate
-            </Tag>
+            {!answers && (
+              <Tag kind="estimate" href={method}>
+                Model estimate
+              </Tag>
+            )}
           </>
         )}
       </h3>
       {cardio.status === "ok" && c ? (
         <div className="mt-2 space-y-1 text-sm">
           <p className="text-lg font-semibold text-white">{cardio.headline}</p>
+          {answers && (
+            <p className="flex flex-wrap items-center gap-2 text-surface-200" data-testid="cardio-from-answers">
+              <span className="font-medium">{HUNT_LABEL}</span>
+              <Tag kind="estimate" href={method}>
+                Model estimate
+              </Tag>
+            </p>
+          )}
           <p className="text-surface-200">{cardio.rangeText}</p>
           <p className="flex flex-wrap items-center gap-2 text-surface-300">
             <span>
@@ -300,7 +330,7 @@ function CardioCard({ cardio, onRetry }: { cardio: EveryoneCardio; onRetry: () =
           ))}
           <p className="text-surface-400">{EVERYONE_GROUP_NOTE}</p>
           <p>
-            <a href={`${METHODOLOGY}#${EVERYONE_ANCHOR}`} className="text-accent-400 underline hover:text-accent-300">
+            <a href={method} className="text-accent-400 underline hover:text-accent-300">
               {EVERYONE_METHOD_LINK}
             </a>
           </p>
@@ -323,6 +353,14 @@ function CardioCard({ cardio, onRetry }: { cardio: EveryoneCardio; onRetry: () =
               <Link href={ADD_RUN_HREF} className="font-medium text-accent-400 underline hover:text-accent-300">
                 {EVERYONE_ADD_RUN_LINK}
               </Link>
+            </>
+          )}
+          {answers?.openHealth && onOpenHealth && (
+            <>
+              {" · "}
+              <button type="button" onClick={onOpenHealth} className="font-medium text-accent-400 underline hover:text-accent-300">
+                {HUNT_OPEN_HEALTH_LINK}
+              </button>
             </>
           )}
         </p>
@@ -578,10 +616,11 @@ export function BenchmarkCard({ item, onRetry }: { item: PopulationItem; onRetry
 
 // ── Data & confidence ─────────────────────────────────────────────────────────────────────
 
-export function PopulationDataLines({ population }: { population: PopulationResult }) {
+export function PopulationDataLines({ population, extra = null }: { population: PopulationResult; extra?: EveryoneComparison | null }) {
   const t = population.tables;
-  // "Among everyone" records its own tables (they never feed a CrossFitter skill); list them with the rest.
-  const everyone = [population.everyone.cardio.comparison, ...population.everyone.measures.map((m) => m.comparison)].filter((c) => c !== null);
+  // "Among everyone" records its own tables (they never feed a CrossFitter skill); list them with the rest. `extra`:
+  // the cardio card from health answers (PR B-2), which the population result doesn't hold.
+  const everyone = [population.everyone.cardio.comparison, ...population.everyone.measures.map((m) => m.comparison), extra].filter((c) => c !== null);
   const used = [...t.used];
   for (const c of everyone) if (!used.some((u) => u.table_id === c.table_id && u.version === c.version)) used.push({ table_id: c.table_id, version: c.version, source_id: c.source_id });
   const sources = [...new Set(used.map((u) => u.source_id))].map((id) => referenceSource(id)).filter((s) => s !== undefined);

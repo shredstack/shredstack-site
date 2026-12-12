@@ -127,3 +127,27 @@ test("the population model says gymnastics is a readiness view and the overall s
   assert.match(text, /cardio endurance, stamina, strength, power, coordination can count/);
   assert.doesNotMatch(text, /six skill areas/);
 });
+
+test("#everyone-cardio-answers (Phase 5 PR B-2): after #everyone-cardio, its numbers from the config, the papers linked and labelled unread, within the copy rules", async () => {
+  const { EveryoneAnswersModel } = await import("@/components/tools/fitness-test/EveryoneAnswersModel");
+  const H = await import("@/lib/fitness-profile/health/config");
+  const page = readFileSync("src/app/tools/fitness-test/methodology/page.tsx", "utf8");
+  assert.match(page, /<SectionHeading id="everyone-cardio-answers">/);
+  assert.match(page, /<EveryoneAnswersModel \/>/);
+  assert.ok(page.indexOf('id="everyone-cardio"') < page.indexOf('id="everyone-cardio-answers"'));
+  assert.ok(page.indexOf('id="everyone-cardio-answers"') < page.indexOf('id="population-model"'));
+  const html = renderToStaticMarkup(createElement(EveryoneAnswersModel));
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  for (const m of [H.HUNT_WAIST, H.HUNT_BMI]) {
+    assert.ok(html.includes(`href="${m.source.url}"`), m.source.url);
+    for (const sex of ["male", "female"] as const) {
+      assert.ok(text.includes(String(m[sex].intercept)), `${m[sex].intercept}`);
+      assert.ok(text.includes(String(m[sex].see)));
+    }
+  }
+  assert.match(html, /href="#source-ostchega-2011"/);
+  assert.ok(text.includes(`(0 to ${H.HUNT_PA.max})`));
+  assert.match(text, /haven't been read yet/);
+  assert.match(text, /never saved or sent/);
+  assert.doesNotMatch(text, /\b(can['’]t|cannot|failed|bad|poor|worst|bottom|behind|lacking|weak\w*)\b/i);
+});

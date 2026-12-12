@@ -2,6 +2,7 @@
 
 import { libraryFor } from "@/lib/fitness-profile/bundled-library";
 import type { PopulationItem, PopulationResult } from "@/lib/fitness-profile/population";
+import type { AnswersCardio } from "@/lib/fitness-profile/health/hunt";
 import { BENCHMARKS_LEAD, CROSSFITTERS_TITLE, ENGINE_LEAD, EVERYONE_LEAD, EVERYONE_TITLE, modelEstimateText, TEN_SKILLS_LEAD, TEN_SKILLS_TITLE } from "@/lib/fitness-profile/population/copy";
 import type { LadderMovementResult, LoadedMovementResult, MovementTier, ProfileResult } from "@/lib/fitness-profile/score";
 import { shortDate, monthYear } from "@/lib/fitness-profile/review";
@@ -235,6 +236,8 @@ export function Results({
   saving,
   gapFillHref,
   health,
+  cardioFromAnswers,
+  onOpenHealth,
 }: {
   result: ProfileResult;
   population: PopulationResult;
@@ -255,6 +258,10 @@ export function Results({
   gapFillHref?: string;
   /** "Health and habits" (Phase 5 PR B): optional, on the device by default, just before Data & confidence. Never changes a number above. */
   health?: ReactNode;
+  /** With no eligible run: the cardio card from the health answers (Phase 5 PR B-2), shown in place of "add a run". */
+  cardioFromAnswers?: AnswersCardio | null;
+  /** Opens Health and habits (the answers card's link). */
+  onOpenHealth?: () => void;
 }) {
   const units = result.athlete.units;
   const d = result.data;
@@ -291,7 +298,7 @@ export function Results({
       )}
 
       <Section id="fp-everyone" title={EVERYONE_TITLE} lead={EVERYONE_LEAD}>
-        <EveryoneSection everyone={population.everyone} onRetry={onRetry} />
+        <EveryoneSection everyone={population.everyone} onRetry={onRetry} fromAnswers={cardioFromAnswers ?? null} onOpenHealth={onOpenHealth} />
       </Section>
 
       <Section id="fp-skills" title={TEN_SKILLS_TITLE} lead={TEN_SKILLS_LEAD}>
@@ -433,7 +440,7 @@ export function Results({
           {d.warnings.map((w) => (
             <li key={w}>{w}</li>
           ))}
-          <PopulationDataLines population={population} />
+          <PopulationDataLines population={population} extra={cardioFromAnswers?.comparison ?? null} />
           <li>Re-import in about 3 months to see your progress.</li>
         </ul>
         {saving}
