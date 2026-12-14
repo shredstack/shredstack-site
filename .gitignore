@@ -48,3 +48,6 @@ claude_instructions/*
 
 # test data
 test_data/*
+
+# The PR review package installs its own dependencies (docs/pr-review).
+/.github/pr-review/node_modules

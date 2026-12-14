@@ -138,6 +138,7 @@ export default async function BlogPage({
         <div className="mt-12 text-center">
           <Link
             href="/admin/blog"
+            rel="nofollow"
             className="text-surface-500 hover:text-surface-300 text-xs transition-colors"
           >
             Manage

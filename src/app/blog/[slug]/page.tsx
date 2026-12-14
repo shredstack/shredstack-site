@@ -182,7 +182,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </nav>
           )}
 
-          <BlogMarkdown content={post.content} postSlug={post.slug} />
+          <BlogMarkdown content={post.content} postSlug={post.slug} publishedSlugs={new Set(all.map((p) => p.slug))} />
 
           {videoId && <LiteYouTube id={videoId} title={post.title} />}
 

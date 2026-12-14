@@ -1,6 +1,6 @@
 # Plan: a converging, tiered AI PR review
 
-**Status:** Waiting for decisions. Open questions are *Proposed* entries D-001 to D-008 in [decisions.md](../decisions.md). The provider and models are decided (D-012: OpenAI, `gpt-6.2-sol` for thorough, `gpt-6-luna` for light). Nothing here is built yet; the Claude reviewer that runs today is described in [README.md](../README.md#what-runs-today).
+**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001, D-002, D-004 to D-008 and D-012 are decided (D-003 was superseded by D-011, then D-012). D-013 to D-026 came up while building and in the first three reviews; D-017 was superseded by D-019, part of D-022 by D-025, and the rest are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
 
 ## Goal
 
@@ -8,7 +8,7 @@ Replace the current one-shot reviewer with one that:
 
 1. **Actually reads the change.** Code, docs, copy and UX, not just the first 80 KB of the diff.
 2. **Holds a "best in class for a personal site" bar** for code quality, security, documentation, user experience and content.
-3. **Converges.** One thorough first pass, then later pushes are checked only for what changed. Findings that were fixed or declined never come back, and the review ends in "ready" rather than a fresh list of issues every round.
+3. **Converges.** One thorough first pass, then later pushes are checked only for what changed. Findings that were fixed or declined aren't re-argued (as built, an acknowledged finding is never re-checked or reopened, and a new finding with the same file, line and title is dropped. The same issue reported at a different line or with a different title can come back under a new id, as can a fixed one that regresses: [reviewer.md](../reviewer.md#severity-and-the-contract)), and the review ends in "ready" rather than a fresh list of issues every round.
 4. **Stays cheap and quick.** Target: under 3 minutes wall-clock per run and roughly $5 to $20 a month at the current PR rate (estimates below).
 5. **Is configurable per pull request.** Skip, light or thorough, picked automatically and overridable with one label.
 
@@ -20,8 +20,8 @@ Measured on 2026-12-11 from the last ten merged PRs and the last ten review runs
 |---|---|
 | **It sees a small, unrepresentative slice of the PR.** `MAX_DIFF_BYTES` is 80 KB. Recent PRs are 300 to 950 KB of diff after the lockfile and `drizzle/meta` are excluded. | PR 52: 438 KB (18% seen). PR 49: 712 KB (11% seen). PR 48: 955 KB (8% seen). |
 | **The slice it sees is mostly docs.** `git diff` sorts files by path, so `.github/`, `CLAUDE.md`, `docs/` and `drizzle/` fill the budget before `src/` begins. | PR 49 and PR 50: **no file under `src/` was in the visible 80 KB.** PR 52: four `src/app` files, none of `src/lib`. |
-| **It can't check anything it can't see.** It's one API call with the diff text only: no full files, no callers, no docs it didn't change. | [`.github/workflows/claude_pr_review.yml`](../../../.github/workflows/claude_pr_review.yml) |
-| **It's told to approve.** System prompt: "Default to approving." Instructions: "Default to 'merge it.'", "Never flag … missing tests", 250-word limit. | [`claude_pr_instructions.md`](../../../claude_pr_instructions.md) |
+| **It can't check anything it can't see.** It's one API call with the diff text only: no full files, no callers, no docs it didn't change. | [`.github/workflows/claude_pr_review.yml`](https://github.com/shredstack/shredstack-site/blob/de4e786f0f2feb3b6f2571a0d40bab9cd3709477/.github/workflows/claude_pr_review.yml) (removed in Phase 1; link is to the last version) |
+| **It's told to approve.** System prompt: "Default to approving." Instructions: "Default to 'merge it.'", "Never flag … missing tests", 250-word limit. | [`claude_pr_instructions.md`](https://github.com/shredstack/shredstack-site/blob/de4e786f0f2feb3b6f2571a0d40bab9cd3709477/claude_pr_instructions.md) (removed in Phase 1) |
 | **Docs-only PRs are never reviewed.** A PR that changes only `.md` files sets `reviewable=false`. | Same workflow, "Collect PR diff" step. |
 | **The model is a small, older one.** `claude-haiku-4-5` with `max_tokens: 3000`. | Same workflow, `CLAUDE_MODEL`. |
 | **Every run is stateless.** Each push re-reviews the whole PR with no memory of the last round. That's the mechanism behind "fix the list, get a new list": the obvious issues go, and the next run reaches one tier deeper. | Each run overwrites one comment and keeps no state. |
@@ -130,7 +130,7 @@ Rules that apply to every finding:
 
 1. Scope is `git diff <stamp>..HEAD`. The full PR diff is not sent again; for modified files, the current full file is.
 2. The model receives the open findings from the ledger and returns a status for **every** one: ✅ fixed, ⚠️ not addressed, or ❓ can't tell from the delta. The workflow keeps any finding the model didn't answer as ⚠️ rather than letting it vanish.
-3. Before the call, the workflow marks as 🤝 acknowledged any finding whose checkbox Sarah ticked in the sticky comment, or that a reply since the last round mentions by id (for example "F3: intentional, the guard is in middleware"). Acknowledged findings aren't sent for re-checking.
+3. Before the call, the workflow marks as 🤝 acknowledged any finding whose checkbox Sarah ticked in the sticky comment, or that a reply since the last round acknowledges with an `ack` line (for example "ack F3: intentional, the guard is in middleware"; as built, a plain mention doesn't count: D-016). Acknowledged findings aren't sent for re-checking.
 4. New findings are allowed only (a) in the delta, at any severity within the nit budget, especially problems the fixes introduced, or (b) in unchanged code at HIGH or CRITICAL, labelled as missed earlier.
 5. **Circuit-breaker:** from round 4 onward (**ShredStack judgment**; the work repo uses 6 for a team), new findings only for HIGH or CRITICAL in the delta. Everything else is status-only. `review:full` re-arms a complete pass.
 
@@ -240,6 +240,7 @@ Reasoning tokens are billed as output. Token counts are **estimates** (about 4 b
 ## Files
 
     .github/workflows/claude_pr_review.yml   Rewritten and renamed to ai_pr_review.yml: guards, tier, scope, runs the review package, posts
+      (as built, also: config.ts for every tunable constant, git.ts, github.ts, llm.ts, prompts.ts)
     .github/pr-review/
       package.json, package-lock.json        Own pinned openai SDK (same major as the app's) and tsx (D-012)
       review.ts                              Entry point; also runs locally with --pr N --dry-run
@@ -263,13 +264,13 @@ Reasoning tokens are billed as output. Token counts are **estimates** (about 4 b
 
 ### Phase 1: the converging thorough reviewer
 
-- [ ] Review package: context, tier, ledger, render, schema; lens and refute calls with structured outputs.
-- [ ] Rubric files, written for this site (the table under [Lenses](#lenses-thorough-tier) is the outline).
-- [ ] Workflow rewrite with guards, labels, concurrency, cost summary, failure behaviour.
-- [ ] Create the four `review:*` labels (`gh label create`).
-- [ ] Unit tests for tier selection, ledger round-trips (including "model omitted a finding"), checkbox acks and rendering.
-- [ ] New OpenAI API key in a budget-limited project, saved as the `OPENAI_API_KEY` repo secret. Delete the `ANTHROPIC_API_KEY` repo secret once no workflow reads it; the Claude reviewer is its only user today.
-- [ ] Update [README.md](../README.md) "What runs today", and fold decisions from Proposed to Decided.
+- [x] Review package: context, tier, ledger, render, schema; lens and refute calls with structured outputs. Also a `--plan` flag that prints what each call would see, with no API call.
+- [x] Rubric files, written for this site (the table under [Lenses](#lenses-thorough-tier) is the outline).
+- [x] Workflow rewrite with guards, labels, concurrency, cost summary, failure behaviour.
+- [x] Create the four `review:*` labels (`gh label create`).
+- [x] Unit tests for tier selection, ledger round-trips (including "model omitted a finding"), checkbox acks and rendering.
+- [ ] New OpenAI API key in a budget-limited project, saved as the `OPENAI_API_KEY` repo secret (Sarah). Delete the `ANTHROPIC_API_KEY` repo secret after merge; no workflow reads it anymore.
+- [x] Update [README.md](../README.md) "What runs today", and fold decisions from Proposed to Decided. How it works now is in [reviewer.md](../reviewer.md).
 
 ### Phase 2: calibrate on real PRs, without posting
 
@@ -281,6 +282,16 @@ Reasoning tokens are billed as output. Token counts are **estimates** (about 4 b
 - [ ] Tune the auto-tier line threshold and the lens budget.
 
 Estimated Phase 2 spend: under $10.
+
+**First measurements** (2026-12-14, Phase 1 smoke test, `--dry-run` job summaries; two small PRs, not yet the suggested set):
+
+| Run | Input tokens (cached) | Output (reasoning) | Wall-clock | Cost |
+|---|---|---|---|---|
+| PR 36, light (2 files) | 7,385 (0) | 944 (676) | 13 s | $0.001 |
+| PR 46, thorough first review (2 files), with a refute pass | 55,359 (0) | 2,468 (1,270) | 27 s | $0.14 |
+| PR 46, thorough re-review of the same code (status check only) | 52,383 (11,206) | 384 (33) | 6 s | $0.09 |
+
+On the re-review, all six open findings came back ⚠️ not addressed with a line of evidence each, and no new findings. The PR 46 first review raised one HIGH (upheld by the refute pass), five MEDIUM and one nit. `--plan` sizes for larger PRs: PR 52 about 260K input tokens across the three lenses, PR 59 about 390K with 15 files over the correctness budget.
 
 ### Phase 3: only if the evidence asks for it
 
