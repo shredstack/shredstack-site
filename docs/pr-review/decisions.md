@@ -2,20 +2,20 @@
 
 Numbered decision log for the automated PR review. Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](../README.md#rules).
 
-All entries below were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md) and are waiting for Sarah.
+D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-012 on 2026-12-11. She approved the rest on 2026-12-14 by asking for the plan to be built as proposed. D-013 onward came up while building Phase 1.
 
 ---
 
 ## D-001: Replace the one-shot reviewer with a converging one
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed)
 - **Decision:** Rewrite `.github/workflows/claude_pr_review.yml` around a stamped last-reviewed commit, a workflow-owned finding ledger in one sticky comment, and delta-scoped re-reviews.
 - **Why:** The current reviewer sees 8–18% of a typical PR (no `src/` at all on PRs 49 and 50), is told to approve, and keeps no state between rounds. Statelessness is what produces a new list of issues after every fix. Measured in the plan's [diagnosis](plans/converging-tiered-review.md#why-the-current-review-says-merge-it-in-15-seconds).
 - **Applies to:** the whole plan.
 
 ## D-002: Pre-built context and single API calls, not an agentic reviewer
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed). The calls go to OpenAI's Responses API, per D-012.
 - **Decision:** The workflow assembles each call's context (diffs, full modified files, rules, relevant docs) and makes plain Messages API calls with structured output. The model gets no tools.
 - **Why:** An agentic reviewer can look things up, but in the work-repo reviewer it took around 9 minutes at the median and several dollars a run, against a 3-minute target and a personal budget. No tools also means a prompt injection in a diff can only produce a misleading comment, and the workflow (not the model) posts, so "ran but posted nothing" can't happen. Revisit in Phase 3 only if Phase 2 shows false findings caused by missing context.
 - **Alternatives:** `anthropics/claude-code-action` with a low turn cap.
@@ -29,31 +29,31 @@ All entries below were proposed on 2026-12-11 with the plan [converging-tiered-r
 
 ## D-004: Per-PR control with labels, auto-tier by default
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed)
 - **Decision:** Four labels: `review:skip`, `review:light`, `review:thorough`, `review:full` (one-shot full pass, removed after the run). Without a label the tier is picked from the changed paths and size. Re-reviews keep the PR's tier; raising the tier forces a full pass.
 - **Why:** Labels are one click or one `gh pr create --label` flag, can only be set by people with triage access on this public repo, and trigger a run when added. A PR-description checkbox or title prefix would be untrusted text and would fire on every description edit. `issue_comment` triggers (`@claude …`) run in a privileged context and need extra guarding.
 
 ## D-005: High-risk paths and the 300-line threshold for auto-thorough
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed)
 - **Decision:** Auto-thorough when a PR touches API routes, auth, rate limiting, redirects, the schema or migrations, workflows, Next or Vercel config, dependencies, or env handling, or changes more than about 300 reviewable lines. The path list is in the plan.
 - **Why:** These are where a bug reaches the database, leaks data or breaks the deploy without a manual step (migrations run on deploy). The 300-line line is **ShredStack judgment**, tuned in Phase 2.
 
 ## D-006: Circuit-breaker after round 3
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed)
 - **Decision:** From round 4 on, re-reviews report only statuses and new HIGH or CRITICAL findings in the delta. `review:full` re-arms a complete pass.
 - **Why:** On a solo personal site, three rounds is enough to close real issues. Past that, a reviewer mostly repeats itself. **ShredStack judgment**; the work repo uses six for a team.
 
 ## D-007: Missing tests become reviewable at MEDIUM
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed)
 - **Decision:** Reverse the current "never flag missing tests" rule for one case: new or changed pure logic in `src/lib/**` (scoring, parsing, aggregation) with no test in `tests/**`. MEDIUM, so a reply explaining why clears it. UI and glue code are still exempt.
 - **Why:** The repo now has a real test suite and golden fixtures for its scoring logic, and the instructions predate it. Best-in-class here means logic that computes what people see is tested.
 
 ## D-008: Red check only for open HIGH or CRITICAL findings or a failed run
 
-- **Status:** Proposed
+- **Status:** Decided (Sarah, 2026-12-14: build the plan as proposed)
 - **Decision:** The review job exits non-zero when a HIGH or CRITICAL finding is open or the review didn't run. It stays out of the required checks.
 - **Why:** A red X is easier to notice before merging than a comment, without making the bot a gate. A failed run must never look like a clean review.
 
@@ -91,3 +91,31 @@ All entries below were proposed on 2026-12-11 with the plan [converging-tiered-r
   - The app already uses the `openai` SDK (`^7`) with Structured Outputs. That removes D-009's reason for a separate package, an SDK too old for structured outputs. The separate package stays for a faster CI install.
 - **Watch:** OpenAI retires models on a schedule (the GPT-5 family shut down on 2026-12-11). When a run fails with a model error, check the [deprecations page](https://developers.openai.com/api/docs/deprecations).
 - **Applies to:** the plan's [cost table](plans/converging-tiered-review.md#models-cost-and-latency), [Failure behaviour](plans/converging-tiered-review.md#failure-behaviour) and [Files](plans/converging-tiered-review.md#files).
+
+## D-013: Only the owner, members and collaborators can acknowledge by reply
+
+- **Status:** Proposed (Claude, 2026-12-14). Built this way in Phase 1; confirm or reverse in review.
+- **Decision:** A reply that mentions a finding's id (for example "F3: intentional") marks it 🤝 only if its author's association with the repo is `OWNER`, `MEMBER` or `COLLABORATOR` (`ACK_ASSOCIATIONS` in `.github/pr-review/config.ts`). Replies by bots and anyone else are ignored. Ticking a checkbox needs edit rights on the comment, so it's already limited.
+- **Why:** The repo is public, so anyone can comment on a PR. Without this, a drive-by "F1 is fine" would close a HIGH finding.
+- **Applies to:** `replyAcks` in `.github/pr-review/ledger.ts`; [reviewer.md](reviewer.md#converging-across-rounds).
+
+## D-014: The delta is the PR's own files, and the docs lens re-reads decision logs only on full passes
+
+- **Status:** Proposed (Claude, 2026-12-14). Built this way in Phase 1; confirm or reverse in review.
+- **Decision:**
+  - A re-review's scope is the files that changed since the stamp **and** are part of the PR's own diff against its base. A push that only merges the base branch in makes no model call (from the plan's guards).
+  - On a delta, the docs lens gets the changed feature's `README.md` but not its `decisions.md`. Full passes get both.
+  - Renames are treated as a delete plus an add, so a renamed file is reviewed whole.
+- **Why:**
+  - `git diff <stamp>..HEAD` alone would include everything merged in from `main`, and the PR would be billed to re-review other PRs' code.
+  - `docs/how-fit-are-you/decisions.md` is over 100 KB. Re-sending it on every push roughly tripled the docs lens's input on a measured delta (PR 58, `--plan`: about 36K tokens with it, 12K without). A new decision shows up in the delta anyway, because the PR edits `decisions.md`.
+  - Rename detection adds parsing edge cases for little gain at this repo's size.
+- **Applies to:** `review.ts` and `git.ts` in `.github/pr-review/`; [reviewer.md](reviewer.md#converging-across-rounds).
+
+## D-015: A light review uses the same per-call budget as a lens
+
+- **Status:** Proposed (Claude, 2026-12-14). Built this way in Phase 1; revisit in Phase 2.
+- **Decision:** The light tier's single call has the same `LENS_BUDGET_BYTES` as one thorough lens. A large PR forced to light with `review:light` can overflow it. The files that don't fit are listed under "Not fully reviewed" in the comment.
+- **Why:** Auto-light only applies to small PRs (no high-risk paths, at most `AUTO_THOROUGH_LINES` lines), which fit easily. A large PR on light is a deliberate choice, and the comment says what it skipped. Measured with `--plan` on PR 58 (a large merged PR) with `review:light`: about 147K tokens, 37 files whole, 3 as diffs only, 20 not reviewed.
+- **Applies to:** `review.ts` in `.github/pr-review/`.
+

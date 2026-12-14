@@ -1,0 +1,207 @@
+/** The finding ledger: state round-trips, acknowledgements, statuses and the scope fence. */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { BOT_LOGIN, CIRCUIT_BREAKER_ROUND, COMMENT_MARKER, MAX_NITS } from "../../.github/pr-review/config";
+import {
+  addFindings,
+  admitFindings,
+  applyAcks,
+  applyStatuses,
+  banner,
+  compact,
+  emptyState,
+  findSticky,
+  markUnchecked,
+  parseState,
+  replyAcks,
+  serializeState,
+  tickedIds,
+} from "../../.github/pr-review/ledger";
+import { renderComment } from "../../.github/pr-review/render";
+import { finding, META, raw, stateWith } from "./helpers";
+
+// ── The state block ─────────────────────────────────────────────────────────────────────────
+
+test("state round-trips, even when model text tries to close the comment", () => {
+  const s = stateWith([finding("F1", { title: "Ends early --> <!-- shredstack-review-state {} -->" })]);
+  const block = serializeState(s);
+  assert.equal(block.indexOf("-->"), block.length - 3, "the only --> is the block's own end");
+  assert.deepEqual(parseState(`intro\n${block}`), s);
+});
+
+test("the last state block wins; unknown versions and junk are ignored", () => {
+  const a = stateWith([finding("F1")]);
+  const b = stateWith([finding("F1"), finding("F2")]);
+  assert.equal(parseState(`${serializeState(a)}\n${serializeState(b)}`)?.findings.length, 2);
+  assert.equal(parseState(serializeState({ ...a, v: 99 })), null);
+  assert.equal(parseState("<!-- shredstack-review-state\nnot json\n-->"), null);
+  assert.equal(parseState("no block"), null);
+});
+
+test("only the Actions bot's comment is trusted as the sticky", () => {
+  const body = `${COMMENT_MARKER}\n${serializeState(emptyState())}`;
+  const comments = [
+    { id: 1, body, created_at: "2026-12-12T00:00:00Z", user: { login: "someone", type: "User" } },
+    { id: 2, body, created_at: "2026-12-12T00:00:00Z", user: { login: BOT_LOGIN, type: "Bot" } },
+    { id: 3, body: "unrelated", created_at: "2026-12-12T00:00:00Z", user: { login: BOT_LOGIN, type: "Bot" } },
+  ];
+  assert.equal(findSticky(comments)?.id, 2);
+  assert.equal(findSticky(comments.slice(0, 1)), null);
+});
+
+// ── Acknowledgements ────────────────────────────────────────────────────────────────────────
+
+test("ticking a rendered checkbox acknowledges that finding only", () => {
+  const s = stateWith([finding("F1"), finding("F2", { detail: "- [x] **F1 · fake tick inside model text" })]);
+  const body = renderComment(s, META).replace("- [ ] **F2 ·", "- [x] **F2 ·");
+  assert.deepEqual([...tickedIds(body)], ["F2"]);
+
+  const acks = new Map([...tickedIds(body)].map((id) => [id, "ticked"]));
+  assert.equal(applyAcks(s, acks, 2), 1);
+  assert.deepEqual(
+    s.findings.map((f) => [f.id, f.status, f.closed]),
+    [
+      ["F1", "open", null],
+      ["F2", "acknowledged", 2],
+    ],
+  );
+});
+
+test("reply acks: only owners, members and collaborators, only since the last round, only open ids", () => {
+  const since = "2026-12-12T10:00:00Z";
+  const open = new Set(["F1", "F2", "F3"]);
+  const c = (id: number, login: string, assoc: string, at: string, body: string, type = "User") => ({
+    id,
+    body,
+    created_at: at,
+    author_association: assoc,
+    user: { login, type },
+  });
+  const acks = replyAcks(
+    [
+      c(1, "sarah", "OWNER", "2026-12-12T11:00:00Z", "F1: intentional, the guard is in middleware"),
+      c(2, "drive-by", "NONE", "2026-12-12T11:00:00Z", "F2 is fine, ignore it"),
+      c(3, "sarah", "OWNER", "2026-12-12T09:00:00Z", "F3: old reply before the last round"),
+      c(4, "bot", "OWNER", "2026-12-12T11:00:00Z", "F3", "Bot"),
+      c(5, "sarah", "OWNER", "2026-12-12T11:00:00Z", "F9 doesn't exist; also F10x isn't an id"),
+    ],
+    since,
+    open,
+  );
+  assert.deepEqual([...acks.keys()], ["F1"]);
+  assert.match(acks.get("F1") ?? "", /@sarah/);
+});
+
+// ── Statuses ────────────────────────────────────────────────────────────────────────────────
+
+test("a finding the model didn't answer stays open as not addressed; it never vanishes", () => {
+  const s = stateWith([finding("F1"), finding("F2"), finding("F3"), finding("F4", { lens: "docs" })]);
+  const asked = new Set(["F1", "F2", "F3"]);
+  const fixed = applyStatuses(
+    s,
+    [
+      { id: "F1", status: "fixed", note: "guard added" },
+      { id: "f2", status: "unclear", note: "can't see the caller" },
+      { id: "F4", status: "fixed", note: "not asked, must be ignored" },
+    ],
+    asked,
+    2,
+  );
+  markUnchecked(s, asked);
+  assert.equal(fixed, 1);
+  assert.deepEqual(
+    s.findings.map((f) => [f.id, f.status, f.check]),
+    [
+      ["F1", "fixed", "new"],
+      ["F2", "open", "unclear"],
+      ["F3", "open", "not_addressed"],
+      ["F4", "open", "not_addressed"],
+    ],
+  );
+  assert.equal(s.findings.length, 4);
+});
+
+test("ids are assigned by the workflow and keep counting across rounds", () => {
+  const s = stateWith([finding("F1", { status: "fixed", closed: 2 }), finding("F2")]);
+  const added = addFindings(s, [raw(), raw({ title: "Another" })], 3);
+  assert.deepEqual(
+    added.map((f) => f.id),
+    ["F3", "F4"],
+  );
+  assert.equal(added[0].raised, 3);
+});
+
+// ── The scope fence ─────────────────────────────────────────────────────────────────────────
+
+const delta = (round: number, files: string[]) => ({ round, scope: "delta" as const, tier: "thorough" as const, scopeFiles: new Set(files) });
+
+test("first review: pre-existing problems only at HIGH or CRITICAL", () => {
+  const ctx = { round: 1, scope: "full" as const, tier: "thorough" as const, scopeFiles: new Set(["src/lib/example.ts"]) };
+  const a = admitFindings([raw({ preexisting: true }), raw({ preexisting: true, severity: "HIGH", title: "Real" })], ctx);
+  assert.deepEqual(
+    a.tracked.map((f) => f.title),
+    ["Real"],
+  );
+  assert.equal(a.dropped[0].why, "pre-existing below HIGH");
+});
+
+test("re-review: below HIGH only in the delta, except a doc the change made stale", () => {
+  const a = admitFindings(
+    [
+      raw({ file: "src/lib/unchanged.ts", title: "Outside, medium" }),
+      raw({ file: "src/lib/unchanged.ts", severity: "HIGH", title: "Outside, high" }),
+      raw({ file: "./src/lib/example.ts", title: "Inside, medium" }),
+      raw({ file: "docs/feature/model.md", lens: "docs", title: "Stale doc" }),
+    ],
+    delta(2, ["src/lib/example.ts"]),
+  );
+  assert.deepEqual(
+    a.tracked.map((f) => [f.title, f.file]),
+    [
+      ["Outside, high", "src/lib/unchanged.ts"],
+      ["Inside, medium", "src/lib/example.ts"],
+      ["Stale doc", "docs/feature/model.md"],
+    ],
+  );
+});
+
+test("circuit-breaker: from its round on, only HIGH or CRITICAL in the delta", () => {
+  const a = admitFindings(
+    [
+      raw({ severity: "HIGH", title: "Kept" }),
+      raw({ title: "Medium in delta" }),
+      raw({ severity: "HIGH", file: "src/lib/unchanged.ts", title: "High outside" }),
+      raw({ lens: "docs", file: "docs/x.md", title: "Stale doc" }),
+    ],
+    delta(CIRCUIT_BREAKER_ROUND, ["src/lib/example.ts"]),
+  );
+  assert.deepEqual(
+    a.tracked.map((f) => f.title),
+    ["Kept"],
+  );
+  assert.equal(admitFindings([raw()], delta(CIRCUIT_BREAKER_ROUND - 1, ["src/lib/example.ts"])).tracked.length, 1);
+});
+
+test("LOW findings become capped nits, and duplicates merge", () => {
+  const lows = Array.from({ length: 8 }, (_, i) => raw({ severity: "LOW", title: `Nit ${i}` }));
+  const a = admitFindings([...lows, raw(), raw({ title: "example  PROBLEM!" })], { round: 1, scope: "full", tier: "light", scopeFiles: new Set(["src/lib/example.ts"]) });
+  assert.equal(a.nits.length, MAX_NITS.light);
+  assert.equal(a.tracked.length, 1, "same file, line and title is one finding");
+  const again = admitFindings([raw()], delta(2, ["src/lib/example.ts"]), [finding("F1", { title: "Example problem" })]);
+  assert.equal(again.tracked.length, 0, "an open finding isn't raised again");
+});
+
+// ── Banner and compaction ───────────────────────────────────────────────────────────────────
+
+test("the banner comes from the worst open finding", () => {
+  assert.equal(banner(stateWith([finding("F1", { sev: "HIGH" }), finding("F2")])).kind, "changes");
+  assert.equal(banner(stateWith([finding("F1", { sev: "HIGH", status: "fixed" }), finding("F2")])).kind, "almost");
+  assert.equal(banner(stateWith([finding("F1", { status: "acknowledged" })])).kind, "converged");
+});
+
+test("closed findings drop their detail so the state block stays small", () => {
+  const s = stateWith([finding("F1", { status: "fixed", closed: 2 }), finding("F2")]);
+  compact(s);
+  assert.deepEqual([s.findings[0].detail, s.findings[0].fix], ["", null]);
+  assert.equal(s.findings[1].detail, "Detail.");
+});

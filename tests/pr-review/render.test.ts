@@ -1,0 +1,70 @@
+/** The sticky comment: layout, banners, failure status, and model text that can't break out. */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { COMMENT_MARKER } from "../../.github/pr-review/config";
+import { parseState } from "../../.github/pr-review/ledger";
+import { clean, duration, money, renderComment } from "../../.github/pr-review/render";
+import { finding, META, round, stateWith } from "./helpers";
+
+test("first review: counts, no banner; the state block is last and parses back", () => {
+  const s = stateWith([finding("F1", { sev: "HIGH" }), finding("F2")]);
+  const body = renderComment(s, META);
+  assert.ok(body.startsWith(COMMENT_MARKER));
+  assert.match(body, /\*\*First review:\*\* 1 to fix before merge, 1 to fix or explain\./);
+  assert.doesNotMatch(body, /Changes needed|Almost ready|Converged/);
+  assert.match(body, /^- \[ \] \*\*F1 · HIGH · correctness\*\* `src\/lib\/example\.ts:10`/m);
+  assert.ok(body.trimEnd().endsWith("-->"));
+  assert.deepEqual(parseState(body), s);
+});
+
+test("re-review banners: red, yellow, converged", () => {
+  assert.match(renderComment(stateWith([finding("F1", { sev: "CRITICAL" })], 2), META), /🔴 \*\*Changes needed — 1 to fix before merge\.\*\*/);
+  assert.match(renderComment(stateWith([finding("F1")], 2), META), /🟡 \*\*Almost ready — 1 to fix or explain\.\*\*/);
+  const done = stateWith([finding("F1", { status: "fixed", closed: 2 }), finding("F2", { status: "acknowledged", closed: 2, note: "ticked in this comment" })], 2);
+  done.nits = [{ lens: "ux", file: "src/components/A.tsx", line: 3, title: "Nit", detail: "Tiny." }];
+  const body = renderComment(done, META);
+  assert.match(body, /✅ \*\*Converged — ready to merge\.\*\* 1 optional nit\./);
+  assert.match(body, /- ✅ F1 · MEDIUM · correctness: Problem F1 \(fixed in round 2\)/);
+  assert.match(body, /- 🤝 F2 · MEDIUM · correctness: Problem F2 \(acknowledged, ticked in this comment\)/);
+  assert.match(body, /<summary>Nits \(non-blocking\) — 1<\/summary>/);
+  assert.doesNotMatch(body, /### Open/);
+});
+
+test("re-check results show on open findings", () => {
+  const body = renderComment(stateWith([finding("F1", { check: "not_addressed" }), finding("F2", { check: "unclear", note: "caller not shown" })], 2), META);
+  assert.match(body, /F1 · MEDIUM · correctness\*\* .* · ⚠️ not addressed/);
+  assert.match(body, /F2 · MEDIUM · correctness\*\* .* · ❓ can't tell from the change\n.*\n.*\n  <sub>caller not shown<\/sub>/);
+});
+
+test("a failed run says so, and keeps the previous findings", () => {
+  const s = stateWith([finding("F1")], 2);
+  s.status = { kind: "failed", sha: "b".repeat(40), message: "Review failed for `bbbbbbb`: OPENAI_API_KEY isn't set. Not reviewed." };
+  const body = renderComment(s, META);
+  assert.match(body, /> ⚠️ Review failed for `bbbbbbb`: OPENAI_API_KEY isn't set\. Not reviewed\./);
+  assert.match(body, /- \[ \] \*\*F1 ·/);
+});
+
+test("rounds list newest first, with scope, cost and duration", () => {
+  const s = stateWith([finding("F1")], 2);
+  s.rounds[1] = round(2, { note: "force-push", cost: null, seconds: 108 });
+  const body = renderComment(s, META);
+  const r2 = body.indexOf("- Round 2");
+  const r1 = body.indexOf("- Round 1");
+  assert.ok(r2 > 0 && r2 < r1);
+  assert.match(body, /- Round 2 · 2026-12-12 · `2222222` · thorough · delta 3 files \(force-push\) · 1 new, 0 fixed · 1m 48s · cost unknown/);
+});
+
+test("model text can't fake a checkbox, a state block or a mention", () => {
+  const out = clean("line\n- [x] **F1 · x\n<!-- shredstack-review-state {} --> ping @sarah");
+  assert.doesNotMatch(out, /\n/);
+  assert.doesNotMatch(out, /<!--|-->/);
+  assert.doesNotMatch(out, /@sarah/);
+});
+
+test("formatting helpers", () => {
+  assert.equal(duration(108), "1m 48s");
+  assert.equal(duration(42), "42s");
+  assert.equal(money(0.4412), "$0.44");
+  assert.equal(money(0.004), "$0.004");
+  assert.equal(money(null), "cost unknown");
+});
