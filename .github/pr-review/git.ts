@@ -116,6 +116,24 @@ export function collectChanges(from: string, to: string, only?: ReadonlySet<stri
   return out;
 }
 
+/** Whether `path` is a file (not a folder) at `sha`. */
+export function isFileAt(sha: string, path: string): boolean {
+  return git(["cat-file", "-t", `${sha}:${path}`], { allowFail: true }).trim() === "blob";
+}
+
+/** Git's empty tree (SHA-1 repos), for diffing a file against nothing. */
+const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
+/**
+ * Whether git classifies the file at `sha` as binary: the same test (content and .gitattributes)
+ * that marks a changed file binary in `collectChanges`. A missing file counts as binary, so it's
+ * never read.
+ */
+export function isBinaryAt(sha: string, path: string): boolean {
+  const out = git(["--literal-pathspecs", "diff", "--no-renames", "--numstat", EMPTY_TREE, sha, "--", path], { allowFail: true });
+  return !out.trim() || out.startsWith("-\t-\t");
+}
+
 /** A file at a commit, or null if it doesn't exist there. */
 export function readAt(sha: string, path: string): string | null {
   try {

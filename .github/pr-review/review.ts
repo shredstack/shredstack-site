@@ -30,13 +30,14 @@ import {
   type FileChange,
   isExcluded,
   lensesFor,
+  localImports,
   pack,
   type Packed,
   type PackItem,
   referenceSection,
   reviewable,
 } from "./context";
-import { changedPaths, collectChanges, commitExists, ensureCommits, isAncestor, isMergeFromBaseOnly, mergeBase, readAt } from "./git";
+import { changedPaths, collectChanges, commitExists, ensureCommits, isAncestor, isBinaryAt, isFileAt, isMergeFromBaseOnly, mergeBase, readAt } from "./git";
 import { GitHub, type Pull } from "./github";
 import {
   type AdmitContext,
@@ -44,7 +45,9 @@ import {
   admitFindings,
   applyAcks,
   applyStatuses,
+  capNew,
   compact,
+  coverKey,
   emptyState,
   fenceReason,
   findSticky,
@@ -61,7 +64,7 @@ import {
   tickedIds,
 } from "./ledger";
 import { call, type CallResult, costOf, ReviewError } from "./llm";
-import { type CallKind, developerPrompt, fileList, loadRubrics, NO_FILES, refuteDeveloper, refuteUser, type RepoRules, userPrompt } from "./prompts";
+import { type CallKind, developerPrompt, fileList, loadRubrics, NO_FILES, PROMPT_TRIMS, type PromptTrim, refuteDeveloper, refuteUser, type RepoRules, userPrompt } from "./prompts";
 import { duration, money, renderComment } from "./render";
 import { type LensOutput, lensOutputSchema, type RawFinding, type RawStatus, type RefuteOutput, refuteOutputSchema } from "./schema";
 import { pickTier, tierRaised } from "./tier";
@@ -146,25 +149,44 @@ interface PlannedCall {
 
 /**
  * A file at `sha` to send as reference, or null. The context exclusions (lockfiles, generated
- * files, data, binaries) apply to references too, so a finding that cites an excluded path can't
- * pull it into a prompt.
+ * files, data) and git's binary classification apply to references too, so a finding that cites
+ * an excluded or binary path can't pull it into a prompt.
  */
 function readReference(sha: string, path: string): string | null {
-  if (isExcluded(path)) return null;
+  if (isExcluded(path) || !isFileAt(sha, path) || isBinaryAt(sha, path)) return null;
   const content = readAt(sha, path);
   return content === null || content.includes("\0") ? null : content;
 }
 
-/** Full current text of files cited by open findings, so "fixed" is checkable. */
+/** Local imports followed per cited file, so a re-check can see the helpers it calls. */
+const MAX_IMPORTS_PER_CITED_FILE = 8;
+
+/**
+ * Full current text of files cited by open findings, so "fixed" is checkable, then the repo files
+ * those cite directly import (a finding about a component often turns on a helper it calls). All
+ * optional: they go in only if the budget has room after the call's own files.
+ */
 function citedReferences(state: State, kind: CallKind, alreadyIn: Set<string>, head: string): PackItem[] {
   const files = new Set(openFindings(state).filter((f) => kind === "light" || f.lens === kind).map((f) => f.file));
-  const out: PackItem[] = [];
+  const seen = new Set(alreadyIn);
+  const cited: PackItem[] = [];
+  const imported: PackItem[] = [];
+  const exists = (p: string) => isFileAt(head, p);
   for (const path of files) {
-    if (alreadyIn.has(path)) continue;
-    const content = readReference(head, path);
-    if (content !== null) out.push({ path, full: referenceSection(path, content), optional: true });
+    const content = alreadyIn.has(path) ? readAt(head, path) : readReference(head, path);
+    if (content === null) continue;
+    if (!seen.has(path)) {
+      seen.add(path);
+      cited.push({ path, full: referenceSection(path, content), optional: true });
+    }
+    for (const dep of localImports(path, content, exists).slice(0, MAX_IMPORTS_PER_CITED_FILE)) {
+      if (seen.has(dep)) continue;
+      seen.add(dep);
+      const text = readReference(head, dep);
+      if (text !== null) imported.push({ path: dep, full: referenceSection(dep, text), optional: true });
+    }
   }
-  return out;
+  return [...cited, ...imported];
 }
 
 function featureDocItems(paths: string[], alreadyIn: Set<string>, head: string, withDecisions: boolean): PackItem[] {
@@ -178,6 +200,17 @@ function featureDocItems(paths: string[], alreadyIn: Set<string>, head: string, 
 
 /** Upper bound of the "Not shown" notice, so the budget can reserve room for it before packing. */
 const skippedNoticeBytes = (paths: readonly string[]) => 200 + paths.reduce((n, p) => n + Buffer.byteLength(p) + 2, 0);
+
+/** Headroom for the separators and headings packing doesn't count. */
+const PACK_SLACK_BYTES = 1024;
+
+/** LENS_BUDGET_BYTES is a hard cap: a request over it is never sent (D-021). */
+function assertWithinCap(name: string, developer: string, user: string): void {
+  const bytes = Buffer.byteLength(developer) + Buffer.byteLength(user);
+  if (bytes > LENS_BUDGET_BYTES) {
+    throw new ReviewError(`The ${name} request is ${Math.round(bytes / 1024)} KB, over LENS_BUDGET_BYTES (${Math.round(LENS_BUDGET_BYTES / 1024)} KB); nothing was sent`);
+  }
+}
 
 // ---------------------------------------------------------------------------------------------
 // Main
@@ -259,7 +292,13 @@ async function main(): Promise<number> {
     const prAll = collectChanges(base, head);
     const prFiles = reviewable(prAll);
     const excludedCount = prAll.length - prFiles.length;
-    const choice = pickTier(labels, prFiles, state.tier);
+    let choice = pickTier(labels, prFiles, state.tier);
+    // Nothing reviewable is left (the PR's changes were reverted), but findings on the reverted code
+    // are still open: re-check them at the PR's tier rather than skipping and leaving them open.
+    const openNow = openFindings(state).length;
+    if (choice.tier === "skip" && !labels.includes(LABELS.skip) && state.sha && openNow && (state.tier === "light" || state.tier === "thorough")) {
+      choice = { tier: state.tier, reason: `nothing reviewable left; re-checking ${openNow} open finding(s) at the PR's ${state.tier} tier`, forceFull: false };
+    }
 
     if (choice.tier === "skip") {
       if (labels.includes(LABELS.skip)) return skipQuietly(`\`${LABELS.skip}\` label`);
@@ -332,14 +371,23 @@ async function main(): Promise<number> {
 
       const developer = developerPrompt(kind, rubrics, rules);
       const task = { tier, kind, round, scope, stamp: scope === "delta" ? state.sha : null };
-      // Measure everything but the files (PR text, file list, open findings), and reserve room for
-      // the "Not shown" notice, so the finished request stays within LENS_BUDGET_BYTES.
-      const fixed = Buffer.byteLength(developer) + Buffer.byteLength(userPrompt(task, prText, list, lensOpen, NO_FILES)) + skippedNoticeBytes(primary.map((f) => f.path));
-      const budget = Math.max(0, LENS_BUDGET_BYTES - fixed);
+      // Measure everything but the files (PR text, file list, open findings), plus room for the
+      // "Not shown" notice. If that crowds out the files, shrink it a step at a time (D-021).
+      const notice = skippedNoticeBytes(primary.map((f) => f.path));
+      const fixedAt = (t: PromptTrim) => Buffer.byteLength(developer) + Buffer.byteLength(userPrompt(task, prText, list, lensOpen, NO_FILES, t)) + notice;
+      let trim: PromptTrim = 0;
+      while (fixedAt(trim) > LENS_BUDGET_BYTES / 2 && trim < PROMPT_TRIMS.at(-1)!) trim = (trim + 1) as PromptTrim;
+      const fixed = fixedAt(trim);
+      const budget = LENS_BUDGET_BYTES - PACK_SLACK_BYTES - fixed;
+      if (budget < 0) {
+        throw new ReviewError(`The ${kind} call's instructions and PR text alone are ${Math.round(fixed / 1024)} KB, over LENS_BUDGET_BYTES even shortened; nothing was sent`);
+      }
       const main = pack(items, budget);
       const bg = pack(background, Math.min(DOCS_BACKGROUND_BUDGET_BYTES, budget - main.bytes));
       const packed: Packed = { ...main, text: [main.text, bg.text].filter(Boolean).join("\n\n"), bytes: main.bytes + bg.bytes, references: [...main.references, ...bg.references] };
-      planned.push({ kind, packed, asked: new Set(lensOpen.map((f) => f.id)), developer, user: userPrompt(task, prText, list, lensOpen, packed) });
+      const user = userPrompt(task, prText, list, lensOpen, packed, trim);
+      assertWithinCap(kind, developer, user);
+      planned.push({ kind, packed, asked: new Set(lensOpen.map((f) => f.id)), developer, user });
     }
 
     if (args.plan) {
@@ -386,14 +434,20 @@ async function main(): Promise<number> {
       const items: PackItem[] = [...new Set(blockers.map((f) => f.file))].flatMap((path) => {
         if (isExcluded(path)) return [];
         const change = byPath.get(path);
-        if (change && !change.binary) return [changeItem(change)];
+        // A file git marked binary in the PR's diff is never read, whichever way it's reached.
+        if (change?.binary) return [];
+        if (change) return [changeItem(change)];
         const content = readReference(head, path);
         return content === null ? [] : [{ path, full: referenceSection(path, content) }];
       });
       const developer = refuteDeveloper(rubrics, rules);
       const fixed = Buffer.byteLength(developer) + Buffer.byteLength(refuteUser(blockers, NO_FILES));
-      const packed = pack(items, Math.max(0, LENS_BUDGET_BYTES - fixed));
-      const r = await call<RefuteOutput>({ name: "refute", choice: MODELS.refute, developer, user: refuteUser(blockers, packed), schema: refuteOutputSchema });
+      const budget = LENS_BUDGET_BYTES - PACK_SLACK_BYTES - fixed;
+      if (budget < 0) throw new ReviewError(`The refute call's findings alone are ${Math.round(fixed / 1024)} KB, over LENS_BUDGET_BYTES; nothing was sent`);
+      const packed = pack(items, budget);
+      const user = refuteUser(blockers, packed);
+      assertWithinCap("refute", developer, user);
+      const r = await call<RefuteOutput>({ name: "refute", choice: MODELS.refute, developer, user, schema: refuteOutputSchema });
       usageRows.push({ name: "refute", r });
       const verdicts = new Map(r.data.verdicts.map((v) => [v.ref, v]));
       const keep: RawFinding[] = [];
@@ -428,15 +482,19 @@ async function main(): Promise<number> {
     const asked = new Set(planned.flatMap((p) => [...p.asked]));
     const fixedCount = applyStatuses(state, statuses, asked, round);
     markUnchecked(state, asked);
-    const added = addFindings(state, tracked, round);
+    // Bound the open findings, so the ledger always fits in the comment (D-022).
+    const capped = capNew(tracked, openFindings(state).length);
+    const added = addFindings(state, capped.kept, round);
     state.nits = nits;
 
-    // Coverage per call: every file a call read only as a diff, or didn't fit at all.
+    // Coverage per call: every file a call read only as a diff, or didn't fit at all. An earlier gap
+    // clears only when a call of the same kind reads the file whole.
     const gaps: Gap[] = planned.flatMap((p) => [
       ...p.packed.diffOnly.map((path) => ({ path, why: "diff only" as const, lens: p.kind })),
       ...p.packed.skipped.map((path) => ({ path, why: "budget" as const, lens: p.kind })),
     ]);
-    state.unreviewed = mergeGaps(state.unreviewed, gaps, scope, new Set(scopePaths));
+    const covered = new Set(planned.flatMap((p) => p.packed.included.map((path) => coverKey(path, p.kind))));
+    state.unreviewed = mergeGaps(state.unreviewed, gaps, scope, covered);
 
     const cost = usageRows.reduce<number | null>((sum, { r }) => {
       const c = costOf(r.model, r.usage);
@@ -480,6 +538,9 @@ async function main(): Promise<number> {
     ];
     if (admitted.dropped.length) {
       lines.push(``, `Dropped by the scope fence or nit budget:`, ...admitted.dropped.map((d) => `- ${d.why}: ${d.finding.severity} \`${d.finding.file}\` ${d.finding.title}`));
+    }
+    if (capped.over.length) {
+      lines.push(``, `Dropped: over MAX_OPEN_FINDINGS open findings:`, ...capped.over.map((f) => `- ${f.severity} \`${f.file}\` ${f.title}`));
     }
     if (refuteLog.length) lines.push(``, `Refute pass:`, ...refuteLog.map((l) => `- ${l}`));
     if (state.unreviewed.length) lines.push(``, `Not fully reviewed: ${state.unreviewed.map((u) => `${u.path}${u.lens ? ` [${u.lens}]` : ""} (${u.why})`).join(", ")}`);

@@ -81,8 +81,12 @@ interface Detail {
   closedList: boolean;
   openDetail: boolean;
   extras: boolean;
-  /** 0: the ledger as is. 1: open findings' text clipped. 2: open text dropped, closed titles clipped. */
-  slim: 0 | 1 | 2;
+  /**
+   * 0: the ledger as is. 1: open findings' text clipped. 2: open text dropped, closed titles clipped.
+   * 3: closed findings keep only id, severity, lens and status. 4: closed findings are dropped from
+   * the stored ledger (`seq` keeps their ids from being reused).
+   */
+  slim: 0 | 1 | 2 | 3 | 4;
   note: string | null;
 }
 
@@ -93,26 +97,54 @@ const LEVELS: readonly Detail[] = [
   { closedList: false, openDetail: false, extras: false, slim: 0, note: "only open findings' titles are shown" },
   { closedList: false, openDetail: false, extras: false, slim: 1, note: "only open findings' titles are shown, and their stored detail is shortened" },
   { closedList: false, openDetail: false, extras: false, slim: 2, note: "only open findings' titles are shown, and their stored detail is dropped" },
+  { closedList: false, openDetail: false, extras: false, slim: 3, note: "only open findings' titles are shown, and closed findings are stored by id only" },
+  {
+    closedList: false,
+    openDetail: false,
+    extras: false,
+    slim: 4,
+    note: "only open findings' titles are shown, and closed findings were dropped from the stored ledger (their ids aren't reused, but an acknowledged one could be raised again)",
+  },
 ];
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-/** The ledger to store at a slim level. Ids, statuses and severities always survive. */
+/**
+ * The ledger to store, and render, at a slim level. Open findings' ids, statuses, severities, files
+ * and lines always survive; so does every closed id up to level 3, and `seq` at level 4. With at
+ * most `MAX_OPEN_FINDINGS` open, level 4 is bounded whatever the ledger's history.
+ */
 function slimmed(state: State, slim: Detail["slim"]): State {
   if (slim === 0) return state;
+  const openTitle = slim >= 4 ? 80 : slim === 3 ? 120 : Infinity;
+  const findings = state.findings
+    .filter((f) => slim < 4 || f.status === "open")
+    .map((f) => {
+      if (f.status === "open") {
+        return {
+          ...f,
+          title: clip(f.title, openTitle),
+          detail: slim === 1 ? clip(f.detail, 300) : "",
+          fix: slim === 1 && f.fix ? clip(f.fix, 150) : null,
+          rule: slim >= 3 ? "" : f.rule,
+          note: slim >= 4 ? null : f.note && clip(f.note, slim === 3 ? 80 : 120),
+        };
+      }
+      if (slim === 3) return { ...f, title: "", file: "", rule: "", detail: "", fix: null, note: null, line: null };
+      return { ...f, title: clip(f.title, slim === 1 ? 120 : 60), note: f.note && clip(f.note, 60) };
+    });
   return {
     ...state,
     nits: [],
-    rounds: state.rounds.slice(-5),
-    findings: state.findings.map((f) =>
-      f.status === "open"
-        ? { ...f, detail: slim === 1 ? clip(f.detail, 300) : "", fix: slim === 1 && f.fix ? clip(f.fix, 150) : null, note: f.note && clip(f.note, 120) }
-        : { ...f, title: clip(f.title, slim === 1 ? 120 : 60), note: f.note && clip(f.note, 60) },
-    ),
+    // Coverage gaps are capped too: the comment says it was trimmed, and a full pass rebuilds them.
+    unreviewed: slim >= 3 ? [] : state.unreviewed.slice(0, slim === 1 ? 50 : 20),
+    rounds: state.rounds.slice(slim >= 3 ? -1 : -5),
+    findings,
   };
 }
 
-function render(state: State, meta: RenderMeta, d: Detail): string {
+function render(full: State, meta: RenderMeta, d: Detail): string {
+  const state = slimmed(full, d.slim);
   const out: string[] = [COMMENT_MARKER, `## PR review${state.tier && state.tier !== "skip" ? ` · ${state.tier}` : ""}`, ""];
   if (d.note) out.push(`> Comment trimmed to fit GitHub's size limit: ${d.note}.`, "");
 
@@ -129,7 +161,7 @@ function render(state: State, meta: RenderMeta, d: Detail): string {
     open.sort((a, b) => order.indexOf(a.sev) - order.indexOf(b.sev) || Number(a.id.slice(1)) - Number(b.id.slice(1)));
     if (open.length) {
       out.push("### Open", ...open.map((f) => openItem(f, d.openDetail)), "");
-      out.push(`<sub>Tick a box, or reply with a line starting \`ack\` and the id (for example "ack ${open[0].id}: intentional, because …"), to acknowledge a finding. It won't be raised again.</sub>`, "");
+      out.push(`<sub>Tick a box, or reply with a line starting \`ack\` and the id (for example "ack ${open[0].id}: intentional, because …"), to acknowledge a finding. It closes, and isn't re-checked or reopened.</sub>`, "");
     }
 
     const closed = state.findings.filter((f) => f.status !== "open");
@@ -165,15 +197,16 @@ function render(state: State, meta: RenderMeta, d: Detail): string {
       `Labels: \`${LABELS.skip}\` · \`${LABELS.light}\` · \`${LABELS.thorough}\` · \`${LABELS.full}\`. ` +
       `Advisory, not a required check. [How this review works](${docs}).</sub>`,
     "",
-    serializeState(slimmed(state, d.slim)),
+    serializeState(state),
   );
   return out.join("\n");
 }
 
 /**
  * The sticky comment. If it's over `MAX_COMMENT_CHARS`, it steps down through `LEVELS` (less
- * visible text first, then a slimmer stored ledger) until the final body fits. Throws only if
- * even the slimmest form doesn't fit, so a too-large comment fails the run loudly.
+ * visible text first, then a slimmer stored ledger) until the final body fits. The last level is
+ * bounded by `MAX_OPEN_FINDINGS`, so the throw is only for a ledger that broke that cap (one
+ * written before it existed); it fails the run loudly instead of posting a broken comment.
  */
 export function renderComment(state: State, meta: RenderMeta): string {
   for (const d of LEVELS) {

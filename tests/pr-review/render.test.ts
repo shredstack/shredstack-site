@@ -1,7 +1,7 @@
 /** The sticky comment: layout, banners, failure status, and model text that can't break out. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COMMENT_MARKER } from "../../.github/pr-review/config";
+import { COMMENT_MARKER, MAX_OPEN_FINDINGS, MAX_PATH_CHARS } from "../../.github/pr-review/config";
 import { parseState } from "../../.github/pr-review/ledger";
 import { clean, duration, MAX_COMMENT_CHARS, money, renderComment } from "../../.github/pr-review/render";
 import { finding, META, round, stateWith } from "./helpers";
@@ -76,6 +76,38 @@ test("an oversized ledger still renders under the limit, keeping every id and st
     s.findings.map((f) => [f.id, f.status, f.sev]),
   );
   assert.match(body, /^- \[ \] \*\*F60 · MEDIUM/m, "every open finding keeps its checkbox");
+});
+
+test("worst case: MAX_OPEN_FINDINGS open at full size and a huge closed history still fit", () => {
+  const long = (c: string, n: number) => c.repeat(n);
+  const open = Array.from({ length: MAX_OPEN_FINDINGS }, (_, i) =>
+    finding(`F${i + 1}`, {
+      sev: "CRITICAL",
+      file: `src/${long("p", MAX_PATH_CHARS - 4)}`,
+      line: 99999,
+      title: long("t", 240),
+      detail: long("d", 1200),
+      fix: long("f", 600),
+      rule: long("r", 120),
+      check: "not_addressed",
+      note: long("n", 400),
+    }),
+  );
+  const closed = Array.from({ length: 2000 }, (_, i) => finding(`F${i + 1000}`, { status: "acknowledged", closed: 2, title: long("t", 240), note: long("n", 200) }));
+  const s = stateWith([...open, ...closed], 20);
+  s.seq = 2999;
+  s.unreviewed = Array.from({ length: 500 }, (_, i) => ({ path: `src/${long("u", 150)}${i}.ts`, why: "budget" as const, lens: "ux" as const }));
+  const body = renderComment(s, META);
+  assert.ok(body.length <= MAX_COMMENT_CHARS, `${body.length} chars`);
+  const back = parseState(body);
+  assert.ok(back);
+  assert.deepEqual(
+    back.findings.filter((f) => f.status === "open").map((f) => [f.id, f.sev, f.check]),
+    open.map((f) => [f.id, f.sev, f.check]),
+    "every open finding keeps its id, severity and status",
+  );
+  assert.equal(back.seq, 2999, "ids of dropped closed findings aren't reused");
+  assert.match(body, new RegExp(`^- \\[ \\] \\*\\*F${MAX_OPEN_FINDINGS} · CRITICAL`, "m"));
 });
 
 test("a comment that fits is rendered whole", () => {

@@ -1,7 +1,7 @@
 /** The finding ledger: state round-trips, acknowledgements, statuses and the scope fence. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BOT_LOGIN, CIRCUIT_BREAKER_ROUND, COMMENT_MARKER, MAX_NITS } from "../../.github/pr-review/config";
+import { BOT_LOGIN, CIRCUIT_BREAKER_ROUND, COMMENT_MARKER, MAX_NITS, MAX_OPEN_FINDINGS } from "../../.github/pr-review/config";
 import {
   ackCommandIds,
   addFindings,
@@ -9,7 +9,9 @@ import {
   applyAcks,
   applyStatuses,
   banner,
+  capNew,
   compact,
+  coverKey,
   emptyState,
   fenceReason,
   findSticky,
@@ -104,6 +106,15 @@ test("only an explicit ack command acknowledges: a mention, a question or a quot
   assert.deepEqual(ackCommandIds("back F9"), []);
 });
 
+test("an ack line shown as code or hidden in a comment doesn't acknowledge", () => {
+  assert.deepEqual(ackCommandIds("Don't do this:\n```\nack F1\n```\nack F2"), ["F2"], "fenced");
+  assert.deepEqual(ackCommandIds("~~~text\nack F1\n~~~"), [], "tilde fence");
+  assert.deepEqual(ackCommandIds("````\n```\nack F1\n````\nack F3"), ["F3"], "a shorter fence doesn't close a longer one");
+  assert.deepEqual(ackCommandIds("```\nack F1"), [], "an unclosed fence runs to the end");
+  assert.deepEqual(ackCommandIds("    ack F1\n\tack F2\n   ack F3"), ["F3"], "four spaces or a tab is an indented code block");
+  assert.deepEqual(ackCommandIds("<!--\nack F1\n-->\n<!-- ack F2 -->\nack F4"), ["F4"], "HTML comments");
+});
+
 // ── Statuses ────────────────────────────────────────────────────────────────────────────────
 
 test("a finding the model didn't answer stays open as not addressed; it never vanishes", () => {
@@ -141,6 +152,34 @@ test("ids are assigned by the workflow and keep counting across rounds", () => {
     ["F3", "F4"],
   );
   assert.equal(added[0].raised, 3);
+  assert.equal(s.seq, 4);
+});
+
+test("ids aren't reused after closed findings are dropped from the stored ledger", () => {
+  const s = stateWith([finding("F2")]);
+  s.seq = 9; // F3 to F9 were closed and dropped to fit the comment
+  assert.deepEqual(
+    addFindings(s, [raw()], 3).map((f) => f.id),
+    ["F10"],
+  );
+  // A ledger written before seq existed parses with seq 0 and still counts from its findings.
+  const legacy = parseState(serializeState({ ...stateWith([finding("F4")]), seq: undefined as unknown as number }));
+  assert.equal(legacy?.seq, 0);
+  assert.equal(addFindings(legacy!, [raw()], 2)[0].id, "F5");
+});
+
+test("open findings are capped, keeping the worst new ones", () => {
+  const news = [raw({ severity: "MEDIUM", title: "m" }), raw({ severity: "CRITICAL", title: "c" }), raw({ severity: "HIGH", title: "h" })];
+  const { kept, over } = capNew(news, MAX_OPEN_FINDINGS - 2);
+  assert.deepEqual(
+    kept.map((f) => f.title),
+    ["c", "h"],
+  );
+  assert.deepEqual(
+    over.map((f) => f.title),
+    ["m"],
+  );
+  assert.equal(capNew(news, MAX_OPEN_FINDINGS + 5).kept.length, 0);
 });
 
 // ── The scope fence ─────────────────────────────────────────────────────────────────────────
@@ -225,9 +264,15 @@ test("re-review: the fence checks changed lines, not just changed files", () => 
   );
   assert.deepEqual(
     a.tracked.map((f) => f.title),
-    ["Changed line, medium", "No line, medium", "Untouched line, high"],
+    ["Changed line, medium", "Untouched line, high"],
   );
   assert.match(a.dropped[0].why, /changed lines/);
+  assert.deepEqual(
+    a.dropped.map((d) => d.finding.title),
+    ["Untouched line, medium", "No line, medium"],
+    "in a modified file, a finding with no line can't be placed on a changed line",
+  );
+  assert.match(fenceReason(raw({ severity: "HIGH", line: null }), { ...ctx, round: CIRCUIT_BREAKER_ROUND }) ?? "", /circuit-breaker/);
   // An added file (null ranges) counts as changed on every line.
   assert.equal(fenceReason(raw({ file: "src/lib/new.ts", line: 900 }), { ...delta(2, ["src/lib/new.ts"]), ranges: new Map([["src/lib/new.ts", null]]) }), null);
 });
@@ -240,18 +285,22 @@ test("circuit-breaker: a HIGH off the changed lines is dropped, and so is one do
   assert.match(fenceReason(raw({ severity: "HIGH", lens: "docs", file: "docs/x.md", line: 2 }), ctx) ?? "", /circuit-breaker/, "no stale-doc exception");
 });
 
-test("coverage gaps: a delta keeps gaps for files it didn't touch; a full pass replaces them", () => {
+test("coverage gaps: a delta clears a gap only when the same call kind reads the file whole", () => {
   const previous = [
     { path: "a.ts", why: "budget" as const, lens: "ux" as const },
     { path: "b.ts", why: "diff only" as const, lens: "correctness" as const },
+    { path: "d.tsx", why: "budget" as const, lens: "ux" as const },
+    { path: "e.ts", why: "budget" as const }, // written before gaps had a kind
   ];
   const current = [{ path: "c.ts", why: "budget" as const, lens: "docs" as const }];
+  const covered = new Set([coverKey("b.ts", "correctness"), coverKey("d.tsx", "light"), coverKey("e.ts", "correctness")]);
   assert.deepEqual(
-    mergeGaps(previous, current, "delta", new Set(["b.ts", "c.ts"])).map((g) => g.path),
-    ["a.ts", "c.ts"],
+    mergeGaps(previous, current, "delta", covered).map((g) => `${g.path} ${g.lens ?? "-"}`),
+    ["a.ts ux", "d.tsx ux", "c.ts docs"],
+    "a light call reading d.tsx doesn't clear the ux lens's gap",
   );
   assert.deepEqual(
-    mergeGaps(previous, current, "full", new Set(["c.ts"])).map((g) => g.path),
+    mergeGaps(previous, current, "full", new Set()).map((g) => g.path),
     ["c.ts"],
   );
 });

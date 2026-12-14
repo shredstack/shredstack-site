@@ -1,7 +1,7 @@
 /** Context building: exclusions, lens routing, priority and the budget (never a silent cut). */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byPriority, changedRanges, changeItem, featureDocsFor, isExcluded, lensesFor, numbered, pack, reviewable } from "../../.github/pr-review/context";
+import { byPriority, changedRanges, changeItem, featureDocsFor, isExcluded, lensesFor, localImports, numbered, pack, reviewable } from "../../.github/pr-review/context";
 import { change } from "./helpers";
 
 test("generated files, lockfiles, data and binaries are excluded", () => {
@@ -92,17 +92,49 @@ test("budget: whole, then diff only, then listed as skipped; reference items nev
   assert.deepEqual([tight.skipped, tight.references], [[], []]);
 });
 
-test("a modified file too large to read counts as diff only, even when it fits", () => {
-  const p = pack([changeItem(change("src/lib/huge.ts", { content: null }))], 100_000);
-  assert.deepEqual([p.included, p.diffOnly], [[], ["src/lib/huge.ts"]]);
+test("a file too large to read counts as diff only, even when it fits, whether modified or added", () => {
+  const p = pack([changeItem(change("src/lib/huge.ts", { content: null })), changeItem(change("src/lib/new-huge.ts", { status: "added", content: null }))], 100_000);
+  assert.deepEqual([p.included, p.diffOnly], [[], ["src/lib/huge.ts", "src/lib/new-huge.ts"]]);
 });
 
-test("changed ranges come from the hunk headers' new side", () => {
-  const patch = "@@ -10,3 +12,5 @@ fn\n ctx\n+a\n+b\n ctx\n@@ -40 +44 @@\n-x\n+y\n@@ -60,2 +64,0 @@\n-gone\n-gone";
+test("changed lines: added lines and the edges of a pure deletion, not the hunks' context", () => {
+  const patch = [
+    "@@ -10,3 +12,5 @@ fn",
+    " ctx", // 12
+    "+a", // 13
+    "+b", // 14
+    " ctx", // 15
+    "@@ -40,3 +44,3 @@",
+    " ctx", // 44
+    "-x",
+    "+y", // 45: a replacement counts only the new line
+    " ctx", // 46
+    "@@ -60,4 +64,2 @@",
+    " ctx", // 64
+    "-gone",
+    "-gone",
+    " ctx", // 65: the lines either side of the gap
+    "\\ No newline at end of file",
+  ].join("\n");
   assert.deepEqual(changedRanges(change("src/lib/x.ts", { patch })), [
-    [12, 16],
-    [44, 44],
-    [64, 64],
+    [13, 14],
+    [45, 45],
+    [64, 65],
   ]);
+  // A zero-count hunk (no context) gives the line before the gap.
+  assert.deepEqual(changedRanges(change("src/lib/x.ts", { patch: "@@ -8,2 +7,0 @@\n-a\n-b" })), [[7, 8]]);
   assert.equal(changedRanges(change("src/lib/new.ts", { status: "added" })), null);
+});
+
+test("local imports: relative and @/ imports that exist, not packages or folders", () => {
+  const files = new Set(["src/lib/blog/links.ts", "src/components/Card.tsx", "src/lib/util/index.ts", "src/components/BlogMarkdown.tsx"]);
+  const content = [
+    `import Markdown from "react-markdown";`,
+    `import { internalPostSlug } from "@/lib/blog/links";`,
+    `import Card from './Card';`,
+    `import { x } from "../lib/util";`,
+    `const lazy = await import("@/lib/missing");`,
+  ].join("\n");
+  assert.deepEqual(localImports("src/components/BlogMarkdown.tsx", content, (p) => files.has(p)), ["src/lib/blog/links.ts", "src/components/Card.tsx", "src/lib/util/index.ts"]);
+  assert.deepEqual(localImports("docs/x.md", content, () => true), [], "only source files");
 });

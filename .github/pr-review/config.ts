@@ -49,7 +49,10 @@ export const MAX_OUTPUT_TOKENS = 25_000;
 /** Per-request timeout. The workflow's timeout-minutes is the runaway guard. */
 export const REQUEST_TIMEOUT_MS = 4 * 60 * 1000;
 
-/** Input budget per call, in bytes of context (about 4 bytes a token, so ~150K tokens). ShredStack judgment. */
+/**
+ * Hard cap on one request (developer plus user message), in bytes (about 4 bytes a token, so ~150K
+ * tokens). A request over it is never sent. ShredStack judgment.
+ */
 export const LENS_BUDGET_BYTES = 600_000;
 
 /**
@@ -72,6 +75,16 @@ export const AUTO_THOROUGH_LINES = 300;
 
 /** From this round on, re-reviews are status-only plus new HIGH/CRITICAL in the delta. ShredStack judgment (D-006). */
 export const CIRCUIT_BREAKER_ROUND = 4;
+
+/**
+ * The most findings open at once. New findings past it are dropped, worst kept first, and listed in
+ * the job summary. It bounds the ledger so the sticky comment always fits under
+ * `MAX_COMMENT_CHARS` (tests/pr-review/render.test.ts checks the worst case). ShredStack judgment.
+ */
+export const MAX_OPEN_FINDINGS = 60;
+
+/** A finding's file path is stored clipped to this many characters. */
+export const MAX_PATH_CHARS = 200;
 
 /** Nit (LOW) cap per review. */
 export const MAX_NITS: Record<Exclude<Tier, "skip">, number> = { thorough: 5, light: 3 };

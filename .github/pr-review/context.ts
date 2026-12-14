@@ -202,25 +202,93 @@ export function pack(items: readonly PackItem[], budgetBytes: number): Packed {
 export function changeItem(f: FileChange): PackItem {
   const full = fullSection(f);
   const fallback = f.status === "modified" && f.content !== null ? diffSection(f) : undefined;
-  // A modified file too large to read goes in as its diff even when it fits: say so.
-  const diffOnly = f.status === "modified" && f.content === null;
+  // A file too large to read (modified or added) goes in as its diff even when it fits: say so,
+  // so it's listed as diff only rather than counted as read whole.
+  const diffOnly = f.status !== "deleted" && f.content === null;
   return { path: f.path, full, fallback, ...(diffOnly ? { diffOnly } : {}) };
 }
 
 /**
- * The new-side line ranges a file's diff touches (hunk headers, context lines included), or null
- * when every line counts as changed (an added file) or no line can be cited (a deleted file).
+ * The new-side lines a modified file's diff changes, as merged ranges: every added line, and the
+ * lines either side of a deletion. A hunk's unchanged context lines don't count. Null when every
+ * line counts as changed (an added file) or no line can be cited (a deleted file).
  */
 export function changedRanges(f: FileChange): [number, number][] | null {
   if (f.status !== "modified") return null;
+  const lines = new Set<number>();
+  let n = 0;
+  let inHunk = false;
+  // Lines removed with nothing added in their place: the lines either side of the gap count.
+  let pureDeletion = false;
+  const closeDeletion = () => {
+    if (pureDeletion) {
+      if (n > 1) lines.add(n - 1);
+      lines.add(n);
+    }
+    pureDeletion = false;
+  };
+  for (const line of f.patch.split("\n")) {
+    const h = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (h) {
+      closeDeletion();
+      // With a zero count, git gives the line before the change, so the next new line is one on.
+      n = Number(h[1]) + (h[2] === "0" ? 1 : 0);
+      inHunk = true;
+      continue;
+    }
+    if (!inHunk || line.startsWith("\\")) continue; // "\ No newline at end of file"
+    if (line.startsWith("+")) {
+      pureDeletion = false; // a replacement: the added lines are the change
+      lines.add(n++);
+    } else if (line.startsWith("-")) {
+      pureDeletion = true; // git lists a block's removals before its additions
+    } else {
+      closeDeletion();
+      n++;
+    }
+  }
+  closeDeletion();
   const out: [number, number][] = [];
-  for (const m of f.patch.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
-    const start = Number(m[1]);
-    const count = m[2] === undefined ? 1 : Number(m[2]);
-    if (count > 0) out.push([start, start + count - 1]);
-    else out.push([start, start]); // a pure deletion: the line it sits next to
+  for (const l of [...lines].sort((a, b) => a - b)) {
+    const last = out.at(-1);
+    if (last && l === last[1] + 1) last[1] = l;
+    else out.push([l, l]);
   }
   return out;
+}
+
+/** Extensions tried, in order, when resolving an import without one. */
+const IMPORT_SUFFIXES = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", "/index.ts", "/index.tsx", "/index.js"];
+
+/**
+ * The repo files a source file imports directly: relative imports and the `@/` alias (`src/`).
+ * Packages are ignored. `exists` says whether a repo path exists at the reviewed commit. Used to
+ * give a lens re-checking an open finding the helpers its cited file calls.
+ */
+export function localImports(path: string, content: string, exists: (p: string) => boolean): string[] {
+  if (!/\.(m|c)?[jt]sx?$/.test(path)) return [];
+  const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+  const out = new Set<string>();
+  for (const m of content.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g)) {
+    const spec = m[1];
+    let base: string;
+    if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
+    else if (spec.startsWith("./") || spec.startsWith("../")) base = normalizeRelative(dir, spec);
+    else continue;
+    const hit = IMPORT_SUFFIXES.map((s) => base + s).find((p) => p && exists(p));
+    if (hit && hit !== path) out.add(hit);
+  }
+  return [...out];
+}
+
+function normalizeRelative(dir: string, spec: string): string {
+  const parts = dir ? dir.split("/") : [];
+  for (const seg of spec.split("/")) {
+    if (seg === "." || seg === "") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  return parts.join("/");
 }
 
 /** A changed file the lens reads only as background (the docs lens reading code): diff only. */

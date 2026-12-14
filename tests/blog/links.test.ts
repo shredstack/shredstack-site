@@ -16,6 +16,7 @@ test("absolute links on the site's own origin, with or without www", () => {
   assert.equal(slug("https://www.example.com/blog/draft"), "draft");
   assert.equal(slug("https://example.com/blog/draft"), "draft");
   assert.equal(slug("http://WWW.example.com/blog/draft"), "draft");
+  assert.equal(slug("https://www.example.com:443/blog/draft"), "draft", "the default port is the same origin");
 });
 
 test("sibling-relative links resolve from the current post", () => {
@@ -33,6 +34,7 @@ test("everything else is not a post link", () => {
   for (const href of [
     "#section",
     "https://other.example.org/blog/foo",
+    "https://www.example.com:8443/blog/foo",
     "/blog",
     "/blog/",
     "/blog/rss.xml",

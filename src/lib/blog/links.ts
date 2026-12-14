@@ -23,7 +23,8 @@ export function internalPostSlug(href: string, postSlug: string, siteUrl: string
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   const bare = (host: string) => host.toLowerCase().replace(/^www\./, "");
-  if (bare(url.hostname) !== bare(site.hostname)) return null;
+  // Same host and port: a different port is a different origin, even on the same host.
+  if (bare(url.hostname) !== bare(site.hostname) || url.port !== site.port) return null;
   const m = /^\/blog\/([^/]+)\/?$/.exec(url.pathname);
   if (!m) return null;
   let slug: string;

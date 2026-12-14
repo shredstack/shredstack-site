@@ -1,6 +1,6 @@
 # Plan: a converging, tiered AI PR review
 
-**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001 to D-008 and D-012 are decided. D-013 to D-018 came up while building and in the first review, and are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
+**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001, D-002, D-004 to D-008 and D-012 are decided (D-003 was superseded by D-011, then D-012). D-013 to D-023 came up while building and in the first two reviews; D-017 was superseded by D-019, and the rest are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
 
 ## Goal
 
@@ -8,7 +8,7 @@ Replace the current one-shot reviewer with one that:
 
 1. **Actually reads the change.** Code, docs, copy and UX, not just the first 80 KB of the diff.
 2. **Holds a "best in class for a personal site" bar** for code quality, security, documentation, user experience and content.
-3. **Converges.** One thorough first pass, then later pushes are checked only for what changed. Findings that were fixed or declined aren't re-argued (as built, an acknowledged finding isn't raised again, and a fixed one can be, under a new id, if it regresses: [reviewer.md](../reviewer.md#severity-and-the-contract)), and the review ends in "ready" rather than a fresh list of issues every round.
+3. **Converges.** One thorough first pass, then later pushes are checked only for what changed. Findings that were fixed or declined aren't re-argued (as built, an acknowledged finding is never re-checked or reopened, and a new finding with the same file, line and title is dropped. The same issue reported at a different line or with a different title can come back under a new id, as can a fixed one that regresses: [reviewer.md](../reviewer.md#severity-and-the-contract)), and the review ends in "ready" rather than a fresh list of issues every round.
 4. **Stays cheap and quick.** Target: under 3 minutes wall-clock per run and roughly $5 to $20 a month at the current PR rate (estimates below).
 5. **Is configurable per pull request.** Skip, light or thorough, picked automatically and overridable with one label.
 
@@ -130,7 +130,7 @@ Rules that apply to every finding:
 
 1. Scope is `git diff <stamp>..HEAD`. The full PR diff is not sent again; for modified files, the current full file is.
 2. The model receives the open findings from the ledger and returns a status for **every** one: ✅ fixed, ⚠️ not addressed, or ❓ can't tell from the delta. The workflow keeps any finding the model didn't answer as ⚠️ rather than letting it vanish.
-3. Before the call, the workflow marks as 🤝 acknowledged any finding whose checkbox Sarah ticked in the sticky comment, or that a reply since the last round mentions by id (for example "F3: intentional, the guard is in middleware"). Acknowledged findings aren't sent for re-checking.
+3. Before the call, the workflow marks as 🤝 acknowledged any finding whose checkbox Sarah ticked in the sticky comment, or that a reply since the last round acknowledges with an `ack` line (for example "ack F3: intentional, the guard is in middleware"; as built, a plain mention doesn't count: D-016). Acknowledged findings aren't sent for re-checking.
 4. New findings are allowed only (a) in the delta, at any severity within the nit budget, especially problems the fixes introduced, or (b) in unchanged code at HIGH or CRITICAL, labelled as missed earlier.
 5. **Circuit-breaker:** from round 4 onward (**ShredStack judgment**; the work repo uses 6 for a team), new findings only for HIGH or CRITICAL in the delta. Everything else is status-only. `review:full` re-arms a complete pass.
 

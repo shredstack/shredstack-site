@@ -30,7 +30,7 @@ export function loadRubrics(dir = join(__dirname, "rubric")): Rubrics {
   };
 }
 
-/** Repo rules read from the PR's head commit. */
+/** Repo rules, read from the PR's merge base, not its head (D-019). */
 export interface RepoRules {
   claudeMd: string | null;
   docsReadme: string | null;
@@ -92,20 +92,41 @@ function modeText(t: TaskInfo, hasOpen: boolean): string {
   return lines.join("\n");
 }
 
-function openJson(open: readonly Finding[]): string {
-  const rows = open.map((f) => ({ id: f.id, severity: f.sev, file: f.file, line: f.line, title: f.title, detail: f.detail, fix: f.fix }));
-  return JSON.stringify(rows, null, 2);
+/**
+ * How far to shrink a prompt's variable text (PR description, file list, open findings) when it
+ * would crowd out the files or break the request cap. 0 is as is.
+ */
+export type PromptTrim = 0 | 1 | 2;
+export const PROMPT_TRIMS: readonly PromptTrim[] = [0, 1, 2];
+
+/** PR description characters at each trim level. */
+const BODY_CHARS: Record<PromptTrim, number> = { 0: MAX_PR_BODY_CHARS, 1: 2_000, 2: 500 };
+/** File-list entries at each trim level. */
+const LIST_ENTRIES: Record<PromptTrim, number> = { 0: Infinity, 1: 300, 2: 50 };
+
+function openJson(open: readonly Finding[], trim: PromptTrim): string {
+  const rows = open.map((f) =>
+    trim === 0
+      ? { id: f.id, severity: f.sev, file: f.file, line: f.line, title: f.title, detail: f.detail, fix: f.fix }
+      : { id: f.id, severity: f.sev, file: f.file, line: f.line, title: f.title },
+  );
+  return JSON.stringify(rows, null, trim === 0 ? 2 : 0);
 }
 
-function clipBody(body: string | null): string {
+function clipBody(body: string | null, max: number): string {
   const text = body?.trim() || "(empty)";
-  return text.length > MAX_PR_BODY_CHARS ? `${text.slice(0, MAX_PR_BODY_CHARS)}\n[…description clipped at ${MAX_PR_BODY_CHARS} characters]` : text;
+  return text.length > max ? `${text.slice(0, max)}\n[…description clipped at ${max} characters]` : text;
+}
+
+function clipList(list: string, max: number): string {
+  const lines = list.split("\n");
+  return lines.length > max ? [...lines.slice(0, max), `- …and ${lines.length - max} more`].join("\n") : list;
 }
 
 /** An empty pack, for measuring a prompt's fixed text before the files go in. */
 export const NO_FILES: Packed = { text: "", bytes: 0, included: [], diffOnly: [], references: [], skipped: [] };
 
-export function userPrompt(t: TaskInfo, pr: PrText, fileList: string, open: readonly Finding[], packed: Packed): string {
+export function userPrompt(t: TaskInfo, pr: PrText, fileList: string, open: readonly Finding[], packed: Packed, trim: PromptTrim = 0): string {
   const parts = [`# Task\n\n${modeText(t, open.length > 0)}`];
   parts.push(
     [
@@ -115,12 +136,12 @@ export function userPrompt(t: TaskInfo, pr: PrText, fileList: string, open: read
       `Title: ${pr.title}`,
       `Branch: ${pr.headRef} -> ${pr.baseRef}`,
       "Description:",
-      clipBody(pr.body),
+      clipBody(pr.body, BODY_CHARS[trim]),
       "--- END UNTRUSTED PR TEXT ---",
     ].join("\n"),
   );
-  parts.push(`## Every file this PR changes (for orientation)\n\n${fileList}`);
-  if (open.length) parts.push(`## Open findings to re-check\n\nReturn one status per id.\n\n${openJson(open)}`);
+  parts.push(`## Every file this PR changes (for orientation)\n\n${clipList(fileList, LIST_ENTRIES[trim])}`);
+  if (open.length) parts.push(`## Open findings to re-check\n\nReturn one status per id.\n\n${openJson(open, trim)}`);
   if (packed.skipped.length) {
     parts.push(`## Not shown (didn't fit the budget)\n\nDon't guess about these files: ${packed.skipped.join(", ")}`);
   }
@@ -148,7 +169,10 @@ export function refuteDeveloper(r: Rubrics, rules: RepoRules): string {
     .join("\n\n---\n\n");
 }
 
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
 export function refuteUser(findings: readonly RawFinding[], packed: Packed): string {
-  const rows = findings.map((f, i) => ({ ref: i, severity: f.severity, lens: f.lens, file: f.file, line: f.line, title: f.title, detail: f.detail }));
+  // Clipped as the ledger stores them, so the findings list can't outgrow the request cap.
+  const rows = findings.map((f, i) => ({ ref: i, severity: f.severity, lens: f.lens, file: clip(f.file, 200), line: f.line, title: clip(f.title, 240), detail: clip(f.detail, 1200) }));
   return `# Findings to test\n\n${JSON.stringify(rows, null, 2)}\n\n## Files\n\n${packed.text || "(none)"}`;
 }

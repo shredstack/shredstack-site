@@ -2,7 +2,7 @@
 
 Numbered decision log for the automated PR review. Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](../README.md#rules).
 
-D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-011 and D-012 on 2026-12-11; D-012 superseded D-009, D-010 and D-011. On 2026-12-14 she approved D-001, D-002 and D-004 to D-008 by asking for the plan to be built as proposed. D-003 had already been superseded by D-011. D-013 onward came up while building Phase 1 and in its first review.
+D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-011 and D-012 on 2026-12-11; D-012 superseded D-009, D-010 and D-011. On 2026-12-14 she approved D-001, D-002 and D-004 to D-008 by asking for the plan to be built as proposed. D-003 had already been superseded by D-011. D-013 onward came up while building Phase 1 and in its first two reviews. D-019 superseded D-017.
 
 ---
 
@@ -128,7 +128,7 @@ D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-revi
 
 ## D-017: The reviewer runs from the PR head; its instructions come from the base
 
-- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Status:** Superseded by D-019 (was Proposed by Claude, 2026-12-14).
 - **Decision:**
   - The workflow checks out, installs and runs the reviewer from the PR head, as Phase 1 did.
   - The repo instructions given to the model as developer text (`CLAUDE.md`, `docs/README.md`) are read from the PR's merge base, not its head.
@@ -141,10 +141,55 @@ D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-revi
 
 ## D-018: The scope fence checks changed lines and the final severity
 
-- **Status:** Proposed (Claude, 2026-12-14). Refines how D-006 is enforced; confirm or reverse in review.
+- **Status:** Proposed (Claude, 2026-12-14). Refines how D-006 is enforced; confirm or reverse in review. Its definition of a changed line is superseded by D-020.
 - **Decision:**
   - On a re-review, "in the delta" means on a changed line: inside a hunk of the delta's diff, context lines included. Every line of an added file counts, and so does a finding with no line.
   - From the circuit-breaker round on, the docs lens's stale-doc exception doesn't apply.
   - A finding the refute pass downgrades goes back through the fence at its new severity.
 - **Why:** Phase 1 checked only file membership. So from the circuit-breaker round on, a HIGH on an untouched line of a modified file, or a stale-doc finding outside the delta, still got in. A HIGH let in off the changed lines also stayed in after being downgraded, which D-006 doesn't allow.
 - **Applies to:** `fenceReason` and `admitFindings` in `.github/pr-review/ledger.ts`; the refute pass in `review.ts`; [reviewer.md](reviewer.md#severity-and-the-contract).
+
+## D-019: The reviewer runs from the base branch; the PR head is data only
+
+- **Status:** Proposed (Claude, 2026-12-14). Supersedes D-017; confirm or reverse in review.
+- **Decision:**
+  - The workflow checks out the PR head only for git to diff and read. It never installs or runs anything from it.
+  - The reviewer's code, lockfile and rubrics are extracted with `git archive` from the base branch's commit (`pull_request.base.sha`), installed with `npm ci` and run from there.
+  - The repo instructions given to the model (`CLAUDE.md`, `docs/README.md`) still come from the PR's merge base (unchanged from D-017).
+  - When the base has no reviewer yet (the PR that adds it), it runs from the head, and the job summary says so.
+- **Why:**
+  - The second review of the Phase 1 PR flagged that the job ran the PR's own reviewer code with the API key and a write token. D-017 argued that a same-repo author controls the workflow file anyway. That's still true, but running from the base means changing what runs takes an edit to `ai_pr_review.yml` itself: a high-risk path that gets a thorough review and is plain in the diff. An edit to the reviewer's TypeScript or rubrics can no longer quietly change how its own PR is reviewed.
+  - Cost: a PR that changes the reviewer is reviewed by the old one. Local runs (`--dry-run`, `--plan`) use the working copy, so changes can still be tried before merging.
+- **Applies to:** `.github/workflows/ai_pr_review.yml`; [reviewer.md](reviewer.md#security).
+
+## D-020: "Changed line" means an added line or the edge of a deletion
+
+- **Status:** Proposed (Claude, 2026-12-14). Refines D-018; confirm or reverse in review.
+- **Decision:**
+  - The scope fence's changed lines are the lines the delta adds, plus the line either side of a pure deletion. A hunk's unchanged context lines no longer count.
+  - In a modified file, a finding with no line is treated as off the changed lines, since it can't be placed on one. In an added file every line still counts.
+- **Why:** D-018 counted whole hunks, context included, and any finding with no line. That let a finding on an untouched line next to a change, or one with no line at all, through the fence and past the circuit-breaker.
+- **Applies to:** `changedRanges` in `.github/pr-review/context.ts`; `onChangedLine` in `ledger.ts`; [reviewer.md](reviewer.md#severity-and-the-contract).
+
+## D-021: `LENS_BUDGET_BYTES` is a hard cap on each request
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Decision:** No request over `LENS_BUDGET_BYTES` is sent. When a call's fixed text (instructions, PR text, file list, open findings) would take more than half of it, that text is shortened in steps: a shorter PR description, open findings without their detail, a cut file list. If it's still over, the run fails with "Not reviewed". The refute call is held to the same cap.
+- **Why:** Before, the files were packed to fit what the fixed text left, but the fixed text itself was never bounded. A long description or a large ledger could push a request past the cap, which is the per-call cost guard.
+- **Applies to:** `review.ts` and `prompts.ts` in `.github/pr-review/`; [reviewer.md](reviewer.md#context-and-budget).
+
+## D-022: At most `MAX_OPEN_FINDINGS` open, so the ledger always fits
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Decision:**
+  - At most `MAX_OPEN_FINDINGS` findings are open at once. New ones past it are dropped, worst kept first, and listed in the job summary.
+  - When the comment is too big, the stored ledger is slimmed further than before: closed findings are cut to id, severity and status, then dropped. The ledger keeps the highest id issued (`seq`), so ids are never reused.
+- **Why:** GitHub rejects a comment over 65,536 characters. The ledger grew with every finding ever raised, so a long PR could reach a point where even the slimmest comment didn't fit and every run failed. With the open findings capped and closed ones droppable, the slimmest form is bounded; a test checks the worst case. The cost is that an acknowledged finding dropped this way could be raised again.
+- **Applies to:** `capNew` and `addFindings` in `.github/pr-review/ledger.ts`; `renderComment` in `render.ts`; [reviewer.md](reviewer.md#the-sticky-comment).
+
+## D-023: A fully reverted PR re-checks its open findings instead of skipping
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Decision:** When a push leaves the PR with nothing reviewable but findings are still open, the run re-checks them at the PR's last tier, against the reverting delta, instead of skipping. `review:skip` still skips.
+- **Why:** Before, the "nothing reviewable" skip came before the delta was built, so reverting the last reviewable change left a HIGH finding on code that no longer exists open, and the check red, for good.
+- **Applies to:** `review.ts` in `.github/pr-review/`; [reviewer.md](reviewer.md#converging-across-rounds).

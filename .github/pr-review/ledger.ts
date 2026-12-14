@@ -11,6 +11,8 @@ import {
   CIRCUIT_BREAKER_ROUND,
   COMMENT_MARKER,
   MAX_NITS,
+  MAX_OPEN_FINDINGS,
+  MAX_PATH_CHARS,
   STATE_OPEN,
   STATE_VERSION,
   type Lens,
@@ -72,6 +74,11 @@ export interface Gap {
 
 export interface State {
   v: number;
+  /**
+   * The highest finding number ever assigned. Ids never repeat, even when the comment had to drop
+   * closed findings from the stored ledger to fit GitHub's size limit.
+   */
+  seq: number;
   /** The last successfully reviewed commit (the stamp). */
   sha: string | null;
   tier: Tier | null;
@@ -90,7 +97,7 @@ export interface State {
 }
 
 export function emptyState(): State {
-  return { v: STATE_VERSION, sha: null, tier: null, tierReason: null, round: 0, findings: [], nits: [], unreviewed: [], rounds: [], status: null };
+  return { v: STATE_VERSION, seq: 0, sha: null, tier: null, tierReason: null, round: 0, findings: [], nits: [], unreviewed: [], rounds: [], status: null };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -147,13 +154,36 @@ export function tickedIds(body: string): Set<string> {
 /**
  * Ids acknowledged by an explicit command in a comment: a line that starts with `ack` followed by
  * one or more ids ("ack F3: intentional, …", "ack F1, F2"). A plain mention ("F1 is still broken")
- * or a quoted line ("> ack F1") is not an acknowledgement (D-016).
+ * is not an acknowledgement, and neither is an `ack` line that Markdown shows as quoted or code
+ * rather than as the reply's own text: a blockquote ("> ack F1"), a fenced or indented code block,
+ * or an HTML comment (D-016).
  */
 export function ackCommandIds(body: string): string[] {
   const ids: string[] = [];
-  for (const line of body.split("\n")) {
+  let fence: string | null = null;
+  let inComment = false;
+  for (const line of body.replace(/\r\n?/g, "\n").split("\n")) {
+    if (inComment) {
+      if (line.includes("-->")) inComment = false;
+      continue;
+    }
+    // A fence closes on the same character, at least as long, with nothing after it.
+    const f = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length && !f[2].trim()) fence = null;
+      continue;
+    }
+    if (f && !(f[1][0] === "`" && f[2].includes("`"))) {
+      fence = f[1];
+      continue;
+    }
+    if (/^ {0,3}<!--/.test(line)) {
+      if (!line.includes("-->")) inComment = true;
+      continue;
+    }
     if (/^\s*>/.test(line)) continue;
-    const cmd = /^\s*ack\s+((?:F\d+\b[\s,&]*(?:and\s+)?)+)/i.exec(line);
+    // At most three spaces of indent: four or more (or a tab) is an indented code block.
+    const cmd = /^ {0,3}ack\s+((?:F\d+\b[\s,&]*(?:and\s+)?)+)/i.exec(line);
     if (!cmd) continue;
     for (const m of cmd[1].matchAll(/F(\d+)/gi)) ids.push(`F${m[1]}`);
   }
@@ -251,17 +281,22 @@ export interface AdmitContext {
   /** Files of the PR changed in this scope (the delta on a re-review). */
   scopeFiles: ReadonlySet<string>;
   /**
-   * Changed new-side line ranges per scope file. A file with no entry, or a null entry, counts as
-   * changed on every line (an added file). A finding with no line counts as on a changed line.
+   * Changed new-side line ranges per scope file (`changedRanges` in context.ts: added lines, and the
+   * lines either side of a deletion; not the hunks' unchanged context). A file with no entry, or a
+   * null entry, counts as changed on every line (an added or deleted file).
    */
   ranges?: ReadonlyMap<string, readonly (readonly [number, number])[] | null>;
 }
 
-/** The finding cites a changed line of a file in scope. */
+/**
+ * The finding cites a changed line of a file in scope. In a modified file a finding with no line
+ * can't be placed on a changed line, so it doesn't count as on one.
+ */
 export function onChangedLine(f: { file: string; line: number | null }, ctx: AdmitContext): boolean {
   if (!ctx.scopeFiles.has(f.file)) return false;
   const ranges = ctx.ranges?.get(f.file);
-  if (!ranges || f.line === null) return true;
+  if (!ranges) return true;
+  if (f.line === null) return false;
   return ranges.some(([a, b]) => f.line! >= a && f.line! <= b);
 }
 
@@ -324,7 +359,20 @@ export function admitFindings(raw: readonly RawFinding[], ctx: AdmitContext, exi
 }
 
 export function nextId(state: State): number {
-  return state.findings.reduce((n, f) => Math.max(n, Number(f.id.slice(1)) || 0), 0) + 1;
+  return state.findings.reduce((n, f) => Math.max(n, Number(f.id.slice(1)) || 0), state.seq ?? 0) + 1;
+}
+
+const SEVERITY_ORDER: readonly Severity[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+
+/**
+ * Keep the open findings at most `MAX_OPEN_FINDINGS`, so the ledger always fits in one comment.
+ * New findings are taken worst first; the rest are returned as over the cap.
+ */
+export function capNew<T extends { severity: Severity }>(tracked: readonly T[], openNow: number): { kept: T[]; over: T[] } {
+  const room = Math.max(0, MAX_OPEN_FINDINGS - openNow);
+  const sorted = [...tracked].sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
+  const kept = new Set(sorted.slice(0, room));
+  return { kept: tracked.filter((f) => kept.has(f)), over: tracked.filter((f) => !kept.has(f)) };
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -336,7 +384,7 @@ export function addFindings(state: State, admitted: readonly RawFinding[], round
     id: `F${id++}`,
     sev: r.severity,
     lens: r.lens,
-    file: r.file,
+    file: clip(r.file, MAX_PATH_CHARS),
     line: r.line,
     title: clip(r.title, 240),
     detail: clip(r.detail, 1200),
@@ -350,15 +398,23 @@ export function addFindings(state: State, admitted: readonly RawFinding[], round
     closed: null,
   }));
   state.findings.push(...added);
+  state.seq = Math.max(state.seq ?? 0, id - 1);
   return added;
 }
 
+/** Key for `mergeGaps`' `covered` set: this call kind read this file whole. */
+export const coverKey = (path: string, kind: Lens | "light") => `${path}\0${kind}`;
+
 /**
- * The coverage gaps to record after a round. A full pass replaces them. A delta keeps earlier gaps
- * for files it didn't touch (they're still not fully reviewed) and replaces those it re-read.
+ * The coverage gaps to record after a round. A full pass replaces them. A delta keeps an earlier
+ * gap until a call of the same kind reads that file whole (`covered`, keyed by `coverKey`): a light
+ * call doesn't clear a lens's gap, and a lens that didn't run clears nothing. A gap from before
+ * gaps had a kind is cleared by any call that read the file whole.
  */
-export function mergeGaps(previous: readonly Gap[], current: readonly Gap[], scope: "full" | "delta", scopePaths: ReadonlySet<string>): Gap[] {
-  const kept = scope === "full" ? [] : previous.filter((g) => !scopePaths.has(g.path));
+export function mergeGaps(previous: readonly Gap[], current: readonly Gap[], scope: "full" | "delta", covered: ReadonlySet<string>): Gap[] {
+  const coveredPaths = new Set([...covered].map((k) => k.split("\0")[0]));
+  const isCovered = (g: Gap) => (g.lens ? covered.has(coverKey(g.path, g.lens)) : coveredPaths.has(g.path));
+  const kept = scope === "full" ? [] : previous.filter((g) => !isCovered(g));
   const out = new Map<string, Gap>();
   for (const g of [...kept, ...current]) out.set(`${g.path}\0${g.lens ?? ""}`, g);
   return [...out.values()];
