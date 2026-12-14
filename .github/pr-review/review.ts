@@ -44,6 +44,7 @@ import {
   addFindings,
   admitFindings,
   applyAcks,
+  applyRechecks,
   applyStatuses,
   capNew,
   compact,
@@ -54,17 +55,19 @@ import {
   type Gap,
   hasBlockingOpen,
   type IssueComment,
+  keptOpenBlockers,
   markUnchecked,
   mergeGaps,
   type Nit,
   openFindings,
   parseState,
+  type RecheckVerdict,
   replyAcks,
   type State,
   tickedIds,
 } from "./ledger";
 import { call, type CallResult, costOf, ReviewError } from "./llm";
-import { type CallKind, developerPrompt, fileList, loadRubrics, NO_FILES, PROMPT_TRIMS, type PromptTrim, refuteDeveloper, refuteUser, type RepoRules, userPrompt } from "./prompts";
+import { type CallKind, developerPrompt, fileList, loadRubrics, NO_FILES, PROMPT_TRIMS, type PromptTrim, refuteDeveloper, type RefuteItem, refuteUser, type RepoRules, userPrompt } from "./prompts";
 import { duration, money, renderComment } from "./render";
 import { type LensOutput, lensOutputSchema, type RawFinding, type RawStatus, type RefuteOutput, refuteOutputSchema } from "./schema";
 import { pickTier, tierRaised } from "./tier";
@@ -424,14 +427,26 @@ async function main(): Promise<number> {
     };
     const admitted = admitFindings(raw, ctx, state.findings);
 
-    // ── Refute pass (thorough, only when there's a new HIGH or CRITICAL) ─────────────────
+    // Each call's statuses count only for the ids that call was asked about.
+    const statuses: RawStatus[] = results.flatMap((r, i) => r.data.statuses.filter((s) => planned[i].asked.has(s.id.trim().toUpperCase())));
+    const asked = new Set(planned.flatMap((p) => [...p.asked]));
+
+    // ── Refute pass (thorough): new HIGH/CRITICAL findings, and blockers a lens kept open ──
     let tracked = admitted.tracked;
     let nits: Nit[] = admitted.nits;
     const refuteLog: string[] = [];
     const blockers = tracked.filter((f) => f.severity === "HIGH" || f.severity === "CRITICAL");
-    if (tier === "thorough" && blockers.length) {
+    // A blocker kept open is judged on its original failure, not on a new edge case (D-024).
+    const lensNote = new Map(statuses.map((s) => [s.id.trim().toUpperCase(), s.note]));
+    const rechecks = tier === "thorough" ? keptOpenBlockers(state, statuses, asked) : [];
+    const recheckVerdicts: RecheckVerdict[] = [];
+    if (tier === "thorough" && (blockers.length || rechecks.length)) {
+      const refuteItems: RefuteItem[] = [
+        ...blockers.map((f) => ({ kind: "new" as const, severity: f.severity, lens: f.lens, file: f.file, line: f.line, title: f.title, detail: f.detail })),
+        ...rechecks.map((f) => ({ kind: "recheck" as const, severity: f.sev, lens: f.lens, file: f.file, line: f.line, title: f.title, detail: f.detail, stillOpenBecause: lensNote.get(f.id) ?? null })),
+      ];
       const byPath = new Map(prAll.map((f) => [f.path, f]));
-      const items: PackItem[] = [...new Set(blockers.map((f) => f.file))].flatMap((path) => {
+      const items: PackItem[] = [...new Set(refuteItems.map((f) => f.file))].flatMap((path) => {
         if (isExcluded(path)) return [];
         const change = byPath.get(path);
         // A file git marked binary in the PR's diff is never read, whichever way it's reached.
@@ -441,15 +456,19 @@ async function main(): Promise<number> {
         return content === null ? [] : [{ path, full: referenceSection(path, content) }];
       });
       const developer = refuteDeveloper(rubrics, rules);
-      const fixed = Buffer.byteLength(developer) + Buffer.byteLength(refuteUser(blockers, NO_FILES));
+      const fixed = Buffer.byteLength(developer) + Buffer.byteLength(refuteUser(refuteItems, NO_FILES));
       const budget = LENS_BUDGET_BYTES - PACK_SLACK_BYTES - fixed;
       if (budget < 0) throw new ReviewError(`The refute call's findings alone are ${Math.round(fixed / 1024)} KB, over LENS_BUDGET_BYTES; nothing was sent`);
       const packed = pack(items, budget);
-      const user = refuteUser(blockers, packed);
+      const user = refuteUser(refuteItems, packed);
       assertWithinCap("refute", developer, user);
       const r = await call<RefuteOutput>({ name: "refute", choice: MODELS.refute, developer, user, schema: refuteOutputSchema });
       usageRows.push({ name: "refute", r });
       const verdicts = new Map(r.data.verdicts.map((v) => [v.ref, v]));
+      rechecks.forEach((f, i) => {
+        const v = verdicts.get(blockers.length + i);
+        if (v) recheckVerdicts.push({ id: f.id, verdict: v.verdict, severity: v.severity, reason: v.reason });
+      });
       const keep: RawFinding[] = [];
       for (const f of tracked) {
         const i = blockers.indexOf(f);
@@ -477,10 +496,11 @@ async function main(): Promise<number> {
     }
 
     // ── Update the ledger ─────────────────────────────────────────────────────────────────
-    // Each call's statuses count only for the ids that call was asked about.
-    const statuses: RawStatus[] = results.flatMap((r, i) => r.data.statuses.filter((s) => planned[i].asked.has(s.id.trim().toUpperCase())));
-    const asked = new Set(planned.flatMap((p) => [...p.asked]));
-    const fixedCount = applyStatuses(state, statuses, asked, round);
+    // The lenses' statuses first; the refute pass's re-check verdicts then override them.
+    const lensFixed = applyStatuses(state, statuses, asked, round);
+    const rechecked = applyRechecks(state, recheckVerdicts, round);
+    refuteLog.push(...rechecked.log);
+    const fixedCount = lensFixed + rechecked.fixed;
     markUnchecked(state, asked);
     // Bound the open findings, so the ledger always fits in the comment (D-022).
     const capped = capNew(tracked, openFindings(state).length);

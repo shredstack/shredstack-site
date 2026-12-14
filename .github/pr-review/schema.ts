@@ -79,7 +79,11 @@ export const lensOutputSchema = {
         required: ["id", "status", "note"],
         properties: {
           id: { type: "string", description: "The finding id exactly as given, e.g. F3." },
-          status: { type: "string", enum: ["fixed", "not_addressed", "unclear"] },
+          status: {
+            type: "string",
+            enum: ["fixed", "not_addressed", "unclear"],
+            description: "Judged on the failure the finding describes: fixed if that failure no longer happens, even if some other problem remains in the same code.",
+          },
           note: { type: "string", description: "One short sentence of evidence." },
         },
       },

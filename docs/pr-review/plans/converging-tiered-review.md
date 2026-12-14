@@ -1,6 +1,6 @@
 # Plan: a converging, tiered AI PR review
 
-**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001, D-002, D-004 to D-008 and D-012 are decided (D-003 was superseded by D-011, then D-012). D-013 to D-023 came up while building and in the first two reviews; D-017 was superseded by D-019, and the rest are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
+**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001, D-002, D-004 to D-008 and D-012 are decided (D-003 was superseded by D-011, then D-012). D-013 to D-026 came up while building and in the first three reviews; D-017 was superseded by D-019, part of D-022 by D-025, and the rest are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
 
 ## Goal
 

@@ -15,7 +15,7 @@ Each eligible pull request (not a draft, not opened by a bot, not from a fork, n
 
 - **Workflow:** [`.github/workflows/ai_pr_review.yml`](../../.github/workflows/ai_pr_review.yml). It runs on `opened`, `synchronize`, `reopened`, `ready_for_review` and on adding a `review:*` label. Drafts, bots and forks are skipped. A newer push cancels an in-flight run.
 - **Code:** [`.github/pr-review/`](../../.github/pr-review/), a small TypeScript package with its own pinned `openai` SDK. It calls OpenAI's Responses API with Structured Outputs. The model has no tools.
-- **Tiers:** light (one call) or thorough (up to three lenses, plus a refute pass when a new HIGH or CRITICAL finding needs checking). Each tier's model is `MODELS` in [`config.ts`](../../.github/pr-review/config.ts). Picked automatically and overridden with a `review:skip`, `review:light`, `review:thorough` or `review:full` label.
+- **Tiers:** light (one call) or thorough (up to three lenses, plus a refute pass when a new HIGH or CRITICAL finding needs checking, or one a lens kept open needs re-checking against its original failure). Each tier's model is `MODELS` in [`config.ts`](../../.github/pr-review/config.ts). Picked automatically and overridden with a `review:skip`, `review:light`, `review:thorough` or `review:full` label.
 - **How to read and steer it:** [reviewer.md](reviewer.md).
 
 ## Setup

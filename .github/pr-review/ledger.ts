@@ -256,6 +256,52 @@ export function applyStatuses(state: State, statuses: readonly RawStatus[], aske
   return fixed;
 }
 
+/**
+ * Open HIGH or CRITICAL findings that a lens was asked about this round and kept open (not
+ * addressed, or unclear). The refute pass checks each against its original failure (D-024).
+ */
+export function keptOpenBlockers(state: State, statuses: readonly RawStatus[], askedIds: ReadonlySet<string>): Finding[] {
+  const answered = new Map(statuses.map((s) => [s.id.trim().toUpperCase(), s.status]));
+  return openFindings(state).filter((f) => isBlocking(f.sev) && askedIds.has(f.id) && answered.has(f.id) && answered.get(f.id) !== "fixed");
+}
+
+export interface RecheckVerdict {
+  id: string;
+  verdict: "upheld" | "downgraded" | "refuted";
+  severity: Severity | null;
+  reason: string;
+}
+
+/**
+ * Apply the refute pass's verdicts on re-checked blockers (D-024): `refuted` means the original
+ * failure no longer happens, so the finding is fixed; `downgraded` lowers it, never below MEDIUM
+ * (an open finding stays something to fix or explain); `upheld` leaves it as the lens left it.
+ * Returns how many were fixed, and a line per change for the job summary.
+ */
+export function applyRechecks(state: State, verdicts: readonly RecheckVerdict[], round: number): { fixed: number; log: string[] } {
+  const byId = new Map(verdicts.map((v) => [v.id, v]));
+  let fixed = 0;
+  const log: string[] = [];
+  for (const f of openFindings(state)) {
+    const v = byId.get(f.id);
+    if (!v || v.verdict === "upheld") continue;
+    if (v.verdict === "refuted") {
+      f.status = "fixed";
+      f.closed = round;
+      f.note = `The original failure no longer happens: ${v.reason}`;
+      fixed++;
+      log.push(`re-check ${f.id}: original failure no longer happens, fixed (${v.reason})`);
+    } else {
+      const sev: Severity = v.severity === "CRITICAL" || v.severity === "HIGH" ? v.severity : "MEDIUM";
+      if (sev === f.sev) continue;
+      log.push(`re-check ${f.id}: ${f.sev}→${sev} (${v.reason})`);
+      f.note = `Downgraded from ${f.sev} on re-check: ${v.reason}`;
+      f.sev = sev;
+    }
+  }
+  return { fixed, log };
+}
+
 /** Open findings that weren't sent for re-checking (their lens had nothing new) stay as they were, marked not addressed. */
 export function markUnchecked(state: State, askedIds: ReadonlySet<string>): void {
   for (const f of openFindings(state)) {
@@ -365,13 +411,18 @@ export function nextId(state: State): number {
 const SEVERITY_ORDER: readonly Severity[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
 
 /**
- * Keep the open findings at most `MAX_OPEN_FINDINGS`, so the ledger always fits in one comment.
- * New findings are taken worst first; the rest are returned as over the cap.
+ * Keep the open findings at most `MAX_OPEN_FINDINGS`, so the ledger fits in one comment. A new HIGH
+ * or CRITICAL is always kept, even past the cap: dropping one would let the check pass with a
+ * blocker nobody sees (D-025). MEDIUM findings fill the room that's left, worst first; the rest are
+ * returned as over the cap.
  */
 export function capNew<T extends { severity: Severity }>(tracked: readonly T[], openNow: number): { kept: T[]; over: T[] } {
-  const room = Math.max(0, MAX_OPEN_FINDINGS - openNow);
-  const sorted = [...tracked].sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
-  const kept = new Set(sorted.slice(0, room));
+  const blockers = tracked.filter((f) => isBlocking(f.severity));
+  const room = Math.max(0, MAX_OPEN_FINDINGS - openNow - blockers.length);
+  const rest = tracked
+    .filter((f) => !isBlocking(f.severity))
+    .sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
+  const kept = new Set([...blockers, ...rest.slice(0, room)]);
   return { kept: tracked.filter((f) => kept.has(f)), over: tracked.filter((f) => !kept.has(f)) };
 }
 

@@ -2,7 +2,7 @@
 
 Numbered decision log for the automated PR review. Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](../README.md#rules).
 
-D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-011 and D-012 on 2026-12-11; D-012 superseded D-009, D-010 and D-011. On 2026-12-14 she approved D-001, D-002 and D-004 to D-008 by asking for the plan to be built as proposed. D-003 had already been superseded by D-011. D-013 onward came up while building Phase 1 and in its first two reviews. D-019 superseded D-017.
+D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-011 and D-012 on 2026-12-11; D-012 superseded D-009, D-010 and D-011. On 2026-12-14 she approved D-001, D-002 and D-004 to D-008 by asking for the plan to be built as proposed. D-003 had already been superseded by D-011. D-013 onward came up while building Phase 1 and in its first three reviews. D-019 superseded D-017.
 
 ---
 
@@ -180,7 +180,7 @@ D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-revi
 
 ## D-022: At most `MAX_OPEN_FINDINGS` open, so the ledger always fits
 
-- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review. Its dropping of new HIGH and CRITICAL findings past the cap is superseded by D-025.
 - **Decision:**
   - At most `MAX_OPEN_FINDINGS` findings are open at once. New ones past it are dropped, worst kept first, and listed in the job summary.
   - When the comment is too big, the stored ledger is slimmed further than before: closed findings are cut to id, severity and status, then dropped. The ledger keeps the highest id issued (`seq`), so ids are never reused.
@@ -193,3 +193,26 @@ D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-revi
 - **Decision:** When a push leaves the PR with nothing reviewable but findings are still open, the run re-checks them at the PR's last tier, against the reverting delta, instead of skipping. `review:skip` still skips.
 - **Why:** Before, the "nothing reviewable" skip came before the delta was built, so reverting the last reviewable change left a HIGH finding on code that no longer exists open, and the check red, for good.
 - **Applies to:** `review.ts` in `.github/pr-review/`; [reviewer.md](reviewer.md#converging-across-rounds).
+
+## D-024: A blocker kept open is re-checked against its original failure
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Decision:**
+  - An open finding is judged on the failure it describes. `fixed` means that failure no longer happens. A different way to break the same code is a new finding, not a reason to keep the old one open (`contract.md`, the status schema).
+  - On a thorough run, every open HIGH or CRITICAL that a lens keeps open goes to the refute call with the lens's reason. `refuted` (the original failure no longer happens) closes it as fixed; `downgraded` lowers it, never below MEDIUM; `upheld` leaves it open.
+- **Why:** On PR #62 the re-checks kept HIGH findings open after their reported failure was fixed, each time citing a narrower edge case than the finding described. A re-check had no definition of "fixed", so the bar rose every round, and a finding kept open skipped the refute pass, the scope fence and the circuit-breaker that a new HIGH has to pass. The check stayed red with nothing left that matched the findings as written.
+- **Applies to:** `keptOpenBlockers` and `applyRechecks` in `.github/pr-review/ledger.ts`; the refute call in `review.ts`; `refuteDeveloper` and `refuteUser` in `prompts.ts`; `rubric/contract.md`; [reviewer.md](reviewer.md#severity-and-the-contract).
+
+## D-025: A new HIGH or CRITICAL is never dropped by the open-findings cap
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review. Supersedes D-022's dropping of new blockers past the cap.
+- **Decision:** `capNew` always keeps new HIGH and CRITICAL findings, even past `MAX_OPEN_FINDINGS`. Only MEDIUM findings are dropped for room.
+- **Why:** With the ledger full of MEDIUM findings, a new HIGH was listed only in the job summary and the check passed. A red check that can't post (the comment over GitHub's limit fails the run) is better than a green one that hides a blocker. Reaching it needs about 60 open findings, which no PR has come near.
+- **Applies to:** `capNew` in `.github/pr-review/ledger.ts`; [reviewer.md](reviewer.md#severity-and-the-contract).
+
+## D-026: The contract says who can cause what
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Decision:** `contract.md` separates untrusted input (site visitors and anything from the internet) from trusted input (Sarah: the PR, its file names, the repo's docs and her own PR comments, since the repo has one maintainer and only same-repo PRs are reviewed). A failure that needs a trusted person to write crafted or unusual input on purpose is at most MEDIUM. A limit of the platform that no change in the PR could remove isn't a finding.
+- **Why:** The severity table says HIGH is "a bug a visitor or the admin will hit", but nothing told the model who the actors are. On PR #62 it held HIGH findings open for an `ack` line written as a lazy quote continuation, and for 60 file names of 200 `<` characters each: inputs only Sarah could write, and only on purpose.
+- **Applies to:** `.github/pr-review/rubric/contract.md`; [reviewer.md](reviewer.md#severity-and-the-contract).

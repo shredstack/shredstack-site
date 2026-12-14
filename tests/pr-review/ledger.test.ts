@@ -7,6 +7,7 @@ import {
   addFindings,
   admitFindings,
   applyAcks,
+  applyRechecks,
   applyStatuses,
   banner,
   capNew,
@@ -15,6 +16,7 @@ import {
   emptyState,
   fenceReason,
   findSticky,
+  keptOpenBlockers,
   markUnchecked,
   mergeGaps,
   parseState,
@@ -144,6 +146,53 @@ test("a finding the model didn't answer stays open as not addressed; it never va
   assert.equal(s.findings.length, 4);
 });
 
+test("blockers a lens kept open are re-checked against their original failure", () => {
+  const s = stateWith([
+    finding("F1", { sev: "HIGH" }),
+    finding("F2", { sev: "HIGH" }),
+    finding("F3", { sev: "CRITICAL" }),
+    finding("F4", { sev: "MEDIUM" }),
+    finding("F5", { sev: "HIGH" }),
+    finding("F6", { sev: "HIGH" }),
+  ]);
+  const asked = new Set(["F1", "F2", "F3", "F4", "F5"]);
+  const statuses = [
+    { id: "F1", status: "not_addressed" as const, note: "a new edge case" },
+    { id: "f2", status: "unclear" as const, note: "can't tell" },
+    { id: "F3", status: "not_addressed" as const, note: "still there" },
+    { id: "F4", status: "not_addressed" as const, note: "MEDIUM isn't re-checked" },
+    { id: "F5", status: "fixed" as const, note: "guard added" },
+  ];
+  // F4 is MEDIUM, F5 was fixed, F6 wasn't asked about.
+  assert.deepEqual(
+    keptOpenBlockers(s, statuses, asked).map((f) => f.id),
+    ["F1", "F2", "F3"],
+  );
+
+  applyStatuses(s, statuses, asked, 4);
+  const { fixed, log } = applyRechecks(
+    s,
+    [
+      { id: "F1", verdict: "refuted", severity: null, reason: "the reported input is now ignored" },
+      { id: "F2", verdict: "downgraded", severity: "LOW", reason: "only crafted input" },
+      { id: "F3", verdict: "upheld", severity: null, reason: "still fails" },
+    ],
+    4,
+  );
+  assert.equal(fixed, 1);
+  assert.equal(log.length, 2);
+  assert.deepEqual(
+    s.findings.slice(0, 3).map((f) => [f.id, f.status, f.sev, f.closed]),
+    [
+      ["F1", "fixed", "HIGH", 4],
+      ["F2", "open", "MEDIUM", null], // never below MEDIUM: still something to fix or explain
+      ["F3", "open", "CRITICAL", null],
+    ],
+  );
+  assert.match(s.findings[0].note!, /original failure no longer happens/);
+  assert.equal(s.findings[2].note, "still there", "an upheld finding keeps the lens's note");
+});
+
 test("ids are assigned by the workflow and keep counting across rounds", () => {
   const s = stateWith([finding("F1", { status: "fixed", closed: 2 }), finding("F2")]);
   const added = addFindings(s, [raw(), raw({ title: "Another" })], 3);
@@ -168,18 +217,27 @@ test("ids aren't reused after closed findings are dropped from the stored ledger
   assert.equal(addFindings(legacy!, [raw()], 2)[0].id, "F5");
 });
 
-test("open findings are capped, keeping the worst new ones", () => {
-  const news = [raw({ severity: "MEDIUM", title: "m" }), raw({ severity: "CRITICAL", title: "c" }), raw({ severity: "HIGH", title: "h" })];
-  const { kept, over } = capNew(news, MAX_OPEN_FINDINGS - 2);
+test("open findings are capped, but a new blocker is never dropped", () => {
+  const news = [raw({ severity: "MEDIUM", title: "m1" }), raw({ severity: "CRITICAL", title: "c" }), raw({ severity: "MEDIUM", title: "m2" }), raw({ severity: "HIGH", title: "h" })];
+  const { kept, over } = capNew(news, MAX_OPEN_FINDINGS - 3);
   assert.deepEqual(
     kept.map((f) => f.title),
-    ["c", "h"],
+    ["m1", "c", "h"],
   );
   assert.deepEqual(
     over.map((f) => f.title),
-    ["m"],
+    ["m2"],
   );
-  assert.equal(capNew(news, MAX_OPEN_FINDINGS + 5).kept.length, 0);
+  // A full ledger still takes the blockers, past the cap; MEDIUM findings wait.
+  const full = capNew(news, MAX_OPEN_FINDINGS + 5);
+  assert.deepEqual(
+    full.kept.map((f) => f.title),
+    ["c", "h"],
+  );
+  assert.deepEqual(
+    full.over.map((f) => f.title),
+    ["m1", "m2"],
+  );
 });
 
 // ── The scope fence ─────────────────────────────────────────────────────────────────────────

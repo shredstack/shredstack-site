@@ -163,6 +163,7 @@ export function refuteDeveloper(r: Rubrics, rules: RepoRules): string {
   return [
     r.contract,
     `# Refute pass\n\nOther reviewers raised the HIGH and CRITICAL findings below. Your job is to try to DISPROVE each one using the files shown. For each, return:\n- \`refuted\` if the code shown already prevents the failure, the claim misreads the code, or it relies on something that isn't shown and isn't likely;\n- \`downgraded\` with the right severity if it's real but the failure isn't as severe as claimed or isn't concrete;\n- \`upheld\` only if you can trace the concrete failure through the code shown.\n\nBe skeptical: a false HIGH costs more than a missed one.`,
+    `## Re-checks\n\nFindings with \`"kind": "recheck"\` were raised in an earlier round, the author has since changed the code, and a reviewer says they're still open (its reason is in \`still_open_because\`). Judge only the ORIGINAL failure described in \`title\` and \`detail\`:\n- \`upheld\` if that same failure, with that input or sequence, still happens in the code shown;\n- \`refuted\` if the code now prevents it. A different failure in the same code, a narrower edge case or a new input that the original finding didn't describe does not keep it open: that would be a new finding, and isn't one for you to raise;\n- \`downgraded\` if it still happens but is less severe than its severity.`,
     rules.claudeMd ? `# Repository instructions (CLAUDE.md)\n\n${rules.claudeMd}` : "",
   ]
     .filter(Boolean)
@@ -171,8 +172,33 @@ export function refuteDeveloper(r: Rubrics, rules: RepoRules): string {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-export function refuteUser(findings: readonly RawFinding[], packed: Packed): string {
+/**
+ * One finding for the refute pass: a new HIGH or CRITICAL, or an open one from an earlier round
+ * that a lens kept open this round (`stillOpenBecause` is that lens's note).
+ */
+export interface RefuteItem {
+  kind: "new" | "recheck";
+  severity: RawFinding["severity"];
+  lens: Lens;
+  file: string;
+  line: number | null;
+  title: string;
+  detail: string;
+  stillOpenBecause?: string | null;
+}
+
+export function refuteUser(items: readonly RefuteItem[], packed: Packed): string {
   // Clipped as the ledger stores them, so the findings list can't outgrow the request cap.
-  const rows = findings.map((f, i) => ({ ref: i, severity: f.severity, lens: f.lens, file: clip(f.file, 200), line: f.line, title: clip(f.title, 240), detail: clip(f.detail, 1200) }));
+  const rows = items.map((f, i) => ({
+    ref: i,
+    kind: f.kind,
+    severity: f.severity,
+    lens: f.lens,
+    file: clip(f.file, 200),
+    line: f.line,
+    title: clip(f.title, 240),
+    detail: clip(f.detail, 1200),
+    ...(f.kind === "recheck" ? { still_open_because: clip(f.stillOpenBecause ?? "", 400) } : {}),
+  }));
   return `# Findings to test\n\n${JSON.stringify(rows, null, 2)}\n\n## Files\n\n${packed.text || "(none)"}`;
 }
