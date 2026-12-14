@@ -16,8 +16,8 @@ Most visitors arrive on a phone, from search or a link someone shared.
 
 ## Mobile and layout
 
-- Nothing overflows a 375-px-wide screen: wide tables scroll inside a container, long words and URLs wrap, fixed widths have a max.
-- Tap targets are big enough (about 44 px), and not packed together.
+- Nothing overflows a 375-px-wide screen (ShredStack judgment: a common small-phone width): wide tables scroll inside a container, long words and URLs wrap, fixed widths have a max.
+- Tap targets are big enough (about 44 by 44 CSS px, from [WCAG 2.2 success criterion 2.5.5, Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)), and not packed together.
 - Inputs use the right `type`/`inputMode` (numbers, email) so phones show the right keyboard.
 
 ## States

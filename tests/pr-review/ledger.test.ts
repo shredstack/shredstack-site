@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BOT_LOGIN, CIRCUIT_BREAKER_ROUND, COMMENT_MARKER, MAX_NITS } from "../../.github/pr-review/config";
 import {
+  ackCommandIds,
   addFindings,
   admitFindings,
   applyAcks,
@@ -10,8 +11,10 @@ import {
   banner,
   compact,
   emptyState,
+  fenceReason,
   findSticky,
   markUnchecked,
+  mergeGaps,
   parseState,
   replyAcks,
   serializeState,
@@ -79,17 +82,26 @@ test("reply acks: only owners, members and collaborators, only since the last ro
   });
   const acks = replyAcks(
     [
-      c(1, "sarah", "OWNER", "2026-12-12T11:00:00Z", "F1: intentional, the guard is in middleware"),
-      c(2, "drive-by", "NONE", "2026-12-12T11:00:00Z", "F2 is fine, ignore it"),
-      c(3, "sarah", "OWNER", "2026-12-12T09:00:00Z", "F3: old reply before the last round"),
-      c(4, "bot", "OWNER", "2026-12-12T11:00:00Z", "F3", "Bot"),
-      c(5, "sarah", "OWNER", "2026-12-12T11:00:00Z", "F9 doesn't exist; also F10x isn't an id"),
+      c(1, "sarah", "OWNER", "2026-12-12T11:00:00Z", "ack F1: intentional, the guard is in middleware"),
+      c(2, "drive-by", "NONE", "2026-12-12T11:00:00Z", "ack F2, it's fine"),
+      c(3, "sarah", "OWNER", "2026-12-12T09:00:00Z", "ack F3: old reply before the last round"),
+      c(4, "bot", "OWNER", "2026-12-12T11:00:00Z", "ack F3", "Bot"),
+      c(5, "sarah", "OWNER", "2026-12-12T11:00:00Z", "ack F9 (doesn't exist)"),
     ],
     since,
     open,
   );
   assert.deepEqual([...acks.keys()], ["F1"]);
   assert.match(acks.get("F1") ?? "", /@sarah/);
+});
+
+test("only an explicit ack command acknowledges: a mention, a question or a quote doesn't", () => {
+  assert.deepEqual(ackCommandIds("F1 is still broken; please fix it"), []);
+  assert.deepEqual(ackCommandIds("Is F2 real? F2: I'm not sure"), []);
+  assert.deepEqual(ackCommandIds("> ack F3: quoted from an earlier reply"), []);
+  assert.deepEqual(ackCommandIds("Thanks!\nack F4: intentional\n  Ack f5, F6 and F7 — all by design"), ["F4", "F5", "F6", "F7"]);
+  assert.deepEqual(ackCommandIds("acknowledge F8"), [], "only the word ack is the command");
+  assert.deepEqual(ackCommandIds("back F9"), []);
 });
 
 // ── Statuses ────────────────────────────────────────────────────────────────────────────────
@@ -189,6 +201,59 @@ test("LOW findings become capped nits, and duplicates merge", () => {
   assert.equal(a.tracked.length, 1, "same file, line and title is one finding");
   const again = admitFindings([raw()], delta(2, ["src/lib/example.ts"]), [finding("F1", { title: "Example problem" })]);
   assert.equal(again.tracked.length, 0, "an open finding isn't raised again");
+});
+
+test("an acknowledged finding isn't raised again; a fixed one can come back if it regresses", () => {
+  const full = { round: 3, scope: "full" as const, tier: "thorough" as const, scopeFiles: new Set(["src/lib/example.ts"]) };
+  const acked = admitFindings([raw({ severity: "HIGH" })], full, [finding("F1", { title: "Example problem", status: "acknowledged", closed: 2 })]);
+  assert.equal(acked.tracked.length, 0);
+  assert.equal(acked.dropped[0].why, "duplicate");
+  const fixed = admitFindings([raw({ severity: "HIGH" })], full, [finding("F1", { title: "Example problem", status: "fixed", closed: 2 })]);
+  assert.equal(fixed.tracked.length, 1);
+});
+
+test("re-review: the fence checks changed lines, not just changed files", () => {
+  const ctx = { ...delta(2, ["src/lib/example.ts"]), ranges: new Map([["src/lib/example.ts", [[40, 52] as [number, number]]]]) };
+  const a = admitFindings(
+    [
+      raw({ line: 10, title: "Untouched line, medium" }),
+      raw({ line: 45, title: "Changed line, medium" }),
+      raw({ line: null, title: "No line, medium" }),
+      raw({ line: 10, severity: "HIGH", title: "Untouched line, high" }),
+    ],
+    ctx,
+  );
+  assert.deepEqual(
+    a.tracked.map((f) => f.title),
+    ["Changed line, medium", "No line, medium", "Untouched line, high"],
+  );
+  assert.match(a.dropped[0].why, /changed lines/);
+  // An added file (null ranges) counts as changed on every line.
+  assert.equal(fenceReason(raw({ file: "src/lib/new.ts", line: 900 }), { ...delta(2, ["src/lib/new.ts"]), ranges: new Map([["src/lib/new.ts", null]]) }), null);
+});
+
+test("circuit-breaker: a HIGH off the changed lines is dropped, and so is one downgraded below HIGH", () => {
+  const ctx = { ...delta(CIRCUIT_BREAKER_ROUND, ["src/lib/example.ts"]), ranges: new Map([["src/lib/example.ts", [[1, 5] as [number, number]]]]) };
+  assert.match(fenceReason(raw({ severity: "HIGH", line: 40 }), ctx) ?? "", /circuit-breaker/);
+  assert.equal(fenceReason(raw({ severity: "HIGH", line: 3 }), ctx), null);
+  assert.match(fenceReason(raw({ severity: "MEDIUM", line: 3 }), ctx) ?? "", /circuit-breaker/, "a refute downgrade is fenced too");
+  assert.match(fenceReason(raw({ severity: "HIGH", lens: "docs", file: "docs/x.md", line: 2 }), ctx) ?? "", /circuit-breaker/, "no stale-doc exception");
+});
+
+test("coverage gaps: a delta keeps gaps for files it didn't touch; a full pass replaces them", () => {
+  const previous = [
+    { path: "a.ts", why: "budget" as const, lens: "ux" as const },
+    { path: "b.ts", why: "diff only" as const, lens: "correctness" as const },
+  ];
+  const current = [{ path: "c.ts", why: "budget" as const, lens: "docs" as const }];
+  assert.deepEqual(
+    mergeGaps(previous, current, "delta", new Set(["b.ts", "c.ts"])).map((g) => g.path),
+    ["a.ts", "c.ts"],
+  );
+  assert.deepEqual(
+    mergeGaps(previous, current, "full", new Set(["c.ts"])).map((g) => g.path),
+    ["c.ts"],
+  );
 });
 
 // ── Banner and compaction ───────────────────────────────────────────────────────────────────

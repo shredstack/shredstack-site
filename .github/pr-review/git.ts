@@ -3,9 +3,7 @@
 import { execFileSync } from "node:child_process";
 import type { FileChange } from "./context";
 import { isExcluded } from "./context";
-
-/** Files larger than this aren't read whole; they go in as a diff only. */
-const MAX_CONTENT_BYTES = 400_000;
+import { MAX_CONTENT_BYTES } from "./config";
 
 export function git(args: string[], opts: { allowFail?: boolean } = {}): string {
   try {
@@ -110,7 +108,8 @@ export function collectChanges(from: string, to: string, only?: ReadonlySet<stri
       additions: s.add,
       deletions: s.del,
       binary: s.binary,
-      patch: skipRead ? "" : hunksOnly(git(["diff", "--no-renames", "-U3", from, to, "--", path])),
+      // --literal-pathspecs: a path like "app/[slug]/page.tsx" is a name, not a glob.
+      patch: skipRead ? "" : hunksOnly(git(["--literal-pathspecs", "diff", "--no-renames", "-U3", from, to, "--", path])),
       content,
     });
   }

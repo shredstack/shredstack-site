@@ -63,6 +63,13 @@ export interface Round {
   note: string | null;
 }
 
+export interface Gap {
+  path: string;
+  why: "budget" | "diff only";
+  /** The call that didn't see the file whole. Absent in ledgers written before it was tracked. */
+  lens?: Lens | "light";
+}
+
 export interface State {
   v: number;
   /** The last successfully reviewed commit (the stamp). */
@@ -72,8 +79,11 @@ export interface State {
   round: number;
   findings: Finding[];
   nits: Nit[];
-  /** Files of the last round that didn't fit the budget, or went in as a diff only. */
-  unreviewed: { path: string; why: "budget" | "diff only" }[];
+  /**
+   * Files a call read only as a diff, or not at all, per call kind. Kept across delta rounds until
+   * a later round covers the file; replaced on a full pass.
+   */
+  unreviewed: Gap[];
   rounds: Round[];
   /** Set when the latest run didn't produce a review. Cleared by the next successful round. */
   status: { kind: "failed" | "skipped"; sha: string; message: string } | null;
@@ -135,8 +145,25 @@ export function tickedIds(body: string): Set<string> {
 }
 
 /**
- * Ids mentioned in replies since `since` by someone who can acknowledge (owner, member,
- * collaborator). Anyone can comment on a public PR, so other authors are ignored.
+ * Ids acknowledged by an explicit command in a comment: a line that starts with `ack` followed by
+ * one or more ids ("ack F3: intentional, …", "ack F1, F2"). A plain mention ("F1 is still broken")
+ * or a quoted line ("> ack F1") is not an acknowledgement (D-016).
+ */
+export function ackCommandIds(body: string): string[] {
+  const ids: string[] = [];
+  for (const line of body.split("\n")) {
+    if (/^\s*>/.test(line)) continue;
+    const cmd = /^\s*ack\s+((?:F\d+\b[\s,&]*(?:and\s+)?)+)/i.exec(line);
+    if (!cmd) continue;
+    for (const m of cmd[1].matchAll(/F(\d+)/gi)) ids.push(`F${m[1]}`);
+  }
+  return ids;
+}
+
+/**
+ * Ids acknowledged in replies posted after `since` by someone who can acknowledge (owner, member,
+ * collaborator). Anyone can comment on a public PR, so other authors are ignored. An edit to an
+ * older reply doesn't count: only the creation time is checked.
  */
 export function replyAcks(comments: readonly IssueComment[], since: string | null, openIds: ReadonlySet<string>): Map<string, string> {
   const acks = new Map<string, string>();
@@ -145,8 +172,8 @@ export function replyAcks(comments: readonly IssueComment[], since: string | nul
     if (!c.user || c.user.type === "Bot" || c.user.login === BOT_LOGIN) continue;
     if (!ACK_ASSOCIATIONS.includes(c.author_association ?? "")) continue;
     if (Date.parse(c.created_at) <= after) continue;
-    for (const m of (c.body ?? "").matchAll(/\b(F\d+)\b/g)) {
-      if (openIds.has(m[1]) && !acks.has(m[1])) acks.set(m[1], `reply by @${c.user.login}`);
+    for (const id of ackCommandIds(c.body ?? "")) {
+      if (openIds.has(id) && !acks.has(id)) acks.set(id, `reply by @${c.user.login}`);
     }
   }
   return acks;
@@ -223,6 +250,39 @@ export interface AdmitContext {
   tier: Exclude<Tier, "skip">;
   /** Files of the PR changed in this scope (the delta on a re-review). */
   scopeFiles: ReadonlySet<string>;
+  /**
+   * Changed new-side line ranges per scope file. A file with no entry, or a null entry, counts as
+   * changed on every line (an added file). A finding with no line counts as on a changed line.
+   */
+  ranges?: ReadonlyMap<string, readonly (readonly [number, number])[] | null>;
+}
+
+/** The finding cites a changed line of a file in scope. */
+export function onChangedLine(f: { file: string; line: number | null }, ctx: AdmitContext): boolean {
+  if (!ctx.scopeFiles.has(f.file)) return false;
+  const ranges = ctx.ranges?.get(f.file);
+  if (!ranges || f.line === null) return true;
+  return ranges.some(([a, b]) => f.line! >= a && f.line! <= b);
+}
+
+/**
+ * Why the scope fence drops a finding at its (final) severity, or null if it passes:
+ * - pre-existing problems only at HIGH or CRITICAL;
+ * - on a re-review, findings off the delta's changed lines only at HIGH or CRITICAL, except a
+ *   docs-lens finding that a doc is now stale (a doc the change didn't touch, at MEDIUM);
+ * - from the circuit-breaker round on, only HIGH or CRITICAL on the delta's changed lines, with no
+ *   stale-doc exception (D-006).
+ * Called on the model's severity at admission, and again after a refute downgrade.
+ */
+export function fenceReason(f: RawFinding, ctx: AdmitContext): string | null {
+  const blocking = isBlocking(f.severity);
+  if (f.preexisting && !blocking) return "pre-existing below HIGH";
+  if (ctx.scope !== "delta") return null;
+  const inScope = onChangedLine(f, ctx);
+  if (ctx.round >= CIRCUIT_BREAKER_ROUND) return blocking && inScope ? null : `circuit-breaker (round ${ctx.round})`;
+  const staleDoc = f.lens === "docs" && !f.preexisting && f.severity !== "LOW";
+  if (!inScope && !staleDoc && !blocking) return "outside the delta's changed lines, below HIGH";
+  return null;
 }
 
 export interface Admitted {
@@ -235,30 +295,19 @@ const key = (f: { file: string; line: number | null; title: string }) =>
   `${f.file}:${f.line ?? ""}:${f.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 48)}`;
 
 /**
- * Apply the scope fence and the nit budget to the model's new findings:
- * - pre-existing problems only at HIGH or CRITICAL;
- * - on a re-review, findings outside the delta only at HIGH or CRITICAL;
- * - from the circuit-breaker round on, only HIGH or CRITICAL in the delta;
+ * Apply the scope fence (`fenceReason`) and the nit budget to the model's new findings:
  * - LOW findings become nits, capped per tier;
- * - duplicates (same file, line and title) are merged.
+ * - duplicates (same file, line and title) of each other, of an open finding or of an
+ *   acknowledged one are merged. A fixed finding can be raised again if it regresses.
  */
 export function admitFindings(raw: readonly RawFinding[], ctx: AdmitContext, existing: readonly Finding[] = []): Admitted {
   const out: Admitted = { tracked: [], nits: [], dropped: [] };
-  const seen = new Set(existing.filter((f) => f.status === "open").map(key));
-  const breaker = ctx.scope === "delta" && ctx.round >= CIRCUIT_BREAKER_ROUND;
+  const seen = new Set(existing.filter((f) => f.status !== "fixed").map(key));
 
   for (const r of raw) {
     const f = { ...r, file: normalizePath(r.file) };
-    const blocking = isBlocking(f.severity);
-    // A doc the change made stale is usually a file the change didn't touch: the docs lens may
-    // cite it at MEDIUM. Everywhere else, unchanged files only at HIGH or CRITICAL.
-    const staleDoc = f.lens === "docs" && !f.preexisting && f.severity !== "LOW";
-    const inScope = ctx.scopeFiles.has(f.file) || staleDoc;
-    let why: string | null = null;
-    if (f.preexisting && !blocking) why = "pre-existing below HIGH";
-    else if (ctx.scope === "delta" && !inScope && !blocking) why = "outside the delta, below HIGH";
-    else if (breaker && !(blocking && inScope)) why = `circuit-breaker (round ${ctx.round})`;
-    else if (seen.has(key(f))) why = "duplicate";
+    let why = fenceReason(f, ctx);
+    if (!why && seen.has(key(f))) why = "duplicate";
     if (why) {
       out.dropped.push({ finding: f, why });
       continue;
@@ -302,6 +351,17 @@ export function addFindings(state: State, admitted: readonly RawFinding[], round
   }));
   state.findings.push(...added);
   return added;
+}
+
+/**
+ * The coverage gaps to record after a round. A full pass replaces them. A delta keeps earlier gaps
+ * for files it didn't touch (they're still not fully reviewed) and replaces those it re-read.
+ */
+export function mergeGaps(previous: readonly Gap[], current: readonly Gap[], scope: "full" | "delta", scopePaths: ReadonlySet<string>): Gap[] {
+  const kept = scope === "full" ? [] : previous.filter((g) => !scopePaths.has(g.path));
+  const out = new Map<string, Gap>();
+  for (const g of [...kept, ...current]) out.set(`${g.path}\0${g.lens ?? ""}`, g);
+  return [...out.values()];
 }
 
 /** Closed findings keep only what the comment shows, so the state block stays small. */

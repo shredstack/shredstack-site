@@ -1,6 +1,6 @@
 # Plan: a converging, tiered AI PR review
 
-**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001 to D-008 and D-012 are decided. D-013 to D-015 came up while building and are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
+**Status:** In progress. Phase 1 is built (2026-12-14) and described in [reviewer.md](../reviewer.md). Phase 2 (calibration) is next. D-001 to D-008 and D-012 are decided. D-013 to D-018 came up while building and in the first review, and are *Proposed* in [decisions.md](../decisions.md). Cost and latency below are still estimates.
 
 ## Goal
 
@@ -8,7 +8,7 @@ Replace the current one-shot reviewer with one that:
 
 1. **Actually reads the change.** Code, docs, copy and UX, not just the first 80 KB of the diff.
 2. **Holds a "best in class for a personal site" bar** for code quality, security, documentation, user experience and content.
-3. **Converges.** One thorough first pass, then later pushes are checked only for what changed. Findings that were fixed or declined never come back, and the review ends in "ready" rather than a fresh list of issues every round.
+3. **Converges.** One thorough first pass, then later pushes are checked only for what changed. Findings that were fixed or declined aren't re-argued (as built, an acknowledged finding isn't raised again, and a fixed one can be, under a new id, if it regresses: [reviewer.md](../reviewer.md#severity-and-the-contract)), and the review ends in "ready" rather than a fresh list of issues every round.
 4. **Stays cheap and quick.** Target: under 3 minutes wall-clock per run and roughly $5 to $20 a month at the current PR rate (estimates below).
 5. **Is configurable per pull request.** Skip, light or thorough, picked automatically and overridable with one label.
 
@@ -240,7 +240,7 @@ Reasoning tokens are billed as output. Token counts are **estimates** (about 4 b
 ## Files
 
     .github/workflows/claude_pr_review.yml   Rewritten and renamed to ai_pr_review.yml: guards, tier, scope, runs the review package, posts
-      (as built, also: config.ts for every constant, git.ts, github.ts, llm.ts, prompts.ts)
+      (as built, also: config.ts for every tunable constant, git.ts, github.ts, llm.ts, prompts.ts)
     .github/pr-review/
       package.json, package-lock.json        Own pinned openai SDK (same major as the app's) and tsx (D-012)
       review.ts                              Entry point; also runs locally with --pr N --dry-run

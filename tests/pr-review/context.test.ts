@@ -1,7 +1,7 @@
 /** Context building: exclusions, lens routing, priority and the budget (never a silent cut). */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byPriority, changeItem, featureDocsFor, isExcluded, lensesFor, numbered, pack, reviewable } from "../../.github/pr-review/context";
+import { byPriority, changedRanges, changeItem, featureDocsFor, isExcluded, lensesFor, numbered, pack, reviewable } from "../../.github/pr-review/context";
 import { change } from "./helpers";
 
 test("generated files, lockfiles, data and binaries are excluded", () => {
@@ -90,4 +90,19 @@ test("budget: whole, then diff only, then listed as skipped; reference items nev
 
   const tight = pack([{ path: "docs/ref.md", full: "y".repeat(9000), optional: true }], 100);
   assert.deepEqual([tight.skipped, tight.references], [[], []]);
+});
+
+test("a modified file too large to read counts as diff only, even when it fits", () => {
+  const p = pack([changeItem(change("src/lib/huge.ts", { content: null }))], 100_000);
+  assert.deepEqual([p.included, p.diffOnly], [[], ["src/lib/huge.ts"]]);
+});
+
+test("changed ranges come from the hunk headers' new side", () => {
+  const patch = "@@ -10,3 +12,5 @@ fn\n ctx\n+a\n+b\n ctx\n@@ -40 +44 @@\n-x\n+y\n@@ -60,2 +64,0 @@\n-gone\n-gone";
+  assert.deepEqual(changedRanges(change("src/lib/x.ts", { patch })), [
+    [12, 16],
+    [44, 44],
+    [64, 64],
+  ]);
+  assert.equal(changedRanges(change("src/lib/new.ts", { status: "added" })), null);
 });

@@ -3,11 +3,10 @@
  * Pure: no git, no network.
  */
 
-import { COMMENT_MARKER, LABELS, STATE_OPEN, type Lens } from "./config";
-import { banner, openFindings, serializeState, type Finding, type State } from "./ledger";
+import { COMMENT_MARKER, LABELS, MAX_COMMENT_CHARS, type Lens } from "./config";
+import { banner, openFindings, serializeState, type Finding, type Gap, type State } from "./ledger";
 
-/** GitHub rejects comments over 65,536 characters. */
-export const MAX_COMMENT_CHARS = 65_000;
+export { MAX_COMMENT_CHARS };
 
 /**
  * Model text goes into the comment as one line: no newlines (so it can't fake a checkbox line),
@@ -36,17 +35,19 @@ export function duration(seconds: number): string {
 
 export const money = (usd: number | null) => (usd === null ? "cost unknown" : `$${usd < 0.01 && usd > 0 ? usd.toFixed(3) : usd.toFixed(2)}`);
 
-function openItem(f: Finding): string {
+function openItem(f: Finding, withDetail = true): string {
   const check = f.check === "not_addressed" ? " · ⚠️ not addressed" : f.check === "unclear" ? " · ❓ can't tell from the change" : "";
   const pre = f.preexisting ? " · pre-existing" : "";
   const lines = [
     `- [ ] **${f.id} · ${f.sev} · ${SHORT_LENS[f.lens]}** ${where(f.file, f.line)}${pre}${check}`,
-    `  **${clean(f.title)}** ${clean(f.detail)}`,
+    withDetail ? `  **${clean(f.title)}** ${clean(f.detail)}` : `  **${clean(f.title)}**`,
   ];
-  if (f.fix) lines.push(`  **Fix:** ${clean(f.fix)}`);
-  if (f.note && f.check !== "new") lines.push(`  <sub>${clean(f.note)}</sub>`);
+  if (withDetail && f.fix) lines.push(`  **Fix:** ${clean(f.fix)}`);
+  if (withDetail && f.note && f.check !== "new") lines.push(`  <sub>${clean(f.note)}</sub>`);
   return lines.join("\n");
 }
+
+const gapName = (g: Gap) => `\`${clean(g.path)}\`${g.lens ? ` (${g.lens})` : ""}`;
 
 function closedItem(f: Finding): string {
   const how = f.status === "fixed" ? `✅ ${f.id} · ${f.sev} · ${SHORT_LENS[f.lens]}: ${clean(f.title)} (fixed in round ${f.closed})` : `🤝 ${f.id} · ${f.sev} · ${SHORT_LENS[f.lens]}: ${clean(f.title)} (acknowledged${f.note ? `, ${clean(f.note)}` : ""})`;
@@ -75,8 +76,45 @@ export interface RenderMeta {
   models: string;
 }
 
-export function renderComment(state: State, meta: RenderMeta): string {
+/** How much of the comment to show. Each step down drops more of the visible text. */
+interface Detail {
+  closedList: boolean;
+  openDetail: boolean;
+  extras: boolean;
+  /** 0: the ledger as is. 1: open findings' text clipped. 2: open text dropped, closed titles clipped. */
+  slim: 0 | 1 | 2;
+  note: string | null;
+}
+
+const LEVELS: readonly Detail[] = [
+  { closedList: true, openDetail: true, extras: true, slim: 0, note: null },
+  { closedList: false, openDetail: true, extras: true, slim: 0, note: "closed findings aren't listed" },
+  { closedList: false, openDetail: false, extras: true, slim: 0, note: "closed findings aren't listed, and open findings show their title only" },
+  { closedList: false, openDetail: false, extras: false, slim: 0, note: "only open findings' titles are shown" },
+  { closedList: false, openDetail: false, extras: false, slim: 1, note: "only open findings' titles are shown, and their stored detail is shortened" },
+  { closedList: false, openDetail: false, extras: false, slim: 2, note: "only open findings' titles are shown, and their stored detail is dropped" },
+];
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/** The ledger to store at a slim level. Ids, statuses and severities always survive. */
+function slimmed(state: State, slim: Detail["slim"]): State {
+  if (slim === 0) return state;
+  return {
+    ...state,
+    nits: [],
+    rounds: state.rounds.slice(-5),
+    findings: state.findings.map((f) =>
+      f.status === "open"
+        ? { ...f, detail: slim === 1 ? clip(f.detail, 300) : "", fix: slim === 1 && f.fix ? clip(f.fix, 150) : null, note: f.note && clip(f.note, 120) }
+        : { ...f, title: clip(f.title, slim === 1 ? 120 : 60), note: f.note && clip(f.note, 60) },
+    ),
+  };
+}
+
+function render(state: State, meta: RenderMeta, d: Detail): string {
   const out: string[] = [COMMENT_MARKER, `## PR review${state.tier && state.tier !== "skip" ? ` · ${state.tier}` : ""}`, ""];
+  if (d.note) out.push(`> Comment trimmed to fit GitHub's size limit: ${d.note}.`, "");
 
   if (state.status) {
     const icon = state.status.kind === "failed" ? "⚠️" : "⏭️";
@@ -90,30 +128,30 @@ export function renderComment(state: State, meta: RenderMeta): string {
     const order = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
     open.sort((a, b) => order.indexOf(a.sev) - order.indexOf(b.sev) || Number(a.id.slice(1)) - Number(b.id.slice(1)));
     if (open.length) {
-      out.push("### Open", ...open.map(openItem), "");
-      out.push(`<sub>Tick a box, or reply with the id (for example "${open[0].id}: intentional, because …"), to acknowledge a finding. It won't be raised again.</sub>`, "");
+      out.push("### Open", ...open.map((f) => openItem(f, d.openDetail)), "");
+      out.push(`<sub>Tick a box, or reply with a line starting \`ack\` and the id (for example "ack ${open[0].id}: intentional, because …"), to acknowledge a finding. It won't be raised again.</sub>`, "");
     }
 
     const closed = state.findings.filter((f) => f.status !== "open");
-    if (closed.length) out.push("### Closed this PR", ...closed.map(closedItem), "");
+    if (closed.length && d.closedList) out.push("### Closed this PR", ...closed.map(closedItem), "");
 
-    if (state.nits.length) {
+    if (state.nits.length && d.extras) {
       out.push(`<details><summary>Nits (non-blocking) — ${state.nits.length}</summary>`, "");
       out.push(...state.nits.map((n) => `- ${where(n.file, n.line)} **${clean(n.title)}** ${clean(n.detail)}`));
       out.push("", "</details>", "");
     }
 
-    if (state.unreviewed.length) {
+    if (state.unreviewed.length && d.extras) {
       const skipped = state.unreviewed.filter((u) => u.why === "budget");
       const diffOnly = state.unreviewed.filter((u) => u.why === "diff only");
       out.push("### Not fully reviewed");
-      if (skipped.length) out.push(`Didn't fit the input budget, **not reviewed**: ${skipped.map((u) => `\`${clean(u.path)}\``).join(", ")}`);
-      if (diffOnly.length) out.push(`Reviewed from the diff only (the full file didn't fit): ${diffOnly.map((u) => `\`${clean(u.path)}\``).join(", ")}`);
+      if (skipped.length) out.push(`Didn't fit the input budget, **not reviewed**: ${skipped.map(gapName).join(", ")}`);
+      if (diffOnly.length) out.push(`Reviewed from the diff only (the full file didn't fit, or is too large to read): ${diffOnly.map(gapName).join(", ")}`);
       out.push("");
     }
 
     out.push("### Rounds");
-    for (const r of [...state.rounds].reverse()) {
+    for (const r of [...state.rounds].reverse().slice(0, d.extras ? undefined : 5)) {
       const counts = r.round === 1 || r.scope === "full" ? `${r.newCount} new` : `${r.newCount} new, ${r.fixedCount} fixed`;
       const note = r.note ? ` (${clean(r.note)})` : "";
       out.push(`- Round ${r.round} · ${r.at.slice(0, 10)} · \`${short(r.sha)}\` · ${r.tier} · ${r.scope} ${r.files} file${r.files === 1 ? "" : "s"}${note} · ${counts} · ${duration(r.seconds)} · ${money(r.cost)}`);
@@ -127,17 +165,20 @@ export function renderComment(state: State, meta: RenderMeta): string {
       `Labels: \`${LABELS.skip}\` · \`${LABELS.light}\` · \`${LABELS.thorough}\` · \`${LABELS.full}\`. ` +
       `Advisory, not a required check. [How this review works](${docs}).</sub>`,
     "",
-    serializeState(state),
+    serializeState(slimmed(state, d.slim)),
   );
+  return out.join("\n");
+}
 
-  let body = out.join("\n");
-  if (body.length > MAX_COMMENT_CHARS) {
-    // Last resort: drop the closed list's titles. The state block keeps the record.
-    const trimmed = { ...state, findings: state.findings.filter((f) => f.status === "open") };
-    const note = `${COMMENT_MARKER}\n> Comment trimmed to fit GitHub's size limit: closed findings aren't listed.\n`;
-    body = renderComment(trimmed, meta).replace(COMMENT_MARKER, note);
-    // The trimmed render dropped closed findings from its state block too; restore the full one.
-    body = body.slice(0, body.lastIndexOf(STATE_OPEN)) + serializeState(state);
+/**
+ * The sticky comment. If it's over `MAX_COMMENT_CHARS`, it steps down through `LEVELS` (less
+ * visible text first, then a slimmer stored ledger) until the final body fits. Throws only if
+ * even the slimmest form doesn't fit, so a too-large comment fails the run loudly.
+ */
+export function renderComment(state: State, meta: RenderMeta): string {
+  for (const d of LEVELS) {
+    const body = render(state, meta, d);
+    if (body.length <= MAX_COMMENT_CHARS) return body;
   }
-  return body;
+  throw new Error(`The review comment doesn't fit GitHub's size limit even trimmed (${state.findings.length} findings in the ledger)`);
 }

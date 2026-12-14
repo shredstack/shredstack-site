@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { COMMENT_MARKER } from "../../.github/pr-review/config";
 import { parseState } from "../../.github/pr-review/ledger";
-import { clean, duration, money, renderComment } from "../../.github/pr-review/render";
+import { clean, duration, MAX_COMMENT_CHARS, money, renderComment } from "../../.github/pr-review/render";
 import { finding, META, round, stateWith } from "./helpers";
 
 test("first review: counts, no banner; the state block is last and parses back", () => {
@@ -59,6 +59,30 @@ test("model text can't fake a checkbox, a state block or a mention", () => {
   assert.doesNotMatch(out, /\n/);
   assert.doesNotMatch(out, /<!--|-->/);
   assert.doesNotMatch(out, /@sarah/);
+});
+
+test("an oversized ledger still renders under the limit, keeping every id and status", () => {
+  const big = "x".repeat(1100);
+  const open = Array.from({ length: 60 }, (_, i) => finding(`F${i + 1}`, { sev: i < 3 ? "HIGH" : "MEDIUM", detail: big, fix: big.slice(0, 550) }));
+  const closed = Array.from({ length: 80 }, (_, i) => finding(`F${i + 61}`, { status: "fixed", closed: 2, title: "t".repeat(230), detail: "", fix: null }));
+  const s = stateWith([...open, ...closed], 2);
+  const body = renderComment(s, META);
+  assert.ok(body.length <= MAX_COMMENT_CHARS, `${body.length} chars`);
+  assert.match(body, /Comment trimmed to fit GitHub's size limit/);
+  const back = parseState(body);
+  assert.ok(back);
+  assert.deepEqual(
+    back.findings.map((f) => [f.id, f.status, f.sev]),
+    s.findings.map((f) => [f.id, f.status, f.sev]),
+  );
+  assert.match(body, /^- \[ \] \*\*F60 · MEDIUM/m, "every open finding keeps its checkbox");
+});
+
+test("a comment that fits is rendered whole", () => {
+  const s = stateWith([finding("F1"), finding("F2", { status: "fixed", closed: 2 })], 2);
+  const body = renderComment(s, META);
+  assert.doesNotMatch(body, /Comment trimmed/);
+  assert.match(body, /### Closed this PR/);
 });
 
 test("formatting helpers", () => {

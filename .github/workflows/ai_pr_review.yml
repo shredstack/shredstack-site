@@ -10,10 +10,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
 
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write # PR conversation comments are issue comments
+# Nothing by default; each job asks for what it needs.
+permissions: {}
 
 jobs:
   review:
@@ -24,6 +22,11 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       (github.event.action != 'labeled' || startsWith(github.event.label.name, 'review:'))
     runs-on: ubuntu-latest
+    # Reading the repo, plus writing the PR conversation comment and removing a label. Both are
+    # allowed by pull-requests: write on a pull request, so issues: write isn't needed.
+    permissions:
+      contents: read
+      pull-requests: write
     # A runaway guard, not a target (the target is under 3 minutes).
     timeout-minutes: 8
     # Per job rather than per workflow, so a skipped run (an unrelated label) never cancels a real
@@ -32,6 +35,9 @@ jobs:
       group: ai-pr-review-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     steps:
+      # The reviewer runs from the PR head, like this workflow file itself: on pull_request, a
+      # same-repo PR already controls the workflow that runs, so a "trusted" copy of the reviewer
+      # wouldn't stop its author. Fork PRs, the untrusted case, never reach this job (D-017).
       - name: Checkout the PR head
         uses: actions/checkout@v4
         with:
@@ -52,19 +58,29 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       # Exits non-zero (a red check, not a required one) while a HIGH or CRITICAL finding is open,
-      # or when the review didn't run. A failed run says "Not reviewed" in the PR comment.
+      # or when the review didn't run. A failed run says "Not reviewed" in the PR comment once the
+      # reviewer has read it, and always in the job summary.
       - name: Review
+        id: review
         env:
-          # Only this step sees the key. Untrusted PR text is read from the event file, never
+          # Only this step sees the key. Untrusted PR text is read through the GitHub API, never
           # interpolated into this script.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: .github/pr-review/node_modules/.bin/tsx .github/pr-review/review.ts
 
+      # A step before the reviewer failed (checkout, Node, npm ci), so the reviewer never ran and
+      # couldn't say so itself.
+      - name: Report a setup failure
+        if: failure() && steps.review.outcome == 'skipped'
+        run: |
+          echo "### PR review: FAILED before the reviewer started. Not reviewed. See the failed step above; the PR comment wasn't updated." >> "$GITHUB_STEP_SUMMARY"
+
   fork-note:
     # Fork PRs get no secrets on pull_request, so there's no review. Say so instead of failing.
     if: github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled'
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Explain the skip
         run: echo "AI PR review skipped - fork pull requests get no secrets, so no review runs." >> "$GITHUB_STEP_SUMMARY"

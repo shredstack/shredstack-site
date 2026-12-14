@@ -1,6 +1,6 @@
 # Automated PR review
 
-Every non-draft pull request gets an automated AI review, posted as one PR comment that is edited in place. The first review is a thorough pass. Later pushes are checked only for what changed, and the review converges on "ready to merge" instead of producing a fresh list every round. It's advisory: it isn't a required check.
+Each eligible pull request (not a draft, not opened by a bot, not from a fork, not labelled `review:skip`, with something reviewable) gets an automated AI review. It's posted as one PR comment that is edited in place. The first review is a light or thorough pass over the whole PR, depending on its size and risk. Later pushes are normally checked only for what changed, and the review converges on "ready to merge" instead of producing a fresh list every round. A few cases get a full pass again (a raised tier, a rebase, `review:full`); see [reviewer.md](reviewer.md#converging-across-rounds). It's advisory: it isn't a required check.
 
 ## Status
 
@@ -15,7 +15,7 @@ Every non-draft pull request gets an automated AI review, posted as one PR comme
 
 - **Workflow:** [`.github/workflows/ai_pr_review.yml`](../../.github/workflows/ai_pr_review.yml). It runs on `opened`, `synchronize`, `reopened`, `ready_for_review` and on adding a `review:*` label. Drafts, bots and forks are skipped. A newer push cancels an in-flight run.
 - **Code:** [`.github/pr-review/`](../../.github/pr-review/), a small TypeScript package with its own pinned `openai` SDK. It calls OpenAI's Responses API with Structured Outputs. The model has no tools.
-- **Tiers:** light (`gpt-6-luna`) or thorough (`gpt-6.2-sol`, three lenses plus a refute pass). Picked automatically and overridden with a `review:skip`, `review:light`, `review:thorough` or `review:full` label.
+- **Tiers:** light (one call) or thorough (up to three lenses, plus a refute pass when a new HIGH or CRITICAL finding needs checking). Each tier's model is `MODELS` in [`config.ts`](../../.github/pr-review/config.ts). Picked automatically and overridden with a `review:skip`, `review:light`, `review:thorough` or `review:full` label.
 - **How to read and steer it:** [reviewer.md](reviewer.md).
 
 ## Setup

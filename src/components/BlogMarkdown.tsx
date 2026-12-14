@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { internalPostSlug } from "@/lib/blog/links";
 import { headingId, toAffiliateHref } from "@/lib/blog/markdown";
+import { SITE_URL } from "@/lib/site";
 
 /** Plain text of rendered children, for heading ids. */
 function textOf(node: ReactNode): string {
@@ -15,12 +17,6 @@ function textOf(node: ReactNode): string {
 }
 
 const linkClass = "text-primary-400 hover:text-primary-300 underline";
-
-/** Slug of an internal post link ("/blog/foo", "/blog/foo#bar" → "foo"), or null for anything else. */
-function blogLinkSlug(href: string): string | null {
-  const m = /^\/blog\/([^/?#]+)\/?(?:[?#].*)?$/.exec(href);
-  return m && m[1] !== "rss.xml" ? m[1] : null;
-}
 
 function components(postSlug: string, publishedSlugs?: ReadonlySet<string>): Components {
   return {
@@ -77,8 +73,9 @@ function components(postSlug: string, publishedSlugs?: ReadonlySet<string>): Com
         );
       }
       // A link to a post that isn't published yet would send readers (and Googlebot) to a
-      // noindexed 404, so it renders as plain text until that post goes live.
-      const linkedSlug = blogLinkSlug(href);
+      // noindexed 404, so it renders as plain text until that post goes live. The href is resolved
+      // like a browser would, so absolute, relative and percent-encoded spellings all count.
+      const linkedSlug = publishedSlugs ? internalPostSlug(href, postSlug, SITE_URL) : null;
       if (publishedSlugs && linkedSlug && !publishedSlugs.has(linkedSlug)) return <>{children}</>;
       if (href.startsWith("/") || href.startsWith("#")) {
         return (

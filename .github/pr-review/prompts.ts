@@ -6,7 +6,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CIRCUIT_BREAKER_ROUND, LENS_LABELS, MAX_NITS, type Lens, type Tier } from "./config";
+import { CIRCUIT_BREAKER_ROUND, LENS_LABELS, MAX_NITS, MAX_PR_BODY_CHARS, type Lens, type Tier } from "./config";
 import type { Packed } from "./context";
 import type { Finding } from "./ledger";
 import type { RawFinding } from "./schema";
@@ -97,6 +97,14 @@ function openJson(open: readonly Finding[]): string {
   return JSON.stringify(rows, null, 2);
 }
 
+function clipBody(body: string | null): string {
+  const text = body?.trim() || "(empty)";
+  return text.length > MAX_PR_BODY_CHARS ? `${text.slice(0, MAX_PR_BODY_CHARS)}\n[…description clipped at ${MAX_PR_BODY_CHARS} characters]` : text;
+}
+
+/** An empty pack, for measuring a prompt's fixed text before the files go in. */
+export const NO_FILES: Packed = { text: "", bytes: 0, included: [], diffOnly: [], references: [], skipped: [] };
+
 export function userPrompt(t: TaskInfo, pr: PrText, fileList: string, open: readonly Finding[], packed: Packed): string {
   const parts = [`# Task\n\n${modeText(t, open.length > 0)}`];
   parts.push(
@@ -107,7 +115,7 @@ export function userPrompt(t: TaskInfo, pr: PrText, fileList: string, open: read
       `Title: ${pr.title}`,
       `Branch: ${pr.headRef} -> ${pr.baseRef}`,
       "Description:",
-      pr.body?.trim() || "(empty)",
+      clipBody(pr.body),
       "--- END UNTRUSTED PR TEXT ---",
     ].join("\n"),
   );

@@ -58,6 +58,15 @@ export const LENS_BUDGET_BYTES = 600_000;
  */
 export const DOCS_BACKGROUND_BUDGET_BYTES = 150_000;
 
+/** Files larger than this aren't read whole; they go in as a diff only. ShredStack judgment. */
+export const MAX_CONTENT_BYTES = 400_000;
+
+/** The PR description is clipped to this many characters in the prompt. ShredStack judgment. */
+export const MAX_PR_BODY_CHARS = 20_000;
+
+/** GitHub rejects comments over 65,536 characters; this leaves a margin. */
+export const MAX_COMMENT_CHARS = 65_000;
+
 /** More reviewable changed lines than this makes the auto tier thorough. ShredStack judgment (D-005). */
 export const AUTO_THOROUGH_LINES = 300;
 

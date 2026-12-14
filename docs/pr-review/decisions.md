@@ -2,7 +2,7 @@
 
 Numbered decision log for the automated PR review. Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](../README.md#rules).
 
-D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-012 on 2026-12-11. She approved the rest on 2026-12-14 by asking for the plan to be built as proposed. D-013 onward came up while building Phase 1.
+D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-review.md](plans/converging-tiered-review.md). Sarah decided D-011 and D-012 on 2026-12-11; D-012 superseded D-009, D-010 and D-011. On 2026-12-14 she approved D-001, D-002 and D-004 to D-008 by asking for the plan to be built as proposed. D-003 had already been superseded by D-011. D-013 onward came up while building Phase 1 and in its first review.
 
 ---
 
@@ -119,3 +119,32 @@ D-001 to D-012 were proposed on 2026-12-11 with the plan [converging-tiered-revi
 - **Why:** Auto-light only applies to small PRs (no high-risk paths, at most `AUTO_THOROUGH_LINES` lines), which fit easily. A large PR on light is a deliberate choice, and the comment says what it skipped. Measured with `--plan` on PR 58 (a large merged PR) with `review:light`: about 147K tokens, 37 files whole, 3 as diffs only, 20 not reviewed.
 - **Applies to:** `review.ts` in `.github/pr-review/`.
 
+## D-016: Acknowledging by reply needs an explicit `ack` line
+
+- **Status:** Proposed (Claude, 2026-12-14). Built this way after the first review of the Phase 1 PR; confirm or reverse in review.
+- **Decision:** A reply acknowledges a finding only through a line that starts with `ack` followed by one or more ids, for example "ack F3: intentional, the guard is in middleware" or "ack F1, F2". A plain mention of an id, a question about it, or a quoted `ack` line (starting with `>`) changes nothing. Ticking the box in the comment still works. Builds on D-013, which limits who can acknowledge.
+- **Why:** Phase 1 treated any mention as an acknowledgement, so "F1 is still broken, please fix it" would close F1 before it was re-checked, and the check could turn green without a fix.
+- **Applies to:** `ackCommandIds` and `replyAcks` in `.github/pr-review/ledger.ts`; the comment's footer in `render.ts`; [reviewer.md](reviewer.md#converging-across-rounds).
+
+## D-017: The reviewer runs from the PR head; its instructions come from the base
+
+- **Status:** Proposed (Claude, 2026-12-14). Confirm or reverse in review.
+- **Decision:**
+  - The workflow checks out, installs and runs the reviewer from the PR head, as Phase 1 did.
+  - The repo instructions given to the model as developer text (`CLAUDE.md`, `docs/README.md`) are read from the PR's merge base, not its head.
+  - The rubric files stay with the reviewer code.
+- **Why:**
+  - On `pull_request`, GitHub runs the PR's own copy of the workflow file. A same-repo PR author can already change what runs, so a "trusted" checkout of the reviewer wouldn't stop them. Fork PRs, the untrusted case, are skipped and never get the key.
+  - Reading the instructions from the base is free and stops a PR from quietly rewriting the rules it's reviewed against. Its edits to those files are still reviewed, as changes.
+  - Reconsider if the repo ever takes outside contributors with write access.
+- **Applies to:** `.github/workflows/ai_pr_review.yml`; `review.ts` in `.github/pr-review/`; [reviewer.md](reviewer.md#security).
+
+## D-018: The scope fence checks changed lines and the final severity
+
+- **Status:** Proposed (Claude, 2026-12-14). Refines how D-006 is enforced; confirm or reverse in review.
+- **Decision:**
+  - On a re-review, "in the delta" means on a changed line: inside a hunk of the delta's diff, context lines included. Every line of an added file counts, and so does a finding with no line.
+  - From the circuit-breaker round on, the docs lens's stale-doc exception doesn't apply.
+  - A finding the refute pass downgrades goes back through the fence at its new severity.
+- **Why:** Phase 1 checked only file membership. So from the circuit-breaker round on, a HIGH on an untouched line of a modified file, or a stale-doc finding outside the delta, still got in. A HIGH let in off the changed lines also stayed in after being downgraded, which D-006 doesn't allow.
+- **Applies to:** `fenceReason` and `admitFindings` in `.github/pr-review/ledger.ts`; the refute pass in `review.ts`; [reviewer.md](reviewer.md#severity-and-the-contract).

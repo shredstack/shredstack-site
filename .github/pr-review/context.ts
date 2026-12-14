@@ -152,6 +152,8 @@ export interface PackItem {
   fallback?: string;
   /** Not counted as "not reviewed" when it doesn't fit (reference material). */
   optional?: boolean;
+  /** `full` is itself only the diff (the file was too large to read), so it counts as diff only. */
+  diffOnly?: boolean;
 }
 
 export interface Packed {
@@ -178,7 +180,7 @@ export function pack(items: readonly PackItem[], budgetBytes: number): Packed {
     if (out.bytes + full <= budgetBytes) {
       parts.push(item.full);
       out.bytes += full;
-      (item.optional ? out.references : out.included).push(item.path);
+      (item.optional ? out.references : item.diffOnly ? out.diffOnly : out.included).push(item.path);
       continue;
     }
     if (item.fallback !== undefined) {
@@ -200,7 +202,25 @@ export function pack(items: readonly PackItem[], budgetBytes: number): Packed {
 export function changeItem(f: FileChange): PackItem {
   const full = fullSection(f);
   const fallback = f.status === "modified" && f.content !== null ? diffSection(f) : undefined;
-  return { path: f.path, full, fallback };
+  // A modified file too large to read goes in as its diff even when it fits: say so.
+  const diffOnly = f.status === "modified" && f.content === null;
+  return { path: f.path, full, fallback, ...(diffOnly ? { diffOnly } : {}) };
+}
+
+/**
+ * The new-side line ranges a file's diff touches (hunk headers, context lines included), or null
+ * when every line counts as changed (an added file) or no line can be cited (a deleted file).
+ */
+export function changedRanges(f: FileChange): [number, number][] | null {
+  if (f.status !== "modified") return null;
+  const out: [number, number][] = [];
+  for (const m of f.patch.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const start = Number(m[1]);
+    const count = m[2] === undefined ? 1 : Number(m[2]);
+    if (count > 0) out.push([start, start + count - 1]);
+    else out.push([start, start]); // a pure deletion: the line it sits next to
+  }
+  return out;
 }
 
 /** A changed file the lens reads only as background (the docs lens reading code): diff only. */
