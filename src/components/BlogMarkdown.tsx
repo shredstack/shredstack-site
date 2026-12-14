@@ -16,7 +16,13 @@ function textOf(node: ReactNode): string {
 
 const linkClass = "text-primary-400 hover:text-primary-300 underline";
 
-function components(postSlug: string): Components {
+/** Slug of an internal post link ("/blog/foo", "/blog/foo#bar" → "foo"), or null for anything else. */
+function blogLinkSlug(href: string): string | null {
+  const m = /^\/blog\/([^/?#]+)\/?(?:[?#].*)?$/.exec(href);
+  return m && m[1] !== "rss.xml" ? m[1] : null;
+}
+
+function components(postSlug: string, publishedSlugs?: ReadonlySet<string>): Components {
   return {
     h1: ({ children }) => <h2 className="text-3xl font-bold text-white mt-12 mb-6">{children}</h2>,
     h2: ({ children }) => (
@@ -70,6 +76,10 @@ function components(postSlug: string): Components {
           </a>
         );
       }
+      // A link to a post that isn't published yet would send readers (and Googlebot) to a
+      // noindexed 404, so it renders as plain text until that post goes live.
+      const linkedSlug = blogLinkSlug(href);
+      if (publishedSlugs && linkedSlug && !publishedSlugs.has(linkedSlug)) return <>{children}</>;
       if (href.startsWith("/") || href.startsWith("#")) {
         return (
           <Link href={href} className={linkClass}>
@@ -95,15 +105,25 @@ function urlTransform(url: string): string {
 /**
  * Safe markdown for blog posts: GitHub-flavored markdown (lists, tables, images), no raw HTML.
  * Works in server components (post page) and client components (admin preview).
+ * Pass `publishedSlugs` on public pages so links to unpublished posts render as plain text;
+ * the admin preview leaves it out and keeps every link.
  */
-export function BlogMarkdown({ content, postSlug }: { content: string; postSlug: string }) {
+export function BlogMarkdown({
+  content,
+  postSlug,
+  publishedSlugs,
+}: {
+  content: string;
+  postSlug: string;
+  publishedSlugs?: ReadonlySet<string>;
+}) {
   return (
     <div className="max-w-none">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         skipHtml
         urlTransform={urlTransform}
-        components={components(postSlug)}
+        components={components(postSlug, publishedSlugs)}
       >
         {content}
       </ReactMarkdown>
