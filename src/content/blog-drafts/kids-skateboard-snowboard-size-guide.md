@@ -22,7 +22,7 @@ Every December the same question shows up in my group chats: what size board do 
 
 So I did what I do. I put the charts side by side, found where they agree and where they don't, and built a [calculator](/tools/board-size) that shows you the honest range instead of pretending there's one right answer.
 
-[SARAH: 2–3 sentences on why this is your question too: what your kids ride, the friend's-house half pipe moment, and that a RIDGE ramp is on order for Christmas. Keep the ramp wording "on order"; see the partner rules.]
+[SARAH: 2–3 sentences on why this is your question too: what your kids ride, the friend's-house half pipe moment, and that RIDGE Ramps' owner and his kids built a half pipe in our basement before Christmas. We own it now, so "we love ours" is fine; see the partner rules.]
 
 ## Quick answer
 
@@ -72,9 +72,9 @@ Not much. Jones puts it plainly: "Kids grow fast, but don't size up too much. A 
 
 Resort minimums change, so check current ages before you book. As of the 2026/27 season: Snowbird's Chickadee lessons take ages 3–4 for skiing and snowboarding, as long as they're fully potty trained ([Snowbird](https://www.snowbird.com/guiding-lessons/programs/youth-lessons/)), with youth lessons for ages 5–15; Brighton's group lessons, including first-time snowboarders, start at age 4 ([Brighton](https://www.brightonresort.com/lessons/group-lessons-old)). Burton says most mountains have a minimum age of four.
 
-## Building a backyard setup
+## Building a setup at home
 
-My kids tried a RIDGE Ramps half pipe at a friend's house and haven't stopped talking about it, so we chose one for them; ours is on order. [See RIDGE Ramps](/go/ridge-ramps?src=blog-kids-skateboard-snowboard-size-guide) *(affiliate link: I earn a commission if you buy, at no extra cost to you. We haven't skated ours yet, so this isn't a review.)* More on why we picked them on the [partner page](/partners/ridge-ramps).
+My kids tried a RIDGE Ramps half pipe at a friend's house and haven't stopped talking about it, so we got one for them. The owner and his kids built it in our basement, just before Christmas. [See RIDGE Ramps](/go/ridge-ramps?src=blog-kids-skateboard-snowboard-size-guide) *(affiliate link: I earn a commission if you buy, at no extra cost to you. We've only had ours a few days, so this isn't a long-term review.)* More on why we picked them on the [partner page](/partners/ridge-ramps).
 
 ## Plug in your kid's numbers
 

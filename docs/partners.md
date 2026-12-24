@@ -48,6 +48,17 @@ The footer note and `/disclosure` stay site-wide. `/disclosure` lists every curr
 - Brand-supplied pictures need permission and `credit: "Photo: <Brand>"`. My own pictures (like the toy renders on Toybox's card) need no credit, but a caption should say what they are.
 - `links` are my own pages and profiles tied to a brand, like my Toybox creator profile. They're never affiliate links.
 
+## Our own photos and videos
+
+A brand's page can show `gallery` photos and short `videos` (a "Photos and video" section). Files live in `public/partners/<slug>/`, and its README says how each one was made.
+
+Before any of our own media goes on the site:
+
+- **Strip all metadata.** Phone photos and videos carry the GPS location of our house. Re-encode with ffmpeg's `-map_metadata -1` and check that no location tags are left.
+- **Only people who are OK being shown.** My kids, and people who agreed (like RIDGE Ramps' owner and his kids), may appear. Anyone else, especially other people's kids, is cut out of the clip. If they can't be cut out cleanly, they're blurred. Check every frame of the final file, not just the edit points.
+- **Clips are silent.** Audio is removed (voices and names can be in it), so the player is muted and needs no captions. The `alt` text says what happens in the clip.
+- **Keep them small.** About 10 seconds, 720px wide, H.264 MP4 with a poster still. The player uses `preload="none"`, so the page doesn't download the clip until someone presses play.
+
 ## Decisions
 
 Newest at the bottom. Entries are never rewritten, only superseded. See [the docs rules](README.md#rules).
@@ -59,3 +70,11 @@ Newest at the bottom. Entries are never rewritten, only superseded. See [the doc
 - **Why:** The old hub text said I was an affiliate for every brand on the page, which would be false for Toybox, and it set an affiliate-first tone I don't want. The disclosure can't go away entirely: RIDGE Ramps links still pay a commission, and the FTC requires saying so next to those links.
 - **Alternatives:** Dropping the disclosure (not allowed while any paid link is on the page), or keeping unpaid brands off the Partners page (but supporting them is the point of the page).
 - **Applies to:** `src/data/partners.ts`, `src/lib/affiliate/disclosure.ts`, `src/components/affiliate/`, `/go`, `/links`, `/disclosure`.
+
+### D-002: RIDGE Ramps is "own", shown with our own photos and video
+
+- **Status:** Decided (Sarah, 2026-12-24)
+- **Decision:** Our RIDGE Ramps half pipe is built, so its `experience` is now `own` (since 2026-12). Our own photos replace the RIDGE-supplied hero: the owner and his kids on the ramp they built in our basement, the ramp in our playroom, and a short scooter clip of one of my kids. Partner pages can now show videos (`videos` in `partners.ts`). The clip was trimmed so another child who was in the original video never appears, and all our media has its location metadata and audio removed (see "Our own photos and videos").
+- **Why:** The page said "ours is on order" and "this isn't a review", which stopped being true once the ramp went in. Photos of our actual ramp, and of the owner who built it, tell the story better than the brand's product photo.
+- **Alternatives:** Blurring the other child instead of cutting the clip (rejected: the camera pans, so a blur box could miss a frame). Keeping RIDGE's photo next to ours (not needed now).
+- **Applies to:** `src/data/partners.ts`, `src/app/partners/[slug]/page.tsx`, `public/partners/ridge-ramps/`, the Board Size Finder tie-in, the kids' board-size blog draft.

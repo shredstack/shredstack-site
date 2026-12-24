@@ -78,6 +78,9 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
   const experience = EXPERIENCE_LABELS[partner.experience];
   const closing = partner.closingCta ?? { heading: `Check out ${partner.name}` };
   const shopLabel = `Shop ${partner.name}`;
+  // One portrait clip next to the photos fills the row; anything else stacks.
+  const sideBySide =
+    partner.videos?.length === 1 && partner.videos[0].orientation === "portrait" && !!partner.gallery?.length;
 
   return (
     <div>
@@ -174,28 +177,56 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
           </section>
         ) : null}
 
-        {/* 5. Photo gallery */}
-        {partner.gallery?.length ? (
+        {/* 5. Videos + photo gallery. A portrait clip sits beside the photos on wider screens. */}
+        {partner.videos?.length || partner.gallery?.length ? (
           <section>
-            <h2 className="text-2xl font-bold text-white mb-4">Photos</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {partner.gallery.map((image) => (
-                <figure key={image.src}>
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-surface-700 bg-surface-800">
-                    <Image
-                      src={image.src}
-                      alt={image.alt}
-                      fill
-                      loading="lazy"
-                      sizes="(min-width: 640px) 50vw, 100vw"
-                      className="object-cover"
-                    />
-                  </div>
+            <h2 className="text-2xl font-bold text-white mb-4">{partner.videos?.length ? "Photos and video" : "Photos"}</h2>
+            <div className={sideBySide ? "flex flex-col gap-6 sm:flex-row sm:items-start" : "space-y-6"}>
+              {partner.videos?.map((video) => (
+                <figure
+                  key={video.src}
+                  className={video.orientation === "portrait" ? "w-full max-w-xs sm:w-64 sm:shrink-0" : ""}
+                >
+                  {/* Silent clips (audio is stripped), so muted and no captions track. preload="none" keeps the page light. */}
+                  <video
+                    src={video.src}
+                    poster={video.poster}
+                    aria-label={video.alt}
+                    controls
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                    className={`w-full rounded-xl border border-surface-700 bg-surface-800 ${
+                      video.orientation === "portrait" ? "aspect-[9/16]" : "aspect-video"
+                    }`}
+                  />
                   <figcaption>
-                    <ImageCredit image={image} />
+                    <ImageCredit image={video} />
                   </figcaption>
                 </figure>
               ))}
+              {partner.gallery?.length ? (
+                <div className={`grid gap-4 ${sideBySide ? "flex-1" : "sm:grid-cols-2"}`}>
+                  {partner.gallery.map((image) => (
+                    <figure key={image.src}>
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-surface-700 bg-surface-800">
+                        <Image
+                          src={image.src}
+                          alt={image.alt}
+                          fill
+                          loading="lazy"
+                          sizes="(min-width: 640px) 50vw, 100vw"
+                          className="object-cover"
+                        />
+                      </div>
+                      <figcaption>
+                        <ImageCredit image={image} />
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </section>
         ) : null}

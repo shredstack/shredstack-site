@@ -84,6 +84,16 @@ export interface PartnerImage {
   credit?: string;    // e.g. "Photo: RIDGE Ramps". REQUIRED for brand-supplied images, rendered under the image
 }
 
+/** A short silent clip under /public/partners/<slug>/. See docs/partners.md for how to prepare one. */
+export interface PartnerVideo {
+  src: string;        // an .mp4 under /public/partners/<slug>/, no audio, metadata stripped
+  poster: string;     // a still from the clip, shown before it plays
+  alt: string;        // what happens in the clip, read by screen readers
+  caption?: string;
+  credit?: string;    // only for brand-supplied clips
+  orientation: "portrait" | "landscape";
+}
+
 export interface PartnerProduct {
   key: string;                // url-safe, used in /go/[partner]/[product]
   name: string;
@@ -111,7 +121,8 @@ export interface Partner {
   logo?: PartnerImage;
   heroImage?: PartnerImage;
   gallery?: PartnerImage[];
-  story: string[];            // paragraphs, first person, honest, consistent with `experience`
+  videos?: PartnerVideo[];    // shown above the photos on the brand page
+  story: string[];           // paragraphs, first person, honest, consistent with `experience`
   highlights?: string[];      // bullets; heading comes from EXPERIENCE_LABELS
   goodFor?: string[];
   products?: PartnerProduct[];
@@ -130,41 +141,58 @@ export const partners: Partner[] = [
     emoji: "🛹",
     category: "family-backyard",
     relationship: "affiliate",
-    // Ordered for Christmas 2026, installed by the owner. Flip to "own" (+ usingSince,
-    // our own photos, rewritten story) once it's built and the kids are skating it.
-    experience: "ordered",
+    // Ours went in before Christmas 2026: a custom half pipe the owner and his kids built in
+    // our basement. Photos and the clip are ours (no credit line); see docs/partners.md D-002.
+    experience: "own",
+    usingSince: "2026-12",
     status: "active",
     featured: true,
     affiliateUrl: "https://ridgeramps.com?ref=2BgM2",
     websiteUrl: "https://ridgeramps.com",
     heroImage: {
-      src: "/partners/ridge-ramps/hero.png",
-      alt: "A plywood mini half pipe inside a bright, open room, with a skull logo in the center of the ramp and a skateboard resting on the deck",
-      credit: "Photo: RIDGE Ramps",
+      src: "/partners/ridge-ramps/hero.jpg",
+      alt: "RIDGE Ramps' owner and his two kids smiling in the middle of the half pipe they built in our basement",
+      caption: "RIDGE Ramps' owner and his kids, who built our half pipe",
     },
+    videos: [
+      {
+        src: "/partners/ridge-ramps/scooter-runs.mp4",
+        poster: "/partners/ridge-ramps/scooter-runs-poster.jpg",
+        alt: "One of my kids, in a green helmet, drops in on a scooter, rides across our half pipe and up onto the far deck, then rides back down",
+        caption: "Scooter runs on our new half pipe",
+        orientation: "portrait",
+      },
+    ],
+    gallery: [
+      {
+        src: "/partners/ridge-ramps/gallery-1.jpg",
+        alt: "Our finished half pipe filling the end of our basement playroom, with a stuffed tiger, a play mat and a ping-pong table in front of it",
+        caption: "Our half pipe in the basement playroom",
+      },
+    ],
     story: [
-      "My kids tried a RIDGE Ramps half pipe at a friend's house and fell in love. They haven't stopped talking about it since, so this Christmas we're making it happen: we're getting one of our own.",
+      "My kids tried a RIDGE Ramps half pipe at a friend's house and fell in love. They didn't stop talking about it, so for Christmas we got one of our own.",
       "Before we bought, I got in touch with the owner, and we had such a nice conversation. He told me why he started RIDGE Ramps here in Utah: other ramp companies had cut costs to the point where their ramps simply don't hold up to Utah weather. He wanted to build ramps that do, ramps that last and hold their value, at a price that's still great for families.",
-      "What stood out most is how much he cares about his Utah customers. He's even installing ours himself. We'll take the kids out for a couple of hours, and when we get back it'll be a finished ramp, ready to be their Christmas present. That's a generous guy.",
-      "We haven't skated ours yet, so this isn't a review. It's why I'm proud to make RIDGE Ramps my first partner: a local owner who builds quality ramps and treats his customers like neighbors. Once ours is built, I'll share photos of the install and the kids' first runs here.",
+      "He built ours himself, and he brought his kids to help. Together they put a custom half pipe together right in our basement. It was so cool watching young kids have that much fun building something with their dad.",
+      "Now it's ours, and the kids are riding it. Because it's in the basement, winter weather can't stop them. We've only had it a few days, so this is a first look, not a long-term review. I'm proud to make RIDGE Ramps my first partner: a local owner who builds quality ramps and treats his customers like neighbors.",
     ],
     highlights: [
-      "Started in Utah, built to stand up to Utah weather",
-      "Made to last and hold their value instead of cutting corners on cost",
-      "An owner who personally takes care of his Utah customers (he's installing ours himself)",
-      "Sizes from a 12\" kicker up to full half pipes",
+      "It's indoors, in our basement playroom, so the kids can ride whatever the weather",
+      "The kids ride it on their scooters",
+      "Custom-built to fit our space by the owner and his kids",
     ],
     goodFor: [
-      "Kids who are hooked on skating",
+      "Kids who are hooked on skating or scooters",
       "Utah families who want a ramp that holds up to Utah weather",
+      "Families with room for an indoor ramp",
       "A big surprise gift, like a Christmas present",
     ],
     products: [
       {
         key: "half-pipe",
         name: "Half Pipe Ramp Kits",
-        label: "The one we're getting",
-        description: "The half pipe is the one my kids fell for at our friend's house. Ours is going in as their Christmas present.",
+        label: "The one we got",
+        description: "The half pipe is the one my kids fell for at our friend's house. Ours is a custom one, built to fit our basement.",
         priceNote: "36\" Half Pipe from $3,095 (Nov 2026)",
         // no affiliateUrl until product deep links are verified (§10); falls back to partner link
       },
