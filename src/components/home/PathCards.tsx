@@ -59,7 +59,7 @@ export function PathCards({
       links: [
         ...(storyBloomPostHref ? [{ label: "How StoryBloom got my kid reading", href: storyBloomPostHref }] : []),
         { label: "StoryBloom app", href: "https://story-bloom.shredstack.net", external: true },
-        { label: "3D-printed toys", href: "/3d-printing" },
+        { label: "3D-printable toys", href: "/3d-printing" },
         { label: "PTA tools", href: "/pta" },
       ],
     },

@@ -15,6 +15,13 @@ export const TOYBOX_PROFILE_URL: string = ""; // add it once my profile is live
 /** How long a fetched toy.yml is reused before GitHub is asked again. The page uses the same value. */
 export const TOY_STACK_REVALIDATE_SECONDS = 3600;
 
+/**
+ * How long one toy.yml request (headers and body) may take before it's given up on. Well under Next.js's
+ * static generation limit (staticPageGenerationTimeout, 60 seconds by default), so a stalled GitHub falls through to the build fallback instead of
+ * failing the deploy. ShredStack judgment.
+ */
+export const TOY_STACK_FETCH_TIMEOUT_MS = 10_000;
+
 /** The repo's main picture of every toy together (1280 x 640), used as the page's share image. */
 export const ALL_TOYS_IMAGE_URL = `${RAW}/docs/all-toys.jpg`;
 
@@ -51,6 +58,9 @@ export interface Toy {
 
 const text = z.string().trim().min(1);
 
+/** toybox.com and make.toys (Toybox's toy catalog), with or without www. */
+const TOYBOX_HOSTNAME = /^(www\.)?(toybox\.com|make\.toys)$/;
+
 /** Only the fields the page uses; everything else in toy.yml is ignored. */
 const toyYmlSchema = z.object({
   name: text,
@@ -58,8 +68,11 @@ const toyYmlSchema = z.object({
   alt: text,
   printed: z.boolean(),
   paid: z.boolean(),
-  // A blank `toybox_url:` parses as null. Only https links get rendered.
-  toybox_url: z.union([z.url({ protocol: /^https$/ }), z.literal("")]).nullish(),
+  // A blank `toybox_url:` parses as null. Anything else must be an https link to Toybox's own site
+  // (toybox.com or its make.toys catalog), since the button says "See it on Toybox".
+  toybox_url: z
+    .union([z.url({ protocol: /^https$/, hostname: TOYBOX_HOSTNAME, normalize: true }), z.literal("")])
+    .nullish(),
 });
 
 /** printed + shared → ready; printed + held back → printed at home; not printed → in progress. */
@@ -90,7 +103,11 @@ export function parseToyYml(id: string, source: string): Toy {
 
 async function fetchToy(id: string): Promise<Toy> {
   const url = `${RAW}/toys/${id}/toy.yml`;
-  const res = await fetch(url, { next: { revalidate: TOY_STACK_REVALIDATE_SECONDS } });
+  // The signal also covers reading the body, so a response that stalls halfway still gives up.
+  const res = await fetch(url, {
+    next: { revalidate: TOY_STACK_REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(TOY_STACK_FETCH_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`toy-stack: ${url} returned ${res.status}`);
   return parseToyYml(id, await res.text());
 }
@@ -98,8 +115,8 @@ async function fetchToy(id: string): Promise<Toy> {
 /**
  * Every toy in TOY_IDS order.
  *
- * At runtime this throws on any failure, so Next.js keeps serving the last good page instead of one
- * with a hole in it. During `next build` there is no last good page, and one failed request to GitHub
+ * At runtime this throws on any failure (including a request that hits TOY_STACK_FETCH_TIMEOUT_MS), so
+ * Next.js keeps serving the last page it generated instead of one with a hole in it. During `next build` there is no last good page, and one failed request to GitHub
  * would stop the whole deploy, so it logs and returns null instead. The page then renders without the
  * grid and fills in at the first visit after the revalidate window.
  */

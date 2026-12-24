@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { buildMetadata } from "@/lib/seo";
 import { SarahTodo } from "@/components/SarahTodo";
+import { ToyImage } from "./ToyImage";
 import {
   ALL_TOYS_IMAGE_URL,
   TOYBOX_PROFILE_URL,
@@ -11,8 +11,9 @@ import {
   type ToyStatus,
 } from "@/lib/toy-stack";
 
-// Toys come from the toy-stack repo, so a change there shows up within about an hour with no deploy
-// here. Keep in step with TOY_STACK_REVALIDATE_SECONDS (route config has to be a literal).
+// Toys come from the toy-stack repo, so a change there shows up with no deploy here: the first visit
+// after this window regenerates the page in the background, and visits after that see the change.
+// Keep in step with TOY_STACK_REVALIDATE_SECONDS (route config has to be a literal).
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
@@ -35,17 +36,14 @@ const IMAGE_SIZES = "(min-width: 1152px) 352px, (min-width: 1024px) 31vw, (min-w
 
 const externalLink = { target: "_blank", rel: "noopener noreferrer" } as const;
 
+// The card's links are its main actions, so each gets a full 44px-tall tap target.
+// gap-1 stands in for the space before ↗, which flex layout drops.
+const CARD_LINK = "inline-flex min-h-11 items-center gap-1 text-accent-400 hover:text-accent-300";
+
 function ToyCard({ toy }: { toy: Toy }) {
   return (
     <li className="card flex flex-col overflow-hidden">
-      <Image
-        src={toy.imageUrl}
-        alt={toy.alt}
-        width={1200}
-        height={900}
-        sizes={IMAGE_SIZES}
-        className="aspect-[4/3] w-full bg-surface-800 object-cover"
-      />
+      <ToyImage src={toy.imageUrl} alt={toy.alt} sizes={IMAGE_SIZES} />
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-lg font-semibold text-white">{toy.name}</h3>
         <p>
@@ -56,13 +54,13 @@ function ToyCard({ toy }: { toy: Toy }) {
           </span>
         </p>
         <p className="mt-3 flex-1 text-sm text-surface-300">{toy.description}</p>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-          <a href={toy.url} {...externalLink} className="text-accent-400 hover:text-accent-300">
+        <div className="mt-2 flex flex-wrap gap-x-5 text-sm font-medium">
+          <a href={toy.url} {...externalLink} className={CARD_LINK}>
             {toy.filesShared ? "Get the files" : "See the toy"}
             <span className="sr-only"> for the {toy.name} (opens GitHub)</span> ↗
           </a>
           {toy.toyboxUrl && (
-            <a href={toy.toyboxUrl} {...externalLink} className="text-accent-400 hover:text-accent-300">
+            <a href={toy.toyboxUrl} {...externalLink} className={CARD_LINK}>
               See it on Toybox<span className="sr-only">: {toy.name}</span> ↗
             </a>
           )}

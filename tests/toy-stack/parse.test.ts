@@ -1,7 +1,7 @@
 /** Parsing a toy-stack toy.yml into what /3d-printing shows (docs/3d-printing.md). Uses a made-up toy. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseToyYml, toyStatus } from "../../src/lib/toy-stack";
+import { parseToyYml, toyStatus } from "@/lib/toy-stack";
 
 const GOOD = `name: Test Turtle Box
 printed: true
@@ -50,10 +50,28 @@ test("a blank toybox_url means no Toybox link", () => {
   assert.equal(parseToyYml("t", GOOD.replace(/^toybox_url:.*\n/m, "")).toyboxUrl, null);
 });
 
-test("a filled-in toybox_url comes through, and only an https link is accepted", () => {
-  const url = "https://www.example.com/models/test-turtle-box";
+test("a filled-in toybox_url comes through when it's an https link to Toybox", () => {
+  const url = "https://www.make.toys/toys/test-turtle-box";
   assert.equal(parseToyYml("t", withField("toybox_url", `toybox_url: ${url}`)).toyboxUrl, url);
-  assert.throws(() => parseToyYml("t", withField("toybox_url", "toybox_url: javascript:alert(1)")), /toybox_url/);
+  const store = "https://toybox.com/products/test-turtle-box";
+  assert.equal(parseToyYml("t", withField("toybox_url", `toybox_url: ${store}`)).toyboxUrl, store);
+  // Rendered in normalized form.
+  assert.equal(
+    parseToyYml("t", withField("toybox_url", "toybox_url: https://MAKE.TOYS/toys/a b")).toyboxUrl,
+    "https://make.toys/toys/a%20b",
+  );
+});
+
+test("a toybox_url that isn't https, or isn't on Toybox, is rejected", () => {
+  for (const bad of [
+    "javascript:alert(1)",
+    "http://www.make.toys/toys/test-turtle-box",
+    "https://www.example.com/models/test-turtle-box",
+    "https://make.toys.example.com/toys/test-turtle-box",
+    "https://notmake.toys/toys/test-turtle-box",
+  ]) {
+    assert.throws(() => parseToyYml("t", withField("toybox_url", `toybox_url: ${bad}`)), /toybox_url/, bad);
+  }
 });
 
 test("a missing or blank field throws and names the file", () => {
