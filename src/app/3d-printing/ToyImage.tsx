@@ -14,7 +14,7 @@ export function ToyImage({ src, alt, sizes }: { src: string; alt: string; sizes:
 
   if (failed) {
     return (
-      <div role="img" aria-label={alt} className={`${BOX} flex items-center justify-center text-sm text-surface-400`}>
+      <div role="img" aria-label={`Picture didn't load: ${alt}`} className={`${BOX} flex items-center justify-center text-sm text-surface-400`}>
         <span aria-hidden="true">Picture didn&apos;t load</span>
       </div>
     );
