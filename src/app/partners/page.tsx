@@ -12,7 +12,7 @@ import {
 } from "@/components/affiliate/PartnerCategoryFilter";
 
 const DESCRIPTION =
-  "Brands my family and I believe in: some we own, some are on order, some we've tried, some are on our wish list. I'll always tell you which.";
+  "Brands my family and I love and are happy to tell you about. Some we own, some are on order, some we've tried, some are on our wish list, and I'll always tell you which.";
 
 const ogImage = getFeaturedPartners().find((p) => p.heroImage)?.heroImage;
 
@@ -80,7 +80,7 @@ export default function PartnersPage() {
           <p className="text-xl text-surface-300">{DESCRIPTION}</p>
         </header>
 
-        {active.length > 0 && <AffiliateDisclosure variant="multi" className="max-w-3xl mb-10" />}
+        <AffiliateDisclosure partners={active} className="max-w-3xl mb-10" />
 
         {body}
       </div>

@@ -28,8 +28,9 @@ function redirect(location: string): Response {
 function resolveTarget(partner: Partner, productKey: string | null, placement: string): string {
   if (partner.status === "ended") return partner.websiteUrl;
 
+  // Unpaid partners have no affiliate link, so they go to the brand's own site.
   const product = productKey ? partner.products?.find((p) => p.key === productKey) : undefined;
-  const base = product?.affiliateUrl ?? partner.affiliateUrl;
+  const base = product?.affiliateUrl ?? partner.affiliateUrl ?? partner.websiteUrl;
 
   if (!partner.appendUtm) return base;
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { goLinkRel } from "@/data/partners";
 import { internalPostSlug } from "@/lib/blog/links";
 import { headingId, toAffiliateHref } from "@/lib/blog/markdown";
 import { SITE_URL } from "@/lib/site";
@@ -66,8 +67,9 @@ function components(postSlug: string, publishedSlugs?: ReadonlySet<string>): Com
       if (!href) return <>{children}</>;
       const affiliateHref = toAffiliateHref(href, postSlug);
       if (affiliateHref) {
+        const partnerSlug = decodeURIComponent(affiliateHref.split(/[/?#]/)[2] ?? "");
         return (
-          <a href={affiliateHref} className={linkClass} target="_blank" rel="sponsored noopener">
+          <a href={affiliateHref} className={linkClass} target="_blank" rel={goLinkRel(partnerSlug)}>
             {children}
           </a>
         );

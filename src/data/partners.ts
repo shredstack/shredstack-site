@@ -1,17 +1,26 @@
 /**
- * Affiliate partners: the single place to add or edit a brand OR a category.
+ * Partners ("Brands I Support"): the single place to add or edit a brand OR a category.
+ * A partner is a brand I love and help market. Some pay me a commission, some don't
+ * (`relationship: "unpaid"`). See docs/partners.md.
  *
- * Adding brand #2: append an entry to `partners` below and drop its photos in
+ * Adding a brand: append an entry to `partners` below and drop its photos in
  * /public/partners/<slug>/. Adding a category: add one line to
  * PARTNER_CATEGORIES. No component code changes needed for either.
  *
- * Honesty rules (see claude_instructions/affiliate_partners_spec.md §4):
+ * Honesty rules (see docs/partners.md):
  * - `experience` must reflect reality. Only "own" may say "we use / we love ours".
  * - `story`/`highlights` are my words, never the brand's product copy.
  * - Brand-supplied images need permission and `credit: "Photo: <Brand>"`.
- * - `affiliateUrl` is the EXACT link the program issued. This file is the only
- *   place affiliate URLs live; everything else links through /go/<slug>.
+ * - `affiliateUrl` is the EXACT link the program issued, and only paid partners have one.
+ *   This file is the only place affiliate URLs live; everything else links through /go/<slug>.
  */
+
+import {
+  ALL_TOYS_IMAGE_ALT,
+  ALL_TOYS_IMAGE_URL,
+  TOYBOX_PROFILE_URL,
+  TOYBOX_WEBSITE_URL,
+} from "@/lib/toy-links";
 
 export interface CategoryMeta {
   label: string;
@@ -21,6 +30,7 @@ export interface CategoryMeta {
 
 export const PARTNER_CATEGORIES = {
   "family-backyard": { label: "Family & Backyard", emoji: "🏡", order: 10 },
+  "kids-making":     { label: "Kids & Making",     emoji: "🧸", order: 15 },
   "training":        { label: "Training",          emoji: "🏋️", order: 20 },
   "recovery":        { label: "Recovery",          emoji: "🧊", order: 30 },
   "water-sports":    { label: "Water Sports",      emoji: "🏄‍♀️", order: 40 },
@@ -32,7 +42,8 @@ export const PARTNER_CATEGORIES = {
 } as const satisfies Record<string, CategoryMeta>;
 
 export type PartnerCategory = keyof typeof PARTNER_CATEGORIES;
-export type PartnerRelationship = "affiliate" | "ambassador" | "sponsored" | "gifted";
+/** "unpaid": I support them because I love them. No commission, no affiliate link. */
+export type PartnerRelationship = "affiliate" | "ambassador" | "sponsored" | "gifted" | "unpaid";
 export type PartnerStatus = "active" | "paused" | "ended";
 /** Honest statement of our first-hand experience. Drives badges + copy (§4.4). */
 /** "ordered": we've committed to buying it but haven't used it yet. May say
@@ -51,10 +62,22 @@ export const RELATIONSHIP_LABELS: Record<PartnerRelationship, string> = {
   ambassador: "Ambassador",
   sponsored: "Sponsored",
   gifted: "Gifted",
+  unpaid: "No commission",
 };
 
+/** True when the brand pays me (commission, sponsorship or free product), so links need a disclosure. */
+export function earnsCommission(partner: Partner): boolean {
+  return partner.relationship !== "unpaid";
+}
+
+export interface PartnerLink {
+  label: string;
+  /** A ShredStack path ("/3d-printing") or a full https URL, which opens in a new tab. */
+  href: string;
+}
+
 export interface PartnerImage {
-  src: string;        // under /public/partners/<slug>/...
+  src: string;        // under /public/partners/<slug>/..., or a host allowed in next.config.ts (my own toy-stack pictures)
   alt: string;        // descriptive, required
   caption?: string;
   credit?: string;    // e.g. "Photo: RIDGE Ramps". REQUIRED for brand-supplied images, rendered under the image
@@ -80,8 +103,8 @@ export interface Partner {
   experience: PartnerExperience;
   status: PartnerStatus;      // "ended" → /go redirects to websiteUrl (no ref), hidden from /partners
   featured: boolean;          // shown on homepage + top of /links
-  affiliateUrl: string;       // EXACT link from the affiliate program
-  websiteUrl: string;         // plain brand URL (fallback when ended)
+  affiliateUrl?: string;      // EXACT link from the affiliate program. Required unless relationship is "unpaid"
+  websiteUrl: string;         // plain brand URL: where /go sends unpaid and ended partners
   dashboardUrl?: string;      // affiliate dashboard, admin page only
   discount?: { code: string; description: string; expires?: string }; // only if the brand gives me one
   logo?: PartnerImage;
@@ -91,6 +114,7 @@ export interface Partner {
   highlights?: string[];      // bullets; heading comes from EXPERIENCE_LABELS
   goodFor?: string[];
   products?: PartnerProduct[];
+  links?: PartnerLink[];      // my own pages/profiles tied to this brand (not affiliate links), shown on its card and page
   closingCta?: { heading: string; body?: string }; // default: { heading: `Check out ${name}` }
   usingSince?: string;        // "2025-06". Only when experience === "own"
   gradient: string;           // tailwind gradient classes (full literal names), matches ProjectCard look
@@ -148,6 +172,45 @@ export const partners: Partner[] = [
     gradient: "from-rainbow-orange to-rainbow-yellow",
     appendUtm: false,
   },
+  {
+    slug: "toybox",
+    name: "Toybox",
+    tagline: "The small, kid-friendly 3D printer my kids and I design and print toys with.",
+    emoji: "🧸",
+    category: "kids-making",
+    // No commission or affiliate link: I support Toybox because we love ours. /go/toybox goes to websiteUrl.
+    relationship: "unpaid",
+    experience: "own",
+    status: "active",
+    featured: true,
+    websiteUrl: TOYBOX_WEBSITE_URL,
+    heroImage: {
+      src: ALL_TOYS_IMAGE_URL,
+      alt: ALL_TOYS_IMAGE_ALT,
+      caption: "Toys I designed for our Toybox (3D renders)",
+    },
+    story: [
+      "Toybox is the small 3D printer we have at home. It's made for kids, and it's how my kids and I make toys together.",
+      "I design treasure boxes, puzzle boxes and building kits sized for our Toybox, then we print and test them at home. When a lid doesn't fit, I print a small test ring, change one number and try again.",
+      "Toybox doesn't pay me anything. I'm sharing it because we love ours. I'm also a creator on Toybox now, as ShredStack Toys, so you can find me there too.",
+    ],
+    highlights: [
+      "Every toy I design is sized to fit its print bed",
+      "I design them to print with no supports",
+      "It's made for kids, so printing is something we do together",
+    ],
+    goodFor: [
+      "Kids who like to make their own toys",
+      "Families who are curious about 3D printing",
+    ],
+    links: [
+      { label: "My Toybox creator profile", href: TOYBOX_PROFILE_URL },
+      { label: "My 3D-printable toys", href: "/3d-printing" },
+    ],
+    closingCta: { heading: "Want to print toys with your kids?", body: "See what Toybox makes, then try one of my designs." },
+    gradient: "from-rainbow-cyan to-rainbow-indigo",
+    appendUtm: false,
+  },
 ];
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -187,6 +250,15 @@ export function getPartnersByCategory(): {
     }))
     .filter((group) => group.partners.length > 0)
     .sort((a, b) => a.meta.order - b.meta.order);
+}
+
+/**
+ * `rel` for a /go/<slug> link. "sponsored" tells search engines the link is paid, so it's left off
+ * only for partners known not to pay me (an unknown slug keeps it, to be safe).
+ */
+export function goLinkRel(slug: string): string {
+  const partner = getPartner(slug);
+  return partner && !earnsCommission(partner) ? "noopener" : "sponsored noopener";
 }
 
 /** Partnerships that are current (not ended), for the /disclosure page. */

@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { SarahTodo } from "@/components/SarahTodo";
 import { ToyImage } from "./ToyImage";
-import {
-  ALL_TOYS_IMAGE_URL,
-  TOYBOX_PROFILE_URL,
-  TOY_STACK_URL,
-  getToys,
-  type Toy,
-  type ToyStatus,
-} from "@/lib/toy-stack";
+import { ALL_TOYS_IMAGE_ALT, ALL_TOYS_IMAGE_URL, TOYBOX_PROFILE_URL } from "@/lib/toy-links";
+import { TOY_STACK_URL, getToys, type Toy, type ToyStatus } from "@/lib/toy-stack";
 
 // Toys come from the toy-stack repo, so a change there shows up with no deploy here: the first visit
 // after this window regenerates the page in the background, and visits after that see the change.
@@ -22,7 +17,7 @@ export const metadata: Metadata = buildMetadata({
     "Treasure boxes, puzzle boxes and building kits I design and print at home with my kids. Sized for the Toybox and other small 3D printers.",
   path: "/3d-printing",
   ogImage: ALL_TOYS_IMAGE_URL,
-  ogImageAlt: "3D renders of my printable toys: treasure boxes, charms and a clip-together house",
+  ogImageAlt: ALL_TOYS_IMAGE_ALT,
 });
 
 const STATUS_CLASS: Record<ToyStatus, string> = {
@@ -82,8 +77,11 @@ export default async function ThreeDPrintingPage() {
             <span className="text-gradient-rainbow">3D-Printable Toys</span>
           </h1>
           <p className="text-xl text-surface-300">
-            I design 3D-printable toys and print them at home with my kids. Everything here is sized for our
-            Toybox, a small 3D printer made for kids, and made to print with no supports.
+            I design 3D-printable toys and print them at home with my kids. Everything here is sized for our{" "}
+            <Link href="/partners/toybox" className="text-accent-400 underline hover:text-accent-300">
+              Toybox
+            </Link>
+            , a small 3D printer made for kids, and made to print with no supports.
           </p>
           <SarahTodo className="mt-4">
             [SARAH: optional] One more sentence in your words: how you got into 3D printing, or which toy is the
@@ -93,11 +91,9 @@ export default async function ThreeDPrintingPage() {
             <a href={TOY_STACK_URL} {...externalLink} className="btn-primary">
               See the toys on GitHub
             </a>
-            {TOYBOX_PROFILE_URL && (
-              <a href={TOYBOX_PROFILE_URL} {...externalLink} className="btn-secondary">
-                See them on Toybox
-              </a>
-            )}
+            <a href={TOYBOX_PROFILE_URL} {...externalLink} className="btn-secondary">
+              My Toybox creator profile ↗<span className="sr-only"> (opens make.toys)</span>
+            </a>
           </div>
         </div>
 
@@ -150,7 +146,13 @@ export default async function ThreeDPrintingPage() {
           </section>
         </div>
 
-        <p className="mt-12 text-sm text-surface-500">Not affiliated with Toybox.</p>
+        <p className="mt-12 text-sm text-surface-500">
+          Not affiliated with Toybox, and they don&apos;t pay me. We just love ours:{" "}
+          <Link href="/partners/toybox" className="underline hover:text-accent-400">
+            why it&apos;s one of the brands I support
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

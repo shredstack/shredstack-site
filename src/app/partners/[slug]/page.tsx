@@ -15,7 +15,7 @@ import { AffiliateDisclosure } from "@/components/affiliate/AffiliateDisclosure"
 import { AffiliateLink } from "@/components/affiliate/AffiliateLink";
 import { DiscountCode } from "@/components/affiliate/DiscountCode";
 import { ExperienceBadge } from "@/components/affiliate/ExperienceBadge";
-import { ImageCredit, PartnerVisual } from "@/components/affiliate/PartnerCard";
+import { ImageCredit, PartnerExtraLink, PartnerVisual } from "@/components/affiliate/PartnerCard";
 
 // Only active (and, in production, written) partners get a page; everything else 404s.
 export const dynamicParams = false;
@@ -109,12 +109,15 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
               <h1 className="text-4xl md:text-5xl font-bold text-white">{partner.name}</h1>
               <p className="mt-4 text-xl text-surface-300">{partner.tagline}</p>
 
-              <AffiliateDisclosure variant="single" partner={partner} className="mt-6" />
+              <AffiliateDisclosure partners={[partner]} className="mt-6" />
 
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap gap-4">
                 <AffiliateLink partner={partner.slug} src={PLACEMENTS.brandHero} className="btn-primary">
                   {shopLabel}
                 </AffiliateLink>
+                {partner.links?.map((link) => (
+                  <PartnerExtraLink key={link.href} link={link} className="btn-secondary" />
+                ))}
               </div>
             </div>
 

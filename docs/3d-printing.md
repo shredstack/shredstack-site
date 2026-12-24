@@ -7,6 +7,8 @@ A page about the toys I design and print at home with my kids, for Toybox creato
 | Page | [`src/app/3d-printing/page.tsx`](../src/app/3d-printing/page.tsx) |
 | Toy picture, with its placeholder | [`src/app/3d-printing/ToyImage.tsx`](../src/app/3d-printing/ToyImage.tsx) |
 | Data: which toys, fetching, parsing | [`src/lib/toy-stack.ts`](../src/lib/toy-stack.ts) |
+| Shared links: toy-stack repo, share picture, Toybox site and my creator profile | [`src/lib/toy-links.ts`](../src/lib/toy-links.ts) |
+| Toybox's partner page (`/partners/toybox`) | the `toybox` entry in [`src/data/partners.ts`](../src/data/partners.ts), see [partners.md](partners.md) |
 | Tests | [`tests/toy-stack/parse.test.ts`](../tests/toy-stack/parse.test.ts) |
 | Allowed picture host | `images.remotePatterns` in [`next.config.ts`](../next.config.ts) |
 
@@ -25,9 +27,11 @@ For each id the page fetches `toys/<id>/toy.yml` from `raw.githubusercontent.com
 | Link text | `paid: false` is "Get the files", `paid: true` is "See the toy" (files aren't shared yet). Both go to the toy's folder in the repo |
 | "See it on Toybox" link | `toybox_url`, when it's filled in. Must be an `https` link to `toybox.com` or `make.toys` (Toybox's catalog), with or without `www` (`TOYBOX_HOSTNAME`). Anything else makes the file invalid. Blank is fine |
 
-Pictures are each toy's `finished.jpg` (1200 x 900), loaded through `next/image` by `ToyImage`. If one fails to load, its card shows a "Picture didn't load" placeholder (with the alt text for screen readers) and keeps its name, text and links. Only `raw.githubusercontent.com/sarahdorich/toy-stack/main/**` is allowed in `next.config.ts`. The share image is the repo's `docs/all-toys.jpg`. The pictures are renders for now, and the page says so. When real photos go into toy-stack, change that line in the page.
+Pictures are each toy's `finished.jpg` (1200 x 900), loaded through `next/image` by `ToyImage`. If one fails to load, its card shows a "Picture didn't load" placeholder (with the alt text for screen readers) and keeps its name, text and links. Only `raw.githubusercontent.com/sarahdorich/toy-stack/main/**` is allowed in `next.config.ts`. The share image is the repo's `docs/all-toys.jpg` (`ALL_TOYS_IMAGE_URL` in `src/lib/toy-links.ts`). The Toybox partner card uses it too. The pictures are renders for now, and the page says so. When real photos go into toy-stack, change that line in the page.
 
-The Toybox profile button shows only when `TOYBOX_PROFILE_URL` in `src/lib/toy-stack.ts` isn't empty.
+The "My Toybox creator profile" button links to `TOYBOX_PROFILE_URL` in `src/lib/toy-links.ts`. The intro's "Toybox" and the line at the bottom of the page link to Toybox's partner page, `/partners/toybox`. That page links back here and to the creator profile, and it's featured on the homepage, so the homepage reaches this page through its card.
+
+`toy-links.ts` has no imports on purpose. `src/data/partners.ts` imports it, and that file ends up in client components, so it can't pull in the `yaml` and `zod` code that `toy-stack.ts` uses.
 
 ## Freshness and failures
 
@@ -48,7 +52,7 @@ There are two separate things to keep fresh: the page, built from each `toy.yml`
 
 ## Copy rules
 
-First person, plain words. No kids' names, ages or faces. Don't call a toy printed or tested unless its `toy.yml` says so, and don't say the toys are "on Toybox" until they are ("designed for the Toybox" is fine). Anything only I know goes in a `<SarahTodo>`, which production hides.
+First person, plain words. No kids' names, ages or faces. Don't call a toy printed or tested unless its `toy.yml` says so, and don't say a toy is "on Toybox" until its `toybox_url` is filled in ("designed for the Toybox" and "my Toybox creator profile" are fine). Toybox doesn't pay me, so the page says "Not affiliated with Toybox, and they don't pay me". Anything only I know goes in a `<SarahTodo>`, which production hides.
 
 ## Decisions
 
@@ -82,3 +86,10 @@ Newest at the bottom. Entries are never rewritten, only superseded. See [the doc
 - **Decision:** Each `toy.yml` request gives up after `TOY_STACK_FETCH_TIMEOUT_MS`. `toybox_url` has to be on `toybox.com` or `make.toys`, otherwise the file is invalid. A picture that fails to load shows a placeholder.
 - **Why:** A stalled request could outlast Next.js's static generation limit (`staticPageGenerationTimeout`, 60 seconds by default in Next.js 15.5, not changed in `next.config.ts`) and fail the deploy before the build fallback in D-002 runs. The value of `TOY_STACK_FETCH_TIMEOUT_MS` is ShredStack judgment, kept well under that limit. The button says "See it on Toybox", so a link to another site would be mislabelled. Pictures load outside D-002's guarantee, so a missing one needs its own fallback.
 - **Applies to:** `src/lib/toy-stack.ts`, `src/app/3d-printing/ToyImage.tsx`.
+
+### D-005: Toybox is an unpaid partner, and the creator profile link is live
+
+- **Status:** Decided (Sarah, 2026-12-24)
+- **Decision:** Toybox is listed on `/partners` as a featured partner with no commission ([partners.md D-001](partners.md#d-001-partners-can-be-unpaid)). Its page links to this page and to my Toybox creator profile. `TOYBOX_PROFILE_URL` is now set, so the profile button always shows. Its label says "My Toybox creator profile", not "See them on Toybox", because no toy has a `toybox_url` yet.
+- **Why:** The homepage only reached this page through small links (the parent card, the "Beyond the Code" tiles and the footer). A featured partner card puts it in the homepage's partner spotlight, and supporting Toybox is the point anyway.
+- **Applies to:** `src/lib/toy-links.ts`, `src/app/3d-printing/page.tsx`, the `toybox` entry in `src/data/partners.ts`.

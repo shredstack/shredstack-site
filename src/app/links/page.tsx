@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getFeaturedPartners } from "@/data/partners";
 import { PLACEMENTS } from "@/lib/affiliate/placements";
+import { disclosureText } from "@/lib/affiliate/disclosure";
 import { AffiliateLink } from "@/components/affiliate/AffiliateLink";
 import { DiscountCode } from "@/components/affiliate/DiscountCode";
 import { SOCIAL_LINKS, SocialIcon } from "@/components/SocialLinks";
@@ -28,6 +29,7 @@ const buttonClass =
 
 export default function LinksPage() {
   const featured = getFeaturedPartners();
+  const disclosure = disclosureText(featured);
 
   return (
     <div className="min-h-screen bg-surface-900 px-4 py-10">
@@ -45,10 +47,9 @@ export default function LinksPage() {
           AI &amp; Data Engineer · CrossFit + HYROX athlete · Mom of two
         </p>
 
-        {featured.length > 0 && (
+        {disclosure && (
           <p className="mt-4 rounded-lg border border-surface-600 bg-surface-800/70 px-4 py-3 text-center text-sm leading-relaxed text-surface-300">
-            <strong className="font-semibold text-white">Heads up:</strong> some links below are affiliate
-            links. If you buy through them I earn a small commission at no extra cost to you.{" "}
+            <strong className="font-semibold text-white">Heads up:</strong> {disclosure}{" "}
             <Link href="/disclosure" className="text-accent-400 underline hover:text-accent-300">
               Disclosure
             </Link>

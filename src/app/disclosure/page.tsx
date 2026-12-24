@@ -5,7 +5,7 @@ import { RELATIONSHIP_LABELS, getActivePartners, getCurrentRelationships } from 
 import { ExperienceBadge } from "@/components/affiliate/ExperienceBadge";
 
 // Bump when the policy text below changes (not when partners change; that list is generated).
-const LAST_UPDATED = "2026-11-25";
+const LAST_UPDATED = "2026-12-24";
 
 export const metadata: Metadata = buildMetadata({
   title: "Affiliate Disclosure",
@@ -51,7 +51,7 @@ export default function DisclosurePage() {
               pays me a small commission. It costs you nothing extra: you pay the same price either way.
             </p>
             <p>
-              Affiliate links on this site go through a short <code className="text-primary-300">/go/</code>{" "}
+              Links to the brands I support go through a short <code className="text-primary-300">/go/</code>{" "}
               link (for example, <code className="text-primary-300">shredstack.net/go/brand-name</code>)
               that sends you straight to the brand&apos;s site. Every page with affiliate links says so
               near the top, before the first link.
@@ -91,6 +91,15 @@ export default function DisclosurePage() {
               I only partner with brands I genuinely believe in. Every brand page says whether we own the
               product, have one on order, have tried it, or just have it on our wish list, and I only write reviews of things
               we actually own. Brands don&apos;t review or approve what I write.
+            </p>
+            <p>
+              Not every brand on my{" "}
+              <Link href="/partners" className="text-accent-400 underline hover:text-accent-300">
+                Partners page
+              </Link>{" "}
+              pays me. Some are there only because we love them. The list above says which ones pay
+              (&ldquo;No commission&rdquo; means they don&apos;t), and the disclosure at the top of each page names
+              only the brands that do.
             </p>
           </Section>
 

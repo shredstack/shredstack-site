@@ -160,14 +160,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
           <div className={`h-1 w-24 bg-${post.color} rounded mb-10`} />
 
-          {/* Affiliate disclosure: required above the first affiliate link */}
-          {affiliate.hasAffiliateLinks && (
-            <AffiliateDisclosure
-              variant={affiliate.partners.length === 1 ? "single" : "multi"}
-              partner={affiliate.partners.length === 1 ? affiliate.partners[0] : undefined}
-              className="mb-10"
-            />
-          )}
+          {/* Affiliate disclosure: required above the first paid partner link (renders nothing if none pay) */}
+          {affiliate.hasAffiliateLinks && <AffiliateDisclosure partners={affiliate.partners} className="mb-10" />}
 
           {headings.length > 2 && (
             <nav aria-labelledby="toc-heading" className="mb-10 rounded-xl border border-surface-700 bg-surface-800/60 p-5">

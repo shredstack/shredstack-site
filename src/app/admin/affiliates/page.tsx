@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { partners } from "@/data/partners";
+import { earnsCommission, partners } from "@/data/partners";
 import { adminHeaders, signOutAndReload } from "@/lib/admin-client";
 
 type Range = "7" | "30" | "90" | "all";
@@ -166,7 +166,7 @@ export default function AdminAffiliatesPage() {
   }, [stats]);
 
   const chartData = useMemo(() => (stats ? buildChartData(stats, seriesSlugs) : []), [stats, seriesSlugs]);
-  const dashboards = partners.filter((p) => p.status !== "ended");
+  const dashboards = partners.filter((p) => p.status !== "ended" && earnsCommission(p));
 
   const signInAgain = signOutAndReload;
 
