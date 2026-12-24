@@ -10,6 +10,7 @@ These docs are the source of truth for how a feature works and why. They're chec
 |---|---|
 | "How Fit Are You?" (`/tools/fitness-test`) and the CrossFit movement library | [how-fit-are-you/README.md](how-fit-are-you/README.md) |
 | Automated PR review (`.github/workflows/ai_pr_review.yml`, `.github/pr-review/`) | [pr-review/README.md](pr-review/README.md) |
+| 3D-printable toys (`/3d-printing`), read live from the `toy-stack` repo | [3d-printing.md](3d-printing.md) |
 
 Other site features still have their specs in `claude_instructions/` and move here as they're worked on.
 

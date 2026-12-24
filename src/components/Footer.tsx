@@ -45,6 +45,9 @@ export function Footer() {
               <Link href="/projects" className="text-sm hover:text-accent-400 transition-colors">
                 Projects
               </Link>
+              <Link href="/3d-printing" className="text-sm hover:text-accent-400 transition-colors">
+                3D Printing
+              </Link>
               <Link href="/blog" className="text-sm hover:text-accent-400 transition-colors">
                 Blog
               </Link>

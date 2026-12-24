@@ -19,7 +19,7 @@ export async function GET() {
   const lines: string[] = [
     `# ${SITE_NAME}`,
     "",
-    `> ${SITE_NAME} is the personal site of ${AUTHOR.name}, an ${AUTHOR.jobTitle} at ${AUTHOR.worksFor}, CrossFit athlete and HYROX racer in Utah. She builds free tools whenever her family or training needs one the internet doesn't have: CrossFit and HYROX training tools, board-sizing and wakesurf calculators, and apps for kids and her school's PTA. Tool pages cite their sources and say what each tool can't know.`,
+    `> ${SITE_NAME} is the personal site of ${AUTHOR.name}, an ${AUTHOR.jobTitle} at ${AUTHOR.worksFor}, CrossFit athlete and HYROX racer in Utah. She builds free tools whenever her family or training needs one the internet doesn't have: CrossFit and HYROX training tools, board-sizing and wakesurf calculators, apps for kids and her school's PTA, and 3D-printable toys she designs and prints at home with her kids. Tool pages cite their sources and say what each tool can't know.`,
     "",
     "## Tools",
     "",
@@ -39,6 +39,7 @@ export async function GET() {
     "## Optional",
     "",
     `- [About ${AUTHOR.name}](${absoluteUrl("/about")})`,
+    `- [3D-printable toys](${absoluteUrl("/3d-printing")}): treasure boxes, puzzle boxes and building kits for small 3D printers like the Toybox`,
     `- [Blog RSS feed](${absoluteUrl("/blog/rss.xml")})`,
     `- [Sitemap](${absoluteUrl("/sitemap.xml")})`,
     ""

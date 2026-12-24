@@ -15,10 +15,13 @@ interface Path {
   links: PathLink[];
 }
 
+// Each link gets a 44px-tall tap target. That height also spaces the rows, so the list has no gap.
+const LINK_CLASS = "inline-flex min-h-11 items-center text-sm font-medium text-accent-400 hover:text-accent-300";
+
 const GITHUB = SOCIAL_LINKS.find((l) => l.label === "GitHub")!.href;
 
 /**
- * "Pick your path": one card per audience with 2–3 links. Links to blog posts are passed in
+ * "Pick your path": one card per audience with 2–4 links. Links to blog posts are passed in
  * only when that post is published, so a card never points at a draft.
  */
 export function PathCards({
@@ -59,6 +62,7 @@ export function PathCards({
       links: [
         ...(storyBloomPostHref ? [{ label: "How StoryBloom got my kid reading", href: storyBloomPostHref }] : []),
         { label: "StoryBloom app", href: "https://story-bloom.shredstack.net", external: true },
+        { label: "3D-printable toys", href: "/3d-printing" },
         { label: "PTA tools", href: "/pta" },
       ],
     },
@@ -85,7 +89,7 @@ export function PathCards({
           </div>
           <h3 className="mt-3 text-lg font-semibold text-white">{path.title}</h3>
           <p className="mt-1 text-sm text-surface-400">{path.line}</p>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-2">
             {path.links.map((link) => (
               <li key={link.label}>
                 {link.external ? (
@@ -93,12 +97,12 @@ export function PathCards({
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-medium text-accent-400 hover:text-accent-300"
+                    className={LINK_CLASS}
                   >
                     {link.label} ↗
                   </a>
                 ) : (
-                  <Link href={link.href} className="text-sm font-medium text-accent-400 hover:text-accent-300">
+                  <Link href={link.href} className={LINK_CLASS}>
                     {link.label} &rarr;
                   </Link>
                 )}

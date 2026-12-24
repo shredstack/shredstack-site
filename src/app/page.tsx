@@ -255,7 +255,7 @@ export default async function Home() {
               },
               { icon: "👧👦", label: "Mom of Two", color: "from-rainbow-purple to-rainbow-indigo", href: postHref(POST_SLUGS.storybloom) ?? "/pta" },
               { icon: "💕", label: "Wife Life", color: "from-rainbow-red to-rainbow-purple" },
-              { icon: "💪", label: "Adventure Seeker", color: "from-rainbow-cyan to-rainbow-indigo" },
+              { icon: "🧸", label: "3D Printing", color: "from-rainbow-cyan to-rainbow-indigo", href: "/3d-printing" },
             ] as { icon: React.ReactNode; label: string; color: string; href?: string; secondary?: { href: string; label: string } }[]).map((interest) => {
               const tileClass =
                 "group relative p-4 rounded-xl bg-surface-800 border border-surface-700 hover:border-surface-600 transition-all hover:scale-105";

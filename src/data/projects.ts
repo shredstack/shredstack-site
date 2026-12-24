@@ -60,6 +60,20 @@ export const projects: Project[] = [
     liveUrl: "https://story-bloom.shredstack.net",
   },
   {
+    id: "toy-stack",
+    name: "Toy Stack",
+    description:
+      "3D-printable treasure boxes, puzzle boxes, charms and building kits for kids, designed for small printers like the Toybox.",
+    longDescription:
+      "Toys I design and print at home with my kids. Every design is made to print without supports on a 70 x 80 mm bed, and a script checks that each file is solid and fits the printer before it's published.",
+    techStack: ["3D Printing", "Python", "Blender", "GitHub Actions"],
+    category: "personal",
+    featured: true,
+    status: "Active",
+    gradient: "from-rainbow-orange to-rainbow-pink",
+    githubUrl: "https://github.com/sarahdorich/toy-stack",
+  },
+  {
     id: "fuelrx",
     name: "FuelRx",
     description:

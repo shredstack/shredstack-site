@@ -9,7 +9,7 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: "Projects",
   description:
-    "Sarah Dorich's personal and professional projects: StoryBloom, FuelRx, DragonHub, ShredTrack, data platforms, MCP servers and more.",
+    "Sarah Dorich's personal and professional projects: StoryBloom, FuelRx, DragonHub, ShredTrack, Toy Stack, data platforms, MCP servers and more.",
   path: "/projects",
 });
 
