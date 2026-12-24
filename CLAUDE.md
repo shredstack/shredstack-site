@@ -45,7 +45,7 @@ Format them so they paste cleanly into git and GitHub:
   - Commit title and message: ` ```text ` blocks.
   - PR title: a ` ```text ` block. PR description: a ` ```markdown ` block.
   - If the content itself contains ` ``` ` fences, wrap it in four backticks (` ```` `) instead.
-- Commit message: an imperative title of about 72 characters or fewer, a blank line, then a body wrapped at about 72 columns that says what changed and why. Keep any required attribution trailer.
+- Commit message: an imperative title of about 72 characters or fewer, a blank line, then a body wrapped at about 72 columns that says what changed and why. No AI attribution trailer (see the global style rules).
 - PR description: GitHub Markdown written for reviewers, using whichever of **Summary**, **Changes**, **Testing** and **After merge** (manual steps) apply.
 
 ## Database Migrations
