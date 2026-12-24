@@ -138,7 +138,7 @@ export function AdminShell({ children }: AdminShellProps) {
                   href="/admin/affiliates"
                   className="text-surface-300 hover:text-primary-400 transition-colors"
                 >
-                  Affiliates
+                  Partner Clicks
                 </Link>
                 <Link
                   href="/admin/fitness-test"

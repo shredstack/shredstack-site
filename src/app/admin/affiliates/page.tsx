@@ -175,10 +175,10 @@ export default function AdminAffiliatesPage() {
       <div className="section-container space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-white">Affiliate Clicks</h1>
+            <h1 className="text-3xl font-bold text-white">Partner Link Clicks</h1>
             <p className="mt-1 text-surface-400">
-              Human clicks on <code className="text-primary-300">/go/</code> links (bots and link previews
-              excluded). Sales live in each brand&apos;s dashboard.
+              Human clicks on <code className="text-primary-300">/go/</code> links to every partner, paid or
+              not (bots and link previews excluded). Paid partners&apos; sales live in their own dashboards.
             </p>
           </div>
           <div role="group" aria-label="Date range" className="flex rounded-lg border border-surface-600 p-1">
@@ -295,8 +295,8 @@ export default function AdminAffiliatesPage() {
         <div className="card p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-surface-300 mb-2">Brand dashboards</h2>
           <p className="text-sm text-surface-400 mb-4">
-            Sales and commissions are tracked by each brand&apos;s affiliate program, not here. Compare these
-            clicks with sales there.
+            Only paid partners have sales and commissions, tracked by each brand&apos;s affiliate program, not
+            here. Compare a brand&apos;s own click count above with its sales there.
           </p>
           <ul className="space-y-2">
             {dashboards.map((p) => (

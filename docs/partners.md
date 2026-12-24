@@ -1,10 +1,11 @@
 # Partners ("Brands I Support", `/partners`)
 
-Brands my family and I love and help market. Some pay me a commission when someone buys through my link. Others are there only because we love them. Each brand has its own page with my story, an honest badge saying whether we own it, and a link to the brand.
+Brands my family and I love and help market. Some pay me a commission when someone buys through my link. Others are there only because we love them. Each active brand with a written story has its own page with my story, an honest badge saying whether we own it, and a link to the brand. (In development, brands without a story get a draft page too; production hides them.)
 
 | Piece | Where |
 |---|---|
-| Every brand and category (the only file to edit when adding one) | [`src/data/partners.ts`](../src/data/partners.ts) |
+| Every brand and category (the only code to edit when adding one) | [`src/data/partners.ts`](../src/data/partners.ts) |
+| Sitemap date for the partner pages (bump `PARTNERS_LAST_MODIFIED` whenever `partners.ts` changes) | [`src/data/pages.ts`](../src/data/pages.ts) |
 | Hub page and brand pages | [`src/app/partners/`](../src/app/partners/) |
 | Redirect and click count (`/go/<slug>`) | [`src/app/go/[partner]/[[...product]]/route.ts`](../src/app/go/[partner]/[[...product]]/route.ts) |
 | Disclosure text | [`src/lib/affiliate/disclosure.ts`](../src/lib/affiliate/disclosure.ts), shown by [`AffiliateDisclosure`](../src/components/affiliate/AffiliateDisclosure.tsx) |
@@ -22,17 +23,21 @@ The original design notes (FTC research, click logging, placements) are in a loc
 | `affiliate`, `ambassador`, `sponsored`, `gifted` | Yes (commission, payment or free product) | Yes, exactly as the program issued it | `affiliateUrl` | `sponsored noopener` |
 | `unpaid` | No | No | `websiteUrl` | `noopener` |
 
-`earnsCommission` in `partners.ts` is the one check for "pays me". A test fails if a paid partner has no `affiliateUrl` or an unpaid one has one.
+When a partnership ends (`status: "ended"`), its old `/go/<slug>` links keep working but redirect to the brand's plain `websiteUrl`, never the affiliate link. Unpaid partners always go to `websiteUrl` too, even for a product link (`/go/<slug>/<product>`).
 
-Every link to a partner still goes through `/go/<slug>`, paid or not, so clicks are counted the same way. The admin page lists affiliate dashboards only for paid partners.
+`earnsCommission` in `partners.ts` is the one check for "pays me". A test fails if a paid partner has no `affiliateUrl`, or an unpaid one has one on the brand or any of its products.
+
+The links to each brand itself (the "Shop <brand>" buttons, product links and blog links) goes through `/go/<slug>`, paid or not, so its clicks are counted the same way. The extra `links` to my own pages and profiles (like my Toybox creator profile, also linked from `/3d-printing`) are direct and aren't counted. The admin click page (`/admin/affiliates`, titled "Partner Link Clicks") counts every partner's clicks, and lists affiliate dashboards only for paid partners.
 
 ## Disclosure
 
 The FTC requires a clear disclosure next to paid links (see the [FTC's Endorsement Guides FAQ](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking)). Every block of partner links (homepage spotlight, hub page, a brand's page, `/links`, blog posts, the board-size tool) shows a "Heads up" box above its first link. `disclosureText` writes it from the partners in that block:
 
-- one sentence for each brand that pays me, worded for its `relationship`;
+- one or two sentences for each brand that pays me, worded for its `relationship` (an `affiliate` gets one; `ambassador`, `sponsored` and `gifted` get one for the relationship and one for the possible commission);
 - then one sentence naming the brands in the block that don't pay me, if there are any;
 - nothing at all if no brand in the block pays me. An unpaid brand's own page has no box. Its "No commission" badge says it.
+
+On the hub, the box follows the category filter: picking a category shows the box for that category's brands only, so a category with only unpaid brands shows none.
 
 The footer note and `/disclosure` stay site-wide. `/disclosure` lists every current partner with its relationship.
 

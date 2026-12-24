@@ -5,7 +5,8 @@
  *
  * Adding a brand: append an entry to `partners` below and drop its photos in
  * /public/partners/<slug>/. Adding a category: add one line to
- * PARTNER_CATEGORIES. No component code changes needed for either.
+ * PARTNER_CATEGORIES. No component code changes needed for either. Bump
+ * PARTNERS_LAST_MODIFIED in src/data/pages.ts so the sitemap shows the change.
  *
  * Honesty rules (see docs/partners.md):
  * - `experience` must reflect reality. Only "own" may say "we use / we love ours".

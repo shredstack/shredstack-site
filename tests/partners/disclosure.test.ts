@@ -39,7 +39,12 @@ test("names the paid brand, and says the unpaid ones don't pay", () => {
 test("every paid partner has its affiliate link and every unpaid one has none", () => {
   for (const p of partners) {
     if (earnsCommission(p)) assert.ok(p.affiliateUrl, `${p.slug} earns a commission but has no affiliateUrl`);
-    else assert.equal(p.affiliateUrl, undefined, `${p.slug} is unpaid but has an affiliateUrl`);
+    else {
+      assert.equal(p.affiliateUrl, undefined, `${p.slug} is unpaid but has an affiliateUrl`);
+      for (const product of p.products ?? []) {
+        assert.equal(product.affiliateUrl, undefined, `${p.slug}/${product.key} is unpaid but has an affiliateUrl`);
+      }
+    }
   }
 });
 

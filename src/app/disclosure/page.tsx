@@ -98,8 +98,8 @@ export default function DisclosurePage() {
                 Partners page
               </Link>{" "}
               pays me. Some are there only because we love them. The list above says which ones pay
-              (&ldquo;No commission&rdquo; means they don&apos;t), and the disclosure at the top of each page names
-              only the brands that do.
+              (&ldquo;No commission&rdquo; means they don&apos;t), and the disclosure right above a page&apos;s
+              partner links names only the brands that do.
             </p>
           </Section>
 
