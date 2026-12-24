@@ -77,7 +77,7 @@ function RidgeTieIn() {
   // order", never "we love ours".
   const copy =
     partner.experience === "own"
-      ? "Building a backyard setup? Our kids skate a RIDGE Ramps half pipe at home."
+      ? "Building a setup at home? Our kids ride a RIDGE Ramps half pipe in our basement."
       : partner.experience === "ordered"
         ? "Building a backyard setup? We chose a RIDGE Ramps half pipe for our kids; ours is on order."
         : null;
