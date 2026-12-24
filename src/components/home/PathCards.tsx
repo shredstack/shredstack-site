@@ -18,7 +18,7 @@ interface Path {
 const GITHUB = SOCIAL_LINKS.find((l) => l.label === "GitHub")!.href;
 
 /**
- * "Pick your path": one card per audience with 2–3 links. Links to blog posts are passed in
+ * "Pick your path": one card per audience with 2–4 links. Links to blog posts are passed in
  * only when that post is published, so a card never points at a draft.
  */
 export function PathCards({
@@ -59,6 +59,7 @@ export function PathCards({
       links: [
         ...(storyBloomPostHref ? [{ label: "How StoryBloom got my kid reading", href: storyBloomPostHref }] : []),
         { label: "StoryBloom app", href: "https://story-bloom.shredstack.net", external: true },
+        { label: "3D-printed toys", href: "/3d-printing" },
         { label: "PTA tools", href: "/pta" },
       ],
     },

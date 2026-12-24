@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
     // sits in a dead branch and is dropped from the bundle entirely.
     VERCEL_ENV: process.env.VERCEL_ENV ?? "",
   },
+  images: {
+    // /3d-printing loads each toy's picture straight from the public toy-stack repo (docs/3d-printing.md).
+    remotePatterns: [
+      { protocol: "https", hostname: "raw.githubusercontent.com", pathname: "/sarahdorich/toy-stack/main/**" },
+    ],
+  },
   async headers() {
     return [
       // Only our own pages may frame ShredStack (clickjacking protection)...

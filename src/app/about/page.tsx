@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
@@ -119,6 +120,16 @@ export default function AboutPage() {
                       smart grocery lists, logging/food tracking daily made easy. I used to use MyFitnessPal but FuelRx is
                       way better for athletes who want to eat healthy but might not know what meals to cook
                       every week.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="w-2 h-2 mt-2 rounded-full bg-rainbow-orange flex-shrink-0" />
+                    <span>
+                      <Link href="/3d-printing" className="font-bold text-rainbow-orange hover:underline">
+                        3D-printable toys
+                      </Link>{" "}
+                      - Treasure boxes, puzzle boxes and building kits I design and print at home with my
+                      kids, sized for our small Toybox printer.
                     </span>
                   </li>
                   <li className="flex items-start gap-3">
