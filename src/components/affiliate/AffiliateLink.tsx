@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getPartner } from "@/data/partners";
+import { earnsCommission, getPartner, goLinkRel } from "@/data/partners";
 
 interface AffiliateLinkProps {
   /** Partner slug, e.g. "ridge-ramps". */
@@ -20,6 +20,7 @@ interface AffiliateLinkProps {
  * The ONLY way to link to a partner. A plain <a> (not next/link, so /go/* is
  * never prefetched and logged as a fake click) that always goes through /go/
  * with rel="sponsored noopener" (no "noreferrer": some programs use the referrer).
+ * Unpaid partners get rel="noopener" and no "affiliate link" in their label.
  */
 export function AffiliateLink({
   partner,
@@ -33,17 +34,17 @@ export function AffiliateLink({
   const path = `/go/${encodeURIComponent(partner)}${product ? `/${encodeURIComponent(product)}` : ""}`;
   const href = `${path}?src=${encodeURIComponent(src)}`;
 
-  const baseLabel =
-    label ??
-    (typeof children === "string" ? children : `Visit ${getPartner(partner)?.name ?? partner}`);
+  const known = getPartner(partner);
+  const baseLabel = label ?? (typeof children === "string" ? children : `Visit ${known?.name ?? partner}`);
+  const paid = !known || earnsCommission(known);
 
   return (
     <a
       href={href}
-      rel="sponsored noopener"
+      rel={goLinkRel(partner)}
       target="_blank"
       className={className}
-      aria-label={`${baseLabel} (affiliate link, opens in new tab)`}
+      aria-label={`${baseLabel} (${paid ? "affiliate link, " : ""}opens in new tab)`}
     >
       {children}
       {showIcon && (

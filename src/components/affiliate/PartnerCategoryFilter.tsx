@@ -11,6 +11,14 @@ export interface CategoryGroup {
   count: number;
   /** Server-rendered section content (heading + cards). */
   content: ReactNode;
+  /** Server-rendered disclosure for this category's partners alone (null when none pay me). */
+  disclosure: ReactNode;
+}
+
+interface FilterProps {
+  groups: CategoryGroup[];
+  /** Disclosure for every partner, shown when no category is selected. */
+  allDisclosure: ReactNode;
 }
 
 function chipClass(active: boolean) {
@@ -24,15 +32,18 @@ function chipClass(active: boolean) {
 /**
  * Filter chips for 2+ categories. Filtering is client-side via `?category=`
  * so filtered views are shareable. Unknown categories show everything.
+ * The disclosure follows the filter, so it names only the brands whose cards are showing.
  */
-export function PartnerCategoryFilter({ groups }: { groups: CategoryGroup[] }) {
+export function PartnerCategoryFilter({ groups, allDisclosure }: FilterProps) {
   const searchParams = useSearchParams();
   const requested = searchParams.get("category");
-  const selected = groups.some((g) => g.key === requested) ? requested : null;
-  const visible = selected ? groups.filter((g) => g.key === selected) : groups;
+  const selectedGroup = groups.find((g) => g.key === requested);
+  const selected = selectedGroup?.key ?? null;
+  const visible = selectedGroup ? [selectedGroup] : groups;
 
   return (
     <>
+      {selectedGroup ? selectedGroup.disclosure : allDisclosure}
       <nav aria-label="Filter by category" className="mb-10 flex flex-wrap gap-2">
         <Link href="/partners" scroll={false} className={chipClass(selected === null)}>
           All
@@ -60,12 +71,15 @@ export function PartnerCategoryFilter({ groups }: { groups: CategoryGroup[] }) {
 }
 
 /** Suspense fallback / no-JS rendering: every category, no filtering. */
-export function AllCategorySections({ groups }: { groups: CategoryGroup[] }) {
+export function AllCategorySections({ groups, allDisclosure }: FilterProps) {
   return (
-    <div className="space-y-14">
-      {groups.map((g) => (
-        <div key={g.key}>{g.content}</div>
-      ))}
-    </div>
+    <>
+      {allDisclosure}
+      <div className="space-y-14">
+        {groups.map((g) => (
+          <div key={g.key}>{g.content}</div>
+        ))}
+      </div>
+    </>
   );
 }

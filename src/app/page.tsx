@@ -158,8 +158,8 @@ export default async function Home() {
                 </p>
                 <h2 className="mt-1 text-3xl font-bold text-white">Brands I Support</h2>
                 <p className="mt-2 text-surface-400 max-w-2xl">
-                  Local businesses and brands my family and I believe in. I&apos;ll always tell you
-                  whether we own it, have one on order, have tried it, or just want it.
+                  Brands my family and I love and are happy to tell you about. I&apos;ll always tell
+                  you whether we own it, have one on order, have tried it, or just want it.
                 </p>
               </div>
               <Link
@@ -170,12 +170,12 @@ export default async function Home() {
               </Link>
             </div>
 
-            <AffiliateDisclosure variant="multi" className="mb-8 max-w-3xl" />
+            <AffiliateDisclosure partners={featuredPartners} className="mb-8 max-w-3xl" />
 
             {featuredPartners.length === 1 ? (
               <PartnerCard partner={featuredPartners[0]} src={PLACEMENTS.home} wide />
             ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className={`grid md:grid-cols-2 gap-6 ${featuredPartners.length > 2 ? "lg:grid-cols-3" : ""}`}>
                 {featuredPartners.map((partner) => (
                   <PartnerCard key={partner.slug} partner={partner} src={PLACEMENTS.home} compact />
                 ))}

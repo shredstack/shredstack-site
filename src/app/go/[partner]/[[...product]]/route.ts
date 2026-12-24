@@ -1,12 +1,13 @@
 import { after, type NextRequest } from "next/server";
-import { getPartner, type Partner } from "@/data/partners";
+import { earnsCommission, getPartner, type Partner } from "@/data/partners";
 import { sanitizePlacement } from "@/lib/affiliate/placements";
 import { getCountry, getDeviceType, getReferrerHost, isBot, isPrefetch } from "@/lib/affiliate/bots";
 
 /**
  * /go/<partner>[/<product>]?src=<placement>
  *
- * 302 to the partner's affiliate URL, then count the click AFTER the response
+ * 302 to the partner's affiliate URL (or the brand's own site for unpaid and ended
+ * partners), then count the click AFTER the response
  * is sent. The redirect never waits on, or fails because of, the database.
  */
 export const dynamic = "force-dynamic";
@@ -26,10 +27,12 @@ function redirect(location: string): Response {
 
 /** Resolve the destination. Returns the URL exactly as issued unless UTMs are appended. */
 function resolveTarget(partner: Partner, productKey: string | null, placement: string): string {
-  if (partner.status === "ended") return partner.websiteUrl;
+  // Ended and unpaid partners go to the brand's plain site. An unpaid partner's links aren't
+  // marked sponsored or disclosed, so they must never reach an affiliate URL, even a product's.
+  if (partner.status === "ended" || !earnsCommission(partner)) return partner.websiteUrl;
 
   const product = productKey ? partner.products?.find((p) => p.key === productKey) : undefined;
-  const base = product?.affiliateUrl ?? partner.affiliateUrl;
+  const base = product?.affiliateUrl ?? partner.affiliateUrl ?? partner.websiteUrl;
 
   if (!partner.appendUtm) return base;
 

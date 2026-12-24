@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PARTNER_CATEGORIES, type Partner, type PartnerImage } from "@/data/partners";
+import { PARTNER_CATEGORIES, type Partner, type PartnerImage, type PartnerLink } from "@/data/partners";
 import { AffiliateLink } from "./AffiliateLink";
 import { ExperienceBadge } from "./ExperienceBadge";
 
@@ -13,6 +13,26 @@ export function ImageCredit({ image }: { image: PartnerImage }) {
       {image.caption && image.credit ? " · " : ""}
       {image.credit}
     </p>
+  );
+}
+
+/** One of a partner's own `links` (my pages and profiles, not affiliate links). Full URLs open in a new tab. */
+export function PartnerExtraLink({ link, className }: { link: PartnerLink; className: string }) {
+  if (link.href.startsWith("/")) {
+    return (
+      <Link href={link.href} className={className}>
+        {link.label}
+      </Link>
+    );
+  }
+  return (
+    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
+      {link.label}
+      <span aria-hidden="true" className="ml-1.5">
+        ↗
+      </span>
+      <span className="sr-only"> (opens in new tab)</span>
+    </a>
   );
 }
 
@@ -124,6 +144,19 @@ export function PartnerCard({ partner, src, compact = false, wide = false }: Par
             {`Shop ${partner.name}`}
           </AffiliateLink>
         </div>
+
+        {partner.links?.length ? (
+          <ul className="mt-2 flex flex-wrap gap-x-5 text-sm font-medium">
+            {partner.links.map((link) => (
+              <li key={link.href}>
+                <PartnerExtraLink
+                  link={link}
+                  className="inline-flex min-h-11 items-center text-accent-400 hover:text-accent-300"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </article>
   );

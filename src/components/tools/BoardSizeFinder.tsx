@@ -84,7 +84,7 @@ function RidgeTieIn() {
   if (!copy) return null;
   return (
     <div className="mt-6 space-y-3">
-      <AffiliateDisclosure variant="single" partner={partner} />
+      <AffiliateDisclosure partners={[partner]} />
       <p className="text-surface-300">
         {copy}{" "}
         <a href="/go/ridge-ramps?src=tool-board-size" target="_blank" rel="sponsored noopener" className="text-accent-400 underline hover:text-accent-300">

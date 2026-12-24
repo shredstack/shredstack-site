@@ -6,11 +6,9 @@
  */
 import { parse } from "yaml";
 import { z } from "zod";
+import { TOY_STACK_RAW_URL as RAW, TOY_STACK_REPO as REPO } from "./toy-links";
 
-const REPO = "sarahdorich/toy-stack";
-const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
 export const TOY_STACK_URL = `https://github.com/${REPO}`;
-export const TOYBOX_PROFILE_URL: string = ""; // add it once my profile is live
 
 /** How long a fetched toy.yml is reused before GitHub is asked again. The page uses the same value. */
 export const TOY_STACK_REVALIDATE_SECONDS = 3600;
@@ -21,9 +19,6 @@ export const TOY_STACK_REVALIDATE_SECONDS = 3600;
  * failing the deploy. ShredStack judgment.
  */
 export const TOY_STACK_FETCH_TIMEOUT_MS = 10_000;
-
-/** The repo's main picture of every toy together (1280 x 640), used as the page's share image. */
-export const ALL_TOYS_IMAGE_URL = `${RAW}/docs/all-toys.jpg`;
 
 // Folder names in toy-stack, in the order they show up on the page.
 const TOY_IDS = [
