@@ -39,6 +39,7 @@ export async function GET() {
     "## Optional",
     "",
     `- [About ${AUTHOR.name}](${absoluteUrl("/about")})`,
+    `- [Games](${absoluteUrl("/games")}): free browser games invented by kids, with no ads or accounts, for computers, tablets and phones`,
     `- [3D-printable toys](${absoluteUrl("/3d-printing")}): treasure boxes, puzzle boxes and building kits for small 3D printers like the Toybox`,
     `- [Blog RSS feed](${absoluteUrl("/blog/rss.xml")})`,
     `- [Sitemap](${absoluteUrl("/sitemap.xml")})`,

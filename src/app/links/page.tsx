@@ -20,6 +20,7 @@ const SITE_LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/hyrox", label: "Hyrox" },
   { href: "/projects", label: "Projects" },
+  { href: "/games", label: "Free Games Invented by Kids" },
   { href: "/3d-printing", label: "3D-Printable Toys" },
   { href: "/contact", label: "Contact" },
 ];
