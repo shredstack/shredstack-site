@@ -12,9 +12,11 @@ const nextConfig: NextConfig = {
     VERCEL_ENV: process.env.VERCEL_ENV ?? "",
   },
   images: {
-    // /3d-printing loads each toy's picture straight from the public toy-stack repo (docs/3d-printing.md).
+    // /3d-printing loads each toy's picture straight from the public toy-stack repo (docs/3d-printing.md),
+    // and /games loads each game's cover from Game Stack (docs/games.md).
     remotePatterns: [
       { protocol: "https", hostname: "raw.githubusercontent.com", pathname: "/sarahdorich/toy-stack/main/**" },
+      { protocol: "https", hostname: "games.shredstack.net", pathname: "/**" },
     ],
   },
   async headers() {

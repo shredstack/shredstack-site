@@ -21,7 +21,7 @@ const LINK_CLASS = "inline-flex min-h-11 items-center text-sm font-medium text-a
 const GITHUB = SOCIAL_LINKS.find((l) => l.label === "GitHub")!.href;
 
 /**
- * "Pick your path": one card per audience with 2–4 links. Links to blog posts are passed in
+ * "Pick your path": one card per audience with 2–5 links. Links to blog posts are passed in
  * only when that post is published, so a card never points at a draft.
  */
 export function PathCards({
@@ -62,6 +62,7 @@ export function PathCards({
       links: [
         ...(storyBloomPostHref ? [{ label: "How StoryBloom got my kid reading", href: storyBloomPostHref }] : []),
         { label: "StoryBloom app", href: "https://story-bloom.shredstack.net", external: true },
+        { label: "Free games invented by kids", href: "/games" },
         { label: "3D-printable toys", href: "/3d-printing" },
         { label: "PTA tools", href: "/pta" },
       ],

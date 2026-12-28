@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/projects", label: "Projects" },
   { href: "/blog", label: "Blog" },
   { href: "/tools", label: "Tools" },
+  { href: "/games", label: "Games" },
   { href: "/hyrox", label: "Hyrox" },
   { href: "/partners", label: "Partners" },
   { href: "/pta", label: "PTA" },
